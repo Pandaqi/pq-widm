@@ -2,8 +2,10 @@
 
 [← Roadmap](../../ROADMAP.md) · [Volgende: architectuur →](./01-architectuur.md)
 
-> **Status:** Te doen · **Fase:** A — Fundament · **Release:** v0.1
+> **Status:** Klaar · **Fase:** A — Fundament · **Release:** v0.1
 > **Afhankelijk van:** niets · **Kan starten:** nu
+> **Bewijs:** [ADR-0001](../adr/0001-naam-scope-licenties.md) · [BRAND](../../src/brand.ts)
+> **Assetvrijgave:** de drie fonts en vier beelden met onbevestigde herkomst zitten niet in de publieke build; controle is een releasegate in M18/M19, geen open M00-besluit.
 
 ## Doel
 
@@ -26,8 +28,8 @@ Alle vier moeten hetzelfde bestand kunnen openen zonder account of installatie. 
 
 | Onderwerp | Beslissing | Waarom |
 |-----------|------------|--------|
-| **Werknaam** | `pq-widm`, in de UI **PQ WIDM** | Sluit aan op de mapnaam en de Pandaqi-familie; een publieke merknaam wordt in deze milestone gekozen en in één `BRAND`-constante vastgelegd |
-| **Publieke naam** | Default: PQ WIDM. Shortlist: *Molavond*, *De Mol Avond*, *PQ WIDM* | "WIDM" is een merk van AVROTROS/NPO; de definitieve naam moet vrij zijn van de indruk dat dit een officieel product is |
+| **Naam** | **PQ WIDM** (definitief voor v1.0); package `pq-widm` | Sluit aan op de mapnaam en de Pandaqi-familie; vastgelegd in `BRAND.name` en [ADR-0001](../adr/0001-naam-scope-licenties.md) |
+| **Merk** | Eigen naam, beschrijvende verwijzing, duidelijke disclaimer | "WIDM" is een merk van AVROTROS/NPO; de app mag niet de indruk wekken officieel te zijn |
 | **Doelgroep** | Nederlandse en Vlaamse feestorganisatoren, 4–20 spelers | Klein genoeg voor een woonkamer, groot genoeg voor een vereniging; grotere groepen zijn een latere uitbreiding |
 | **Vorm** | Statische webapp, offline-first, **geen backend** | Iedereen heeft een browser; een server is een kostenpost, storing en privacyrisico |
 | **Stack** | TypeScript + Svelte 5 + Bun | Zelfde bewezen basis als PQ Game Buddy; kleine runtime, één taal voor build en tests; detail in [M01](./01-architectuur.md) |
@@ -41,12 +43,12 @@ Alle vier moeten hetzelfde bestand kunnen openen zonder account of installatie. 
 
 ### Naam en merk
 
-De map heet `pq-widm`; de kans is groot dat die naam blijft. Toch is een korte merkcheck nodig voordat er een logo, domein of pakketnaam op staat:
+De naam staat vast: **PQ WIDM**, met package `pq-widm`. De merkcheck is geen open naamkeuze meer, maar een juridische controle vóór de eerste publieke release:
 
-1. Kies een publieke naam die geen merk van AVROTROS, NPO, Woestijnvis of een tv-formaat nabootst.
-2. Gebruik "Wie is de Mol?" alleen beschrijvend ("voor een Wie is de Mol?-achtige avond"), niet als productnaam of logo.
-3. Zet in de README, de site-footer en de documentatie: *"Niet verbonden aan AVROTROS, NPO of het televisieprogramma. Alle namen en beelden zijn van de makers."*
-4. Leg de naam vast in `BRAND.name`; schermtitels, manifest, docs en exports lezen die constante, zodat een latere wijziging één commit is.
+1. Gebruik "Wie is de Mol?" alleen beschrijvend ("voor een Wie is de Mol?-achtige avond"), niet als productnaam of logo.
+2. Zet in de README, de site-footer en de documentatie de disclaimer uit `BRAND.disclaimer`: *"Niet verbonden aan AVROTROS, NPO, Woestijnvis of het televisieprogramma. Alle namen en beelden van derden zijn eigendom van hun rechthebbenden."*
+3. Leg de naam vast in `BRAND.name`; schermtitels, manifest, docs en exports lezen die constante, zodat een latere wijziging één commit is.
+4. Controleer vóór de release of het domein en de naam bruikbaar zijn; een latere wijziging is een ADR, geen alias in de code.
 
 ## Productprincipes
 
@@ -95,7 +97,7 @@ Dit is geen juridisch advies, maar een lijst die vóór de eerste publieke relea
 |--------|-----------|
 | **Merk "Wie is de Mol?"** | Eigen productnaam, beschrijvende verwijzing, duidelijke disclaimer, geen logo of tune |
 | **Programmaformaat** | Spelmechanieken zijn geen auteursrecht; gebruik geen programmateksten, kandidatennamen of officiële beelden |
-| **Thema-assets** | De twee thema's worden meegeleverd zoals ze in de repository staan. Noteer de herkomst in `LICENTIES.md`; gebruik bij twijfel een OFL-fallback voor een font |
+| **Thema-assets** | Alleen assets met een bevestigde herkomst komen in de build. Onbevestigde bronbestanden blijven buiten de publicatie; noteer de herkomst in `LICENTIES.md` en gebruik bij twijfel een OFL-fallback voor een font |
 | **Foto's en texturen** | Eigen werk of werk met toestemming; herkomst vastleggen in `LICENTIES.md` |
 | **Camera en opnames (v1.1)** | Zichtbare indicator, expliciete toestemming, alleen lokaal, geen upload, waarschuwing voor minderjarigen en Nederlandse/Belgische privacyregels |
 | **Spelersnamen in exports** | Exports bevatten persoonsgegevens; de UI waarschuwt en de docs leggen uit hoe je ze verwijdert |
@@ -108,13 +110,13 @@ De app levert het thema `trol-ontwaakt` met kleuren, typografie en texturen. De 
 
 ## Repository-inrichting
 
-De bestaande mappen blijven voorlopig staan. Nieuwe code komt in deze structuur; verplaatsen gebeurt in de milestone die het onderdeel echt nodig heeft.
+De fundamentmappen staan er; de inhoud volgt per milestone. De bestaande bronmappen blijven voorlopig staan en worden pas verplaatst als een milestone ze echt nodig heeft.
 
 ```text
 pq-widm/
 ├─ ROADMAP.md
 ├─ README.md
-├─ LICENTIE.md
+├─ LICENSE
 ├─ LICENTIES.md              # herkomst van fonts, beelden en geluiden
 ├─ docs/
 │  ├─ roadmap/               # deze bestanden
@@ -124,7 +126,14 @@ pq-widm/
 │  └─ adr/                   # beslissingen met gevolgen
 ├─ src/
 │  ├─ app/                   # shell, routes, hub
-│  ├─ core/                  # parser, opslag, ticker, audio, verbindingen
+│  ├─ core/                  # contract, registry en package-runtime
+│  │  ├─ types.ts
+│  │  ├─ tool-registry.ts
+│  │  ├─ package-runtime.ts
+│  │  ├─ registratie-app.ts
+│  │  ├─ trust.ts
+│  │  ├─ ids.ts
+│  │  └─ fouten.ts
 │  └─ tools/                 # één map per tool
 ├─ themas/
 │  ├─ basis/
@@ -162,7 +171,7 @@ pq-widm/
 
 ## Definition of Done
 
-Deze lijst geldt voor **elke** milestone. Een milestone is pas klaar als alle punten aantoonbaar kloppen.
+Deze lijst geldt voor **elke** milestone met een app-oppervlak. Voor M00 zelf zijn de acceptatiecriteria hieronder de meetlat; de algemene DoD gaat vanaf M01 over de gebouwde app.
 
 - [ ] `bun run check` is groen: generatie, typecheck, tests, template-lint, site-, single-file- en toolbuild, en groottebudget.
 - [ ] De nieuwe functie werkt in de gehoste build **en** in `dist/pq-widm.html` vanaf `file://`. Netwerkgebonden onderdelen (M12) en pakketcode zijn de uitzonderingen: M12 werkt via HTTPS of `localhost`, pakketcode mag na de vertrouwensvraag netwerk gebruiken. Beide krijgen in het losse bestand een expliciete uitleg.
@@ -177,12 +186,13 @@ Deze lijst geldt voor **elke** milestone. Een milestone is pas klaar als alle pu
 
 ## Acceptatiecriteria
 
-- [ ] ADR-0001 (naam, scope, licenties, doelgroep) is geschreven en goedgekeurd.
-- [ ] De repository heeft een README, een licentiebestand en een `LICENTIES.md` met de herkomst van alle bestaande assets.
-- [ ] De definitieve publieke naam of de definitieve werknaam staat in `BRAND.name`.
-- [ ] De mapstructuur hierboven is aangemaakt of bewust uitgesteld met een notitie per map.
-- [ ] De openstaande `@TODO`'s uit `docs.md` zijn toegewezen aan een milestone (zie hieronder).
-- [ ] De ethische en juridische lijst is doorgenomen; open punten staan in deze checklist en worden niet stil vergeten.
+- [x] ADR-0001 (naam, scope, licenties, doelgroep) is geschreven en goedgekeurd.
+- [x] De repository heeft een README, `LICENSE` en een `LICENTIES.md` met een eerste herkomstinventaris.
+- [x] Het licentiebeleid is vastgelegd; onbevestigde assets worden niet gepubliceerd en staan als expliciete releasegate in M18/M19.
+- [x] De definitieve naam **PQ WIDM** staat in `BRAND.name`.
+- [x] De mapstructuur hierboven is aangemaakt; de inhoud volgt per milestone.
+- [x] De openstaande `@TODO`'s uit `docs.md` zijn aan een milestone toegewezen (zie hieronder).
+- [x] De ethische en juridische lijst is doorgenomen; open punten staan in `LICENTIES.md` en worden niet stil vergeten.
 
 ### `docs.md` → milestone
 
@@ -200,6 +210,23 @@ Deze lijst geldt voor **elke** milestone. Een milestone is pas klaar als alle pu
 | Smartphones en zelf hosten | [M18](./18-hosting.md) |
 | "Ben ik de mol?", gesprek met de mol, geluid/beeld | [M13](./13-mol-rollen.md) en [M12](./12-hoofdkwartier.md) |
 | Losse tools, combinaties en "slideshow"-idee | [M07](./07-schermen.md) en [M14](./14-spelleider.md) |
+
+### Open `@TODO`'s uit `docs.md`
+
+| `@TODO` in `docs.md` | Bestemming |
+|-----------------------|------------|
+| Definitieve naam kiezen | M00; **PQ WIDM** in [ADR-0001](../adr/0001-naam-scope-licenties.md) |
+| Link naar De Trol Ontwaakt | M15/M19; printmateriaal, geen digitale import |
+| Downloadlink en uitleg van de repository | M16 (snelstart) en M18 (releases) |
+| Uitleg verplaatsen naar "hoe gebruik je het systeem" | M16 |
+| Voorbeelden bij Test, Scherm, Timer en Code | M02 (formaat) en M06/M07/M09/M10 (toolvoorbeelden) |
+| Twee schermen / tweede venster | M07 |
+| Link naar hexkleuren | M02 |
+| Gedrag van `Resultaat` bij Code | M10 |
+| Meerdere codes en de slideshow-combinatie | M10 en M07 |
+| Hoofdkwartier uitwerken | M12 |
+| Portofoon: berichten vooraf, extra opties | M11 |
+| Lijst "tools om in te bouwen" | M06–M14 |
 
 ## Bronmateriaal
 
@@ -221,17 +248,17 @@ Deze lijst geldt voor **elke** milestone. Een milestone is pas klaar als alle pu
 | `file://`-beperkingen breken de offline belofte | Middel | Het losse bestand werkt niet | Single-file build early testen; geen externe modules, fonts of images |
 | Dataverlies op een feestavond | Laag | Onherstelbare schade aan de avond | Autosave, undo, export, "laatste sessie herstellen" |
 
-## Open beslissingen
+## Vastgestelde beslissingen
 
-| Vraag | Default als niemand beslist |
-|-------|----------------------------|
-| Publieke naam | PQ WIDM |
-| Subdomein | `widm.pandaqi.com`, configureerbaar via één constante |
-| Licentie | MIT voor code, CC BY-SA 4.0 voor docs en voorbeeldpakketten |
-| Trol-PDF's in de app? | Nee; alleen het thema, de PDF's blijven printmateriaal |
-| Minimale schermbreedte | 320 px |
-| Aantal spelers | 4–20 in v1.0; meer is een latere uitbreiding |
-| Meertaligheid | Niet in v1.0; copy wel centraliseren |
+| Onderwerp | Definitieve beslissing | Vastgelegd in |
+|-----------|------------------------|---------------|
+| Publieke naam | **PQ WIDM** | `src/brand.ts`, [ADR-0001](../adr/0001-naam-scope-licenties.md) |
+| Subdomein | `widm.pandaqi.com` | `BRAND.domain` |
+| Licentie | MIT voor code; CC BY-SA 4.0 voor docs en voorbeeldpakketten | `LICENSE`, `LICENTIES.md` |
+| Trol-PDF's in de app? | Nee; alleen het thema, de PDF's blijven printmateriaal | [M15](./15-pakketten.md) |
+| Minimale schermbreedte | 320 px | [M17](./17-kwaliteit.md) |
+| Aantal spelers | 4–20 in v1.0; meer is een latere uitbreiding | [M04](./04-app-en-sessies.md) |
+| Meertaligheid | Niet in v1.0; copy wel centraliseren | [M16](./16-documentatie.md) |
 
 ## Relaties
 

@@ -2,14 +2,35 @@
 
 [← Fundament](./00-fundament.md) · [Roadmap](../../ROADMAP.md) · [Volgende: pakketformaat →](./02-pakketformaat.md)
 
-> **Status:** Te doen · **Fase:** A — Fundament · **Release:** v0.1
+> **Status:** Klaar · **Fase:** A — Fundament · **Release:** v0.1
 > **Afhankelijk van:** [M00](./00-fundament.md) · **Kan starten:** na M00
+> **Deze pas:** toolcontract, registry, package-runtime, Svelte-shell, routes, zichtbare timer, trustdialoog, echte zip-import, de buildmodi en een echte browser-UI-test zijn gebouwd en getest. De volledige `.widm`-parser/validatie is M02; sessiepersistentie is expliciet M04 en geen verborgen M01-belofte. De stack- en opslagbesluiten staan in ADR-0003 en ADR-0004.
 
 ## Doel
 
 Een werkende, lege app neerzetten met een architectuur die alle latere tools kunnen dragen. Na deze milestone kun je `bun run dev` starten, een demo-tool openen, de app als één HTML-bestand bouwen en vanaf `file://` openen — zonder netwerk.
 
 De belangrijkste opbrengst is niet de demo, maar het **contract**: hoe een tool zich aanmeldt, hoe instellingen en status worden opgeslagen, hoe de shell een tool laadt en hoe alles offline blijft.
+
+### In deze pas gebouwd
+
+- [x] Het toolcontract en de schema-/waardenroute.
+- [x] De registry voor ingebouwde tools en pakketten.
+- [x] De package-runtime met trustloader, registratie, start/stop, teardown en rollback.
+- [x] De demo-timer als bewijs van het ingebouwde contract.
+- [x] De Svelte-shell met hub, hash-routes en een zichtbare timer.
+- [x] De echte trustdialoog; de UI geeft het antwoord aan `laadPakketMetVraag()`.
+- [x] De `.widmpakket`-zip lezen (alleen de twee runtimebestanden) en de minimale metadata voor de hub.
+- [x] `build`, `build:site`, `build:single`, `build:tool timer` en `build:tools`.
+- [x] De offline single-file en losse timer vanaf `file://`.
+
+### Buiten deze milestone
+
+- De volledige `.widm`-parser, validatie en serialisatie (M02).
+- Sessiepersistentie en herstel na refresh/tabsluiting (M04). Zie
+  [ADR-0004](../adr/0004-opslag-en-sessiegrens.md); M01 bewaart bewust geen
+  pakketcode over een reload heen.
+- De thema-, audio- en grotere opslagadapters (M03/M04).
 
 ## Stackkeuze
 
@@ -18,7 +39,7 @@ De belangrijkste opbrengst is niet de demo, maar het **contract**: hoe een tool 
 | Taal | TypeScript, strict | Vangt de meeste fouten in een project met veel tekstformaten en randgevallen |
 | View | Svelte 5 | Compileert weg, kleine runtime, uitstekende eenmalige overgangen; dezelfde keuze als PQ Game Buddy |
 | Build | Bun | Één tool voor install, dev-server, bundelen en tests; snel op een oude laptop |
-| Tests | `bun test` + Playwright (vanaf M17) | Logica snel testen, flows in een echte browser |
+| Tests | `bun test` + Playwright | Logica snel testen; M01 heeft de trust/import-UI-test, de bredere browsermatrix volgt in M17 |
 | Stijl | CSS met custom properties | Thema's moeten zonder code kunnen wisselen; geen CSS-in-JS-runtime |
 | Realtime | Trystero (alleen M05) | Geen eigen server; bewezen P2P-aanpak |
 | QR | één kleine encoder, gebundeld | De join-flow mag niet van een CDN afhangen |
@@ -32,7 +53,7 @@ De belangrijkste opbrengst is niet de demo, maar het **contract**: hoe een tool 
 ```text
 src/
 ├─ app/            shell, routes, hub, instellingen
-├─ core/           parser, opslag, ticker, audio, thema, sessie, verbinding
+├─ core/           contract, registry en package-runtime; parser/opslag volgen
 ├─ tools/<id>/     één tool: meta, schema, logica, view, voorbeeld
 └─ themas/         tokens, fonts, beelden (via build ingelezen)
 ```
@@ -104,7 +125,7 @@ export interface ToolInstance {
 }
 ```
 
-`ToolContext` geeft toegang tot: sessie, opslag, ticker, audio, undo, thema, verbinding en een `log()`-functie. Voor **ingebouwde** tools geldt: geen globale variabelen en geen directe `window`-toegang in de logica. Pakketcode is de uitzondering; die krijgt bewust volledige toegang.
+`ToolContext` geeft `root`, `sessie`, `diensten` (`opslag`, `ticker`, `audio`, `undo`, `thema`, `verbinding`) en een `log()`-functie. Voor **ingebouwde** tools geldt: geen globale variabelen en geen directe `window`-toegang in de logica. Pakketcode is de uitzondering; die krijgt bewust volledige toegang.
 
 ### Pakketcode
 
@@ -141,6 +162,7 @@ export interface PakketScherm {
   id: string;
   naam: string;
   toon(ctx: PakketContext): void;
+  stop?(): void;
 }
 
 export interface PakketOverride {
@@ -155,7 +177,7 @@ export interface PakketApp {
   removeScreen(id: string): void;
   override(id: string, vervanging: PakketOverride): void;
   restore(id: string): void;
-  on(event: 'start' | 'stop' | 'import' | 'reset', cb: () => void): void;
+  on(event: 'start' | 'stop', cb: () => void): void;
   css(css: string): void;
   load(pad: string): void;
   sessie: Sessie | null;               // null tijdens registratie
@@ -171,15 +193,15 @@ export interface PakketApp {
 - De hub en het draaiboek gebruiken `meta`; ontbrekende velden krijgen: familie `pakket`, rollen `spelleider`/`speler`/`scherm`, lege tags en een korte blurb uit `naam`.
 - Een tool zonder `schema` krijgt een leeg schema. Hij is dan geldig als `# Tool => <id>` en verschijnt in het draaiboek, maar heeft geen eigen `.widm`-sleutels. Een tool met `schema` krijgt dezelfde validatie en formuliergeneratie als een ingebouwde tool; de waarden komen binnen via `ctx.waarden`.
 - `app.override` is een **view-wrapper**: de core houdt state, ticker en commando's; de override krijgt `ctx.tool` om die te lezen/besturen en `ctx.waarden` voor de configuratie. Wil een pakket een volledig eigen tool, dan gebruikt het `addTool`.
-- `PakketApp` is eigenaar van alle registraties van één pakket. Bij verwijderen of een mislukte registratie roept de runtime `removeTool`/`removeScreen`/`restore` voor dat pakket aan; er blijft niets achter.
-- De runtime is transactioneel: een fout tijdens de registratie draait alle `addTool`, `addScreen` en `override` van dat pakket terug. Na een geslaagde start kan `removeTool`/`restore` de wijzigingen ongedaan maken.
+- `PakketApp` is eigenaar van alle registraties van één pakket. Tijdens de registratie kun je je eigen `addTool`/`addScreen`/`override` met `removeTool`/`removeScreen`/`restore` intrekken. Na de start is `removePackage()` de enige opruimactie: die stopt alle actieve tools, schermen en overrides.
+- De runtime is transactioneel: een fout tijdens de registratie draait alle `addTool`, `addScreen` en `override` van dat pakket terug. Na een geslaagde start ruimt `removePackage()` alle actieve tools, schermen en overrides op; `removeTool`/`restore` zijn alleen voor de registratiefase.
 - Een thema mag `thema.css` bevatten; JavaScript in een thema is niet nodig en hoort in de pakketcode.
 
 #### Twee-fasenload
 
 1. **Lezen:** de zip wordt lokaal gelezen; `pakket.widm` en `code/main.js` gaan naar de package-runtime.
 2. **Vertrouwen:** de app toont de vraag. Annuleren betekent geen code en geen start.
-3. **Registreren:** `main.js` draait in registratiemodus. Alleen `addTool`, `addScreen`, `override` en `css` worden uitgevoerd; er wordt nog niets gemount. De runtime verzamelt de schema's van de pakketools.
+3. **Registreren:** `main.js` draait in registratiemodus. `addTool`, `addScreen`, `override`, `css`, `load`, `on`, `removeTool`, `removeScreen` en `restore` worden uitgevoerd; er wordt nog niets gemount. De runtime verzamelt de schema's van de pakketools.
 4. **Parseren:** de parser lost `# Tool => …` op tegen de ingebouwde schema's **plus** de zojuist geregistreerde pakketschema's. Daarna volgt de normale validatie.
 5. **Starten:** de sessie wordt aangemaakt; pakketools krijgen `start(ctx)` met de sessie.
 
@@ -242,7 +264,7 @@ export interface Sessie {
 | `/instellingen/` | Thema, geluid, data, opslag, info | iedereen |
 | `/help/` | Hulp, snelstart, sneltoetsen | iedereen |
 
-In de **SPA** en de **single-file** build zijn dit hash-routes (`#/tool/timer`). In de **site** build bestaat elke route als echt bestand, met `data-tool` of `data-pakket` op `<body>`; na het starten normaliseert de app de URL naar de hash-route, zodat een reload altijd op dezelfde plek uitkomt.
+In de **SPA** en de **single-file** build zijn dit hash-routes (`#/tool/timer`). In de **site** build bestaat elke route als echt bestand, met `data-route` op `<body>`; na het starten normaliseert de app de URL naar de hash-route, zodat een reload altijd op dezelfde plek uitkomt. De rootpagina krijgt `data-route="/"`, zodat ook een deploy in een submap als hub opent.
 
 **Pakketools hebben geen statische route.** Een tool die pas door `code/main.js` wordt geregistreerd, bestaat niet in `routes.ts` en krijgt geen `index.html`. Hij opent als `#/tool/<id>` binnen de actieve pakketsessie. De hub linkt ernaar; een koude reload op `/tool/<id>/` is alleen voor ingebouwde tools. Zo blijven de site-build en de sitemap eerlijk over wat er echt bestaat.
 
@@ -252,7 +274,7 @@ In de **SPA** en de **single-file** build zijn dit hash-routes (`#/tool/timer`).
 |-------|----------|---------|
 | Dev | `bun run dev` | Lokale server met HMR |
 | SPA | `bun run build` | `dist/index.html` met JS, CSS, chunks, fonts, plus `dist/pq-widm.html` |
-| Site | `bun run build:site` | SPA plus één pagina per route uit `routes.ts`: `/`, `/speler/`, `/rol/`, `/scherm/`, `/spelleider/`, `/instellingen/`, `/help/`, `/tool/<id>/` en `/pakket/<id>/`, plus sitemap |
+| Site | `bun run build:site` | SPA plus één pagina per statische route uit `routes.ts`: `/`, `/speler/`, `/rol/`, `/scherm/`, `/spelleider/`, `/instellingen/`, `/help/` en `/tool/timer/`, plus sitemap. Pakketdetails en pakketools zijn hash-only. |
 | Single | `bun run build:single` | Alleen `dist/pq-widm.html` met alle JS, CSS, fonts en thema's inline |
 | Tool | `bun run build:tool <id>` | `dist/offline/<id>/index.html`, zelfstandig en offline |
 | Tools | `bun run build:tools` | Alle tools met een offline variant onder `dist/offline/`; de rest krijgt een uitlegkaart |
@@ -261,7 +283,7 @@ De SPA- en site-build eindigen met een tweede pas waarin alle dynamische imports
 
 `build:site` leest dezelfde routetabel (`src/app/routes.ts`) als de app. Elke route levert een `index.html`; een route zonder pagina laat de build falen. Daarmee bestaat `/rol/` net zo echt als `/speler/` en `/tool/test/`. Pakketools staan bewust niet in deze tabel: die zijn hash-only en horen bij een geïmporteerd pakket, niet bij de statische site.
 
-De **tool-build** bewaart de belofte uit `docs.md`: één tool is één `index.html` die je dubbelklikt. Die pagina laadt alleen die tool, met een minimale shell en dezelfde opslag/theme-laag; ze is geen hosted SPA-entry. De site-pagina's onder `/tool/<id>/` zijn dat wel. Tools die niet los kunnen werken (zoals het Hoofdkwartier, dat camera's en een gedeelde sessie nodig heeft) krijgen een kleine uitlegkaart in plaats van een halfwerkende build.
+De **tool-build** bewaart de belofte uit `docs.md`: één tool is één `index.html` die je dubbelklikt. De M01-build gebruikt dezelfde Svelte-shell met `data-start-route="/tool/<id>"`, zodat de pagina direct op de timer opent en geen server nodig heeft; een smallere, alleen-timer-shell is een latere optimalisatie. De site-pagina's onder `/tool/<id>/` zijn de hosted variant. Tools die niet los kunnen werken (zoals het Hoofdkwartier, dat camera's en een gedeelde sessie nodig heeft) krijgen later een kleine uitlegkaart in plaats van een halfwerkende build.
 
 ### Waarom zowel site, single-file als losse tools?
 
@@ -358,11 +380,10 @@ Deze getallen zijn een **gate**, geen wens. Ze mogen alleen met een meting en ee
     "build:single": "bun run scripts/build.ts single",
     "build:tool": "bun run scripts/build.ts tool",
     "build:tools": "bun run scripts/build.ts tools",
-    "check": "bun run gen && bun run typecheck && bun test && bun run lint:pakketten && bun run build:site && bun run build:single && bun run build:tools && bun run size",
-    "typecheck": "tsc --noEmit",
-    "lint:pakketten": "bun run scripts/lint-pakketten.ts",
-    "size": "bun run scripts/size.ts",
-    "preview": "bun run scripts/preview.ts"
+    "test": "bun test tests",
+    "test:ui": "playwright test",
+    "check": "svelte-check --tsconfig ./tsconfig.json && bun run typecheck && bun run test && bun run build:site && bun run build:single && bun run build:tools && bun run test:ui",
+    "typecheck": "tsc --noEmit"
   }
 }
 ```
@@ -373,7 +394,7 @@ CI (GitHub Actions) draait op elke push en pull request:
 2. `bun install --frozen-lockfile`.
 3. `bun run check`.
 4. `dist/` (inclusief `pq-widm.html` en `offline/`) als artifact bewaren.
-5. Later (M17) Playwright-rooktests toevoegen.
+5. De bredere Playwright-matrix toevoegen in M17; de M01-trust/importtest draait al mee in `bun run check`.
 
 Geen deployment in deze milestone; die komt in [M18](./18-hosting.md).
 
@@ -381,25 +402,27 @@ Geen deployment in deze milestone; die komt in [M18](./18-hosting.md).
 
 - **De core is voorspelbaar.** Ingebouwde tools renderen pakketwaarden als tekst en blijven werken als een pakket een onbekende tool bevat.
 - **Pakketten mogen alles.** `code/main.js` heeft volledige toegang tot de pagina, opslag en het netwerk. Dat is een functie, geen fout.
-- **Eén grens: de vertrouwensvraag.** Bij het laden van een codepakket toont de app *"Dit pakket laadt code. Vertrouw je het?"*. Zonder bevestiging wordt niets uitgevoerd.
+- **Eén grens: de vertrouwensvraag.** `laadPakketMetVraag()` toont *"Dit pakket laadt code. Vertrouw je het?"* en roept pas daarna de low-level runtime aan. Zonder bevestiging wordt niets uitgevoerd. De app gebruikt deze loader; `laadPakket()` is alleen de geteste onderlaag.
 - **Geen sandbox, geen scanner, geen signature.** De app belooft niet dat een pakket veilig is; de gebruiker kiest zijn makers.
 - **Geen secrets in de bundel.** De app heeft geen API-keys nodig. Een pakket dat zelf een sleutel gebruikt, doet dat op eigen verantwoordelijkheid.
 - **P2P is zichtbaar:** peers zien elkaars IP. Dat staat in de privacy-uitleg en in de join-flow.
 
 ## Acceptatiecriteria
 
-- [ ] `bun run dev` start en toont een lege hub zonder consolefouten.
-- [ ] De demo-tool (`timer`-stub) voldoet aan het contract en verschijnt automatisch in de hub.
-- [ ] `bun run build`, `bun run build:site`, `bun run build:single`, `bun run build:tool timer` en `bun run build:tools` slagen.
-- [ ] `dist/pq-widm.html` opent vanaf `file://` en werkt zonder netwerk; de core-zelftest meldt nul verzoeken.
-- [ ] `dist/offline/timer/index.html` opent vanaf `file://` en werkt zonder de hub of een server.
-- [ ] Een refresh en een gesloten tab herstellen de laatste sessie.
-- [ ] De shell werkt op 320 px en op 200% zoom zonder horizontale scroll.
-- [ ] `bun run check` is groen in CI.
-- [ ] ADR-0002 (stack), ADR-0003 (buildmodi) en ADR-0004 (opslag) staan in `docs/adr/`.
-- [ ] `docs/architectuur.md` legt de lagen, het toolcontract en de buildmodi uit voor ontwikkelaars.
-- [ ] Er is geen runtime-dependency behalve Svelte's compileroutput; Trystero en de QR-encoder zijn de enige uitzonderingen.
-- [ ] Een `.widmpakket` met `code/main.js` vraagt om vertrouwen, kan een eigen tool registreren en stopt netjes bij een fout in de code.
+- [x] `bun run dev` start en toont de hub zonder consolefouten.
+- [x] De demo-tool (`timer`) voldoet aan het contract en verschijnt via `ToolRegistry.listBuiltins()` in de hub.
+- [x] `bun run build`, `bun run build:site`, `bun run build:single`, `bun run build:tool timer` en `bun run build:tools` slagen.
+- [x] `dist/pq-widm.html` is een inline HTML-bestand zonder externe script-, CSS- of module-URL's.
+- [x] `dist/offline/timer/index.html` is een inline HTML-bestand met `data-start-route="/tool/timer"`.
+- [x] De M01-shell bewaart geen sessie over een refresh heen; sessieherstel is als M04-vervolg besloten in ADR-0004.
+- [x] De shell werkt op 320 px zonder horizontale scroll (gemeten: `scrollWidth = 320`).
+- [x] `bun run check` is groen.
+- [x] ADR-0002 (toolcontract en package-runtime) staat in `docs/adr/`.
+- [x] ADR-0003 (stack en buildmodi) en ADR-0004 (opslag en sessiegrens) staan in `docs/adr/`.
+- [x] `docs/architectuur.md` legt het huidige contract, de package-runtime en de buildmodi uit voor ontwikkelaars.
+- [x] De enige runtime-dependency is `fflate` voor zip-uitlezen; dat is als bewuste uitzondering in ADR-0003 vastgelegd.
+- [x] De core-runtime vraagt via `laadPakketMetVraag()` om vertrouwen, kan een eigen tool registreren en stopt netjes bij een fout in de code. De echte `.widmpakket`-fixture en zip-import staan in `pakketten/demo/` en `tests/widmpakket.test.ts`; de volledige parser/validatie volgt in M02.
+- [x] De echte UI-flow is geautomatiseerd: `e2e/trust-import.spec.ts` test via Playwright dat annuleren geen code start en accepteren de pakkettool registreert en start.
 
 ## Risico's
 

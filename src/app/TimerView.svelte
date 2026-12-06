@@ -1,0 +1,176 @@
+<script lang="ts">
+  import {
+    duurNaarSeconden,
+    secondenNaarKlok,
+  } from "../tools/timer/logic";
+  import { maakTimer, type TimerZichtbaar } from "../tools/timer";
+
+  const timer = maakTimer({});
+  let weergave = $state<TimerZichtbaar>(
+    timer.state() as TimerZichtbaar,
+  );
+
+  let klok = $derived(secondenNaarKlok(weergave.resterend));
+  let duurSeconden = $derived(duurNaarSeconden(weergave.duur));
+  let loopt = $derived(weergave.loopt);
+  let voortgang = $derived(
+    duurSeconden > 0
+      ? Math.min(
+          100,
+          Math.max(
+            0,
+            ((duurSeconden - weergave.resterend) / duurSeconden) * 100,
+          ),
+        )
+      : 0,
+  );
+
+  function ververs(): void {
+    weergave = timer.state() as TimerZichtbaar;
+  }
+
+  $effect(() => {
+    if (!loopt) return;
+
+    const interval = setInterval(ververs, 200);
+    return () => clearInterval(interval);
+  });
+
+  function kies(seconden: number): void {
+    timer.load({
+      loopt: false,
+      resterend: seconden,
+      duur: `${seconden}s`,
+      eindigtOp: null,
+    });
+    ververs();
+  }
+
+  function start(): void {
+    timer.commands?.start?.();
+    ververs();
+  }
+
+  function pauzeer(): void {
+    timer.commands?.stop?.();
+    ververs();
+  }
+
+  function reset(): void {
+    timer.commands?.reset?.();
+    ververs();
+  }
+</script>
+
+<section class="tool-pane" aria-labelledby="timer-kop">
+  <span class="meta">Ingebouwde tool · tijd</span>
+  <h1 id="timer-kop">Timer</h1>
+  <p class="tool-intro">
+    Een grote klok voor een opdracht. De tijd wordt uit timestamps berekend,
+    zodat een verborgen tab niet achterloopt.
+  </p>
+
+  <div class="timer-card">
+    <div class="timer-display" aria-live="polite" aria-atomic="true">
+      {klok}
+    </div>
+    <div class="timer-progress" aria-hidden="true">
+      <span style={`width: ${voortgang}%`}></span>
+    </div>
+
+    <div class="timer-presets" aria-label="Duur kiezen">
+      {#each [5, 10, 20, 30] as minuten}
+        <button
+          type="button"
+          class:actief={duurSeconden === minuten * 60}
+          onclick={() => kies(minuten * 60)}
+        >
+          {minuten} min
+        </button>
+      {/each}
+    </div>
+
+    <div class="timer-acties">
+      {#if loopt}
+        <button class="knop knop--primair" type="button" onclick={pauzeer}>Pauzeer</button>
+      {:else}
+        <button class="knop knop--primair" type="button" onclick={start}>Start</button>
+      {/if}
+      <button class="knop" type="button" onclick={reset}>Reset</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .meta {
+    color: var(--kleur-accent);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .timer-card {
+    margin-top: 1.5rem;
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+    border: 1px solid var(--kleur-rand);
+    border-radius: 1rem;
+    background: var(--kleur-paneel);
+  }
+
+  .timer-display {
+    font-family: var(--font-mono);
+    font-size: clamp(4rem, 18vw, 10rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+    color: var(--kleur-tekst);
+    overflow-wrap: anywhere;
+  }
+
+  .timer-progress {
+    height: 0.4rem;
+    margin: 1.5rem 0;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--kleur-paneel-hoog);
+  }
+
+  .timer-progress span {
+    display: block;
+    height: 100%;
+    background: var(--kleur-accent);
+    transition: width 180ms linear;
+  }
+
+  .timer-presets,
+  .timer-acties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .timer-presets {
+    margin-bottom: 1rem;
+  }
+
+  .timer-presets button {
+    min-height: 2.5rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--kleur-rand);
+    border-radius: 0.45rem;
+    background: transparent;
+    color: var(--kleur-muted);
+    cursor: pointer;
+  }
+
+  .timer-presets button:hover,
+  .timer-presets button.actief {
+    border-color: var(--kleur-accent);
+    color: var(--kleur-tekst);
+  }
+
+  .timer-presets button.actief {
+    background: var(--kleur-accent-donker);
+  }
+</style>

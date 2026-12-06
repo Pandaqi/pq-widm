@@ -1,6 +1,8 @@
 # PQ WIDM — Roadmap
 
-**Werknaam:** PQ WIDM · **Doel:** een gratis, open source systeem waarmee mensen zelf een *Wie is de Mol?*-achtige avond kunnen organiseren — offline in de browser, of gehost op een eigen (sub)domein.
+**Naam:** PQ WIDM · **Doel:** een gratis, open source systeem waarmee mensen zelf een *Wie is de Mol?*-achtige avond kunnen organiseren — offline in de browser, of gehost op een eigen (sub)domein.
+
+**Stand:** M00 en M01 zijn klaar; de licentiecontrole van bestaande assets is een releasegate in M18/M19. M01 heeft de Svelte-shell, hub, routes, zichtbare timer, trustdialoog, echte zip-import, buildmodi en een browser-UI-test. De volledige parser/validatie (M02) en sessiepersistentie (M04) volgen nog.
 
 Dit bestand is de inhoudsopgave. Elk hoofdstuk staat in `docs/roadmap/` en is zelfstandig leesbaar: doel, aanpak, specificatie, acceptatiecriteria en risico's. Lees ze in nummervolgorde; ze bouwen op elkaar voort.
 

@@ -1,0 +1,33 @@
+{
+  "name": "pq-widm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Gratis, offline tooling voor een Wie is de Mol?-achtige avond.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "bun run scripts/build.ts spa",
+    "build:site": "bun run scripts/build.ts site",
+    "build:single": "bun run scripts/build.ts single",
+    "build:tool": "bun run scripts/build.ts tool",
+    "build:tools": "bun run scripts/build.ts tools",
+    "fixture": "bun run scripts/maak-fixture.ts",
+    "test": "bun test tests",
+    "test:ui": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "check": "svelte-check --tsconfig ./tsconfig.json && bun run typecheck && bun run test && bun run build:site && bun run build:single && bun run build:tools && bun run test:ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/bun": "^1.3.0",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "typescript": "^5.9.0",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "fflate": "^0.8.3"
+  }
+}

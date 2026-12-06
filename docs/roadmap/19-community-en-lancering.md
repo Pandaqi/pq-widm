@@ -25,7 +25,7 @@ Geen zware governance: dit is een gratis feestsysteem. Duidelijke afspraken en e
 
 Verplicht:
 
-- `LICENTIE.md` (MIT) in de root.
+- `LICENSE` (MIT) in de root.
 - `LICENTIES.md` met de herkomst van elk font, beeld en geluid.
 - Een korte licentieheader in de README.
 - De app toont "Over dit project" met de licenties en een link naar de bron.
@@ -73,6 +73,7 @@ Houd het laagdrempelig:
 - [ ] De top 5 van hun problemen is opgelost of gedocumenteerd.
 - [ ] De site, het losse bestand en de README zijn actueel.
 - [ ] De licenties en disclaimers staan erop.
+- [ ] De herkomst van alle gebruikte fonts en beelden is bevestigd; onbevestigde assets staan niet in de build.
 - [ ] De demo en de drie meegeleverde pakketten zijn getest.
 
 ### Lancering
@@ -113,7 +114,7 @@ Niet op de lijst: accounts, cloudopslag, betalingen in de app, een native app, A
 
 ## Acceptatiecriteria
 
-- [ ] `LICENTIE.md`, `LICENTIES.md` en de disclaimer staan in de repo en op de site.
+- [ ] `LICENSE`, `LICENTIES.md` en de disclaimer staan in de repo en op de site.
 - [ ] Er is een korte bijdragepagina met de minimale eisen per bijdrage.
 - [ ] Drie organisatoren hebben een testavond gedraaid; de bevindingen zijn verwerkt.
 - [ ] De snelstart is getest door een niet-technische gebruiker.

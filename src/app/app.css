@@ -1,0 +1,360 @@
+:root {
+  color-scheme: dark;
+  --kleur-achtergrond: #111411;
+  --kleur-paneel: #181d18;
+  --kleur-paneel-hoog: #202820;
+  --kleur-rand: #3a463a;
+  --kleur-tekst: #edf3e9;
+  --kleur-muted: #a8b4a3;
+  --kleur-accent: #8fd18a;
+  --kleur-accent-donker: #16351f;
+  --kleur-gevaar: #ff9b8d;
+  --kleur-focus: #f3d36b;
+  --font-systeem:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --maat: 1rem;
+  font-family: var(--font-systeem);
+  background: var(--kleur-achtergrond);
+  color: var(--kleur-tekst);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--kleur-achtergrond);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 15% 0%, #1b2a1c 0, transparent 38rem),
+    var(--kleur-achtergrond);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.bestand-invoer {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+a {
+  color: var(--kleur-accent);
+}
+
+a:hover {
+  color: var(--kleur-tekst);
+}
+
+:focus-visible {
+  outline: 3px solid var(--kleur-focus);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -5rem;
+  z-index: 20;
+  padding: 0.75rem 1rem;
+  background: var(--kleur-focus);
+  color: #111;
+  border-radius: 0.4rem;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.app-shell {
+  width: min(100% - 2rem, 68rem);
+  margin: 0 auto;
+  padding: 1rem 0 3rem;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0 1.5rem;
+  border-bottom: 1px solid var(--kleur-rand);
+}
+
+.merk {
+  color: var(--kleur-tekst);
+  text-decoration: none;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.merk span {
+  color: var(--kleur-accent);
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.site-nav a {
+  text-decoration: none;
+  color: var(--kleur-muted);
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+  color: var(--kleur-tekst);
+}
+
+main {
+  padding: 2rem 0;
+}
+
+.hero {
+  max-width: 46rem;
+  padding: 1rem 0 2.5rem;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(2rem, 9vw, 4.8rem);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+
+.hero p {
+  max-width: 38rem;
+  margin: 1.25rem 0 0;
+  color: var(--kleur-muted);
+  font-size: clamp(1rem, 2.5vw, 1.2rem);
+  line-height: 1.55;
+}
+
+.sectie-kop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 2.25rem 0 1rem;
+}
+
+.sectie-kop h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+}
+
+.sectie-kop p {
+  margin: 0;
+  color: var(--kleur-muted);
+  font-size: 0.85rem;
+}
+
+.kaarten {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+
+.kaart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 12rem;
+  padding: 1.25rem;
+  background: var(--kleur-paneel);
+  border: 1px solid var(--kleur-rand);
+  border-radius: 0.85rem;
+}
+
+.kaart h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.kaart p {
+  flex: 1;
+  margin: 0;
+  color: var(--kleur-muted);
+  line-height: 1.5;
+}
+
+.kaart .meta {
+  color: var(--kleur-accent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.kaart .acties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.knop {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--kleur-rand);
+  border-radius: 0.5rem;
+  background: var(--kleur-paneel-hoog);
+  color: var(--kleur-tekst);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.knop:hover {
+  border-color: var(--kleur-accent);
+  color: var(--kleur-tekst);
+}
+
+.knop--primair {
+  border-color: var(--kleur-accent);
+  background: var(--kleur-accent);
+  color: #111;
+  font-weight: 700;
+}
+
+.knop--primair:hover {
+  background: #b0e6a8;
+  color: #111;
+}
+
+.knop:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.melding {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  border-left: 3px solid var(--kleur-accent);
+  background: var(--kleur-accent-donker);
+  color: var(--kleur-tekst);
+}
+
+.importblok {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border: 1px dashed var(--kleur-rand);
+  border-radius: 0.85rem;
+}
+
+.importblok p {
+  flex: 1 1 18rem;
+  margin: 0;
+  color: var(--kleur-muted);
+}
+
+.tool-pane {
+  max-width: 50rem;
+}
+
+.tool-pane h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.8rem, 6vw, 3.4rem);
+}
+
+.tool-pane .tool-intro {
+  margin: 0 0 1.5rem;
+  color: var(--kleur-muted);
+}
+
+.pakket-detail {
+  max-width: 48rem;
+}
+
+.pakket-detail h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.8rem, 6vw, 3rem);
+}
+
+.pakket-detail .bestand {
+  color: var(--kleur-muted);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.pakket-detail ul {
+  padding-left: 1.2rem;
+  line-height: 1.7;
+}
+
+.placeholder {
+  max-width: 42rem;
+  padding: 1rem 0;
+}
+
+.placeholder h1 {
+  margin-top: 0;
+}
+
+.placeholder p {
+  color: var(--kleur-muted);
+  line-height: 1.6;
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--kleur-rand);
+  color: var(--kleur-muted);
+  font-size: 0.8rem;
+}
+
+.site-footer a {
+  color: var(--kleur-muted);
+}
+
+@media (max-width: 520px) {
+  .app-shell {
+    width: min(100% - 1.25rem, 68rem);
+  }
+
+  .site-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  main {
+    padding-top: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
