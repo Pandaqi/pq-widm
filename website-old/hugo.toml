@@ -1,0 +1,6 @@
+baseURL = ""
+languageCode = 'en-us'
+title = "WIDM 2025"
+
+[build]
+  noJSConfigInAssets = true

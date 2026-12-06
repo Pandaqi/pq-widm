@@ -1,0 +1,96 @@
+@font-face {
+  font-family: "xband";
+  src: url("/xband-rough.ttf") format("truetype");
+}
+@font-face {
+  font-family: "recursive";
+  src: url("/Recursive-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "recursive";
+  font-weight: bold;
+  src: url("/Recursive-Black.ttf") format("truetype");
+}
+* {
+  box-sizing: border-box;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  align-content: center;
+}
+
+body {
+  font-family: "recursive";
+  font-size: 16px;
+  background-color: rgb(5, 31, 24);
+  color: #F3F3F3;
+  background-image: linear-gradient(rgba(5, 31, 24, 0.85), rgba(5, 31, 24, 0.85)), url(/widm-bg-image.webp);
+  background-size: contain;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+h1, h2, h3, h4, h5, h6, button {
+  font-family: "xband";
+  text-transform: uppercase;
+  text-align: center;
+  margin: 0;
+}
+
+input {
+  padding: 1em;
+  font-family: "xband";
+  font-size: 2em;
+  text-transform: uppercase;
+  width: 100%;
+  border-radius: 0.25em;
+  border: 0px solid transparent;
+  transition: background-color 0.2s;
+}
+input:focus {
+  background-color: #09c251;
+}
+input::placeholder {
+  opacity: 0.33;
+}
+
+p {
+  text-align: center;
+}
+
+button {
+  font-size: 1em;
+  padding: 1em;
+  width: 100%;
+  cursor: pointer;
+  background-color: white;
+  border-radius: 0.5em;
+  border: 0px solid transparent;
+  transition: background-color 0.2s;
+}
+button:hover {
+  background-color: #09c251;
+}
+
+.code-input-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  gap: 1em;
+}
+
+.code-input-remark {
+  text-align: center;
+  font-size: 0.75em;
+  opacity: 0.75;
+  margin-top: 0.5em;
+}

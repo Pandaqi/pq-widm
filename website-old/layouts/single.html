@@ -1,0 +1,22 @@
+{{ define "main" }} 
+<!--- Load default CSS --->
+{{ $opts := dict "transpiler" "dartsass" "targetPath" "css/style.css" }}
+{{ with resources.Get "index.scss" }}
+    {{ $style := . | css.Sass $opts }}
+    <link rel="stylesheet" href="{{ $style.RelPermalink }}">
+{{ end }}
+
+<!--- Load default JS --->
+{{ $path := .RelPermalink | strings.TrimSuffix "/" }}
+{{ $input_path := printf "%s.ts" $path }}
+{{ $output_path := printf "js/%s.js" $path }}
+{{ $js := resources.Get $input_path }}
+{{ with $js }}
+    {{ $opts := dict "sourceMap" (cond hugo.IsDevelopment "external" "") "targetPath" $output_path }}
+    {{ with . | js.Build $opts }}
+        {{ with . | fingerprint }}
+            <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous" defer></script>
+        {{ end }}
+    {{ end }}
+{{ end }}
+{{ end }}
