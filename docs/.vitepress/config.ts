@@ -136,7 +136,18 @@ export default defineConfig({
               text: "Bestandsnamen",
               link: "/formaten/widm#bestandsnamen",
             },
+            { text: "Thema", link: "/formaten/thema" },
+            { text: "Sessie", link: "/formaten/sessie" },
+            { text: "Resultaat", link: "/formaten/resultaat" },
+            { text: "Rol", link: "/formaten/rol" },
+            { text: "Toolreferentie", link: "/tools/referentie" },
           ],
+        },
+      ],
+      "/tools/": [
+        {
+          text: "Naslag",
+          items: [{ text: "Toolreferentie", link: "/tools/referentie" }],
         },
       ],
       "/roadmap/": [

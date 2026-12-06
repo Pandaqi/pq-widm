@@ -17,8 +17,9 @@
     "test": "bun test tests",
     "test:ui": "playwright test",
     "typecheck": "tsc --noEmit",
-    "docs:dev": "vitepress dev docs",
-    "docs:build": "vitepress build docs",
+    "docs:referentie": "bun run scripts/genereer-toolreferentie.ts",
+    "docs:dev": "bun run docs:referentie && vitepress dev docs",
+    "docs:build": "bun run docs:referentie && vitepress build docs",
     "docs:preview": "vitepress preview docs",
     "check": "svelte-check --tsconfig ./tsconfig.json && bun run typecheck && bun run test && bun run lint:pakketten && bun run build:site && bun run build:single && bun run build:tools && bun run docs:build && bun run test:ui"
   },

@@ -204,6 +204,22 @@ async function leesZip(
 }
 
 /**
+ * Leest alle bestanden uit een zip. Dit is de gedeelde lezer voor pakketten en
+ * thema's; de aanroeper bepaalt zelf welke bestanden verplicht zijn.
+ */
+export async function leesZipBestanden(
+  data: Uint8Array,
+): Promise<Record<string, Uint8Array>> {
+  if (data.byteLength === 0) {
+    throw new PakketZipError("Het pakket is leeg.");
+  }
+  if (data.byteLength > MAX_BYTES) {
+    throw new PakketZipError("Het pakket is groter dan 8 MB.");
+  }
+  return leesZip(data);
+}
+
+/**
  * Leest `pakket.widm` en `code/main.js` uit een `.widm-pakket`. Alle andere
  * bestanden blijven beschikbaar in `bestanden`; de app interpreteert ze nog
  * niet.
@@ -211,14 +227,7 @@ async function leesZip(
 export async function leesWidmpakket(
   data: Uint8Array,
 ): Promise<WidmpakketInhoud> {
-  if (data.byteLength === 0) {
-    throw new PakketZipError("Het pakket is leeg.");
-  }
-  if (data.byteLength > MAX_BYTES) {
-    throw new PakketZipError("Het pakket is groter dan 8 MB.");
-  }
-
-  const bestanden = await leesZip(data);
+  const bestanden = await leesZipBestanden(data);
   const tekstBytes = bestanden["pakket.widm"];
   if (!tekstBytes) {
     throw new PakketZipError("Het pakket mist pakket.widm.");

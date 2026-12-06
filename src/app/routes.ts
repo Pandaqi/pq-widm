@@ -3,6 +3,7 @@ export type Route =
   | { naam: "tool"; id: string }
   | { naam: "pakket"; id: string }
   | { naam: "editor"; deel?: string }
+  | { naam: "nieuw" }
   | { naam: "help" }
   | { naam: "instellingen" }
   | { naam: "spelleider" }
@@ -14,6 +15,7 @@ export type Route =
 export const STATISCHE_ROUTES = [
   "/",
   "/editor",
+  "/nieuw",
   "/help",
   "/instellingen",
   "/spelleider",
@@ -43,6 +45,9 @@ function routeVanDelen(delen: string[]): Route {
   if (eerste === "editor") {
     const deel = delen[1];
     return deel ? { naam: "editor", deel } : { naam: "editor" };
+  }
+  if (eerste === "nieuw") {
+    return { naam: "nieuw" };
   }
   if (
     eerste === "help" ||
@@ -96,6 +101,7 @@ export function routeVanPad(pad: string): Route {
       deel === "tool" ||
       deel === "pakket" ||
       deel === "editor" ||
+      deel === "nieuw" ||
       deel === "help" ||
       deel === "instellingen" ||
       deel === "spelleider" ||

@@ -250,14 +250,27 @@ Alles in zwart-wit leesbaar, A4, met duidelijke snijlijnen. Geen donkere achterg
 
 ## Overgenomen uit M02
 
-Deze taken hoorden bij de oorspronkelijke M02-opdracht en zijn hier ondergebracht. M02 is zonder deze taken afgerond; ze zijn hier uitvoerbaar.
+Deze zes taken hoorden bij de oorspronkelijke M02-opdracht. Ze zijn in M02
+afgerond en hebben daar hun tests. M15 bouwt erop voort met de galerij, de
+pakket-editor als geheel, de testloop, print en versiebeheer.
 
-- [ ] **Vorm-editor.** Formulieren voor spelers, opdrachten en alle tools, met dezelfde schema's als de parser. Acceptatie: elk schema-veld heeft een label, fout en helpregel; een vormwijziging schrijft geldige `.widm`; de tekststand blijft de bron van waarheid.
-- [ ] **Code-editor en preview.** `code/main.js` openen, bewerken, toevoegen en verwijderen; de voorbeeldknop vraagt dezelfde trustvraag. Acceptatie: een `.widm-pakket` met code kan zonder handmatig zippen opnieuw worden geëxporteerd; een fout in de code geeft een foutkaart en laat de editor werken.
-- [ ] **Drag-and-drop en plakken.** Een `.widm`, `.widm-pakket` of tekst op de hub slepen en uit het klembord plakken. Acceptatie: dezelfde trust- en foutflow als de bestandskiezer; geen tweede importpad met eigen regels.
-- [ ] **Wizard voor een nieuwe opdracht of tool.** Acceptatie: de wizard genereert een geldig `.widm`, toont een controleoverzicht en kan downloaden of starten.
-- [ ] **Wijzigingslijst bij normalisatie.** Vóór export tonen welke commentaar, lege regels en volgorde vervallen. Acceptatie: de lijst is concreet en de gebruiker kan annuleren.
-- [ ] **Schema-referentie in de editor.** Per tool een gegenereerde veldenlijst en een voorbeeld. Acceptatie: dezelfde schema's als parser en serializer; geen handmatige kopie in de editor.
+- [x] **Vorm-editor.** Formulieren voor spelers, opdrachten en alle tools, met
+dezelfde schema's als de parser. Elk schema-veld heeft een label, fout en
+helpregel; een vormwijziging schrijft geldige `.widm`; de tekststand blijft de
+bron van waarheid.
+- [x] **Code-editor en preview.** `code/main.js` openen, bewerken, toevoegen en
+verwijderen; de voorbeeldknop vraagt dezelfde trustvraag. Een `.widm-pakket`
+met code kan zonder handmatig zippen opnieuw worden geëxporteerd; een fout in
+de code geeft een foutkaart en laat de editor werken.
+- [x] **Drag-and-drop en plakken.** Een `.widm`, `.widm-pakket` of tekst op de
+hub slepen en uit het klembord plakken, met dezelfde trust- en foutflow als de
+bestandskiezer.
+- [x] **Wizard voor een nieuwe opdracht of tool.** De wizard genereert een
+geldig `.widm`, toont een controleoverzicht en kan downloaden of openen.
+- [x] **Wijzigingslijst bij normalisatie.** Vóór export is te zien welke
+commentaar, lege regels en volgorde vervallen; de gebruiker kan annuleren.
+- [x] **Schema-referentie in de editor.** Per tool een gegenereerde veldenlijst
+en een voorbeeld, uit dezelfde schema's als parser en serializer.
 
 ## Acceptatiecriteria
 
@@ -265,13 +278,13 @@ Deze taken hoorden bij de oorspronkelijke M02-opdracht en zijn hier ondergebrach
 - [ ] De klassieke avond werkt met 8 spelers en bevat geen officieel WIDM-materiaal.
 - [ ] Het lege pakket geeft een bruikbaar startpunt zonder validatiefouten.
 - [ ] De galerij toont, zoekt, previewt, start en kopieert pakketten.
-- [ ] De wizard maakt een geldig `.widm` en kan het downloaden/starten.
+- [x] De wizard maakt een geldig `.widm` en kan het downloaden/openen.
 - [ ] De editor kan een pakket openen, bewerken, testlopen en exporteren.
 - [ ] Een `.widm-pakket` met thema importeert, valideert en speelt.
 - [ ] Een `.widm-pakket` met `code/main.js` toont de vertrouwensvraag; annuleren voert niets uit.
 - [ ] Na "Laad pakket" verschijnt de eigen tool in de hub en werkt hij in een sessie.
 - [ ] Een kapot codepakket toont een foutkaart en laat de hub werken.
-- [ ] De editor kan een codebestand toevoegen, bewerken en exporteren.
+- [x] De editor kan een codebestand toevoegen, bewerken en exporteren.
 - [ ] Printmateriaal is leesbaar in zwart-wit en de QR is scanbaar.
 - [ ] `docs/pakketten.md` legt het zipformaat, de code-API (met link naar M01) en de vertrouwensvraag uit.
 - [ ] Alle meegeleverde pakketten halen `bun run lint:pakketten`.

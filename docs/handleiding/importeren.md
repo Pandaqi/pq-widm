@@ -1,23 +1,23 @@
 # Importeren
 
-Je hebt een pakketbestand gekregen en wilt het in de app openen. Dat is meestal
-in een paar klikken gedaan.
+Je hebt een pakket gekregen en wilt het in de app openen. Dat is meestal in een
+paar klikken gedaan.
 
 ## Zo open je een pakket
 
 1. Ga naar de hub.
-2. Klik op **Kies bestand**.
-3. Zoek je `.widm`- of `.widm-pakket`-bestand.
-4. Klik op **Openen**.
-5. Als de app om toestemming vraagt, lees je eerst de uitleg hieronder.
-6. De pakketweergave opent met de spelers, de mol, de opdrachten en de tools.
+2. Kies **Kies pakket**, sleep het bestand op de hub of plak de tekst met
+   **Ctrl+V**.
+3. Zoek je pakketbestand en klik op **Openen**.
+4. Als de app om toestemming vraagt, lees je eerst de uitleg hieronder.
+5. De pakketweergave opent met de spelers, de mol, de opdrachten en de tools.
 
 Je bestand wordt niet geüpload. De app leest het lokaal in je browser.
 
 ## De vraag over code
 
-Een `.widm-pakket` mag `code/main.js` bevatten. Die code wordt uitgevoerd met
-`new Function`, zonder sandbox of scanner. Daarom vraagt de app eerst:
+Een pakket mag een extra programmaatje bevatten. De app kan niet zien wat dat
+programmaatje doet. Daarom vraagt de app eerst:
 
 > Dit pakket bevat code. Vertrouw je het?
 
@@ -25,20 +25,24 @@ Een `.widm-pakket` mag `code/main.js` bevatten. Die code wordt uitgevoerd met
 - **Annuleer** doet niets: geen code, geen registratie, geen pakket.
 
 De vraag is een bewuste keuze, geen beveiligingsgarantie. Weet je niet zeker
-wie het pakket heeft gemaakt? Klik op **Annuleer**. Een pakket zonder
-`code/main.js` is alleen data en krijgt de vraag niet.
+wie het pakket heeft gemaakt? Klik op **Annuleer**. Een pakket zonder code is
+alleen data en krijgt de vraag niet.
 
 ::: danger Wat code kan doen
 De code draait in de pagina en kan bij alles wat de pagina kan. Gebruik geen
-pakketten uit een onbekende bron. Lees eventueel `code/main.js` in de zip
-voordat je het laadt.
+pakketten uit een onbekende bron. Je kunt de code eerst bekijken in de
+codestand van de editor, of in het pakketbestand zelf.
 :::
 
 ## Wat is een pakket?
 
-Een `.widm`-bestand is één tekstbestand met de avond erin. Een
-`.widm-pakket` is een zip met daarin `pakket.widm` en eventueel code, een thema
-en afbeeldingen. Je hoeft de zip niet zelf uit te pakken; de app leest hem.
+Een pakket beschrijft je avond. Er zijn twee soorten.
+
+- **Eén tekstbestand.** Dit eindigt op `.widm`. Je kunt het openen in de editor
+  van de app, maar ook in Notepad of een ander tekstprogramma.
+- **Een pakketmap.** Dit is één bestand waarin het tekstbestand en eventueel
+  code, een thema en afbeeldingen zitten. Het eindigt op `.widm-pakket`. Je
+  hoeft het niet zelf uit te pakken; de app leest het.
 
 Een pakket met alleen tekst is de veiligste vorm om uit te wisselen. Er wordt
 niets uitgevoerd en er is geen toestemmingsvraag.
@@ -48,20 +52,20 @@ niets uitgevoerd en er is geen toestemmingsvraag.
 | Bestand | Wat het is | Wat de app doet |
 |---------|------------|-----------------|
 | `.widm` | Eén tekstpakket | Lezen, controleren en tonen |
-| `.widm-pakket` | Zip met tekst, eventueel code, thema en afbeeldingen | Lezen; code alleen na toestemming |
-| `.zip` | Zelfde als een `.widm-pakket` | Lezen |
-| `.widm-thema` | Zip met een thema | Herkennen; zegt dat thema's nog niet werken |
-| `.widm-sessie` | Sessiebestand | Herkennen; zegt dat sessies nog niet werken |
-| `.widm-resultaat` | Resultaat van één speler | Herkennen; zegt dat resultaten nog niet werken |
-| `.widm-rol` | Persoonlijke rol | Herkennen; zegt dat rollen nog niet werken |
+| `.widm-pakket` | Pakketmap met tekst, eventueel code, thema en afbeeldingen | Lezen; code alleen na toestemming |
+| `.zip` | Zelfde als een pakketmap | Lezen |
+| `.widm-thema` | Een thema | Lezen, controleren en samenvatten; toepassen volgt in M03 |
+| `.widm-sessie` | Een bewaarde sessie | Lezen, controleren en samenvatten; hervatten volgt in M04 |
+| `.widm-resultaat` | Het resultaat van één speler | Lezen, controleren en samenvatten; samenvoegen volgt in M06 |
+| `.widm-rol` | De persoonlijke rol van één speler | Lezen, controleren en samenvatten; de rolcheck volgt in M13 |
 
-Oude namen zoals `.widmpakket` en `.widmthema` blijven herkenbaar. Een
-onbekende extensie wordt als tekst geprobeerd, met een waarschuwing. Zo leest
-de app niets stilzwijgend verkeerd.
+Oude namen zonder streepje blijven herkenbaar. Een onbekende extensie wordt als
+tekst geprobeerd, met een waarschuwing. Zo leest de app niets stilzwijgend
+verkeerd.
 
 ## Als het bestand niet opent
 
-De app probeert zoveel mogelijk te lezen. Een fout blokkeert de import meestal
+De app probeert zoveel mogelijk te lezen. Een fout blokkeert het openen meestal
 niet:
 
 - Het pakket verschijnt in de hub.
@@ -69,15 +73,16 @@ niet:
   zijn.
 - **Open in editor** brengt je naar de tekst om ze op te lossen.
 
-Sommige fouten zijn fataal: een leeg bestand, een kapotte zip of een bestand
-boven de 8 MB. Dan verschijnt een foutblok met **Opnieuw** en **Sluiten**.
-Opnieuw probeert hetzelfde bestand nog één keer; sluiten ruimt de melding op.
+Soms stopt het openen wel: bij een leeg bestand, een beschadigd pakketbestand
+of een bestand dat veel te groot is. Dan verschijnt een foutblok met
+**Opnieuw** en **Sluiten**. Opnieuw probeert hetzelfde bestand nog één keer;
+sluiten ruimt de melding op.
 
-## De demo
+## Een voorbeeld proberen
 
-`pakketten/demo/demo.widm-pakket` is een echte fixture met code. Hij wordt
-gebruikt door de tests en is een goed voorbeeld van de zip-vorm. Open hem via
-de hub; de vraag over code hoort erbij.
+Bij de app zit een voorbeeldpakket met code. Het staat in
+`pakketten/demo/demo.widm-pakket` en wordt ook door de tests gebruikt. Open het
+via de hub; de vraag over code hoort erbij.
 
 ## Geïmporteerde pakketten bewaren
 
@@ -89,11 +94,13 @@ concept in de browser, maar dat is geen pakketopslag.
 
 - De lezer staat in `src/core/widmpakket.ts` en is async. Stored en deflate
   worden ondersteund; ZIP64 en versleutelde bestanden worden geweigerd.
+- De code wordt uitgevoerd met `new Function`, zonder sandbox of scanner. De
+  vertrouwensvraag is de enige grens.
 - De limieten zijn 8 MB voor het pakket, 512 bestanden, 2 MB voor
   `pakket.widm` en 2 MB voor `code/main.js`.
 - Paden met `..`, absolute paden en schijflabels worden geweigerd.
-- Een `.widm-pakket` zonder `code/main.js` is pure data. Alleen de zip-vorm kan
-  code bevatten; een los `.widm`-bestand is altijd tekst.
+- Een pakket zonder code is pure data. Alleen de pakketmap kan code bevatten;
+  een los tekstbestand is altijd tekst.
 
 ## Verder lezen
 

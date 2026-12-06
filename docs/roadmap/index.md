@@ -4,9 +4,9 @@ PQ WIDM groeit in kleine, afgeronde milestones. Elke milestone heeft een eigen
 pagina met het doel, de acceptatiecriteria en het bewijs. Deze pagina is de
 inhoudsopgave.
 
-**Status:** M00, M01 en de tekstvorm van M02 zijn klaar. De rest is gepland.
-Een milestone is pas klaar als de acceptatiecriteria op zijn eigen pagina zijn
-afgevinkt en `bun run check` groen is.
+**Status:** M00, M01 en M02 zijn klaar. M03 is de volgende. Een milestone is
+pas klaar als de acceptatiecriteria op zijn eigen pagina zijn afgevinkt en
+`bun run check` groen is.
 
 ## Overzicht
 
@@ -14,7 +14,7 @@ afgevinkt en `bun run check` groen is.
 |-----------|-----------|--------|
 | [M00](/roadmap/00-fundament) | Fundament en beslissingen | Klaar |
 | [M01](/roadmap/01-architectuur) | Architectuur en skelet | Klaar |
-| [M02](/roadmap/02-pakketformaat) | Pakketformaat en parser | Klaar (tekstvorm) |
+| [M02](/roadmap/02-pakketformaat) | Pakketformaat en parser | Klaar |
 | [M03](/roadmap/03-themas) | Thema's en beeldtaal | Gepland |
 | [M04](/roadmap/04-app-en-sessies) | App, hub en sessies | Gepland |
 | [M05](/roadmap/05-verbindingen) | Verbindingen en multi-device | Gepland |
@@ -49,12 +49,18 @@ afgevinkt en `bun run check` groen is.
   terugverdienen. De documentatiesite is een aparte build en hoort niet in de
   appbundel.
 
-## Overgedragen werk
+## Klaar voor M03
 
-M02 is alleen voor de **tekstvorm** afgerond. De visuele pakket-editor, wizard,
-drag-and-drop, thema's, sessies en de andere bestandsformaten zijn als
-zelfstandige taken doorgeschoven. De eigenaren en acceptatiecriteria staan in
-de `## Overgenomen uit M02`-secties van M03, M04, M06, M13, M15 en M16.
+M02 is klaar: de grammar, parser, validatie, serialisatie, de tekst-, vorm-,
+code- en naslagstand, import/export, de wizard, de toolreferentie en de tests
+staan. Ook de vijf uitwisselingsformaten zijn klaar: `.widm-thema`,
+`.widm-sessie`, `.widm-resultaat`, `.widm-rol` en de JSON-export van een
+resultaat. Elk formaat heeft een model, parser, schrijver, round-trip en
+Nederlandse diagnostiek.
+
+M03 begint bij de themamotor, M04 bij de sessielevenscyclus, M06 bij de test
+en M13 bij de rolcheck. Die gebruiken dezelfde geteste modellen; de formaten
+zelf hoeven daar niet opnieuw te worden uitgevonden.
 
 ## Verder lezen
 

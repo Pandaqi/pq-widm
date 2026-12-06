@@ -4,6 +4,7 @@ import { maakBrowserOpslag } from "./opslag";
 const opslag = maakBrowserOpslag();
 const SLEUTEL = "concept";
 const OPTIES_SLEUTEL = "concept-opties";
+const VORM_SLEUTEL = "concept-vorm";
 
 /**
  * De schema's van een geladen codepakket leven alleen in dit tabblad. Ze
@@ -64,4 +65,55 @@ export function leesConceptOpties(): WidmOpties | undefined {
 export function wisConceptOpties(): void {
   conceptOpties = undefined;
   opslag.verwijder(OPTIES_SLEUTEL);
+}
+
+export interface VormConcept {
+  /** De tekst zoals die was toen de vormstand begon. */
+  basis: string;
+  /** De nog niet bevestigde vormuitvoer. */
+  vorm: string;
+}
+
+/**
+ * Bewaart de vormstand apart van het tekstconcept. Zo blijven wijzigingen
+ * staan als de editor wordt verlaten, zonder dat de originele tekst (met
+ * commentaar) al is vervangen.
+ */
+/** De opgeslagen waarde voor een vormconcept; `null` betekent: niets bewaren. */
+export function vormConceptWaarde(
+  basis: string,
+  vorm: string,
+): string | null {
+  if (!vorm || basis === vorm) return null;
+  return JSON.stringify({ basis, vorm });
+}
+
+export function leesVormConceptWaarde(
+  ruw: string | null,
+): VormConcept | null {
+  if (!ruw) return null;
+  try {
+    const gelezen: unknown = JSON.parse(ruw);
+    if (!gelezen || typeof gelezen !== "object") return null;
+    const { basis, vorm } = gelezen as Partial<VormConcept>;
+    if (typeof basis !== "string" || typeof vorm !== "string") return null;
+    if (!vorm || basis === vorm) return null;
+    return { basis, vorm };
+  } catch {
+    return null;
+  }
+}
+
+export function bewaarVormConcept(basis: string, vorm: string): void {
+  const waarde = vormConceptWaarde(basis, vorm);
+  if (waarde === null) wisVormConcept();
+  else opslag.schrijf(VORM_SLEUTEL, waarde);
+}
+
+export function leesVormConcept(): VormConcept | null {
+  return leesVormConceptWaarde(opslag.lees(VORM_SLEUTEL));
+}
+
+export function wisVormConcept(): void {
+  opslag.verwijder(VORM_SLEUTEL);
 }

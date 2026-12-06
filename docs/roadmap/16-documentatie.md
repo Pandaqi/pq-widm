@@ -208,7 +208,10 @@ Geen enkele `@TODO` verdwijnt zonder eigenaar. Wat niet in v1.0 past, staat in M
 
 ## Overgenomen uit M02
 
-- [ ] **Schema-gegenereerde toolreferentie.** Acceptatie: elke tool verwijst naar zijn schema in `src/core/widm/schemas.ts`; type, default, verplichting en een voorbeeld staan in de referentie; de dekkingstest faalt bij een veld zonder documentatie.
+- [x] **Schema-gegenereerde toolreferentie.** De referentie staat in
+  `docs/tools/referentie.md`, wordt geschreven met `bun run docs:referentie` en
+  dekt elke tool, elk veld en elk voorbeeld. De dekkingstest staat in
+  `tests/vorm.test.ts`.
 
 ## Acceptatiecriteria
 

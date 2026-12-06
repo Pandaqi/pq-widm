@@ -1,13 +1,13 @@
 # Handleiding
 
 Je wilt een avond doen met PQ WIDM. Deze pagina wijst je de weg. Je hoeft geen
-programmeur te zijn en je hoeft niets te installeren als je een kant-en-klaar
-bestand hebt.
+programmeur te zijn en je hoeft niets te installeren als je de app al hebt.
 
-## Eerste keer? Begin hier
+## In drie stappen
 
-1. **Open de app.** Dubbelklik op `pq-widm.html`. De app opent in je browser.
-2. **Open je pakket.** Kies je `.widm`- of `.widm-pakket`-bestand in de hub.
+1. **Open de app.** Dubbelklik op het bestand dat je hebt gekregen. De app
+   opent in je browser.
+2. **Kies je pakket.** Klik in de hub op **Kies pakket**.
 3. **Start de timer.** Ga naar **Timer**, kies een tijd en druk op **Start**.
 
 De volledige uitleg, met de vragen die je onderweg tegenkomt, staat in de
@@ -28,17 +28,20 @@ De volledige uitleg, met de vragen die je onderweg tegenkomt, staat in de
 
 - **De app.** De pagina die je in je browser opent. Daarin zit de hub, de
   editor en de timer.
-- **Een pakket.** Een tekstbestand met je spelers, de mol en de opdrachten.
-  `.widm` is één tekstbestand. `.widm-pakket` is een zip met daarin dat
-  tekstbestand en eventueel extra code, een thema en afbeeldingen.
+- **Een pakket.** Eén bestand met je spelers, de mol en de opdrachten. Je kunt
+  het van iemand krijgen of zelf maken.
 - **De hub.** Het beginscherm van de app. Daar open je pakketten en zie je wat
   je al hebt geopend.
-- **De editor.** Het scherm waar je de tekst van je pakket schrijft of aanpast.
+- **De editor.** Het scherm waar je je pakket schrijft of aanpast.
 - **De timer.** De klok voor een opdracht. Je kunt hem op een groot scherm
   zetten.
-- **Code.** Extra JavaScript in een `.widm-pakket`. De app voert dat alleen uit
+- **Code.** Een extra programmaatje in een pakket. De app voert dat alleen uit
   als jij op **Laad pakket** klikt. Vertrouw je het bestand niet? Klik op
   **Annuleer**.
+
+De namen van de bestanden leggen we uit bij
+[Importeren](/handleiding/importeren#wat-is-een-pakket). Je hoeft ze niet uit je
+hoofd te kennen; de app herkent ze zelf.
 
 ## Wat je nodig hebt
 

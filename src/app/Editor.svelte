@@ -3,22 +3,33 @@
   import {
     VOORBEELD_WIDM,
     codeerDeel,
+    normaliseerVerschillen,
     parseWidm,
     serialiseerWidm,
+    type NormalisatieVerschil,
     type WidmOpties,
     type WidmResultaat,
   } from "../core/widm";
   import { ernstLabel, t } from "../core/i18n";
+  import CodeEditor from "./CodeEditor.svelte";
+  import NormalisatieDialog from "./NormalisatieDialog.svelte";
+  import SchemaNaslag from "./SchemaNaslag.svelte";
+  import VormEditor from "./VormEditor.svelte";
   import {
     bewaarConcept,
+    bewaarVormConcept,
     leesConcept,
     leesConceptOpties,
+    leesVormConcept,
+    wisVormConcept,
   } from "./editor-opslag";
   import { downloadTekst } from "./pakket-import";
 
   interface Props {
     startTekst?: string;
   }
+
+  type Stand = "tekst" | "vorm" | "code" | "naslag";
 
   let { startTekst = "" }: Props = $props();
 
@@ -29,19 +40,49 @@
   const beginOpties = untrack(() =>
     startTekst ? undefined : leesConceptOpties(),
   );
+  // Onbevestigde vormwijzigingen van een vorig bezoek horen bij dezelfde
+  // tekst. Bij een gedeelde link of een ander concept laten we ze staan.
+  const herstel = untrack(() => {
+    if (startTekst) return null;
+    const bewaard = leesVormConcept();
+    return bewaard && bewaard.basis === begin ? bewaard : null;
+  });
   let opties = $state<WidmOpties | undefined>(beginOpties);
   let tekst = $state(begin);
-  let resultaat = $state<WidmResultaat>(parseWidm(begin, beginOpties));
-  let status = $state("");
+  let basisTekst = $state(begin);
+  let resultaat = $state<WidmResultaat>(
+    parseWidm(herstel?.vorm ?? begin, beginOpties),
+  );
+  let stand = $state<Stand>(herstel ? "vorm" : "tekst");
+  let vormSleutel = $state(0);
+  let verschillen = $state<NormalisatieVerschil[] | null>(null);
+  let wachtendeInhoud = $state("");
+  let wachtendeDoel = $state<Stand | "download" | null>(null);
+  let vormTekst = $state(herstel?.vorm ?? "");
+  let status = $state(herstel ? t("editor.status.vormHersteld") : "");
   let wacht: ReturnType<typeof setTimeout> | undefined;
   let tekstvak: HTMLTextAreaElement;
   let bestandInvoer: HTMLInputElement;
 
   let regels = $derived(tekst.split("\n").length);
   let eersteFout = $derived(resultaat.diagnoses.find((item) => item.ernst === "fout"));
+  let bewaardLabel = $derived(
+    stand === "vorm" && vormTekst && vormTekst !== basisTekst
+      ? t("editor.bewaardVorm")
+      : t("editor.bewaard"),
+  );
 
   onDestroy(() => {
     if (wacht) clearTimeout(wacht);
+    // De tekststand is de bron; de vormstand bewaart zijn eigen uitvoer tot de
+    // gebruiker die bevestigt. Beide overleven een routewissel of sluiting.
+    bewaarConcept(tekst, opties);
+    const open = leesVormConcept();
+    if (stand === "vorm" && vormTekst && vormTekst !== basisTekst) {
+      bewaarVormConcept(basisTekst, vormTekst);
+    } else if (open?.basis === basisTekst) {
+      wisVormConcept();
+    }
   });
 
   function verwerk(): void {
@@ -53,7 +94,42 @@
     bewaarConcept(tekst, opties);
   }
 
+  function kiesStand(nieuw: Stand): void {
+    if (nieuw === stand) return;
+
+    // De vormstand houdt zijn wijzigingen vast tot de gebruiker ze bevestigt.
+    // Zo verdwijnen commentaar en lege regels niet stil bij de eerste toets.
+    if (stand === "vorm" && vormTekst && vormTekst !== basisTekst) {
+      const lijst = normaliseerVerschillen(basisTekst, vormTekst);
+      if (lijst.length > 0) {
+        wachtendeInhoud = vormTekst;
+        wachtendeDoel = nieuw;
+        verschillen = lijst;
+        return;
+      }
+      tekst = vormTekst;
+      verwerk();
+    }
+
+    if (stand === "vorm") {
+      vormTekst = "";
+      basisTekst = tekst;
+      wisVormConcept();
+    }
+
+    if (nieuw === "vorm") {
+      basisTekst = tekst;
+      vormSleutel += 1;
+      vormTekst = "";
+      wisVormConcept();
+    }
+    stand = nieuw;
+  }
+
   function bevestigVervangen(wat: string): boolean {
+    if (stand === "vorm" && vormTekst && vormTekst !== basisTekst) {
+      if (!window.confirm(t("editor.confirm.vormVerlaten"))) return false;
+    }
     if (tekst.trim() === "" || tekst === VOORBEELD_WIDM) return true;
     return window.confirm(t("editor.confirm.vervangen", { wat }));
   }
@@ -79,28 +155,79 @@
     if (!bevestigVervangen("het referentievoorbeeld")) return;
     opties = undefined;
     tekst = VOORBEELD_WIDM;
+    basisTekst = tekst;
+    vormTekst = "";
+    vormSleutel += 1;
+    wisVormConcept();
     verwerk();
     status = t("editor.status.voorbeeld");
   }
 
-  function download(): void {
-    verwerk();
-    if (
-      /^\s*\/\//m.test(tekst) &&
-      !window.confirm(t("editor.confirm.canoniek"))
-    ) {
-      return;
-    }
-    const inhoud = serialiseerWidm(resultaat.pakket, {
-      schemas: opties?.schemas,
-    });
+  function schrijf(inhoud: string): void {
     const bestandsnaam = downloadTekst(inhoud, resultaat.pakket.naam);
     status = t("editor.status.gedownload", { naam: bestandsnaam });
   }
 
-  async function deelLink(): Promise<void> {
+  function download(): void {
+    let inhoud: string;
+    if (stand === "vorm" && vormTekst) {
+      inhoud = vormTekst;
+      resultaat = parseWidm(inhoud, opties);
+    } else {
+      verwerk();
+      inhoud = serialiseerWidm(resultaat.pakket, {
+        schemas: opties?.schemas,
+      });
+    }
+
+    const vergelijk =
+      stand === "vorm" && vormTekst ? basisTekst : tekst;
+    const lijst = normaliseerVerschillen(vergelijk, inhoud);
+    if (lijst.length === 0) {
+      tekst = inhoud;
+      basisTekst = inhoud;
+      vormTekst = "";
+      wisVormConcept();
+      verwerk();
+      schrijf(inhoud);
+      return;
+    }
+    wachtendeInhoud = inhoud;
+    wachtendeDoel = "download";
+    verschillen = lijst;
+  }
+
+  function bevestigDownload(): void {
+    const inhoud = wachtendeInhoud;
+    const doel = wachtendeDoel;
+    verschillen = null;
+    wachtendeInhoud = "";
+    wachtendeDoel = null;
+    if (!inhoud) return;
+
+    tekst = inhoud;
+    basisTekst = inhoud;
+    vormTekst = "";
+    wisVormConcept();
     verwerk();
-    const deel = codeerDeel(tekst);
+
+    if (doel === "download") {
+      schrijf(inhoud);
+      return;
+    }
+    if (doel) stand = doel;
+  }
+
+  function annuleerDownload(): void {
+    verschillen = null;
+    wachtendeInhoud = "";
+    wachtendeDoel = null;
+    status = t("editor.status.geannuleerd");
+  }
+
+  async function deelLink(): Promise<void> {
+    const inhoud = stand === "vorm" && vormTekst ? vormTekst : tekst;
+    const deel = codeerDeel(inhoud);
     if (!deel) {
       status = t("editor.status.teGroot");
       return;
@@ -129,6 +256,10 @@
     if (!bevestigVervangen(bestand.name)) return;
     opties = undefined;
     tekst = await bestand.text();
+    basisTekst = tekst;
+    vormTekst = "";
+    vormSleutel += 1;
+    wisVormConcept();
     verwerk();
     status = t("editor.status.geopend", { naam: bestand.name });
   }
@@ -178,54 +309,98 @@
     {/if}
   </div>
 
+  <div class="tabs" role="tablist" aria-label={t("editor.standen")}>
+    <button
+      class="tab"
+      class:is-actief={stand === "tekst"}
+      type="button"
+      role="tab"
+      aria-selected={stand === "tekst"}
+      onclick={() => kiesStand("tekst")}
+    >
+      {t("editor.tab.tekst")}
+    </button>
+    <button
+      class="tab"
+      class:is-actief={stand === "vorm"}
+      type="button"
+      role="tab"
+      aria-selected={stand === "vorm"}
+      onclick={() => kiesStand("vorm")}
+    >
+      {t("editor.tab.vorm")}
+    </button>
+    <button
+      class="tab"
+      class:is-actief={stand === "code"}
+      type="button"
+      role="tab"
+      aria-selected={stand === "code"}
+      onclick={() => kiesStand("code")}
+    >
+      {t("editor.tab.code")}
+    </button>
+    <button
+      class="tab"
+      class:is-actief={stand === "naslag"}
+      type="button"
+      role="tab"
+      aria-selected={stand === "naslag"}
+      onclick={() => kiesStand("naslag")}
+    >
+      {t("editor.tab.naslag")}
+    </button>
+  </div>
+
   {#if status}
     <p class="melding" role="status">{status}</p>
   {/if}
 
-  <div class="editor-grid">
-    <div class="editor-tekst">
-      <div class="editor-balk">
-        <span>{t("editor.regels", { aantal: regels })}</span>
-        <span>{eersteFout ? t("editor.eersteFout", { regel: eersteFout.regel }) : t("editor.bewaard")}</span>
+  <div class="paneel" hidden={stand !== "tekst"}>
+    <div class="editor-grid">
+      <div class="editor-tekst">
+        <div class="editor-balk">
+          <span>{t("editor.regels", { aantal: regels })}</span>
+          <span>{eersteFout ? t("editor.eersteFout", { regel: eersteFout.regel }) : bewaardLabel}</span>
+        </div>
+        <textarea
+          bind:this={tekstvak}
+          bind:value={tekst}
+          oninput={opInvoer}
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          aria-label={t("editor.tekstvak")}
+        ></textarea>
       </div>
-      <textarea
-        bind:this={tekstvak}
-        bind:value={tekst}
-        oninput={opInvoer}
-        spellcheck="false"
-        autocapitalize="off"
-        autocomplete="off"
-        aria-label={t("editor.tekstvak")}
-      ></textarea>
-    </div>
 
-    <aside class="editor-zij" aria-labelledby="controle-kop">
-      <h2 id="controle-kop">{t("editor.controle")}</h2>
-      {#if resultaat.diagnoses.length === 0}
-        <p class="goed">{t("editor.geldig")}</p>
-      {:else}
-        <ol class="diagnoses">
-          {#each resultaat.diagnoses as diagnose (diagnose.code + diagnose.regel + diagnose.bericht)}
-            <li class:is-fout={diagnose.ernst === "fout"}>
-              <button class="diagnose-kop" type="button" onclick={() => springNaar(diagnose.regel)}>
-                <span class="diagnose-ernst">{ernstLabel(diagnose.ernst)}</span>
-                <span>{t("editor.diagnose.regel", { regel: diagnose.regel })}</span>
-                <span class="diagnose-code">{diagnose.code}</span>
-              </button>
-              <p>{diagnose.bericht}</p>
-              {#if diagnose.hint}
-                <p class="hint">{diagnose.hint}</p>
-              {/if}
-              {#if diagnose.voorbeeld}
-                <pre class="codeblok">{diagnose.voorbeeld}</pre>
-              {/if}
-            </li>
-          {/each}
-        </ol>
-      {/if}
+      <aside class="editor-zij" aria-labelledby="controle-kop">
+        <h2 id="controle-kop">{t("editor.controle")}</h2>
+        {#if resultaat.diagnoses.length === 0}
+          <p class="goed">{t("editor.geldig")}</p>
+        {:else}
+          <ol class="diagnoses">
+            {#each resultaat.diagnoses as diagnose (diagnose.code + diagnose.regel + diagnose.bericht)}
+              <li class:is-fout={diagnose.ernst === "fout"}>
+                <button class="diagnose-kop" type="button" onclick={() => springNaar(diagnose.regel)}>
+                  <span class="diagnose-ernst">{ernstLabel(diagnose.ernst)}</span>
+                  <span>{t("editor.diagnose.regel", { regel: diagnose.regel })}</span>
+                  <span class="diagnose-code">{diagnose.code}</span>
+                </button>
+                <p>{diagnose.bericht}</p>
+                {#if diagnose.hint}
+                  <p class="hint">{diagnose.hint}</p>
+                {/if}
+                {#if diagnose.voorbeeld}
+                  <pre class="codeblok">{diagnose.voorbeeld}</pre>
+                {/if}
+              </li>
+            {/each}
+          </ol>
+        {/if}
 
-      <h2>{t("editor.hoe")}</h2>
-      <pre class="codeblok">{`# Spelers
+        <h2>{t("editor.hoe")}</h2>
+        <pre class="codeblok">{`# Spelers
 ## Tiamo
 // ruimte voor extra gegevens
 Kleur => groen
@@ -238,7 +413,81 @@ Kleur => groen
 ## Het gemeentehuis
 ### Timer
 Duur => 20m`}</pre>
-      <p class="uitleg">{t("editor.uitleg")}</p>
-    </aside>
+        <p class="uitleg">{t("editor.uitleg")}</p>
+      </aside>
+    </div>
+  </div>
+
+  <div class="paneel" hidden={stand !== "vorm"}>
+    {#key vormSleutel}
+      <VormEditor
+        startTekst={vormTekst || tekst}
+        {opties}
+        onwijzig={(nieuw) => {
+          vormTekst = nieuw;
+          resultaat = parseWidm(nieuw, opties);
+          bewaarVormConcept(basisTekst, nieuw);
+        }}
+      />
+    {/key}
+  </div>
+
+  <div class="paneel" hidden={stand !== "code"}>
+    <CodeEditor
+      startTekst={tekst}
+      {opties}
+      onTekst={(nieuw) => {
+        tekst = nieuw;
+        verwerk();
+      }}
+      onMelding={(melding) => (status = melding)}
+    />
+  </div>
+
+  <div class="paneel" hidden={stand !== "naslag"}>
+    <SchemaNaslag schemas={opties?.schemas} namen={opties?.toolNamen} />
   </div>
 </section>
+
+{#if verschillen}
+  <NormalisatieDialog
+    {verschillen}
+    onBevestig={bevestigDownload}
+    onAnnuleer={annuleerDownload}
+  />
+{/if}
+
+<style>
+  [hidden] {
+    display: none !important;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    border-block-end: 1px solid var(--kleur-rand);
+  }
+
+  .tab {
+    padding: 0.55rem 0.9rem;
+    border: 1px solid transparent;
+    border-block-end: 0;
+    border-start-start-radius: 0.4rem;
+    border-start-end-radius: 0.4rem;
+    background: transparent;
+    color: var(--kleur-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .tab:hover {
+    color: var(--kleur-tekst);
+  }
+
+  .tab.is-actief {
+    border-color: var(--kleur-rand);
+    background: var(--kleur-paneel);
+    color: var(--kleur-tekst);
+  }
+</style>

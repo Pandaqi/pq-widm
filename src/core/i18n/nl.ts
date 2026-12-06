@@ -182,6 +182,302 @@ export const nl = {
     "Deze tool hoort niet bij een geladen pakket. Open het pakket opnieuw via Home.",
   "packageTool.meta": "Uit pakket · {familie}",
 
+  "algemeen.ja": "Ja",
+  "algemeen.nee": "Nee",
+
+  "hub.nieuw.meta": "Nieuwe avond",
+  "hub.nieuw.titel": "Begin bij nul",
+  "hub.nieuw.tekst": "Maak in een paar stappen een pakket met spelers en opdrachten.",
+  "hub.nieuw.open": "Nieuwe avond maken",
+  "hub.import.sleep": "Sleep je pakket hier of kies een bestand.",
+  "hub.import.plak": "Je kunt ook plakken met Ctrl+V.",
+
+  "editor.standen": "Editorstanden",
+  "editor.tab.tekst": "Tekst",
+  "editor.tab.vorm": "Vorm",
+  "editor.tab.code": "Code",
+  "editor.tab.naslag": "Naslag",
+  "editor.status.geannuleerd": "Geannuleerd. Je tekst is niet gewijzigd.",
+
+  "vorm.uitleg": "Vul de velden in. De editor schrijft je keuzes terug als nette tekst.",
+  "vorm.pakket": "Pakket",
+  "vorm.spelers": "Spelers",
+  "vorm.speler": "Speler {nummer}",
+  "vorm.spelerToevoegen": "Speler toevoegen",
+  "vorm.geenSpelers": "Nog geen spelers.",
+  "vorm.verwijderen": "Verwijderen",
+  "vorm.mol": "Wie is de mol?",
+  "vorm.geenMol": "Nog geen mol gekozen",
+  "vorm.opdrachten": "Opdrachten",
+  "vorm.opdracht": "Opdracht {nummer}",
+  "vorm.opdrachtToevoegen": "Opdracht toevoegen",
+  "vorm.opdrachtVerwijderen": "Opdracht verwijderen",
+  "vorm.geenOpdrachten": "Nog geen opdrachten.",
+  "vorm.toolToevoegen": "Tool toevoegen…",
+  "vorm.recordToevoegen": "Record toevoegen…",
+  "vorm.onbekendeTool": "Deze tool kent de vormstand niet. Bewerk hem in de tekststand.",
+  "vorm.verplicht": "Dit veld is verplicht.",
+  "vorm.fout.getal": "Gebruik een getal, bijvoorbeeld 500 of 2,5.",
+  "vorm.fout.duur": "Gebruik een duur, bijvoorbeeld 20m of 2:30.",
+  "vorm.fout.kleur": "Gebruik een kleur, bijvoorbeeld groen of #1f5c40.",
+  "vorm.fout.keuze": "Kies een waarde uit de lijst.",
+  "vorm.fout.algemeen": "Deze waarde klopt niet.",
+
+  "naslag.uitleg": "Dezelfde beschrijving stuurt de controle en deze lijst. Ze kunnen niet uit elkaar lopen.",
+  "naslag.sleutel": "Sleutel",
+  "naslag.type": "Type",
+  "naslag.verplicht": "Verplicht",
+  "naslag.standaard": "Standaard",
+  "naslag.waarden": "Waarden",
+  "naslag.pakket": "Pakket",
+  "naslag.speler": "Speler",
+  "naslag.opdracht": "Opdracht",
+  "naslag.record": "Record: {naam}",
+  "naslag.voorbeeld": "Voorbeeld",
+
+  "norm.titel": "Dit verandert er in je tekst",
+  "norm.uitleg": "De app schrijft een schoon bestand. Dit vervalt of wordt anders geschreven. Je kunt eerst annuleren en je tekst zelf aanpassen.",
+  "norm.soort.commentaar": "Commentaar",
+  "norm.soort.legeRegel": "Lege regels",
+  "norm.soort.notatie": "Schrijfwijze",
+  "norm.soort.volgorde": "Volgorde",
+  "norm.aantal": { one: "{aantal} regel", other: "{aantal} regels" },
+  "norm.annuleer": "Annuleer",
+  "norm.doorgaan": "Toch doorgaan",
+
+  "code.uitleg": "Hier beheer je de bestanden van een pakket, zoals een eigen programmaatje.",
+  "code.open": "Open pakket",
+  "code.begin": "Begin met code",
+  "code.voorbeeld": "Voorbeeld",
+  "code.download": "Download pakket",
+  "code.foutTitel": "De code werkt niet",
+  "code.fout": "De code kon niet worden gelezen.",
+  "code.geopend": "{naam} geopend.",
+  "code.naamVraag": "Naam van het nieuwe bestand",
+  "code.bestaatAl": "\"{naam}\" bestaat al.",
+  "code.verwijderVraag": "\"{naam}\" uit het pakket verwijderen?",
+  "code.pakketNodig": "Het pakket heeft altijd een pakket.widm nodig.",
+  "code.geenCode": "Er is nog geen code/main.js om te proberen.",
+  "code.voorbeeldGeladen": "Code geladen met {aantal} tools.",
+  "code.geladen": "Geladen tools: {tools}.",
+  "code.gedownload": "Gedownload als {naam}.",
+  "code.bestanden": "Bestanden",
+  "code.toevoegen": "Bestand toevoegen",
+  "code.binair": "geen tekst",
+  "code.binairUitleg": "Dit bestand is geen tekst. De app bewaart het, maar je kunt het hier niet bewerken.",
+  "code.geenBestand": "Open een pakket of kies Begin met code.",
+  "code.editor": "Bestand {naam}",
+
+  "wizard.titel": "Nieuwe avond",
+  "wizard.intro": "Vijf korte stappen naar een geldig pakket. Je kunt alles later aanpassen.",
+  "wizard.stap.1": "Naam en duur",
+  "wizard.stap.2": "Spelers",
+  "wizard.stap.3": "Opdrachten",
+  "wizard.stap.4": "Thema",
+  "wizard.stap.5": "Controleren",
+  "wizard.naam": "Naam van de avond",
+  "wizard.naamHelp": "Bijvoorbeeld: De Verdwenen Burgemeester.",
+  "wizard.duur": "Duur in minuten",
+  "wizard.duurHelp": "Een ruwe schatting is genoeg.",
+  "wizard.stap1Fout": "Vul een naam in en een duur van minstens één minuut.",
+  "wizard.spelers": "Spelers",
+  "wizard.spelersHelp": "Eén naam per regel. Minstens twee spelers.",
+  "wizard.spelersFout": "Vul minstens twee spelers in.",
+  "wizard.dubbeleSpelers": "Deze namen staan er dubbel: {namen}.",
+  "wizard.opdrachten": "Opdrachten",
+  "wizard.opdrachtenHelp": "Elke opdracht krijgt een naam. Kies de tools die je nodig hebt.",
+  "wizard.opdrachtNaam": "Naam van de opdracht",
+  "wizard.opdrachtToevoegen": "Opdracht toevoegen",
+  "wizard.opdrachtVerwijderen": "Verwijderen",
+  "wizard.tools": "Tools",
+  "wizard.eersteOpdracht": "De eerste opdracht",
+  "wizard.thema": "Thema",
+  "wizard.themaHelp": "Thema's komen in een latere versie. Je keuze wordt al bewaard.",
+  "wizard.themaBasis": "Basis",
+  "wizard.themaKlassiek": "Klassiek",
+  "wizard.themaTrol": "Trol Ontwaakt",
+  "wizard.controle": "Controleren",
+  "wizard.controleHelp": "Dit bestand krijgt de app. Je kunt het downloaden of direct openen.",
+  "wizard.geenFouten": "Geen fouten.",
+  "wizard.fouten": "Los deze meldingen nog op:",
+  "wizard.terug": "Terug",
+  "wizard.volgende": "Volgende",
+  "wizard.download": "Download .widm",
+  "wizard.naarEditor": "Open in de editor",
+  "wizard.start": "Open de avond",
+  "wizard.startHelp": "De app opent het pakket in de pakketweergave. Je kunt het daarna nog aanpassen.",
+  "wizard.stap3Fout": "Voeg minstens één opdracht met een naam toe.",
+
+  "route.nieuw": "Nieuwe avond",
+
+  "editor.confirm.vormVerlaten":
+    "Je hebt vormwijzigingen die nog niet zijn bevestigd. Als je nu iets anders opent, gaan ze verloren. Doorgaan?",
+  "editor.status.vormHersteld":
+    "Je onbevestigde vormwijzigingen zijn hersteld. Bevestig ze met de tekststand of met Download.",
+  "editor.bewaardVorm":
+    "vormwijzigingen bewaard op dit apparaat",
+
+  "formaat.LEEG": "Het bestand is leeg.",
+  "formaat.LEGE_KOP": "Deze kop heeft geen naam.",
+  "formaat.KOP_MET_PIJL": "Een kop bevat geen \"=>\".",
+  "formaat.TE_DIEP":
+    "Er zijn twee kopniveaus: `# sectie` en `## record`.",
+  "formaat.KOP_ZONDER_SPATIE":
+    "Tussen de hekjes en de naam hoort een spatie.",
+  "formaat.GEEN_PIJL": "Deze regel is geen kop en heeft geen \"=>\".",
+  "formaat.LEGE_SLEUTEL": "Deze regel mist een sleutel vóór \"=>\".",
+  "formaat.BLOK_NOTATIE":
+    "Een meerregige tekst begint met alleen `>`; de tekst komt op de volgende regels.",
+  "formaat.LIMIET.bytes":
+    "Het bestand is groter dan {maximum}.",
+  "formaat.LIMIET.regels":
+    "Het bestand heeft meer dan {maximum} regels.",
+  "formaat.LIMIET.records":
+    "Het bestand heeft te veel records; de rest wordt niet gelezen.",
+  "formaat.RECORD_ZONDER_SECTIE":
+    "Dit record staat vóór de eerste sectiekop.",
+  "formaat.SLEUTEL_ZONDER_SECTIE":
+    "Deze sleutel staat vóór de eerste sectiekop.",
+  "formaat.DUBBELE_RECORD":
+    "\"{naam}\" staat al in deze sectie; de eerste blijft.",
+  "formaat.DUBBELE_SLEUTEL":
+    "\"{sleutel}\" staat twee keer; de laatste waarde telt.",
+
+  "thema.geenThema":
+    "Het themabestand heeft geen `# Thema`-sectie.",
+  "thema.onbekendeSectie":
+    "Onbekende sectie \"{titel}\"; de app negeert hem.",
+  "thema.naamVerplicht":
+    "Het thema heeft een naam nodig (`Naam => ...`).",
+  "thema.onbekendeSleutel":
+    "Onbekende themawaarde \"{sleutel}\"; de app bewaart hem, maar gebruikt hem niet.",
+  "thema.ongeldigeKleur":
+    "\"{sleutel}\" verwacht een kleur, maar kreeg \"{waarde}\".",
+  "thema.ongeldigFont":
+    "\"{sleutel}\" verwacht een fontnaam of systeemstack, geen `url()`.",
+  "thema.fontOntbreekt":
+    "Het font \"{waarde}\" staat niet in het themabestand; de app valt terug op de systeemstack.",
+  "thema.ongeldigeLengte":
+    "\"{sleutel}\" verwacht een maat zoals 0.5rem of 8px.",
+  "thema.ongeldigeKeuze":
+    "\"{sleutel}\" verwacht een van: {opties}.",
+  "thema.ongeldigGetal":
+    "\"{sleutel}\" verwacht een getal tussen {min} en {max}.",
+  "thema.ongeldigPad":
+    "\"{sleutel}\" verwacht een pad binnen het themabestand.",
+  "thema.padOntbreekt":
+    "\"{pad}\" staat niet in het themabestand; de app toont dan geen afbeelding.",
+  "thema.versie":
+    "Dit thema gebruikt versie {versie}; deze app kent versie 1.",
+  "thema.grootte": "Het themabestand is groter dan 8 MB.",
+  "thema.zipFout": "Het themabestand is geen leesbare zip.",
+  "thema.teVeelBestanden":
+    "Het thema bevat meer dan 20 bestanden.",
+  "thema.bestandTeGroot":
+    "\"{naam}\" is groter dan 2 MB.",
+  "thema.bestandOntbreekt":
+    "Het themabestand mist `thema.txt`.",
+  "thema.css":
+    "Dit thema heeft eigen CSS; de automatische contrastgarantie geldt dan niet meer.",
+  "thema.licentie":
+    "Dit thema heeft geen `LICENTIE.txt`; dat is aanbevolen, niet verplicht.",
+  "thema.teVeelFonts": "Het thema bevat meer dan vier fonts.",
+  "thema.teVeelBeelden": "Het thema bevat meer dan zes beelden.",
+
+  "sessie.geenJson": "Dit sessiebestand is geen geldige JSON.",
+  "sessie.geenSessie": "Dit bestand is geen sessie.",
+  "sessie.ongeldigeVersie":
+    "De sessie heeft een geldige versie nodig, bijvoorbeeld 1.",
+  "sessie.versie":
+    "Deze sessie gebruikt versie {versie}; deze app kent versie 1.",
+  "sessie.idNodig": "De sessie mist een id.",
+  "sessie.naamloos": "Naamloze sessie",
+  "sessie.status":
+    "Onbekende sessiestatus \"{status}\"; de app leest hem als \"nieuw\".",
+  "sessie.pakketOntbreekt": "De sessie mist het pakket.",
+  "sessie.pakketTekst":
+    "De sessie mist de pakkettekst; daardoor kan de avond niet worden hervat.",
+  "sessie.spelersNodig":
+    "Een sessie heeft minstens één speler nodig.",
+  "sessie.spelerOngeldig":
+    "Een speler zonder naam is overgeslagen.",
+  "sessie.dubbeleSpeler":
+    "\"{naam}\" staat twee keer in de sessie; de eerste blijft.",
+  "sessie.molNietGevonden":
+    "De mol \"{naam}\" staat niet bij de spelers in deze sessie.",
+  "sessie.resultatenOngeldig":
+    "De resultaten in deze sessie zijn geen lijst; ze zijn overgeslagen.",
+  "sessie.resultaatOngeldig":
+    "Een resultaat in deze sessie is onvolledig en overgeslagen.",
+  "sessie.logOngeldig":
+    "Het logboek in deze sessie is geen lijst; het is overgeslagen.",
+  "sessie.verkeerdeSessie":
+    "Deze sessie hoort niet bij de sessie die al open is.",
+
+  "resultaat.geenResultaat":
+    "Dit bestand heeft geen `# Resultaat`-sectie.",
+  "resultaat.dubbeleSectie":
+    "Er staat meer dan één `# Resultaat`; de eerste telt.",
+  "resultaat.ongeldigeVersie":
+    "Het resultaat heeft een geldige versie nodig, bijvoorbeeld 1.",
+  "resultaat.versie":
+    "Dit resultaat gebruikt versie {versie}; deze app kent versie 1.",
+  "resultaat.verplicht": "Het resultaat mist {veld}.",
+  "resultaat.ongeldigGetal":
+    "\"{veld}\" verwacht een getal.",
+  "resultaat.ongeldigeDuur":
+    "\"{veld}\" verwacht een duur, bijvoorbeeld 4m12s.",
+  "resultaat.ongeldigJaNee":
+    "\"{veld}\" verwacht Ja of Nee.",
+  "resultaat.jsonGeenResultaat": "Deze JSON is geen resultaat.",
+  "resultaat.jsonVersie":
+    "Deze JSON gebruikt versie {versie}; deze app kent versie 1.",
+  "resultaat.jsonAntwoorden":
+    "\"antwoorden\" moet een lijst zijn.",
+  "resultaat.jsonAntwoord":
+    "Een antwoord in de JSON is onvolledig en overgeslagen.",
+  "resultaat.jsonOngeldig": "Deze JSON is niet leesbaar.",
+  "resultaat.merge.verkeerdeSessie":
+    "Dit resultaat hoort bij een andere sessie. De hostsessie is niet gewijzigd.",
+  "resultaat.merge.spelerNietGevonden":
+    "Speler \"{naam}\" staat niet in deze sessie. Het resultaat is niet toegevoegd.",
+  "resultaat.merge.dubbel":
+    "\"{naam}\" heeft al een resultaat voor {tool}. Het bestaande resultaat blijft staan.",
+
+  "rol.geenRol": "Dit bestand heeft geen `# Rol`-sectie.",
+  "rol.ongeldigeVersie":
+    "Het rolbestand heeft een geldige versie nodig, bijvoorbeeld 1.",
+  "rol.versie":
+    "Dit rolbestand gebruikt versie {versie}; deze app kent versie 1.",
+  "rol.ongeldigeRol":
+    "\"{rol}\" is geen rol; kies Mol of Kandidaat.",
+  "rol.ongeldigeDatum":
+    "\"{datum}\" is geen geldige datum.",
+  "rol.sessieNodig":
+    "Dit rolbestand hoort bij een sessie; `Sessie` ontbreekt.",
+  "rol.spelerNodig": "Dit rolbestand mist de speler.",
+  "rol.rolNodig":
+    "Dit rolbestand mist de rol (Mol of Kandidaat).",
+  "rol.jsonGeenRol": "Deze JSON is geen rolbestand.",
+  "rol.jsonVersie":
+    "Dit rolbestand gebruikt versie {versie}; deze app kent versie 1.",
+  "rol.jsonOngeldig": "Deze JSON is niet leesbaar.",
+  "rol.verkeerdeSessie":
+    "Dit rolbestand hoort niet bij deze sessie.",
+  "rol.verlopen":
+    "Dit rolbestand is verlopen. Vraag de spelleider om een nieuw bestand.",
+  "rol.verkeerdeCode":
+    "Deze code hoort niet bij dit rolbestand.",
+
+  "app.import.thema":
+    "Thema \"{naam}\" gelezen: {tokens} waarden, {bestanden} bestanden{meldingen}.",
+  "app.import.sessie":
+    "Sessie \"{naam}\" gelezen: {spelers}, {resultaten}{meldingen}.",
+  "app.import.resultaat":
+    "Resultaat van {speler} voor {tool} gelezen{meldingen}.",
+  "app.import.rol":
+    "Rolbestand van {speler} gelezen: {rol}{meldingen}.",
+
   "eenheid.speler": { one: "{aantal} speler", other: "{aantal} spelers" },
   "eenheid.opdracht": {
     one: "{aantal} opdracht",
@@ -197,6 +493,10 @@ export const nl = {
   "eenheid.instelling": {
     one: "{aantal} instelling",
     other: "{aantal} instellingen",
+  },
+  "eenheid.resultaat": {
+    one: "{aantal} resultaat",
+    other: "{aantal} resultaten",
   },
 
   "ernst.fout": "fout",

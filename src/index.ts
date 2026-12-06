@@ -21,10 +21,22 @@ export {
 } from "./core/tool-registry";
 export {
   leesWidmpakket,
+  leesZipBestanden,
   PakketZipError,
   type WidmpakketInhoud,
 } from "./core/widmpakket";
+export {
+  schrijfWidmpakket,
+  type WidmpakketInvoer,
+} from "./core/widmpakket-schrijven";
+export {
+  ZipSchrijfError,
+  controleerZipNaam,
+  schrijfZip,
+  type ZipItem,
+} from "./core/zip-schrijven";
 export * from "./core/widm";
+export * from "./core/formaten";
 export {
   BESTANDSNAMEN,
   IMPORT_ACCEPT,

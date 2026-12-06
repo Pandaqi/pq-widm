@@ -303,10 +303,18 @@ De documentatie legt uit: spelers kunnen de pagina inspecteren. Spreek sportivit
 - `prefers-reduced-motion` schakelt alle overgangen uit.
 - De test is volledig met het toetsenbord te doen; de 48 px-regel geldt voor alle antwoorden.
 
-## Overgenomen uit M02
+## De resultaatbestanden
 
-- [ ] **`.widm-resultaat` importeren.** De M02-import herkent de extensie al. Acceptatie: het resultaat wordt op de host samengevoegd; dubbele inzendingen en onbekende spelers hebben een expliciete regel; de hostsessie en het pakket blijven ongewijzigd.
-- [ ] **JSON-export/import van testresultaten.** Acceptatie: JSON is een export van de tekstvorm, met een gepubliceerd schema; een onbekende versie geeft een waarschuwing en blijft leesbaar.
+- [x] **Het `.widm-resultaat`-formaat.** Gebouwd in M02: de tekstvorm met
+  antwoorden, score, tijd en pot, plus `voegResultaatToe()` dat alleen aan de
+  juiste sessie en speler toevoegt en een dubbele inzending nooit stil
+  overschrijft. Zie [het resultaatformaat](/formaten/resultaat).
+- [x] **JSON-export/import van testresultaten.** Gebouwd in M02: JSON is een
+  export van de tekstvorm, met een gepubliceerd schema; een onbekende versie
+  waarschuwt en blijft leesbaar.
+- [ ] **Resultaten in de test-UI.** Bovenop het model uit M02: resultaten
+  verzamelen tijdens de test, op de host samenvoegen, de uitslag tonen en de
+  hostsessie en het pakket ongewijzigd laten.
 
 ## Acceptatiecriteria
 

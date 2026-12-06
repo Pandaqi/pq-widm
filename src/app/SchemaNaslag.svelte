@@ -1,0 +1,167 @@
+<script lang="ts">
+  import { t } from "../core/i18n";
+  import type { ToolSchema } from "../core/types";
+  import {
+    maakReferentie,
+    type ReferentieVeld,
+  } from "../core/widm/vorm";
+
+  interface Props {
+    schemas?: Record<string, ToolSchema>;
+    namen?: Record<string, string>;
+  }
+
+  let { schemas, namen }: Props = $props();
+
+  let referentie = $derived(
+    maakReferentie({ schemas, toolNamen: namen }),
+  );
+
+  function waardenTekst(veld: ReferentieVeld): string {
+    return veld.waarden?.join(", ") ?? "—";
+  }
+</script>
+
+{#snippet veldTabel(velden: ReferentieVeld[])}
+  <div class="naslag-tabelwrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{t("naslag.sleutel")}</th>
+          <th scope="col">{t("naslag.type")}</th>
+          <th scope="col">{t("naslag.verplicht")}</th>
+          <th scope="col">{t("naslag.standaard")}</th>
+          <th scope="col">{t("naslag.waarden")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each velden as veld (veld.sleutel)}
+          <tr>
+            <td><code>{veld.sleutel}</code></td>
+            <td>{veld.type}</td>
+            <td>{veld.verplicht ? t("algemeen.ja") : t("algemeen.nee")}</td>
+            <td>{veld.standaard ?? "—"}</td>
+            <td>{waardenTekst(veld)}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
+{/snippet}
+
+<div class="naslag">
+  <p class="naslag-uitleg">{t("naslag.uitleg")}</p>
+
+  <details class="naslag-blok">
+    <summary>{t("naslag.pakket")}</summary>
+    {@render veldTabel(referentie.pakket)}
+  </details>
+
+  <details class="naslag-blok">
+    <summary>{t("naslag.speler")}</summary>
+    {@render veldTabel(referentie.speler)}
+  </details>
+
+  <details class="naslag-blok">
+    <summary>{t("naslag.opdracht")}</summary>
+    {@render veldTabel(referentie.opdracht)}
+  </details>
+
+  {#each referentie.tools as tool (tool.id)}
+    <details class="naslag-blok">
+      <summary>
+        <strong>{tool.naam}</strong>
+        {#if tool.beschrijving}<span class="naslag-beschrijving">{tool.beschrijving}</span>{/if}
+      </summary>
+      {@render veldTabel(tool.velden)}
+      {#each tool.records as record (record.soort)}
+        <h3>{t("naslag.record", { naam: record.label })}</h3>
+        {@render veldTabel(record.velden)}
+      {/each}
+      {#if tool.voorbeeld}
+        <h3>{t("naslag.voorbeeld")}</h3>
+        <pre class="codeblok">{tool.voorbeeld}</pre>
+      {/if}
+    </details>
+  {/each}
+</div>
+
+<style>
+  .naslag {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .naslag-uitleg {
+    margin: 0;
+    color: var(--kleur-muted);
+    line-height: 1.6;
+  }
+
+  .naslag-blok {
+    min-width: 0;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--kleur-rand);
+    border-radius: 0.6rem;
+    background: var(--kleur-paneel);
+  }
+
+  .naslag-blok summary {
+    cursor: pointer;
+    line-height: 1.5;
+  }
+
+  .naslag-beschrijving {
+    display: block;
+    color: var(--kleur-muted);
+    font-size: 0.9rem;
+  }
+
+  h3 {
+    margin: 1rem 0 0.35rem;
+    font-size: 0.95rem;
+  }
+
+  .naslag-tabelwrap {
+    overflow-x: auto;
+    margin-block: 0.5rem;
+  }
+
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  th,
+  td {
+    padding: 0.35rem 0.5rem;
+    border-block-end: 1px solid var(--kleur-rand);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  th {
+    color: var(--kleur-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  code {
+    font-family: var(--font-mono);
+  }
+
+  .codeblok {
+    overflow-x: auto;
+    margin: 0.5rem 0 0;
+    padding: 0.75rem;
+    border: 1px solid var(--kleur-rand);
+    border-radius: 0.4rem;
+    background: var(--kleur-achtergrond);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+</style>

@@ -20,12 +20,31 @@
   }: Props = $props();
 
   let bestandInvoer: HTMLInputElement;
+  let sleepActief = $state(false);
 
   function kiesBestand(event: Event): void {
     const invoer = event.currentTarget as HTMLInputElement;
     const bestand = invoer.files?.[0];
     if (bestand) onImport(bestand);
     invoer.value = "";
+  }
+
+  function opDragOver(event: DragEvent): void {
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+    sleepActief = true;
+  }
+
+  function opDragLeave(event: DragEvent): void {
+    if (event.relatedTarget === null) sleepActief = false;
+  }
+
+  function opDrop(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    sleepActief = false;
+    const bestand = event.dataTransfer?.files?.[0];
+    if (bestand) onImport(bestand);
   }
 </script>
 
@@ -40,6 +59,15 @@
     <p>{t("hub.start.intro")}</p>
   </div>
   <div class="kaarten">
+    <article class="kaart">
+      <span class="meta">{t("hub.nieuw.meta")}</span>
+      <h3>{t("hub.nieuw.titel")}</h3>
+      <p>{t("hub.nieuw.tekst")}</p>
+      <div class="acties">
+        <a class="knop knop--primair" href="#/nieuw">{t("hub.nieuw.open")}</a>
+      </div>
+    </article>
+
     {#each builtins as tool (tool.id)}
       <article class="kaart">
         <span class="meta">{t("hub.builtin.meta", { familie: tool.familie })}</span>
@@ -51,10 +79,19 @@
       </article>
     {/each}
 
-    <article class="kaart">
+    <article
+      class="kaart"
+      class:is-sleep={sleepActief}
+      role="group"
+      aria-label={t("hub.import.titel")}
+      ondragover={opDragOver}
+      ondragleave={opDragLeave}
+      ondrop={opDrop}
+    >
       <span class="meta">{t("hub.import.meta")}</span>
       <h3>{t("hub.import.titel")}</h3>
       <p>{t("hub.import.tekst")}</p>
+      <p class="meta">{t("hub.import.sleep")} {t("hub.import.plak")}</p>
       <div class="acties">
         <button
           class="knop"
@@ -129,3 +166,10 @@
     </div>
   {/if}
 </section>
+
+<style>
+  .kaart.is-sleep {
+    border-color: var(--kleur-accent);
+    box-shadow: 0 0 0 3px var(--kleur-accent-donker);
+  }
+</style>

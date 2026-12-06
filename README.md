@@ -15,16 +15,17 @@ Je hoeft niets te installeren als je een kant-en-klaar `pq-widm.html` hebt.
 
 1. Zet `pq-widm.html` in een map die je terugvindt.
 2. Dubbelklik op het bestand. De app opent in je browser.
-3. Klik op **Kies bestand** en open je `.widm`- of `.widm-pakket`-bestand.
+3. Klik op **Kies pakket** en open je `.widm`- of `.widm-pakket`-bestand.
 
 Een pakket zonder code is alleen tekst. Een pakket met code vraagt eerst of je
 de maker vertrouwt. Weet je het niet? Klik op **Annuleer**.
 
 ### Je wilt zelf een avond maken
 
-Open **Editor** in de app. Daar typ je de avond, controleert de app je tekst en
-kun je een schoon `.widm`-bestand downloaden. De uitleg staat in
-[Een pakket maken](https://github.com/pandaqi/pq-widm/blob/main/docs/handleiding/pakket-maken.md).
+Open **Editor** in de app. Daar typ je de avond of vul je de formulieren in;
+de app controleert je tekst en je kunt een schoon `.widm`-bestand downloaden.
+Wil je snel beginnen? Op **Home** staat **Nieuwe avond maken**. De uitleg staat
+in [Een pakket maken](https://github.com/pandaqi/pq-widm/blob/main/docs/handleiding/pakket-maken.md).
 
 ### Je zoekt hulp
 
@@ -82,14 +83,16 @@ De app zelf bouwt met Bun. VitePress is alleen voor de documentsite.
 
 ## Status
 
-M00, M01 en de tekstvorm van M02 zijn klaar. De app heeft een hub, hash-routes,
-een timer, een trustdialoog en import voor `.widm` en `.widm-pakket`. De parser
-leest en controleert het tekstformaat; de editor kan het bewerken en schoon
-terugschrijven.
+M00, M01 en M02 zijn klaar. De app heeft een hub, hash-routes, een timer, een
+trustdialoog en import voor `.widm` en `.widm-pakket`. De parser leest en
+controleert het tekstformaat. De editor heeft vier standen: tekst, vorm, code
+en naslag. Slepen, plakken en de wizard gebruiken dezelfde importflow.
 
-De vorm- en code-editor, wizard en drag-and-drop staan in M15. Sessieopslag,
-thema's, rollen en de andere tools staan in M03, M04, M06 en M13. Zie
-[ROADMAP.md](./ROADMAP.md) voor de planning.
+Ook de vijf uitwisselingsformaten zijn klaar: `.widm-thema`,
+`.widm-sessie`, `.widm-resultaat`, `.widm-rol` en de JSON-export van een
+resultaat. Elk heeft een model, parser, schrijver en tests. De themamotor,
+sessielevenscyclus, test en rolcheck staan in M03, M04, M06 en M13; die
+bouwen op dezelfde modellen. Zie [ROADMAP.md](./ROADMAP.md) voor de planning.
 
 ## Opbouw
 
@@ -97,16 +100,24 @@ thema's, rollen en de andere tools staan in M03, M04, M06 en M13. Zie
 src/
 ├─ brand.ts                 # naam, domein en disclaimer
 ├─ main.ts                  # Svelte mount en starttaal
-├─ app/                     # shell, routes, hub, editor, timer, trustdialoog
+├─ app/                     # shell, routes, hub, editor, wizard, timer
+│  ├─ Editor.svelte         # tekst, vorm, code en naslag
+│  ├─ VormEditor.svelte     # formulieren uit de schema's
+│  ├─ CodeEditor.svelte     # pakketbestanden en zip-export
+│  ├─ SchemaNaslag.svelte   # gegenereerde toolreferentie
+│  └─ Wizard.svelte         # vijf stappen naar een geldig pakket
 ├─ core/
 │  ├─ types.ts              # tool-, sessie- en pakketcontract
 │  ├─ tool-registry.ts      # ingebouwde tools en geladen pakketten
 │  ├─ package-runtime.ts    # lifecycle, start/stop en rollback
 │  ├─ trust.ts              # trustvraag, trustfout en codehash
 │  ├─ widmpakket.ts         # zip lezen en pakketbestanden valideren
+│  ├─ zip-schrijven.ts      # zip schrijven
+│  ├─ widmpakket-schrijven.ts # pakketmap maken
 │  ├─ bestandsnamen.ts      # extensies, aliassen en import
+│  ├─ formaten/             # thema, sessie, resultaat en rol
 │  ├─ i18n/                 # taalcatalogus en formatteren
-│  └─ widm/                 # parser, schema's, serialisatie en deellink
+│  └─ widm/                 # parser, schema's, serialisatie en vormmodel
 ├─ tools/timer/             # ingebouwde tool
 └─ index.ts                 # publieke exports
 scripts/

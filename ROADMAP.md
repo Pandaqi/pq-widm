@@ -2,7 +2,7 @@
 
 **Naam:** PQ WIDM · **Doel:** een systeem waarmee je zelf een *Wie is de Mol?*-achtige avond kunt organiseren, offline in de browser of op je eigen (sub)domein.
 
-**Stand:** M00, M01 en M02 zijn klaar. M02 levert de tekstvorm: de volledige `.widm`-grammar, parser, validatie, diagnostiek, serialisatie, teksteditor, import/export en de gestreepte extensies. De vorm- en code-editor, wizard en drag-and-drop staan als zelfstandige taken in M15; de andere bestandsformaten in M03/M04/M06/M13. Sessiepersistentie is M04. De licentiecontrole van bestaande assets is een releasegate in M18/M19. M01 heeft de Svelte-shell, hub, routes, zichtbare timer, trustdialoog, echte zip-import, buildmodi en een browser-UI-test.
+**Stand:** M00, M01 en M02 zijn klaar. M02 levert de volledige `.widm`-grammar, parser, validatie, diagnostiek, serialisatie, de vier editorstanden (tekst, vorm, code, naslag), import/export met slepen en plakken, de wizard, de toolreferentie en de gestreepte extensies. Ook de vijf uitwisselingsformaten zijn gebouwd: `.widm-thema`, `.widm-sessie`, `.widm-resultaat`, `.widm-rol` en de JSON-export van resultaten, elk met model, parser, schrijver en tests. M03 (thema's) is de volgende en bouwt de themamotor bovenop het themamodel; M04 bouwt de sessielevenscyclus, M06 de test en M13 de rolcheck. De licentiecontrole van bestaande assets is een releasegate in M18/M19. M01 heeft de Svelte-shell, hub, routes, zichtbare timer, trustdialoog, echte zip-import, buildmodi en een browser-UI-test.
 
 Dit bestand is de inhoudsopgave. Elk hoofdstuk staat in `docs/roadmap/` en is zelfstandig leesbaar: doel, aanpak, specificatie, acceptatiecriteria en risico's. Lees ze in nummervolgorde; ze bouwen op elkaar voort.
 

@@ -1,24 +1,37 @@
 # Een pakket maken
 
-Je wilt je eigen avond maken. Dat kan zonder programmeerkennis: je typt een
-paar regels in de editor en de app controleert ze.
-
-Een pakket is één gewoon tekstbestand met de extensie `.widm`. Je kunt het in
-de editor van de app maken, maar ook in Notepad, VS Code of een andere
-teksteditor. De app controleert het en kan er een schoon bestand van maken.
-
-Deze pagina begint met een werkend voorbeeld. Daarna leggen we de regels uit.
-De [volledige referentie](/formaten/widm) noemt elke sleutel, elk type en elke
-grens.
+Je wilt je eigen avond maken. Dat kan zonder programmeerkennis: je vult
+formulieren in of typt een paar regels, en de app controleert ze.
 
 ## Zo begin je
 
 1. Open **Editor** in de app.
-2. Maak de tekst leeg en typ het voorbeeld hieronder over.
+2. Kies **Vorm** als je formulieren wilt invullen, of **Tekst** als je zelf
+   wilt typen.
 3. Kijk rechts naar de meldingen. Er zou geen rode fout moeten staan.
-4. Klik op **Download** om je tekst als `.widm`-bestand te bewaren.
+4. Klik op **Download .widm** om je avond te bewaren.
+
+De vormstand is de makkelijkste route. De tekststand geeft je alle controle. Ze
+werken op hetzelfde pakket: je kunt altijd wisselen.
+
+## Snel beginnen met de wizard
+
+Wil je niet eerst nadenken over de vorm van het bestand? De wizard maakt een
+werkend skelet.
+
+1. Ga naar **Home** en kies **Nieuwe avond maken**.
+2. Vul de naam en de duur in.
+3. Zet elke speler op een eigen regel.
+4. Voeg opdrachten toe en kies per opdracht de tools.
+5. Kies een thema en controleer het resultaat.
+6. Kies **Open de avond** of **Download .widm**.
+
+Daarna kun je verder werken in de editor. De wizard maakt een skelet, geen
+volledig verhaal.
 
 ## Het kleinste werkende pakket
+
+Dit is genoeg voor een geldig pakket:
 
 ```text
 # Pakket
@@ -37,8 +50,8 @@ Naam => Mijn avond
 Duur => 20m
 ```
 
-Dit is genoeg voor een geldig pakket: een naam, twee spelers, een mol en één
-opdracht met een timer. De editor geeft geen fouten.
+Een naam, twee spelers, een mol en één opdracht met een timer. De editor geeft
+geen fouten.
 
 ## Twee soorten regels
 
@@ -215,7 +228,9 @@ korte bestanden mogelijk.
 
 Een toolkop noemt de tool. De ingebouwde namen zijn `Timer`, `Test`,
 `Schermen`, `Code`, `Portofoon`, `Hoofdkwartier`, `Mol` en `Spelleider`.
-Sommige daarvan hebben nog geen werkende weergave; de app bewaart ze wel.
+
+De timer werkt. De andere tools worden door de app herkend en bewaard, maar
+hebben nog geen eigen scherm.
 
 Met een dubbele punt geef je een instantie een eigen naam:
 
@@ -240,7 +255,7 @@ Code => 4711
 Tekst => Tel de jaartallen op de poster op.
 ```
 
-De soortnamen staan in het schema van de tool. Zonder soort gebruikt de
+De soortnamen staan in de beschrijving van de tool. Zonder soort gebruikt de
 app de eerste soort en geeft hij `RECORDSOORT_NODIG`.
 
 ## Waarden
@@ -252,7 +267,7 @@ app de eerste soort en geeft hij `RECORDSOORT_NODIG`.
 | Getal | `Pot => 500`, `2,5`, `-1` | Nederlandse komma mag |
 | Duur | `500ms`, `90s`, `20m`, `1u30m`, `2:30` | Kaal getal = minuten |
 | Ja/nee | `Ja`, `Nee`, `Waar`, `Onwaar`, `Aan`, `Uit` | Case-insensitive |
-| Keuze | Eén waarde uit het schema | Case-insensitive |
+| Keuze | Eén waarde uit de beschrijving van de tool | Case-insensitive |
 | Lijst | `A \| B \| C` | `\|` voor een letterlijke pipe |
 | Kleur | `#1f5c40`, `#abc`, `groen` | Hex of bekende naam |
 | Verwijzing | Naam of id van speler, tool of record | Later gecontroleerd |
@@ -296,17 +311,17 @@ zijn er voor snelheid, niet als beveiligingsgrens.
 
 ## Een pakket met code
 
-Een `.widm-pakket` is een zip met `pakket.widm` en optioneel `code/main.js`,
-een thema en assets. Alleen de zip-vorm kan code bevatten; een los `.widm`-
-bestand is altijd tekst.
+Een pakketmap kan naast de tekst ook code, een thema en afbeeldingen bevatten.
+Alleen de pakketmap kan code bevatten; een los tekstbestand is altijd tekst.
 
 ::: danger Code is niet sandboxed
-De app voert `code/main.js` uit met `new Function`. Er is geen sandbox en geen
-scanner. Importeer alleen pakketten van makers die je vertrouwt. De app vraagt
-altijd eerst toestemming, maar die vraag is geen beveiligingsgrens.
+De app voert de code uit zonder sandbox en zonder scanner. Importeer alleen
+pakketten van makers die je vertrouwt. De app vraagt altijd eerst toestemming,
+maar die vraag is geen beveiligingsgrens.
 :::
 
-De technische afspraken staan in
+Je kunt de code bekijken en aanpassen in de codestand van de editor. De
+technische afspraken staan in
 [ADR-0002](https://github.com/pandaqi/pq-widm/blob/main/docs/adr/0002-toolcontract-en-package-runtime.md)
 en in [Architectuur](/architectuur).
 
@@ -314,11 +329,11 @@ en in [Architectuur](/architectuur).
 
 1. Open de editor en plak of open je tekst.
 2. Los de rode fouten op. Waarschuwingen mag je bewust laten staan.
-3. Klik op **Download** voor een schoon bestand.
+3. Klik op **Download .widm** voor een schoon bestand.
 4. Bewaar dat bestand in je eigen map of repository.
 
-De round-trip is waarden-gelijk: commentaar en lege regels mogen verdwijnen,
-maar spelers, records, verwijzingen en onbekende delen blijven behouden.
+Voor het downloaden zie je welke regels veranderen. Je kunt annuleren en je
+tekst eerst zelf aanpassen.
 
 ## Verder lezen
 
@@ -326,3 +341,18 @@ maar spelers, records, verwijzingen en onbekende delen blijven behouden.
 - [De editor](/handleiding/editor)
 - [Importeren](/handleiding/importeren)
 - [Veelgestelde vragen](/handleiding/veelgestelde-vragen)
+
+## Voor ontwikkelaars
+
+De tekstvorm is de bron van waarheid. De app leest hem, controleert hem en
+schrijft hem canoniek terug. De round-trip is **waarden-gelijk**, niet
+byte-gelijk:
+
+```text
+parse(serialiseer(parse(tekst))) === parse(tekst)
+```
+
+Commentaar, lege regels en de volgorde van sleutels mogen normaliseren.
+Waarden, records, verwijzingen en onbekende delen niet. De schema's in
+`src/core/widm/schemas.ts` zijn de enige bron voor validatie, serialisatie, de
+vormstand en de naslag.

@@ -62,7 +62,7 @@ Regels:
 
 - Canonieke sleutels zijn kebab-case. De parser negeert hoofdletters en spaties.
 - Een ontbrekend token erft de default uit deze tabel. Een onbekend token geeft een waarschuwing en wordt genegeerd.
-- `# Thema => naam` is verplicht; `Naam` is geen token.
+- `# Thema` is verplicht; `Naam` staat als gewone sleutel onder de kop. Een kop bevat nooit een pijl, precies zoals in een pakket.
 - `schaduw`, `tekstuur-modus` en `radius` zijn **tokens**, geen ruwe CSS. Een font is een naam of systeemstack, nooit een `url()`.
 - Een view die `#1f5c40` of `Arial` hardcodeert, is fout. Uitzonderingen zijn data: een door de gebruiker gekozen spelerskleur en een `Kleur` in een `Scherm`-record uit een pakket. Beide gaan door dezelfde contrastfunctie en worden nooit een themawaarde.
 - `thema.css` is optioneel. Het wordt na de tokens geladen en mag alles overschrijven; de editor waarschuwt dat de contrast- en fallbackgaranties dan niet meer automatisch gelden.
@@ -212,7 +212,8 @@ trol-ontwaakt.widm-thema
 `thema.txt` gebruikt dezelfde grammar als een pakket. `thema.css` is optioneel en wordt na de tokens geladen; daarmee mag een maker alles overschrijven, maar de automatische contrast- en fallbackgaranties vervallen.
 
 ```text
-# Thema => Trol Ontwaakt
+# Thema
+Naam => Trol Ontwaakt
 versie => 1
 auteur => Tiamo
 licentie => Eigen werk; zie LICENTIE.txt
@@ -313,9 +314,16 @@ Aanvullend:
 - De papiertextuur met de tekst "WIE IS DE MOL? 2025 Tiamo Pastoor" is eigen werk, maar bevat de merknaam. Voor publieke distributie: tekst verwijderen of vervangen door "PQ WIDM", tenzij de eigenaar expliciet anders beslist.
 - De Trol-PDF's zijn printmateriaal en worden niet in de app meegeleverd; het ingebouwde Trol-thema bevat de kleuren, typografie en texturen uit de themamap.
 
-## Overgenomen uit M02
+## Het themaformaat
 
-- [ ] **`.widm-thema` importeren en previewen.** De M02-import herkent de extensie al en verwijst door. Acceptatie: een zip met `thema.txt`, assets en een optionele `thema.css`; preview vóór activeren; een ongeldig thema geeft een Nederlandse fout met regelnummer en verandert niets; een ontbrekend thema valt terug op `basis`.
+- [x] **Het `.widm-thema`-formaat.** Gebouwd in M02: de zip met `thema.txt`,
+  assets en optionele `thema.css`, alle 31 tokens met defaults, validatie,
+  round-trip en een Nederlandse importmelding. Zie
+  [het themaformaat](/formaten/thema).
+- [ ] **Themamotor, preview en activeren.** Bovenop het model uit M02: de
+  tokens toepassen, fonts en beelden laden, een preview vóór activeren tonen,
+  een ongeldig thema niets laten veranderen en bij een ontbrekend thema
+  terugvallen op `basis`.
 
 ## Acceptatiecriteria
 

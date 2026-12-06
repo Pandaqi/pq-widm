@@ -5,32 +5,36 @@ eerst de [Snelstart](/handleiding/snelstart).
 
 ## Ik heb een bestand gekregen. Wat moet ik doen?
 
-Heb je een `pq-widm.html` gekregen? Zet hem in een map en dubbelklik erop. Open
-daarna de hub en kies je `.widm`- of `.widm-pakket`-bestand.
+Heb je de app gekregen? Zet hem in een map en dubbelklik erop. Open daarna de
+hub en kies je pakket.
 
-Heb je alleen een pakket en geen app? Vraag de maker om `pq-widm.html`. Zonder
-de app kun je het pakket niet openen.
+Heb je alleen een pakket en geen app? Vraag de maker om de app. Zonder de app
+kun je het pakket niet openen.
 
 ## Moet ik iets installeren?
 
-Nee, als je `pq-widm.html` hebt. Dat is één bestand dat je in je browser opent.
-Je hebt geen account en geen internetverbinding nodig.
+Nee, als je de app hebt. Dat is één bestand dat je in je browser opent. Je hebt
+geen account en geen internetverbinding nodig.
 
 Alleen als je de broncode wilt draaien, heb je Bun nodig. Dat staat onderaan
 deze pagina.
 
 ## Wat is een pakket?
 
-Een pakket beschrijft je avond: spelers, de mol en de opdrachten. Een `.widm`-
-bestand is één tekstbestand. Een `.widm-pakket` is een zip met daarin dat
-tekstbestand en eventueel code, een thema en afbeeldingen.
+Een pakket beschrijft je avond: spelers, de mol en de opdrachten. Er zijn twee
+soorten.
+
+- **Eén tekstbestand.** Dit eindigt op `.widm`. Je kunt het in de editor of in
+  een tekstprogramma openen.
+- **Een pakketmap.** Dit is één bestand met daarin de tekst en eventueel code,
+  een thema en afbeeldingen. Het eindigt op `.widm-pakket`.
 
 Een pakket zonder code is alleen data. De app leest het en voert niets uit.
 
 ## De app vraagt: "Dit pakket bevat code. Vertrouw je het?"
 
-Een `.widm-pakket` mag JavaScript bevatten. De app voert dat alleen uit als jij
-op **Laad pakket** klikt. Klik je op **Annuleer**, dan gebeurt er niets.
+Een pakket mag een extra programmaatje bevatten. De app voert dat alleen uit
+als jij op **Laad pakket** klikt. Klik je op **Annuleer**, dan gebeurt er niets.
 
 Weet je niet wie het pakket heeft gemaakt? Klik op **Annuleer**. Een pakket
 zonder code is veiliger om te openen.
@@ -41,8 +45,8 @@ Nee, niet automatisch. Er is geen sandbox en geen scanner. De code kan alles
 doen wat de pagina kan: gegevens op je computer lezen, de pagina aanpassen en
 het internet op gaan. De vraag is een waarschuwing, geen beveiligingsgrens.
 
-Importeer alleen pakketten van makers die je vertrouwt. Lees eventueel
-`code/main.js` in de zip voordat je het laadt.
+Importeer alleen pakketten van makers die je vertrouwt. Je kunt de code eerst
+bekijken in de codestand van de editor.
 
 ## Waar blijven mijn gegevens?
 
@@ -54,24 +58,23 @@ een herlaad.
 ## Waarom is mijn pakket weg na een herlaad?
 
 Omdat pakketopslag nog niet is gebouwd. De hub is nu een sessieweergave. Bewaar
-je bron als `.widm` of `.widm-pakket`; de editor bewaart zijn eigen tekst wel
-als concept. Echte pakketopslag hoort bij M04/M15.
+je bron als bestand; de editor bewaart zijn eigen tekst wel als concept. Echte
+pakketopslag komt in een latere versie.
 
 ## Kan ik een eigen pakket maken?
 
-Ja. Ga naar **Editor** en typ je avond. De editor controleert je tekst en kan
-er een schoon `.widm`-bestand van maken. Begin met
-[Een pakket maken](/handleiding/pakket-maken).
+Ja. Ga naar **Editor** en vul de vormstand in of typ je avond in de tekststand.
+De editor controleert je tekst en kan er een schoon bestand van maken. Begin
+met [Een pakket maken](/handleiding/pakket-maken).
 
-Een `.widm-pakket` met code maken kan nog niet in de app. Dat is gepland voor
-M15. Je kunt voorlopig een zip met `pakket.widm` en eventueel `code/` maken met
-een zip-programma.
+Een pakketmap met code maken kan ook in de codestand van de editor. Je kunt
+natuurlijk ook zelf een zip maken met een tekstprogramma.
 
 ## Welke tools werken al?
 
 De timer werkt. `Test`, `Schermen`, `Code`, `Portofoon`, `Hoofdkwartier`, `Mol`
 en `Spelleider` worden door de app herkend en bewaard, maar hebben nog geen
-volledige weergave. Hun milestones staan in de roadmap.
+volledige weergave.
 
 ## Kan ik meerdere pakketten tegelijk openen?
 
@@ -80,9 +83,9 @@ de lijst. Na een herlaad is de lijst leeg.
 
 ## Werkt het op een telefoon?
 
-De app is responsief en de timer is groot genoeg voor een telefoon. Voor een
-avond met spelers is een groter scherm prettiger. Spelerstools en rolverdeling
-zijn nog niet gebouwd.
+De app past zich aan je scherm aan en de timer is groot genoeg voor een
+telefoon. Voor een avond met spelers is een groter scherm prettiger.
+Spelerstools en rolverdeling zijn nog niet gebouwd.
 
 ## Wat kost het?
 
@@ -140,3 +143,14 @@ De repository staat op
 [github.com/pandaqi/pq-widm](https://github.com/pandaqi/pq-widm). Draai
 `bun run check` voordat je een wijziging instuurt. De roadmap en de ADR's
 leggen de gemaakte keuzes vast.
+
+### Waar horen de nog niet gebouwde onderdelen?
+
+- Het `.widm-thema`-formaat is klaar; de themamotor, preview en het activeren
+  zijn M03.
+- Het `.widm-sessie`-formaat is klaar; pakketopslag, hervatten en de
+  startwizard met rollen zijn M04.
+- Het `.widm-resultaat`-formaat en de JSON-export zijn klaar; de test-UI en het
+  samenvoegen op de host zijn M06.
+- Het `.widm-rol`-formaat is klaar; de rolcheck en molpost zijn M13.
+- De galerij, print en versiebeheer van pakketten: M15.

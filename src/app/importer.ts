@@ -1,4 +1,13 @@
-import { herkenBestand } from "../core/bestandsnamen";
+import { herkenBestand, type Bestandssoort } from "../core/bestandsnamen";
+import {
+  leesWidmThema,
+  parseRolBestand,
+  parseResultaatBestand,
+  parseSessieBestand,
+  resultaatVanJson,
+  rolVanJson,
+  type FormaatDiagnose,
+} from "../core/formaten";
 import { t } from "../core/i18n";
 import {
   laadPakketMetVraag,
@@ -18,8 +27,99 @@ export interface ImporteerOpties {
 }
 
 export interface ImportResultaat {
-  record: PakketRecord;
+  soort: Bestandssoort;
+  record?: PakketRecord;
   geladen?: GeladenPakket;
+  bericht?: string;
+}
+
+function eersteFout(
+  naam: string,
+  diagnoses: readonly FormaatDiagnose[],
+): string | undefined {
+  const fout = diagnoses.find((diagnose) => diagnose.ernst === "fout");
+  if (!fout) return undefined;
+  return t("app.import.error", {
+    voorvoegsel: "",
+    naam,
+    regel: fout.regel,
+    bericht: fout.bericht,
+  });
+}
+
+function meldingenSuffix(diagnoses: readonly FormaatDiagnose[]): string {
+  return diagnoses.length > 0
+    ? t("app.import.meldingen", { aantal: diagnoses.length })
+    : "";
+}
+
+/** Leest een thema, sessie, resultaat of rol en geeft een Nederlandse samenvatting. */
+async function importeerUitwisseling(
+  file: File,
+  soort: Exclude<Bestandssoort, "tekst" | "pakket" | "onbekend">,
+  toonMelding: (tekst: string) => void,
+): Promise<ImportResultaat> {
+  let bericht: string;
+
+  if (soort === "thema") {
+    const { thema, diagnoses } = await leesWidmThema(
+      new Uint8Array(await file.arrayBuffer()),
+    );
+    const fout = eersteFout(file.name, diagnoses);
+    bericht =
+      fout ??
+      t("app.import.thema", {
+        naam: thema.naam,
+        tokens: Object.keys(thema.waarden).length,
+        bestanden: Object.keys(thema.bestanden).length,
+        meldingen: meldingenSuffix(diagnoses),
+      });
+  } else {
+    const tekst = await file.text();
+    const json = tekst.trimStart().startsWith("{");
+
+    if (soort === "sessie") {
+      const { sessie, diagnoses } = parseSessieBestand(tekst);
+      const fout = eersteFout(file.name, diagnoses);
+      bericht =
+        fout ??
+        t("app.import.sessie", {
+          naam: sessie.naam,
+          spelers: t("eenheid.speler", { aantal: sessie.spelers.length }),
+          resultaten: t("eenheid.resultaat", {
+            aantal: sessie.resultaten.length,
+          }),
+          meldingen: meldingenSuffix(diagnoses),
+        });
+    } else if (soort === "resultaat") {
+      const { resultaat, diagnoses } = json
+        ? resultaatVanJson(tekst)
+        : parseResultaatBestand(tekst);
+      const fout = eersteFout(file.name, diagnoses);
+      bericht =
+        fout ??
+        t("app.import.resultaat", {
+          speler: resultaat.speler,
+          tool: resultaat.tool,
+          meldingen: meldingenSuffix(diagnoses),
+        });
+    } else {
+      const { rol, diagnoses } = json
+        ? rolVanJson(tekst)
+        : parseRolBestand(tekst);
+      const fout = eersteFout(file.name, diagnoses);
+      bericht =
+        fout ??
+        t("app.import.rol", {
+          speler: rol.speler,
+          rol: rol.rol,
+          meldingen: meldingenSuffix(diagnoses),
+        });
+    }
+  }
+
+  toonMelding(bericht);
+  return { soort, bericht };
 }
 
 /** Leest een gekozen bestand en levert het klaar om aan de hub toe te voegen. */
@@ -35,8 +135,7 @@ export async function importeerBestand({
     soort === "resultaat" ||
     soort === "rol"
   ) {
-    toonMelding(t("app.import.later", { bestand: file.name }));
-    return null;
+    return importeerUitwisseling(file, soort, toonMelding);
   }
 
   const isZip = soort === "pakket" || file.name.toLowerCase().endsWith(".zip");
@@ -120,5 +219,5 @@ export async function importeerBestand({
     );
   }
 
-  return { record, ...(geladen ? { geladen } : {}) };
+  return { soort, record, ...(geladen ? { geladen } : {}) };
 }

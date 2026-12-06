@@ -17,28 +17,27 @@ hero:
       link: /handleiding/importeren
 ---
 
-## Begin hier
+## In drie stappen
 
-1. **Open de app.** Heb je een bestand `pq-widm.html` gekregen? Zet het in een
-   map die je terugvindt en dubbelklik erop. De app opent in je browser.
-2. **Open je pakket.** Klik op **Kies bestand** en zoek je `.widm`- of
-   `.widm-pakket`-bestand.
-3. **Bekijk je avond.** De app laat de spelers, de mol, de opdrachten en de
-   timer zien.
+1. **Open de app.** Dubbelklik op het bestand dat je hebt gekregen. De app
+   opent in je browser.
+2. **Kies je pakket.** Klik op **Kies pakket** en zoek het bestand van de
+   organisator.
+3. **Bekijk je avond.** Je ziet de spelers, de mol, de opdrachten en de timer.
 
-Heb je nog geen pakket? Je kunt [zelf een pakket maken](/handleiding/pakket-maken)
-of de demo uit de repository openen: `pakketten/demo/demo.widm-pakket`.
+Heb je nog geen pakket? Je kunt [zelf een avond maken](/handleiding/pakket-maken).
+De editor opent met een voorbeeld dat je meteen kunt aanpassen.
 
 ## Wat is PQ WIDM?
 
 PQ WIDM is een hulpmiddel voor een avond in de trant van *Wie is de Mol?*. Je
-stopt de spelers, de mol en de opdrachten in één tekstbestand. De app leest dat
+stopt de spelers, de mol en de opdrachten in één bestand. De app leest dat
 bestand, controleert het en toont wat erin zit. De timer kun je op een groot
 scherm zetten.
 
-Je hoeft geen programmeur te zijn. Als je een kant-en-klaar `pq-widm.html`
-hebt, hoef je ook niets te installeren. Een pakket zonder code is alleen tekst.
-Een pakket met code vraagt eerst of je de maker vertrouwt.
+Je hoeft geen programmeur te zijn. Als je de kant-en-klare app hebt, hoef je
+niets te installeren. Een pakket zonder code is alleen tekst. Een pakket met
+code vraagt eerst of je de maker vertrouwt.
 
 ## Hulp nodig?
 
@@ -48,17 +47,20 @@ Een pakket met code vraagt eerst of je de maker vertrouwt.
 - Je zoekt een knop of instelling: [De editor](/handleiding/editor) of
   [Timer](/handleiding/timer).
 - Er gaat iets mis: [Veelgestelde vragen](/handleiding/veelgestelde-vragen).
-- Je wilt een sleutel of foutcode opzoeken: [Het `.widm`-formaat](/formaten/widm).
+- Je wilt een sleutel of foutcode opzoeken: [Het `.widm`-formaat](/formaten/widm)
+  of de [toolreferentie](/tools/referentie).
 
 ## Voor ontwikkelaars
 
 De app bouwt met Bun. De documentatie gebruikt VitePress. Wil je de broncode
 draaien of de docs bouwen? Kijk op [Architectuur](/architectuur) en in de
-[README](https://github.com/pandaqi/pq-widm#readme).
+[README](https://github.com/pandaqi/pq-widm#readme). Het voorbeeldpakket staat
+in `pakketten/demo/demo.widm-pakket`.
 
-Deze documentatie beschrijft de app zoals hij nu is. M00, M01 en de tekstvorm
-van M02 zijn klaar. Thema's, sessies, spelerstools, rollen en de visuele
-pakket-editor zijn gepland. Zie de [roadmap](/roadmap/).
+Deze documentatie beschrijft de app zoals hij nu is. Het pakketformaat, de vier
+editorstanden, import/export, de wizard en de toolreferentie zijn klaar;
+thema's, sessies, spelerstools en rollen zijn gepland. Zie de
+[roadmap](/roadmap/).
 
 PQ WIDM is niet verbonden aan AVROTROS, NPO, Woestijnvis of het
 televisieprogramma. Namen, logo's en beelden van derden blijven eigendom van

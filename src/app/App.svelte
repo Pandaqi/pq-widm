@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, type Component } from "svelte";
   import { BRAND } from "../brand";
+  import { bestandsnaamVoor } from "../core/bestandsnamen";
   import type { GeladenPakket } from "../core/package-runtime";
   import { t } from "../core/i18n";
   import { ToolRegistry } from "../core/tool-registry";
@@ -36,6 +37,9 @@
   let PakketView = $state<
     Component<{ record: PakketRecord; onVerwijder: (id: string) => void }> | null
   >(null);
+  let Wizard = $state<
+    Component<{ onStart: (tekst: string, naam: string) => void }> | null
+  >(null);
   let ToolRoute = $state<
     Component<{
       id: string;
@@ -62,6 +66,11 @@
         .then((module) => (ToolRoute = module.default))
         .catch(() => (laadFout = t("app.laden.fout")));
     }
+    if (route.naam === "nieuw" && !Wizard) {
+      void import("./Wizard.svelte")
+        .then((module) => (Wizard = module.default))
+        .catch(() => (laadFout = t("app.laden.fout")));
+    }
   });
 
   onMount(() => {
@@ -86,7 +95,18 @@
     if (!window.location.hash) {
       window.location.hash = "#/";
     }
-    return () => window.removeEventListener("hashchange", sync);
+
+    const stopDrag = (event: DragEvent) => event.preventDefault();
+    window.addEventListener("paste", plak);
+    window.addEventListener("dragover", stopDrag);
+    window.addEventListener("drop", stopDrag);
+
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("paste", plak);
+      window.removeEventListener("dragover", stopDrag);
+      window.removeEventListener("drop", stopDrag);
+    };
   });
 
   function toonMelding(tekst: string): void {
@@ -148,9 +168,9 @@
         toonMelding,
         bevestig,
       });
-      if (!resultaat) return;
+      if (!resultaat?.record) return;
 
-      if (resultaat.geladen) {
+	  if (resultaat.geladen) {
         const nieuweIds = new Set(resultaat.geladen.toolIds);
         const botsing = pakketten.find(
           (item) =>
@@ -176,6 +196,37 @@
       toonMelding(bericht);
     } finally {
       importBezig = false;
+    }
+  }
+
+  function startVanTekst(tekst: string, naam: string): void {
+    void importeer(
+      new File([tekst], bestandsnaamVoor(naam, "tekst"), {
+        type: "text/plain",
+      }),
+    );
+  }
+
+  function plak(event: ClipboardEvent): void {
+    const doel = event.target;
+    if (
+      doel instanceof HTMLElement &&
+      doel.closest("input, textarea, select, [contenteditable='true']")
+    ) {
+      return;
+    }
+    const bestand = event.clipboardData?.files?.[0];
+    if (bestand) {
+      event.preventDefault();
+      void importeer(bestand);
+      return;
+    }
+    const tekst = event.clipboardData?.getData("text/plain");
+    if (tekst && tekst.trim()) {
+      event.preventDefault();
+      void importeer(
+        new File([tekst], "geplakt.widm", { type: "text/plain" }),
+      );
     }
   }
 
@@ -291,6 +342,12 @@
         {#key route.deel ?? "leeg"}
           <Editor startTekst={route.deel ? (decodeerDeel(route.deel) ?? "") : ""} />
         {/key}
+      {:else}
+        <p>{laadFout || t("app.laden")}</p>
+      {/if}
+    {:else if route.naam === "nieuw"}
+      {#if Wizard}
+        <Wizard onStart={startVanTekst} />
       {:else}
         <p>{laadFout || t("app.laden")}</p>
       {/if}

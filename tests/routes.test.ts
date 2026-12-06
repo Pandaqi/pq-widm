@@ -33,6 +33,12 @@ describe("hash-routes", () => {
     expect(routeVanPad("/editor/")).toEqual({ naam: "editor" });
   });
 
+  test("leest de wizard als eigen route", () => {
+    expect(leesRoute("#/nieuw")).toEqual({ naam: "nieuw" });
+    expect(routePad({ naam: "nieuw" })).toBe("/nieuw");
+    expect(routeVanPad("/nieuw/")).toEqual({ naam: "nieuw" });
+  });
+
   test("maakt van een onbekende route geen crash", () => {
     expect(leesRoute("#/bestaat-niet")).toEqual({
       naam: "onbekend",

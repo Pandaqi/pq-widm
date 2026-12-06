@@ -208,10 +208,16 @@ Een eenvoudig grootboek:
 | Twee keer dezelfde code | Tweede apparaat krijgt dezelfde rol; de spelleider kan de code vervangen |
 | Projector toont per ongeluk een geheim | Alleen via een expliciete "toon op scherm"-actie, met bevestiging |
 
-## Overgenomen uit M02
+## De rolbestanden
 
-- [ ] **`.widm-rol` openen.** De M02-import herkent de extensie al. Acceptatie: een speler opent zijn persoonlijke rolbestand zonder dat alle rollen op het spelersapparaat staan; een verkeerde of verlopen code geeft geen hint over de juiste naam.
-- [ ] **JSON-export/import van rollen.** Acceptatie: JSON is een export van de tekstvorm; standaard bevat het bestand geen codes of geheimen.
+- [x] **Het `.widm-rol`-formaat.** Gebouwd in M02: één persoonlijke rol per
+  bestand, met sessie, verloop en een controle die bij een fout nooit de
+  juiste naam of rol noemt. Zie [het rolformaat](/formaten/rol).
+- [x] **JSON-export/import van rollen.** Gebouwd in M02: JSON is een export
+  van de tekstvorm; standaard bevat het bestand geen codes of geheimen.
+- [ ] **De rolcheck in de app.** Bovenop het model uit M02: een speler opent
+  zijn persoonlijke bestand of typt zijn code, ziet alleen zijn eigen rol en
+  krijgt bij een verkeerde of verlopen code geen hint over de juiste naam.
 
 ## Acceptatiecriteria
 

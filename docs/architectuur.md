@@ -22,7 +22,13 @@ src/
 │  ├─ ToolRoute.svelte      # timer of pakkettool op #/tool/<id>
 │  ├─ PackageToolView.svelte
 │  ├─ PakketView.svelte     # samenvatting, diagnostiek en opdrachten
-│  ├─ Editor.svelte         # teksteditor met live parser en deellink
+│  ├─ Editor.svelte         # vier standen: tekst, vorm, code, naslag
+│  ├─ VormEditor.svelte     # schema-gestuurde formulieren
+│  ├─ VeldInvoer.svelte     # één formulierveld per schematype
+│  ├─ CodeEditor.svelte     # pakketbestanden, preview en zip-export
+│  ├─ SchemaNaslag.svelte   # gegenereerde toolreferentie
+│  ├─ NormalisatieDialog.svelte # wijzigingslijst vóór download
+│  ├─ Wizard.svelte         # vijf stappen naar een geldig pakket
 │  ├─ TrustDialog.svelte    # modale trustvraag
 │  ├─ routes.ts             # hash- en sitepadnormalisatie
 │  ├─ pakket-import.ts      # parseropties uit een geladen codepakket
@@ -35,7 +41,15 @@ src/
 │  ├─ registratie-app.ts    # tijdelijke app tijdens code-registratie
 │  ├─ trust.ts              # trustvraag, trustfout en codehash
 │  ├─ widmpakket.ts         # zip lezen en pakketbestanden valideren
+│  ├─ zip-schrijven.ts      # zip zonder compressie
+│  ├─ widmpakket-schrijven.ts # pakketmap maken
 │  ├─ bestandsnamen.ts      # extensies, aliassen en import
+│  ├─ formaten/
+│  │  ├─ document.ts        # gedeelde lezer voor secties en records
+│  │  ├─ thema.ts           # thema.txt en de .widm-thema-zip
+│  │  ├─ sessie.ts          # het .widm-sessie-model
+│  │  ├─ resultaat.ts       # resultaattekst, JSON en samenvoegen
+│  │  └─ rol.ts             # persoonlijk rolbestand en controle
 │  ├─ i18n/
 │  │  ├─ nl.ts              # Nederlandse catalogus
 │  │  ├─ types.ts           # catalogus, meervoud en taallader
@@ -45,6 +59,7 @@ src/
 │  │  ├─ schemas.ts         # velden van alle acht tools
 │  │  ├─ waarde.ts          # coercie van tekst naar waarde
 │  │  ├─ serialiseer.ts     # canonieke export en round-trip
+│  │  ├─ vorm.ts            # vormmodel, normalisatie en referentie
 │  │  ├─ voorbeeld.ts       # referentiepakket
 │  │  └─ delen.ts           # base64url-deellink
 │  ├─ ids.ts                # id-validatie
@@ -56,11 +71,13 @@ scripts/
 ├─ svelte-compile.ts        # Svelte-plugin voor Bun
 ├─ build.ts                 # SPA, site, single-file en offline tools
 ├─ maak-fixture.ts          # demo.widm-pakket maken
-└─ zip.ts                   # minimale zip-writer voor tests
+├─ zip.ts                   # minimale zip-writer voor tests
+└─ genereer-toolreferentie.ts # docs/tools/referentie.md
 bunfig.toml                 # Svelte-plugin voor de dev-server
 pakketten/demo/              # tekst, code/main.js en demo.widm-pakket
 tests/                      # unit- en contracttests
 e2e/trust-import.spec.ts    # browserflow voor trust en import
+e2e/vorm-bewaren.spec.ts    # vormwijziging overleeft een routewissel
 docs/                       # VitePress-site
 ```
 
@@ -116,6 +133,43 @@ single-file build inlinet JavaScript en CSS; de offline tool zet
 De routecomponenten en de pakketimport worden pas geladen als een route ze
 nodig heeft. Daardoor blijft de eerste chunk klein. De shell bevat de hub, de
 navigatie en de gedeelde state.
+
+## Editor en import
+
+De editor heeft vier standen: tekst, vorm, code en naslag. De tekststand is de
+bron. De vormstand leest die tekst, toont formulieren uit de schema's en
+schrijft canonieke tekst terug. De codestand beheert de bestanden van een
+`.widm-pakket` en exporteert opnieuw een zip. De naslagstand komt uit dezelfde
+schema's.
+
+De vormstand schrijft niet bij elke toets naar de tekst. Hij bewaart zijn
+uitvoer apart in `editor-opslag.ts` tot de gebruiker bevestigt. Daardoor
+overleeft een onbevestigde wijziging een routewissel of herlaad, en verdwijnt
+commentaar niet stil. Bij het verlaten van de stand of bij downloaden toont de
+editor eerst de normalisatiedialoog.
+
+Import gaat altijd door `importeerBestand()` in `src/app/importer.ts`: de
+bestandskiezer, slepen en plakken gebruiken dezelfde trust- en foutflow. De
+wizard op `#/nieuw` maakt een pakket en opent het via dezelfde importflow. De
+vijf uitwisselingsformaten komen uit `src/core/formaten/` en worden bij import
+gelezen, gecontroleerd en samengevat.
+
+## Uitwisselingsformaten
+
+`src/core/formaten/` bevat de modellen die geen pakket zijn:
+
+| Formaat | Model | Vorm |
+|---------|-------|------|
+| `.widm-thema` | `thema.ts` | Zip met `thema.txt`, optioneel css, fonts en beelden |
+| `.widm-sessie` | `sessie.ts` | JSON |
+| `.widm-resultaat` | `resultaat.ts` | Tekst; JSON is een export |
+| `.widm-rol` | `rol.ts` | Tekst; JSON is een export |
+
+Alle vier leunen op `document.ts` voor dezelfde leesbare grammar: een kop is
+een naam, een instelling is `Sleutel => Waarde`. Een onbekende waarde wordt
+bewaard; een fout krijgt een regelnummer en een Nederlandse uitleg. De
+resultaat- en rolmodellen hebben daarnaast een JSON-schema en een export die
+standaard geen codes of geheimen meeneemt.
 
 ## Taal
 

@@ -1,0 +1,456 @@
+<script lang="ts">
+  import { t } from "../core/i18n";
+  import {
+    FORMAAT_TOOLS,
+    leegPakket,
+    maakOpdracht,
+    maakSpeler,
+    maakTool,
+    parseWidm,
+    serialiseerWidm,
+  } from "../core/widm";
+  import { bewaarConcept } from "./editor-opslag";
+  import { downloadTekst } from "./pakket-import";
+
+  interface Props {
+    onStart: (tekst: string, naam: string) => void;
+  }
+
+  interface OpdrachtRegel {
+    naam: string;
+    tools: string[];
+  }
+
+  let { onStart }: Props = $props();
+
+  const STAPPEN = [
+    "wizard.stap.1",
+    "wizard.stap.2",
+    "wizard.stap.3",
+    "wizard.stap.4",
+    "wizard.stap.5",
+  ] as const;
+
+  const THEMAS = [
+    { id: "basis", label: "wizard.themaBasis" },
+    { id: "widm", label: "wizard.themaKlassiek" },
+    { id: "trol-ontwaakt", label: "wizard.themaTrol" },
+  ] as const;
+
+  let stap = $state(1);
+  let naam = $state("Mijn molavond");
+  let duur = $state(90);
+  let spelersTekst = $state("Tiamo\nNoor\nBram\nJada");
+  let thema = $state("basis");
+  let opdrachten = $state<OpdrachtRegel[]>([
+    { naam: "De eerste opdracht", tools: ["timer"] },
+  ]);
+
+  let spelers = $derived(
+    spelersTekst
+      .split(/\r?\n/)
+      .map((regel) => regel.trim())
+      .filter(Boolean),
+  );
+  let dubbeleSpelers = $derived(
+    spelers.filter((speler, index) => spelers.indexOf(speler) !== index),
+  );
+
+  let resultaat = $derived.by(() => {
+    const pakket = leegPakket();
+    pakket.naam = naam.trim() || "Mijn molavond";
+    pakket.thema = thema;
+    pakket.duur = Math.max(1, Math.round(duur)) * 60_000;
+    pakket.spelers = spelers.map((spelerNaam) => maakSpeler(spelerNaam));
+    pakket.opdrachten = opdrachten.map((regel, index) => {
+      const opdracht = maakOpdracht(
+        regel.naam.trim() || `Opdracht ${index + 1}`,
+        `opdracht-${index + 1}`,
+      );
+      for (const type of regel.tools) {
+        const tool = maakTool(
+          type,
+          new Set(opdracht.tools.map((item) => item.id)),
+        );
+        if (tool) opdracht.tools.push(tool);
+      }
+      return opdracht;
+    });
+    const tekst = serialiseerWidm(pakket);
+    return { tekst, parse: parseWidm(tekst) };
+  });
+
+  let fouten = $derived(
+    resultaat.parse.diagnoses.filter((item) => item.ernst === "fout"),
+  );
+
+  let stapOk = $derived(
+    stap === 1
+      ? naam.trim().length > 0 && duur >= 1
+      : stap === 2
+        ? spelers.length >= 2 && dubbeleSpelers.length === 0
+        : stap === 3
+          ? opdrachten.length > 0 &&
+            opdrachten.every((regel) => regel.naam.trim().length > 0)
+          : true,
+  );
+
+  function wisselTool(regel: OpdrachtRegel, id: string, aan: boolean): void {
+    regel.tools = aan
+      ? [...regel.tools, id]
+      : regel.tools.filter((tool) => tool !== id);
+  }
+
+  function voegOpdrachtToe(): void {
+    const nummer = opdrachten.length + 1;
+    opdrachten.push({
+      naam: nummer === 1 ? t("wizard.eersteOpdracht") : `Opdracht ${nummer}`,
+      tools: ["timer"],
+    });
+  }
+
+  function verwijderOpdracht(index: number): void {
+    opdrachten.splice(index, 1);
+  }
+
+  function download(): void {
+    downloadTekst(resultaat.tekst, naam);
+  }
+
+  function naarEditor(): void {
+    bewaarConcept(resultaat.tekst);
+    window.location.hash = "#/editor";
+  }
+
+  function start(): void {
+    onStart(resultaat.tekst, naam);
+  }
+</script>
+
+<section class="wizard" aria-labelledby="wizard-kop">
+  <span class="meta">{t("wizard.titel")}</span>
+  <h1 id="wizard-kop">{t("wizard.titel")}</h1>
+  <p class="tool-intro">{t("wizard.intro")}</p>
+
+  <ol class="wizard-stappen">
+    {#each STAPPEN as sleutel, index (sleutel)}
+      <li class:is-actief={stap === index + 1} class:is-geweest={stap > index + 1}>
+        <span class="wizard-nummer">{index + 1}</span>
+        <span>{t(sleutel)}</span>
+      </li>
+    {/each}
+  </ol>
+
+  <div class="wizard-paneel">
+    {#if stap === 1}
+      <h2>{t("wizard.stap.1")}</h2>
+      <label class="wizard-veld" for="wizard-naam">
+        <span>{t("wizard.naam")}</span>
+        <input id="wizard-naam" type="text" bind:value={naam} autocomplete="off" />
+        <span class="wizard-help">{t("wizard.naamHelp")}</span>
+      </label>
+      <label class="wizard-veld" for="wizard-duur">
+        <span>{t("wizard.duur")}</span>
+        <input id="wizard-duur" type="number" min="1" max="600" bind:value={duur} />
+        <span class="wizard-help">{t("wizard.duurHelp")}</span>
+      </label>
+      {#if !stapOk}
+        <p class="wizard-fout" role="alert">{t("wizard.stap1Fout")}</p>
+      {/if}
+    {:else if stap === 2}
+      <h2>{t("wizard.stap.2")}</h2>
+      <label class="wizard-veld" for="wizard-spelers">
+        <span>{t("wizard.spelers")}</span>
+        <textarea id="wizard-spelers" rows="7" bind:value={spelersTekst}></textarea>
+        <span class="wizard-help">{t("wizard.spelersHelp")}</span>
+      </label>
+      {#if spelers.length < 2}
+        <p class="wizard-fout" role="alert">{t("wizard.spelersFout")}</p>
+      {:else if dubbeleSpelers.length > 0}
+        <p class="wizard-fout" role="alert">
+          {t("wizard.dubbeleSpelers", { namen: dubbeleSpelers.join(", ") })}
+        </p>
+      {/if}
+    {:else if stap === 3}
+      <h2>{t("wizard.stap.3")}</h2>
+      <p class="wizard-help">{t("wizard.opdrachtenHelp")}</p>
+
+      {#each opdrachten as regel, index (index)}
+        <fieldset class="wizard-opdracht">
+          <legend>{t("wizard.opdrachtNaam")}</legend>
+          <input
+            type="text"
+            aria-label={t("wizard.opdrachtNaam")}
+            bind:value={regel.naam}
+            autocomplete="off"
+          />
+          <div class="wizard-tools">
+            {#each FORMAAT_TOOLS as tool (tool.id)}
+              <label class="wizard-tool">
+                <input
+                  type="checkbox"
+                  checked={regel.tools.includes(tool.id)}
+                  onchange={(event) =>
+                    wisselTool(regel, tool.id, event.currentTarget.checked)}
+                />
+                <span>{tool.naam}</span>
+              </label>
+            {/each}
+          </div>
+          <button
+            class="knop knop--gevaar"
+            type="button"
+            onclick={() => verwijderOpdracht(index)}
+          >
+            {t("wizard.opdrachtVerwijderen")}
+          </button>
+        </fieldset>
+      {/each}
+
+      <button class="knop" type="button" onclick={voegOpdrachtToe}>
+        {t("wizard.opdrachtToevoegen")}
+      </button>
+      {#if !stapOk}
+        <p class="wizard-fout" role="alert">{t("wizard.stap3Fout")}</p>
+      {/if}
+    {:else if stap === 4}
+      <h2>{t("wizard.stap.4")}</h2>
+      <fieldset class="wizard-thema">
+        <legend>{t("wizard.thema")}</legend>
+        {#each THEMAS as keuze (keuze.id)}
+          <label class="wizard-tool">
+            <input type="radio" name="thema" value={keuze.id} bind:group={thema} />
+            <span>{t(keuze.label)}</span>
+          </label>
+        {/each}
+      </fieldset>
+      <p class="wizard-help">{t("wizard.themaHelp")}</p>
+    {:else}
+      <h2>{t("wizard.stap.5")}</h2>
+      <p class="wizard-help">{t("wizard.controleHelp")}</p>
+      {#if fouten.length === 0}
+        <p class="wizard-goed" role="status">{t("wizard.geenFouten")}</p>
+      {:else}
+        <p class="wizard-fout">{t("wizard.fouten")}</p>
+        <ul class="wizard-fouten">
+          {#each fouten as fout (fout.code + fout.regel)}
+            <li>{t("editor.diagnose.regel", { regel: fout.regel })}: {fout.bericht}</li>
+          {/each}
+        </ul>
+      {/if}
+      <pre class="wizard-voorbeeld">{resultaat.tekst}</pre>
+      <p class="wizard-help">{t("wizard.startHelp")}</p>
+    {/if}
+  </div>
+
+  <div class="wizard-acties">
+    {#if stap > 1}
+      <button class="knop" type="button" onclick={() => (stap -= 1)}>
+        {t("wizard.terug")}
+      </button>
+    {/if}
+    {#if stap < 5}
+      <button
+        class="knop knop--primair"
+        type="button"
+        disabled={!stapOk}
+        onclick={() => (stap += 1)}
+      >
+        {t("wizard.volgende")}
+      </button>
+    {:else}
+      <button class="knop" type="button" onclick={download}>
+        {t("wizard.download")}
+      </button>
+      <button class="knop" type="button" onclick={naarEditor}>
+        {t("wizard.naarEditor")}
+      </button>
+      <button
+        class="knop knop--primair"
+        type="button"
+        disabled={fouten.length > 0}
+        onclick={start}
+      >
+        {t("wizard.start")}
+      </button>
+    {/if}
+  </div>
+</section>
+
+<style>
+  .wizard {
+    display: grid;
+    gap: 1.25rem;
+    max-inline-size: 58rem;
+    min-width: 0;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.7rem, 5vw, 2.5rem);
+  }
+
+  .wizard-stappen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wizard-stappen li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--kleur-rand);
+    border-radius: 999px;
+    color: var(--kleur-muted);
+    font-size: 0.85rem;
+  }
+
+  .wizard-stappen li.is-actief {
+    border-color: var(--kleur-accent);
+    color: var(--kleur-tekst);
+  }
+
+  .wizard-stappen li.is-geweest {
+    color: var(--kleur-accent);
+  }
+
+  .wizard-nummer {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .wizard-paneel {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--kleur-rand);
+    border-radius: 0.75rem;
+    background: var(--kleur-paneel);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+
+  .wizard-veld {
+    display: grid;
+    gap: 0.35rem;
+    max-inline-size: 34rem;
+  }
+
+  .wizard-veld > span:first-child {
+    font-weight: 600;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  textarea {
+    inline-size: 100%;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--kleur-rand);
+    border-radius: 0.4rem;
+    background: var(--kleur-achtergrond);
+    color: var(--kleur-tekst);
+    font: inherit;
+  }
+
+  textarea {
+    resize: vertical;
+    font-family: var(--font-mono);
+  }
+
+  .wizard-help {
+    margin: 0;
+    color: var(--kleur-muted);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .wizard-fout {
+    margin: 0;
+    color: var(--kleur-gevaar);
+    line-height: 1.5;
+  }
+
+  .wizard-goed {
+    margin: 0;
+    color: var(--kleur-accent);
+  }
+
+  .wizard-fouten {
+    margin: 0;
+    padding-inline-start: 1.2rem;
+    color: var(--kleur-gevaar);
+  }
+
+  .wizard-opdracht,
+  .wizard-thema {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--kleur-rand);
+    border-radius: 0.6rem;
+    background: var(--kleur-achtergrond);
+  }
+
+  legend {
+    padding: 0 0.35rem;
+    color: var(--kleur-muted);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .wizard-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  .wizard-tool {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .wizard-tool input {
+    inline-size: 1.1rem;
+    block-size: 1.1rem;
+    accent-color: var(--kleur-accent);
+  }
+
+  .wizard-voorbeeld {
+    overflow-x: auto;
+    max-block-size: 24rem;
+    margin: 0;
+    padding: 0.9rem;
+    border: 1px solid var(--kleur-rand);
+    border-radius: 0.4rem;
+    background: var(--kleur-achtergrond);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .wizard-acties {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .knop--gevaar {
+    justify-self: start;
+    border-color: var(--kleur-gevaar);
+    color: var(--kleur-gevaar);
+  }
+</style>

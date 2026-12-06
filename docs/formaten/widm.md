@@ -12,8 +12,6 @@ teksteditor dan ook.
 De rest van deze pagina is de referentie: elke sleutel, waarde, foutcode en
 grens. Gebruik hem als je iets wilt opzoeken.
 
-**Versie:** 1 · **Status:** vastgelegd in M02 · **Parser:** `src/core/widm/`
-
 ## Het belangrijkste idee
 
 Er zijn twee soorten regels:
@@ -364,18 +362,21 @@ Waarden, records, verwijzingen en onbekende delen niet.
 De canonieke extensies hebben een streepje tussen `widm` en het soort. De oude
 aaneengeschreven namen blijven importeerbaar als alias.
 
-| Extensie | Inhoud | Status | Import | Export |
-|----------|--------|--------|--------|--------|
+| Extensie | Inhoud | Formaat | Import | Export |
+|----------|--------|---------|--------|--------|
 | `.widm` | Eén tekstpakket | M02 | Openen, valideren, starten of bewerken | Canoniek tekstbestand |
-| `.widm-pakket` | Zip met `pakket.widm`, optioneel `code/`, thema en assets | M02 | Pakket openen; bij code eerst de vertrouwensvraag | Zip uit de pakket-editor (M15) |
-| `.widm-thema` | Zip met tokens, optioneel `thema.css`, fonts en beelden | M03 | Preview, daarna pas activeren | Zip uit de thema-editor |
-| `.widm-sessie` | Host-sessie (JSON) met pakkettekst, installatie-id en codeHash | M04 | Sessie hervatten | Ja, zonder thema-assets en code |
-| `.widm-resultaat` | Resultaat van één speler voor één tool (JSON) | M06 | Op de host samenvoegen; nooit de sessie overschrijven | Ja, vanuit de spelerstool |
-| `.widm-rol` | Persoonlijke rol van één speler (JSON) | M13 | Alleen op het spelersapparaat tonen | Ja, door de host gegenereerd |
+| `.widm-pakket` | Zip met `pakket.widm`, optioneel `code/`, thema en assets | M02 | Pakket openen; bij code eerst de vertrouwensvraag | Ja, uit de codestand van de editor |
+| `.widm-thema` | Zip met `thema.txt`, optioneel `thema.css`, fonts en beelden | M02 | Lezen, valideren en samenvatten; activeren is M03 | Zip uit de thema-editor |
+| `.widm-sessie` | JSON met pakkettekst, spelers, mol, thema, resultaten en log | M02 | Lezen, valideren en samenvatten; hervatten is M04 | Ja, zonder thema-assets en code |
+| `.widm-resultaat` | Tekst met antwoorden, score en tijd; JSON is een export | M02 | Lezen, valideren en samenvatten; samenvoegen is M06 | Ja, vanuit de spelerstool |
+| `.widm-rol` | Tekst met één persoonlijke rol; JSON is een export | M02 | Lezen en op sessie, verloop en code controleren; de rolcheck is M13 | Ja, door de host gegenereerd |
 
-De rijen met een latere status worden al **herkend** bij import, maar de app
-zegt nog dat het formaat bij die milestone hoort. Zo kan de bestandskiezer
-niets stilzwijgend als tekst proberen te lezen.
+De vijf uitwisselingsformaten hebben allemaal een model, parser, schrijver en
+round-trip. De import leest en controleert ze en toont een samenvatting of de
+eerste fout met regelnummer. De schermen en motoren die het model gebruiken,
+horen bij M03, M04, M06 en M13. Zie [het thema](/formaten/thema),
+[de sessie](/formaten/sessie), [het resultaat](/formaten/resultaat) en
+[de rol](/formaten/rol).
 
 Aliassen: `.widmpakket`, `.widmthema`, `.widmsessie`, `.widmresult`,
 `.widmrol` en `.zip`. De app schrijft altijd de gestreepte naam. Een onbekende
@@ -461,6 +462,18 @@ Het voorbeeld hierboven is een compacte variant met dezelfde grammar.
   krijgt een nieuwe sleutel.
 - Een bestand met een hogere versie geeft `TOEKOMSTIGE_VERSIE` en wordt zo ver
   mogelijk gelezen; onbekende delen blijven bewaard.
+
+## Voor ontwikkelaars
+
+- **Versie:** 1, vastgelegd in M02.
+- **Parser en serializer:** `src/core/widm/`.
+- **Schema's:** `src/core/widm/schemas.ts` zijn de enige bron voor validatie,
+  serialisatie, de vormstand en de [toolreferentie](/tools/referentie).
+- **Round-trip:** waarden-gelijk, niet byte-gelijk. Commentaar, lege regels en
+  de volgorde van sleutels mogen normaliseren; waarden, records, verwijzingen
+  en onbekende delen niet.
+- **Tests:** `tests/widm-parser.test.ts`, `tests/widm-roundtrip.test.ts`,
+  `tests/widmpakket.test.ts` en `tests/golden/demo.widm`.
 
 ## Relaties
 

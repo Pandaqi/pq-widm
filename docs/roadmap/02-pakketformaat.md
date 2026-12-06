@@ -5,14 +5,16 @@
 > **Status:** Klaar · **Fase:** A — Fundament · **Release:** v0.1
 > **Afhankelijk van:** [M01](./01-architectuur.md) · **Kan starten:** na M01
 > **Deze milestone:** de grammar, parser, validatie, diagnostiek, serialisatie,
-> de teksteditor, import/export, de gestreepte extensies en de tests.
+> de tekst-, vorm-, code- en naslagstand van de editor, import/export, de
+> wizard, de gestreepte extensies, de toolreferentie en de tests. Ook de vijf
+> uitwisselingsformaten (`.widm-thema`, `.widm-sessie`, `.widm-resultaat`,
+> `.widm-rol` en de JSON-export van resultaten) hebben hier hun model, parser,
+> schrijver en controles.
 >
-> **Scope:** M02 is de **tekstvorm**. De vorm- en code-editor, de wizard,
-> drag-and-drop en de vier andere bestandsformaten zijn geen open eind van
-> deze milestone. Ze staan als zelfstandige taken met eigen acceptatiecriteria
-> in [M15](./15-pakketten.md), [M03](./03-themas.md), [M04](./04-app-en-sessies.md),
-> [M06](./06-test.md), [M13](./13-mol-rollen.md) en [M16](./16-documentatie.md).
-> De overdracht staat in [Overgedragen taken](#overgedragen-taken).
+> **Klaar voor M03:** de gedeelde formaatlaag staat. M03 begint met de
+> themamotor bovenop het themamodel; M04 bouwt de sessielevenscyclus, M06 het
+> samenvoegen en de test-UI, M13 de rolcheck. De bestandsformaten zelf zijn
+> klaar en getest.
 
 ## Doel
 
@@ -29,9 +31,16 @@ volledig eigen flow. De app waarschuwt één keer bij het laden en voert de code
 daarna met volledige toegang uit.
 
 Deze milestone levert de grammar, de parser, de diagnostiek, het schema, de
-teksteditor, import/export, de bestandsvorm voor pakketcode en de tests. De
-code-API zelf staat in [M01](./01-architectuur.md#pakketcode); M02 levert de
-twee-fasenload en de vertrouwensvraag.
+vier editorstanden, import/export, de wizard, de bestandsvorm voor pakketcode
+en de tests. De code-API zelf staat in
+[M01](./01-architectuur.md#pakketcode); M02 levert de twee-fasenload en de
+vertrouwensvraag.
+
+Daarnaast staan hier de vijf uitwisselingsformaten: het thema, de sessie, het
+resultaat, de rol en de JSON-export van een resultaat. Elk formaat heeft een
+getypt model, een parser met Nederlandse diagnostiek, een canonieke schrijver
+en een round-trip-test. De functies die het model gebruiken — themamotor,
+sessielevenscyclus, test en rolcheck — horen bij hun eigen milestone.
 
 ## Ontwerpuitgangspunten
 
@@ -45,9 +54,11 @@ twee-fasenload en de vertrouwensvraag.
 4. **Nooit stil falen.** Elke fout heeft een regelnummer, een uitleg en een
    voorstel. Een onbekende tool of sleutel mag nooit de hele avond breken.
 5. **Geen verleden.** Dit systeem bestaat nog niet. `docs.md` is de bronvisie,
-   geen ouder bestandsformaat. Er zijn dus geen aliassen, migraties of
-   verkochte pakketten om te ondersteunen. We bouwen versie 1 schoon.
-6. **Pakketten mogen code uitvoeren.** Een `.widm` is data. Een
+   geen ouder bestandsformaat. We bouwen versie 1 schoon.
+6. **Eén schema, vier gebruiken.** Dezelfde schema's sturen de parser, de
+   serializer, de vormstand en de referentie. Een veld kan niet op vier
+   plekken anders staan.
+7. **Pakketten mogen code uitvoeren.** Een `.widm` is data. Een
    `.widm-pakket` mag `code/main.js` bevatten en daarmee de app volledig
    aanpassen. De enige grens is de vraag: *"Dit pakket bevat code. Vertrouw je
    het?"*
@@ -113,12 +124,31 @@ src/core/widm/
 ├─ waarde.ts         # coercie: tekst, blok, lijst, getal, duur, kleur, ja/nee
 ├─ parser.ts         # koppen, subkoppen, records, validatie, limieten
 ├─ serialiseer.ts    # canonieke export en round-trip
+├─ vorm.ts           # vormmodel, normalisatieverschillen en referentie
 ├─ voorbeeld.ts      # het volledige referentiepakket
 ├─ delen.ts          # base64url-deellink
 └─ index.ts          # publieke API
-src/core/bestandsnamen.ts  # canonieke extensies, aliassen, importacceptatie
-src/app/Editor.svelte      # teksteditor met live diagnostiek en voorbeeld
-src/app/pakket-import.ts   # van GeladenPakket naar parseropties
+src/core/formaten/
+├─ document.ts       # gedeelde lezer voor secties en records
+├─ thema.ts          # tokens, thema.txt en de .widm-thema-zip
+├─ sessie.ts         # het .widm-sessie-model en de JSON-vorm
+├─ resultaat.ts      # tekstvorm, JSON-export, schema en samenvoegen
+├─ rol.ts            # persoonlijk rolbestand, JSON-export en controle
+└─ index.ts          # publieke API
+src/core/zip-schrijven.ts       # zip zonder compressie
+src/core/widmpakket-schrijven.ts # pakketmap maken
+src/core/widmpakket.ts          # zip lezen, ook voor thema's
+src/core/bestandsnamen.ts       # canonieke extensies, aliassen, importacceptatie
+src/app/Editor.svelte           # vier standen: tekst, vorm, code, naslag
+src/app/VormEditor.svelte       # schema-gestuurde formulieren
+src/app/VeldInvoer.svelte       # één veld per schematype
+src/app/CodeEditor.svelte       # pakketbestanden, preview en zip-export
+src/app/SchemaNaslag.svelte     # gegenereerde toolreferentie
+src/app/NormalisatieDialog.svelte # wijzigingslijst vóór download
+src/app/Wizard.svelte           # vijf stappen naar een geldig pakket
+src/app/pakket-import.ts        # van GeladenPakket naar parseropties
+src/app/importer.ts             # alle bestandstypen lezen en samenvatten
+scripts/genereer-toolreferentie.ts # docs/tools/referentie.md
 ```
 
 ### Parser
@@ -155,20 +185,33 @@ records en verwijzingen niet.
 
 ### Editor
 
-De teksteditor in `src/app/Editor.svelte`:
+De editor in `src/app/Editor.svelte` heeft vier standen. De tekst blijft de
+bron van waarheid; elke andere stand schrijft terug naar dezelfde tekst.
 
-- opent met het concept uit `localStorage`, een gedeelde link of het
-  referentievoorbeeld;
-- parseert bij elke toetsaanslag en toont fouten, waarschuwingen en tips;
-- springt naar de regel van een diagnose;
-- toont een samenvatting (spelers, opdrachten, tools, records);
-- biedt "voorbeeld", "download .widm" en "deel als link";
-- waarschuwt boven 12 KB dat een link te groot is en een bestand nodig is;
-- bewaart het concept lokaal, zonder upload.
+- **Tekst.** De volledige `.widm` met live diagnostiek, regelsprong,
+  samenvatting, voorbeeld, download en deellink.
+- **Vorm.** Formulieren voor het pakket, de spelers, de mol, de opdrachten,
+  alle tools en alle records. Elk schema-veld heeft een label, een fout en een
+  helpregel. Toevoegen en verwijderen kan per speler, opdracht, tool en
+  record.
+- **Code.** De bestanden van een `.widm-pakket` openen, bewerken, toevoegen en
+  verwijderen. `code/main.js` kan met dezelfde vertrouwensvraag worden
+  uitgeprobeerd. Exporteren schrijft opnieuw een zip, zonder handmatig zippen.
+- **Naslag.** Per tool de sleutels, types, verplichting, standaardwaarden,
+  recordvormen en een werkend voorbeeld.
 
-De **vorm-editor** (formulieren per tool) en de **code-editor** (`code/` in een
-zip) zijn naar [M15](./15-pakketten.md) verplaatst. Zij bouwen op dezelfde
-parser en schema's; M02 levert de tekststand die de bron van waarheid is.
+De vormstand houdt je wijzigingen vast tot je ze bevestigt. Vóór een download
+of het verlaten van de vormstand toont de editor concreet welke commentaar,
+lege regels en schrijfwijzen veranderen. Je kunt annuleren en de tekst eerst
+zelf aanpassen. Zo verdwijnt er niets stil.
+
+### Wizard
+
+`src/app/Wizard.svelte` maakt in vijf stappen een geldig pakket: naam en duur,
+spelers, opdrachten met tools, thema en een controleoverzicht. Het resultaat
+gaat door dezelfde parser en kan worden gedownload of direct worden geopend.
+De wizard maakt een werkend skelet, geen volledig verhaal; daarna neemt de
+editor het over.
 
 ### Import en export
 
@@ -177,51 +220,68 @@ parser en schema's; M02 levert de tekststand die de bron van waarheid is.
 | Eén `.widm` | Lezen, valideren, samenvatten, openen in de pakketweergave |
 | `.widm-pakket` zonder code | Zip lezen, `pakket.widm` parsen, geen trustvraag |
 | `.widm-pakket` met code | Zip lezen, trustvraag, code registreren, daarna parsen |
+| Sleep of plak op de hub | Zelfde flow als de bestandskiezer |
 | Oude extensie | Als alias accepteren en de canonieke naam gebruiken |
-| `.widm-thema`, `.widm-sessie`, `.widm-resultaat`, `.widm-rol` | Herkennen en verwijzen naar de milestone die het formaat invult |
+| `.widm-thema` | Zip lezen, thema valideren en samenvatten; activeren is M03 |
+| `.widm-sessie` | JSON lezen, sessie valideren en samenvatten; hervatten is M04 |
+| `.widm-resultaat` | Tekst of JSON lezen, valideren en samenvatten; samenvoegen op de host is M06 |
+| `.widm-rol` | Tekst of JSON lezen en op sessie en verloop controleren; de rolcheck is M13 |
 | Onbekende extensie | Als tekst proberen, met een waarschuwing |
 | Toekomstige versie | Waarschuwen, toch proberen, onbekende delen bewaren |
+| Download uit de codestand | Zip met `pakket.widm`, `code/main.js` en de extra bestanden |
 
-Elke import eindigt in dezelfde flow: kiezen → lezen → samenvatten →
+Elke import eindigt in dezelfde flow: kiezen of slepen → lezen → samenvatten →
 diagnostiek → openen of bewerken. De hub toont daarna een kaart met spelers,
 opdrachten, tools en het aantal meldingen.
 
-## Wat naar een latere milestone gaat
+## De vijf uitwisselingsformaten
 
-| Onderdeel | Waar | Waarom |
-|-----------|------|--------|
-| Vorm-editor (formulieren per tool) | [M15](./15-pakketten.md) | Bouwt op de schema's en de pakket-editor; geen aparte parser nodig |
-| Code-editor en preview van `code/` | [M15](./15-pakketten.md) | De runtime en trustflow staan; de editor is een eigen UI |
-| Drag-and-drop en plakken als importkanalen | [M15](./15-pakketten.md) | Zelfde importflow, andere invoer; hoort bij de pakket-editor |
-| Wizard voor een nieuwe opdracht of tool | [M15](./15-pakketten.md) | Genereert een geldig `.widm`; de parser en validator staan |
-| Wijzigingslijst bij normalisatie | [M15](./15-pakketten.md) | De editor moet tonen wat canoniek exporteert vervalt |
-| Schema-referentie in de editor | [M15](./15-pakketten.md) | De schema's zijn de bron; de UI volgt in de pakket-editor |
-| `.widm-thema` importeren en previewen | [M03](./03-themas.md) | Vereist de themamotor en IndexedDB-assets |
-| `.widm-sessie` importeren/exporteren | [M04](./04-app-en-sessies.md) | Vereist het sessiemodel en herstel na refresh |
-| `.widm-resultaat` importeren | [M06](./06-test.md) | Vereist de testresultaten en het samenvoegen op de host |
-| `.widm-rol` openen | [M13](./13-mol-rollen.md) | Vereist de rolcheck en de privécode |
-| JSON-export/import voor externe koppelingen | [M06](./06-test.md) / [M13](./13-mol-rollen.md) | De tekstvorm is de bron; JSON is een export voor koppelingen |
-| Schema-gegenereerde toolreferentie | [M16](./16-documentatie.md) | De schema's staan; de generator en docs volgen |
+Deze bestanden zijn in M02 **volledig gebouwd**: model, parser, schrijver,
+round-trip en Nederlandse diagnostiek. De import leest ze, controleert ze en
+vat ze samen. Wat daarna met het model gebeurt, hoort bij de eigenaar.
 
-Deze onderdelen zijn geen open einde van M02: de bestandsnamen, de
-importherkenning en de gedeelde types staan er al, zodat elke latere milestone
-bij dezelfde ingang begint.
+| Formaat | Vorm | Eigenaar van het gebruik | Wat M02 levert |
+|---------|------|--------------------------|----------------|
+| `.widm-thema` | Zip met `thema.txt`, optioneel `thema.css`, fonts en beelden | [M03](./03-themas.md#het-themaformaat) | 31 tokens met defaults, validatie, zip lezen/schrijven, importpreview |
+| `.widm-sessie` | JSON | [M04](./04-app-en-sessies.md#het-sessieformaat) | Pakkettekst, spelers, mol, thema, resultaten, log, round-trip |
+| `.widm-resultaat` | Tekst, met JSON als export | [M06](./06-test.md#de-resultaatbestanden) | Antwoorden, score, tijd, samenvoegen met expliciete regels |
+| `.widm-rol` | Tekst, met JSON als export | [M13](./13-mol-rollen.md#de-rolbestanden) | Persoonlijke rol, verloop, codecontrole zonder naam te lekken |
+| JSON-export van resultaten | JSON | [M06](./06-test.md#de-resultaatbestanden) | Gepubliceerd schema, onbekende versie waarschuwt maar blijft leesbaar |
+
+De tekstvorm blijft de bron voor een resultaat en een rol; JSON is een export
+daarvan. Een sessie is juist één JSON-bestand, omdat hij bedoeld is om
+machinaal te hervatten. Thema-assets en pakketcode zitten nooit in een sessie.
+
+M02 is hiermee klaar. M03 begint bij de themamotor, M04 bij de
+sessielevenscyclus, M06 bij de test en M13 bij de rolcheck. Elk begint bij
+dezelfde ingang, dezelfde canonieke naam en hetzelfde geteste model.
 
 ## Tests
 
 | Test | Bewijst |
 |------|---------|
-| `tests/widm-parser.test.ts` (29) | Koppen, subkoppen, records, waarden, fouten, limieten en round-trip |
+| `tests/widm-parser.test.ts` (31) | Koppen, subkoppen, records, waarden, fouten, limieten en round-trip |
 | `tests/widm-roundtrip.test.ts` (13) | Golden file, round-trip, onbekende tools, canonieke export, 10.000 fuzz-fragmenten, 2 MB-limiet en 2.000 regels < 100 ms |
 | `tests/widm-delen.test.ts` (3) | Deellink codeert UTF-8, weigert te grote tekst en ongeldige base64 |
 | `tests/bestandsnamen.test.ts` (6) | Gestreepte extensies, aliassen, importacceptatie en exportnaam |
 | `tests/widmpakket.test.ts` (6) | Echte zip, datapakket, kapotte zip, trustflow en starten met `.widm`-waarden |
-| `tests/routes.test.ts` | Editor-route met en zonder deel-link |
+| `tests/vorm.test.ts` (7) | Vormmodel, standaardwaarden, formulierwaarden, normalisatielijst en de schema-referentie |
+| `tests/zip-schrijven.test.ts` (4) | Zip schrijven, bytes behouden, leeg pakket en onveilige paden |
+| `tests/routes.test.ts` (10) | Editor- en wizardroute met en zonder deel-link |
+| `tests/formaten-thema.test.ts` (7) | Tokens, defaults, thema.txt, zip, css, licentie en fouten |
+| `tests/formaten-sessie.test.ts` (5) | Sessie-JSON, status, mol, versie en round-trip |
+| `tests/formaten-resultaat.test.ts` (9) | Tekstvorm, JSON, schema, versie en samenvoegen |
+| `tests/formaten-rol.test.ts` (6) | Rolbestand, verloop, codecontrole en JSON zonder geheimen |
+| `tests/importer-formaten.test.ts` (5) | De vier bestandstypen door de echte importflow |
+| `tests/editor-opslag.test.ts` (3) | Onbevestigde vormwijzigingen bewaren en teruglezen |
+| `e2e/vorm-bewaren.spec.ts` (1) | Vormwijziging overleeft een routewissel en annuleren laat haar staan |
 | `tests/golden/demo.widm` | De golden file is gelijk aan het referentievoorbeeld |
 
 `bun run lint:pakketten` parseert elk meegeleverd `.widm` en `.widm-pakket`,
 controleert op fouten en vergelijkt de round-trip. Het script zit in
-`bun run check`.
+`bun run check`. `bun run docs:referentie` schrijft
+`docs/tools/referentie.md`; de dekkingstest faalt als een schemaveld of
+voorbeeld ontbreekt.
 
 ## Acceptatiecriteria (gehaald)
 
@@ -242,35 +302,41 @@ controleert op fouten en vergelijkt de round-trip. Het script zit in
   annuleren voert niets uit; laden voert de code uit.
 - [x] Pakketcode kan een eigen tool registreren en een ingebouwde tool
   overschrijven.
-- [x] Een kapot codepakket toont een blijvende foutkaart met "Opnieuw proberen" en laat de hub werken.
+- [x] Een kapot codepakket toont een blijvende foutkaart met "Opnieuw proberen"
+  en laat de hub werken.
 - [x] Een share-link van 12 KB werkt; daarboven verschijnt de bestandsfallback.
 - [x] De parser is linear en heeft de limieten uit deze milestone.
-- [x] De schema's zijn de enige bron voor validatie, serialisatie en de
-  timerwaarden.
+- [x] De schema's zijn de enige bron voor validatie, serialisatie, de vormstand,
+  de naslag en de toolreferentie.
 - [x] `bun run lint:pakketten` keurt alle meegeleverde pakketten en
   voorbeelden.
-
-## Overgedragen taken
-
-Deze taken stonden in de oorspronkelijke M02-opdracht. Ze zijn hier
-overgedragen aan een latere milestone en daar als zelfstandige, uitvoerbare
-taak opgenomen. M02 heeft geen open taken meer; de tekstvorm is de afgeronde
-scope.
-
-| Taak | Eigenaar | Uitvoerbare afronding |
-|------|----------|-----------------------|
-| Vorm-editor met formulieren per tool | [M15](./15-pakketten.md#overgenomen-uit-m02) | Alle schema-velden hebben een label, fout en helpregel; een vormwijziging schrijft geldige `.widm` |
-| Code-editor en preview van `code/` | [M15](./15-pakketten.md#overgenomen-uit-m02) | Code openen, bewerken, toevoegen en verwijderen; voorbeeld vraagt dezelfde trustvraag; exporteren zonder handmatig zippen |
-| Drag-and-drop en plakken | [M15](./15-pakketten.md#overgenomen-uit-m02) | Zelfde trust- en foutflow als de bestandskiezer; geen tweede importpad met eigen regels |
-| Wizard voor een nieuwe opdracht of tool | [M15](./15-pakketten.md#overgenomen-uit-m02) | Genereert een geldig `.widm`, toont een controleoverzicht en kan downloaden/starten |
-| Wijzigingslijst bij normalisatie | [M15](./15-pakketten.md#overgenomen-uit-m02) | Toont concreet welke commentaar, lege regels en volgorde vervallen; annuleren kan |
-| Schema-referentie in de editor | [M15](./15-pakketten.md#overgenomen-uit-m02) | Gegenereerd uit dezelfde schema's als parser en serializer |
-| `.widm-thema` importeren en previewen | [M03](./03-themas.md#overgenomen-uit-m02) | Zip met `thema.txt`, assets en optionele `thema.css`; preview vóór activeren; fout met regelnummer |
-| `.widm-sessie` importeren/exporteren | [M04](./04-app-en-sessies.md#overgenomen-uit-m02) | Sessie met spelers, mol, thema en pakketverwijzingen; round-trip-gelijk; overschrijft nooit een lopende hostsessie |
-| `.widm-resultaat` importeren | [M06](./06-test.md#overgenomen-uit-m02) | Resultaat samenvoegen op de host; dubbele inzendingen en onbekende spelers hebben een regel |
-| `.widm-rol` openen | [M13](./13-mol-rollen.md#overgenomen-uit-m02) | Persoonlijke rolcheck zonder alle rollen op het spelersapparaat |
-| JSON-export/import voor externe koppelingen | [M06](./06-test.md#overgenomen-uit-m02) / [M13](./13-mol-rollen.md#overgenomen-uit-m02) | JSON is een export van de tekstvorm; schema en round-trip zijn getest |
-| Schema-gegenereerde toolreferentie | [M16](./16-documentatie.md#overgenomen-uit-m02) | Elke tool verwijst naar zijn schema; type, default en voorbeeld staan in de referentie |
+- [x] De vormstand heeft voor elk schema-veld een label, fout en helpregel; een
+  vormwijziging schrijft geldige `.widm`.
+- [x] De codestand kan `code/main.js` openen, bewerken, toevoegen, verwijderen
+  en het pakket opnieuw exporteren; een fout geeft een blijvende foutkaart.
+- [x] Drag-and-drop en plakken gebruiken dezelfde importflow als de
+  bestandskiezer.
+- [x] De wizard maakt een geldig `.widm`, toont een controleoverzicht en kan
+  downloaden of openen.
+- [x] Vóór download of het verlaten van de vormstand toont de editor concreet
+  welke commentaar, lege regels en schrijfwijzen veranderen; annuleren kan.
+- [x] De naslagstand en `docs/tools/referentie.md` komen uit dezelfde schema's;
+  de dekkingstest faalt bij een veld zonder documentatie.
+- [x] Een `.widm-thema` met `thema.txt`, assets en optionele `thema.css`
+  parseert, valideert en schrijft round-trip; onbekende tokens waarschuwen.
+- [x] Een `.widm-sessie` met pakkettekst, spelers, mol, thema, resultaten en
+  log schrijft en leest round-trip; een onbekende versie waarschuwt.
+- [x] Een `.widm-resultaat` bestaat als tekst en als JSON; het JSON-schema is
+  gepubliceerd en een onbekende versie blijft leesbaar.
+- [x] Een resultaat voegt alleen toe aan de juiste sessie en speler; een
+  dubbele inzending wordt nooit stil overschreven.
+- [x] Een `.widm-rol` opent één persoonlijke rol, controleert sessie, verloop
+  en code, en noemt bij een fout nooit de juiste naam of rol.
+- [x] De JSON-export van een rol laat codes en geheimen standaard weg.
+- [x] Elke import van de vijf formaten toont een samenvatting of de eerste
+  fout met regelnummer.
+- [x] Onbevestigde vormwijzigingen overleven het verlaten van de editor en een
+  herlaad; de browserflow test dit.
 
 ## Risico's
 
@@ -279,6 +345,7 @@ scope.
 | Grammar wordt te machtig | Gebruikers begrijpen het niet meer | Vier kopniveaus, één pijlvorm, geen nesting; het punt blijft "simpel" |
 | `#` is verwarrend met commentaar | Verkeerd geparseerde bestanden | `//` is commentaar; `#` is altijd een kop; editor legt het uit |
 | Stille normalisatie | Gebruiker verliest commentaar of volgorde | Wijzigingslijst tonen; tekststand is de baas |
+| Vorm en tekst lopen uiteen | Twee manieren om hetzelfde te zeggen | Eén schema per tool; de vorm schrijft door dezelfde serializer |
 | Schema's lopen uiteen | UI, docs en parser zeggen iets anders | Eén schema per tool, gegenereerde docs en tests |
 | Pakketcode doet iets onverwachts | Gebruiker schrikt of raakt data kwijt | Duidelijke vertrouwensvraag, foutkaart, makkelijk verwijderen |
 | Grote bestanden | Browser hangt | Ruime limieten en een lineaire parser |
@@ -288,7 +355,7 @@ scope.
 
 | Vraag | Default |
 |-------|---------|
-| Commentaar bewaren bij export? | Nee; canoniek exporteren, editor waarschuwt |
+| Commentaar bewaren bij export? | Nee; canoniek exporteren, editor toont eerst de wijzigingen |
 | Kaal getal bij duur | Minuten |
 | Scheidingsteken voor lijsten | pipe-teken, met backslash-escape |
 | Maximale bestandsgrootte | 2 MB |
@@ -296,17 +363,18 @@ scope.
 | Code-entry | `code/main.js`, gewoon script |
 | Meerdere pakketten tegelijk open? | Nee; één actieve sessie per tab |
 | Gestreepte of aaneengeschreven extensie? | Gestreept is canoniek; aaneengeschreven is een importalias |
+| Zipcompressie bij export | Geen; de lezer ondersteunt stored en deflate |
 
 ## Relaties
 
 - [M01 — Architectuur](./01-architectuur.md): de package-runtime en het
   toolcontract.
 - [M03 — Thema's](./03-themas.md): het `.widm-thema`-formaat deelt de parser.
+- [M04 — App en sessies](./04-app-en-sessies.md): het `.widm-sessie`-model.
 - [M06 — Test](./06-test.md) en volgende tools vullen hun schema's in.
-- [M15 — Pakketten](./15-pakketten.md): de vorm- en code-editor, de galerij en
-  het codevoorbeeld.
-- [M16 — Documentatie](./16-documentatie.md): genereert de toolreferentie en de
-  codehandleiding.
+- [M15 — Pakketten](./15-pakketten.md): de galerij, print en versiebeheer.
+- [M16 — Documentatie](./16-documentatie.md): de handleiding en de
+  toolreferentie.
 - [M17 — Kwaliteit](./17-kwaliteit.md): fuzz-, round-trip- en
   codepakket-tests.
 - [ADR-0005](../adr/0005-widm-syntax-en-extensies.md): de kopsyntax en de

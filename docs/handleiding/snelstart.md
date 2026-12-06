@@ -1,16 +1,24 @@
 # Snelstart
 
-Je hebt nog nooit met PQ WIDM gewerkt. Hier staat alles wat je nodig hebt om
-te beginnen. Je hoeft geen code te schrijven en je hoeft niets te installeren
-als je een kant-en-klaar bestand hebt.
+Je hebt nog nooit met PQ WIDM gewerkt en wilt je eerste avond openen. Dit is de
+kortste route. Je hoeft geen code te schrijven en niets te installeren.
+
+## Zo werkt het
+
+1. **Open de app.** Dubbelklik op het bestand dat je hebt gekregen.
+2. **Kies je pakket.** Klik op **Kies pakket** en zoek het bestand van de
+   organisator.
+3. **Bekijk je avond.** Je ziet de spelers, de mol en de opdrachten.
+4. **Start de timer.** Ga naar **Timer**, kies een tijd en druk op **Start**.
+
+De rest van deze pagina legt elke stap uit, plus de vragen die je onderweg
+tegenkomt.
 
 ## Wat heb je nodig?
 
 - Een computer met een browser.
-- De app: één bestand met de naam `pq-widm.html`. Je kunt dit van de maker
-  krijgen. Heb je het niet? Onderaan staat hoe je het zelf bouwt.
-- Een pakket: een `.widm`- of `.widm-pakket`-bestand. Je kunt ook de demo uit
-  deze repository gebruiken.
+- De app. Dat is één bestand dat je van de maker krijgt.
+- Een pakket. Dat krijg je van de organisator, of je maakt het zelf.
 - Eventueel een groot scherm voor de timer.
 
 Je hebt geen account, internetverbinding of server nodig. Alles gebeurt in je
@@ -18,26 +26,29 @@ browser.
 
 ## Stap 1: Open de app
 
-1. Zet `pq-widm.html` in een map die je terugvindt, bijvoorbeeld
+1. Zet het app-bestand in een map die je terugvindt, bijvoorbeeld
    **Documenten → PQ WIDM**.
 2. Dubbelklik op het bestand. Het opent in je browser.
 3. Je ziet de hub. Er staat nog geen pakket in. Dat is goed.
 
 Werkt dubbelklikken niet? Open je browser, druk op **Ctrl+O** (Windows) of
-**Cmd+O** (Mac) en kies `pq-widm.html`.
+**Cmd+O** (Mac) en kies het bestand.
 
-## Stap 2: Open een pakket
+## Stap 2: Kies je pakket
 
-1. Klik in de hub op **Kies bestand**.
-2. Zoek je `.widm`- of `.widm-pakket`-bestand.
+1. Klik in de hub op **Kies pakket**.
+2. Zoek het pakketbestand van de organisator.
 3. Klik op **Openen**.
 4. Lees de melding die verschijnt.
 
+Je kunt een pakket ook op de hub slepen. Heb je alleen tekst? Klik in de hub en
+plak met **Ctrl+V**.
+
 ### "Dit pakket bevat code. Vertrouw je het?"
 
-Sommige pakketten bevatten extra code. Die code kan dingen doen die de app ook
-kan: de pagina aanpassen, gegevens op je computer lezen en het internet op
-gaan. Daarom vraagt de app eerst om toestemming.
+Sommige pakketten bevatten een extra programmaatje. Dat kan dingen doen die de
+app ook kan: de pagina aanpassen, gegevens op je computer lezen en het internet
+op gaan. Daarom vraagt de app eerst om toestemming.
 
 - Kies **Laad pakket** als je de maker kent en vertrouwt.
 - Kies **Annuleer** als je twijfelt. Er wordt dan niets uitgevoerd. Je kunt het
@@ -45,12 +56,19 @@ gaan. Daarom vraagt de app eerst om toestemming.
 
 Een pakket zonder code krijgt deze vraag niet. Dat is alleen tekst.
 
-### Wat is een pakket?
+## Wat is een pakket?
 
-Een pakket beschrijft je avond: de spelers, de mol en de opdrachten. Een
-`.widm`-bestand is één tekstbestand. Een `.widm-pakket` is een zip met daarin
-dat tekstbestand en eventueel code, een thema en afbeeldingen. Je hoeft de zip
-niet zelf uit te pakken; de app leest hem.
+Een pakket beschrijft je avond: de spelers, de mol en de opdrachten. Er zijn
+twee soorten.
+
+- **Eén tekstbestand.** Je kunt het openen in de editor van de app, maar ook in
+  Notepad of een ander tekstprogramma. Het heeft de naam die eindigt op
+  `.widm`.
+- **Een pakketmap.** Dat is één bestand waarin het tekstbestand en eventueel
+  code, een thema en afbeeldingen zitten. Het eindigt op `.widm-pakket`. Je
+  hoeft zo'n bestand niet zelf uit te pakken; de app leest het.
+
+Een pakket zonder code is de veiligste vorm om uit te wisselen.
 
 ## Stap 3: Bekijk je avond
 
@@ -62,7 +80,7 @@ Na het openen zie je wat er in het pakket zit:
 - of de tekst ergens niet klopt.
 
 Met **Open in editor** ga je naar de tekst. Met **Download** bewaar je een
-schoon `.widm`-bestand. Met **Verwijder** haal je het pakket uit deze sessie.
+schoon tekstbestand. Met **Verwijder** haal je het pakket uit deze sessie.
 
 ## Stap 4: Start de timer
 
@@ -76,25 +94,25 @@ duur. De klok en de balk blijven op hetzelfde scherm staan.
 ## Stap 5: Pas je tekst aan
 
 1. Ga naar **Editor**.
-2. Typ je tekst of open een bestaand `.widm`-bestand.
+2. Typ je tekst of open een bestaand pakket.
 3. Kijk naar de meldingen aan de rechterkant. Rode meldingen moet je oplossen;
    waarschuwingen mag je laten staan als je weet wat je doet.
-4. Klik op **Download** om je tekst als `.widm`-bestand te bewaren.
+4. Klik op **Download .widm** om je tekst te bewaren.
 
 De editor bewaart je laatste tekst ook als concept in je browser. Dat is geen
 vervangend pakket: bewaar belangrijke bestanden altijd op je computer.
 
 ## Stap 6: Bewaar of deel je avond
 
-- **Download** schrijft een schoon `.widm`-bestand.
-- **Deel** maakt een link met je tekst erin. Die link werkt zonder server, maar
-  wordt lang. De limiet is 12 KB.
-- Je kunt het `.widm`-bestand mailen, in een map bewaren of in een
+- **Download .widm** schrijft een schoon tekstbestand.
+- **Deel als link** maakt een link met je tekst erin. Die link werkt zonder
+  server, maar wordt lang. De limiet is 12 KB.
+- Je kunt het bestand mailen, in een map bewaren of in een
   versiebeheersysteem zetten.
 
 ## Als iets niet lukt
 
-- **Ik zie geen bestand.** Controleer of je het juiste bestand hebt geopend.
+- **Ik zie geen bestand.** Controleer of je het juiste bestand hebt gekozen.
   Op Windows kun je in de bestandskiezer bij **Alle bestanden** kijken.
 - **Mijn pakket is weg na herladen.** De hub bewaart pakketten nog niet. Bewaar
   je bron als bestand en open het opnieuw.

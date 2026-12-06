@@ -244,9 +244,16 @@ Printen is een eerste-klas functie, niet een afterthought.
 - Geen uitroeptekens in fouten; wel in een viering.
 - Alle UI-teksten staan in `src/core/i18n/nl.ts`; een andere taal is een losse, lazy catalogus. Een lintregel verbiedt losse Nederlandse strings in views.
 
-## Overgenomen uit M02
+## Het sessieformaat
 
-- [ ] **`.widm-sessie` importeren en exporteren.** De M02-import herkent de extensie al. Acceptatie: een sessie met spelers, mol, thema en pakketverwijzingen; importeren vraagt bevestiging als er al een sessie loopt; exporteren is round-trip-gelijk; een resultaat of rol overschrijft nooit de hostsessie.
+- [x] **Het `.widm-sessie`-formaat.** Gebouwd in M02: het JSON-model met
+  pakkettekst, installatie-id, codeHash, spelers, mol, thema, resultaten en
+  log, plus een round-trip en Nederlandse diagnostiek. Zie
+  [het sessieformaat](/formaten/sessie).
+- [ ] **Sessielevenscyclus en importeren in de app.** Bovenop het model uit
+  M02: een sessie starten, hervatten, archiveren en verwijderen; importeren
+  vraagt bevestiging als er al een sessie loopt; een resultaat of rol
+  overschrijft nooit de hostsessie.
 
 ## Acceptatiecriteria
 

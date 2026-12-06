@@ -24,6 +24,23 @@ export function bouwPakketOpties(geladen?: GeladenPakket): WidmOpties {
   return { schemas: schemasVan(geladen), toolNamen };
 }
 
+/** Downloadt bytes als bestand. */
+export function downloadBytes(
+  bytes: Uint8Array,
+  bestandsnaam: string,
+  type = "application/octet-stream",
+): void {
+  const kopie = new Uint8Array(bytes.byteLength);
+  kopie.set(bytes);
+  const blob = new Blob([kopie.buffer], { type });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = bestandsnaam;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /** Downloadt tekst als bestand en geeft de gebruikte bestandsnaam terug. */
 export function downloadTekst(tekst: string, naam: string): string {
   const bestandsnaam = bestandsnaamVoor(naam, "tekst");
