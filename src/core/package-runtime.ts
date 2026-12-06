@@ -137,7 +137,7 @@ export class GeladenPakket {
   constructor(opties: PakketRuntimeOpties, app: RegistratieApp) {
     this.packageId = opties.packageId;
     this.packageName = opties.packageName?.trim() || opties.packageId;
-    this.bestand = opties.bestand ?? `${opties.packageId}.widmpakket`;
+    this.bestand = opties.bestand ?? `${opties.packageId}.widm-pakket`;
     this.codeHash = hashPackageCode(opties.code);
     this.root = opties.root;
     this.startSessie = opties.sessie ?? null;

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { t } from "../core/i18n";
   import type {
     GeladenPakket,
     GestartePakketTool,
@@ -10,7 +11,7 @@
   interface Props {
     pakket: GeladenPakket;
     tool: ToolMeta;
-    waarden: Record<string, string>;
+    waarden: Record<string, unknown>;
     registry: ToolRegistry;
   }
 
@@ -46,7 +47,7 @@
 </script>
 
 <section class="tool-pane" aria-labelledby="pakket-tool-kop">
-  <span class="meta">Uit pakket · {tool.familie}</span>
+  <span class="meta">{t("packageTool.meta", { familie: tool.familie })}</span>
   <h1 id="pakket-tool-kop">{tool.naam}</h1>
   {#if fout}
     <p class="fout" role="alert">{fout}</p>

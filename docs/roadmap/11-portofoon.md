@@ -1,6 +1,6 @@
 # M11 · Portofoon
 
-[← Code](./10-code.md) · [Roadmap](../../ROADMAP.md) · [Volgende: hoofdkwartier →](./12-hoofdkwartier.md)
+[← Code](./10-code.md) · [Roadmap](./index.md) · [Volgende: hoofdkwartier →](./12-hoofdkwartier.md)
 
 > **Status:** Te doen · **Fase:** C — Tools · **Release:** v1.0
 > **Afhankelijk van:** [M05](./05-verbindingen.md) · **Kan starten:** na M05
@@ -26,7 +26,7 @@ De tool lost ook een praktisch probleem op: spelers die elkaar niet kennen, hoev
 ## Configuratie
 
 ```text
-# Tool => Portofoon
+### Portofoon
 Naam => Kanaal Noord
 Kanaal => pq-widm-trol-2026-noord
 Anoniem => Nee

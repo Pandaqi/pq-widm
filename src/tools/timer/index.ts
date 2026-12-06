@@ -10,14 +10,14 @@ import {
 interface TimerState {
   loopt: boolean;
   resterend: number;
-  duur: string;
+  duur: string | number;
   eindigtOp: number | null;
 }
 
 export interface TimerZichtbaar {
   loopt: boolean;
   resterend: number;
-  duur: string;
+  duur: string | number;
 }
 
 const STANDAARD_TIMER: TimerZichtbaar = {
@@ -39,7 +39,10 @@ function leesState(waarde: unknown): TimerState {
       ? Math.floor(kandidaat.resterend)
       : STANDAARD_TIMER.resterend;
   const duur =
-    typeof kandidaat.duur === "string" ? kandidaat.duur : STANDAARD_TIMER.duur;
+    typeof kandidaat.duur === "string" ||
+    (typeof kandidaat.duur === "number" && Number.isFinite(kandidaat.duur))
+      ? kandidaat.duur
+      : STANDAARD_TIMER.duur;
   const loopt = kandidaat.loopt === true;
   const eindigtOp =
     typeof kandidaat.eindigtOp === "number" &&
@@ -82,7 +85,10 @@ export function maakTimer(waarden: Record<string, unknown>): ToolInstance {
   let state: TimerState = {
     loopt: false,
     resterend: duurNaarSeconden(waarden.duur),
-    duur: typeof waarden.duur === "string" ? waarden.duur : "5m",
+    duur:
+      typeof waarden.duur === "string" || typeof waarden.duur === "number"
+        ? waarden.duur
+        : "5m",
     eindigtOp: null,
   };
 

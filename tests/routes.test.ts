@@ -22,6 +22,17 @@ describe("hash-routes", () => {
     expect(leesRoute("#/speler/")).toEqual({ naam: "speler" });
   });
 
+  test("leest de editor met en zonder deel-link", () => {
+    expect(leesRoute("#/editor")).toEqual({ naam: "editor" });
+    expect(leesRoute("#/editor/abc-123")).toEqual({
+      naam: "editor",
+      deel: "abc-123",
+    });
+    expect(routePad({ naam: "editor" })).toBe("/editor");
+    expect(routePad({ naam: "editor", deel: "abc" })).toBe("/editor/abc");
+    expect(routeVanPad("/editor/")).toEqual({ naam: "editor" });
+  });
+
   test("maakt van een onbekende route geen crash", () => {
     expect(leesRoute("#/bestaat-niet")).toEqual({
       naam: "onbekend",

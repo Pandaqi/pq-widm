@@ -1,14 +1,18 @@
-// Demo-fixture voor de M01-end-to-endtest.
+// Demo-fixture voor de M02-end-to-endtest.
 // Deze tekst hoort bij code/main.js en wordt pas na de trustvraag gestart.
 
-# Pakket => Demo met code
+# Pakket
+Naam => Demo met code
 Versie => 1
 Thema => basis
 Beschrijving => Een kleine demo van een pakket dat zijn eigen tool meebrengt.
 Spelleider => Tiamo
 
-# Speler => Tiamo
-# Speler => Noor
+# Spelers
+## Tiamo
+## Noor
 
-# Tool => hallo-tool
+# Opdrachten
+## De demo
+### Hallo-tool
 Tekst => Hallo vanaf de pakketcode.

@@ -10,6 +10,12 @@ Ben je slechts geïnteresseerd in de tools **gebruiken**? Lees dan de [Snelstart
 
 Ben je van plan om je eigen custom tool te **ontwikkelen** of ze op een unieke **geavanceerde** manier te gebruiken? Lees dan de gehele documentatie. Het legt uit wat je allemaal kan aanpassen en hoe.
 
+> **Let op:** dit is de oorspronkelijke visie. De definitieve grammar staat in
+> [docs/formaten/widm.md](docs/formaten/widm.md). Koppen bevatten geen `=>`
+> meer (`# Spelers` + `## Tiamo`) en extensies hebben een streepje
+> (`.widm-pakket`). De voorbeelden verderop gebruiken nog de oude notatie en
+> zijn historisch.
+
 ## Snelstart
 
 Neem de volgende simpele stappen.

@@ -1,67 +1,75 @@
-export interface MiniPakket {
-  naam: string;
-  thema: string;
-  tools: Record<string, Record<string, string>>;
+import { bestandsnaamVoor } from "../core/bestandsnamen";
+import type { ToolSchema } from "../core/types";
+import type { WidmOpties, WidmPakket } from "../core/widm";
+import type { GeladenPakket } from "../core/package-runtime";
+import type { PakketRecord } from "./types";
+
+/**
+ * Bouwt de extra schema's en kopnamen van een geladen codepakket. De parser
+ * kent pakkettools pas nadat `code/main.js` zich heeft geregistreerd.
+ */
+export function schemasVan(
+  geladen?: GeladenPakket,
+): Record<string, ToolSchema> {
+  if (!geladen) return {};
+  const schemas: Record<string, ToolSchema> = {};
+  for (const id of geladen.toolIds) schemas[id] = geladen.schemaFor(id);
+  return schemas;
 }
 
-function ontleedRegel(regel: string): { sleutel: string; waarde: string } | null {
-  const positie = regel.indexOf("=>");
-  if (positie < 0) return null;
-  return {
-    sleutel: regel.slice(0, positie).trim(),
-    waarde: regel.slice(positie + 2).trim(),
-  };
+export function bouwPakketOpties(geladen?: GeladenPakket): WidmOpties {
+  if (!geladen) return {};
+  const toolNamen: Record<string, string> = {};
+  for (const id of geladen.toolIds) toolNamen[id] = geladen.metaFor(id).naam;
+  return { schemas: schemasVan(geladen), toolNamen };
+}
+
+/** Downloadt tekst als bestand en geeft de gebruikte bestandsnaam terug. */
+export function downloadTekst(tekst: string, naam: string): string {
+  const bestandsnaam = bestandsnaamVoor(naam, "tekst");
+  const blob = new Blob([tekst], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = bestandsnaam;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return bestandsnaam;
 }
 
 /**
- * Alleen voor de hub en de importpreview. De volledige grammar, records,
- * diagnostics en serialisatie horen bij M02; deze lezer probeert nooit een
- * ingewikkeld bestand te redden.
+ * Zoekt de waarden van een pakkettool in het geparseerde pakket. De registry
+ * kent de tool op zijn id; het pakket noemt hem in de kop.
  */
-export function leesMiniPakket(tekst: string): MiniPakket {
-  let naam = "Naamloos pakket";
-  let thema = "basis";
-  let huidigeTool: string | null = null;
-  const tools: Record<string, Record<string, string>> = {};
-
-  for (const rawRegel of tekst.replace(/\r\n/g, "\n").split("\n")) {
-    const regel = rawRegel.trim();
-    if (!regel || regel.startsWith("//")) continue;
-
-    if (regel.startsWith("# ")) {
-      const blok = ontleedRegel(regel.slice(2));
-      if (!blok) continue;
-      const soort = blok.sleutel.toLowerCase();
-      if (soort === "pakket") {
-        naam = blok.waarde || naam;
-        huidigeTool = null;
-      } else if (soort === "tool") {
-        const id = blok.waarde;
-        if (id) {
-          huidigeTool = id;
-          tools[id] ??= {};
-        }
-      } else {
-        huidigeTool = null;
-      }
-      continue;
-    }
-
-    if (!huidigeTool) {
-      const paar = ontleedRegel(regel);
-      if (paar?.sleutel.toLowerCase() === "thema" && paar.waarde) {
-        thema = paar.waarde;
-      }
-      continue;
-    }
-
-    const paar = ontleedRegel(regel);
-    if (paar && paar.sleutel && paar.waarde) {
-      tools[huidigeTool]![paar.sleutel] = paar.waarde;
+export function vindToolWaarden(
+  record: PakketRecord,
+  toolId: string,
+): Record<string, unknown> {
+  for (const opdracht of record.pakket.opdrachten) {
+    for (const tool of opdracht.tools) {
+      if (tool.type === toolId) return tool.waarden;
     }
   }
+  return {};
+}
 
-  return { naam, thema, tools };
+export function telTools(pakket: WidmPakket): number {
+  return pakket.opdrachten.reduce(
+    (totaal, opdracht) => totaal + opdracht.tools.length,
+    0,
+  );
+}
+
+export function telRecords(pakket: WidmPakket): number {
+  return pakket.opdrachten.reduce(
+    (totaal, opdracht) =>
+      totaal +
+      opdracht.tools.reduce(
+        (binnen, tool) => binnen + tool.records.length,
+        0,
+      ),
+    0,
+  );
 }
 
 export function maakInstallatieId(): string {

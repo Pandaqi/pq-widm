@@ -1,6 +1,6 @@
 # M07 · Schermen
 
-[← Test](./06-test.md) · [Roadmap](../../ROADMAP.md) · [Volgende: executie →](./08-executie.md)
+[← Test](./06-test.md) · [Roadmap](./index.md) · [Volgende: executie →](./08-executie.md)
 
 > **Status:** Te doen · **Fase:** C — Tools · **Release:** v0.5
 > **Afhankelijk van:** [M04](./04-app-en-sessies.md), [M05](./05-verbindingen.md) · **Kan starten:** na M05
@@ -34,7 +34,7 @@ Het scherm onthoudt zijn rol in de URL, zodat een herlaad terugkomt op dezelfde 
 ## Configuratie
 
 ```text
-# Tool => Schermen
+### Schermen
 Naam => Avondscherm
 Volgorde => welkom | opdracht1 | timer | uitslag
 Automatisch => Nee

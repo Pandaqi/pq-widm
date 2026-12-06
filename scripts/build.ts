@@ -1,142 +1,209 @@
-import { build } from "vite";
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+/**
+ * Bouwt de app met Bun.build:
+ *   spa     één pagina plus de offline kopie
+ *   site    daarnaast een pagina per statische route en een sitemap
+ *   single  alleen dist/pq-widm.html, met JS en CSS inline
+ *   tool    één losse tool als offline pagina
+ *   tools   alle losse tools
+ */
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { STATISCHE_ROUTES } from "../src/app/routes";
 import { timerModule } from "../src/tools/timer";
+import type { BunPlugin } from "bun";
+import { svelteCompile } from "./svelte-compile";
+
+process.env.NODE_ENV = "production";
 
 const wortel = resolve(import.meta.dir, "..");
+const dist = join(wortel, "dist");
+const shellPad = join(wortel, "index.html");
+const scriptTag = /<script\s+type="module"\s+src="\/src\/main\.ts"><\/script>/;
+
 const modus = process.argv[2];
 const toolArgument = process.argv[3];
 
-const htmlPad = (map: string) => join(map, "index.html");
-
-function leesHtml(map: string): string {
-  return readFileSync(htmlPad(map), "utf8");
-}
-
-function inlineHtml(map: string, html: string, startRoute?: string): string {
-  let resultaat = html;
-
-  resultaat = resultaat.replace(
-    /<link\s+[^>]*rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g,
-    (volledig, href: string) => {
-      const bestand = resolve(map, href.replace(/^\.\//, ""));
-      if (!existsSync(bestand)) {
-        throw new Error(`CSS uit de build ontbreekt: ${href}`);
-      }
-      return `<style>${readFileSync(bestand, "utf8")}</style>`;
-    },
-  );
-
-  resultaat = resultaat.replace(
-    /<script\s+[^>]*type="module"[^>]*src="([^"]+)"[^>]*><\/script>/g,
-    (volledig, src: string) => {
-      const bestand = resolve(map, src.replace(/^\.\//, ""));
-      if (!existsSync(bestand)) {
-        throw new Error(`JS uit de build ontbreekt: ${src}`);
-      }
-      const js = readFileSync(bestand, "utf8").replace(/<\/script/gi, "<\\/script");
-      return `<script type="module">${js}</script>`;
-    },
-  );
-
-  resultaat = resultaat.replace(
-    /<link\s+[^>]*rel="modulepreload"[^>]*>/g,
-    "",
-  );
-
-  const externeModule = resultaat.match(
-    /<script\s+[^>]*type="module"[^>]*src=/i,
-  );
-  if (externeModule) {
-    throw new Error("De single-file build bevat nog een externe module.");
-  }
-
-  if (startRoute) {
-    resultaat = resultaat.replace(
-      /<body(\s|>)/,
-      `<body data-start-route="${startRoute}"$1`,
+/**
+ * Svelte houdt dev-controles achter `if (DEV)`. Bun vouwt die niet weg als DEV
+ * uit een module komt, dus zetten we de vlag in de Svelte-bron op false.
+ */
+const svelteProductie: BunPlugin = {
+  name: "pq-widm-svelte-productie",
+  setup(build) {
+    build.onLoad(
+      { filter: /[\\/]svelte[\\/]src[\\/].*\.js$/ },
+      async (args) => {
+        let source = await Bun.file(args.path).text();
+        source = source
+          .replace(
+            /import\s*\{\s*DEV\s*\}\s*from\s*['"]esm-env['"];\s*/g,
+            "",
+          )
+          .replace(
+            /import\s*\{\s*BROWSER\s*,\s*DEV\s*\}\s*from\s*['"]esm-env['"];\s*/g,
+            "import { BROWSER } from 'esm-env';\n",
+          )
+          .replace(/\bDEV\b/g, "false");
+        return { contents: source, loader: "js" };
+      },
     );
-  }
+  },
+};
 
-  return resultaat;
+function leesShell(): string {
+  const html = readFileSync(shellPad, "utf8");
+  if (!scriptTag.test(html)) {
+    throw new Error("index.html mist het script van src/main.ts.");
+  }
+  return html;
 }
 
-async function bouwSpa(outDir = "dist"): Promise<void> {
-  await build({
-    configFile: join(wortel, "vite.config.ts"),
-    root: wortel,
-    build: {
-      outDir: join(wortel, outDir),
-      emptyOutDir: true,
+function kb(bytes: number): string {
+  return `${(bytes / 1024).toFixed(1)} kB`;
+}
+
+function gzip(bytes: string): number {
+  return Bun.gzipSync(new TextEncoder().encode(bytes)).byteLength;
+}
+
+async function bouwJs(
+  map: string,
+  splitting: boolean,
+): Promise<{ js: string; css: string }> {
+  rmSync(map, { recursive: true, force: true });
+  mkdirSync(map, { recursive: true });
+
+  const resultaat = await Bun.build({
+    entrypoints: [join(wortel, "src", "main.ts")],
+    outdir: map,
+    naming: {
+      entry: "app.[ext]",
+      chunk: "chunks/[name]-[hash].[ext]",
+      asset: "assets/[name]-[hash].[ext]",
+    },
+    plugins: [svelteProductie, svelteCompile({ dev: false })],
+    conditions: ["production", "browser"],
+    minify: true,
+    sourcemap: "none",
+    target: "browser",
+    splitting,
+    define: {
+              "process.env.NODE_ENV": '"production"',
+
     },
   });
-}
 
-function schrijfSingle(map: string, html: string): void {
-  mkdirSync(map, { recursive: true });
-  writeFileSync(join(map, "pq-widm.html"), html);
-}
+  if (!resultaat.success) {
+    for (const log of resultaat.logs) console.error(log);
+    throw new Error("Bun kon de app niet bouwen.");
+  }
 
-async function buildSpa(): Promise<void> {
-  const map = join(wortel, "dist");
-  await bouwSpa("dist");
-  schrijfSingle(map, inlineHtml(map, leesHtml(map)));
-  console.log("dist/index.html en dist/pq-widm.html geschreven");
-}
-
-async function buildSingle(): Promise<void> {
-  const tijdelijk = join(wortel, ".build-single");
+  const js = readFileSync(join(map, "app.js"), "utf8");
+  let css = "";
   try {
-    await bouwSpa(".build-single");
-    schrijfSingle(join(wortel, "dist"), inlineHtml(tijdelijk, leesHtml(tijdelijk)));
-    console.log("dist/pq-widm.html geschreven");
+    css = readFileSync(join(map, "app.css"), "utf8");
+  } catch {
+    // Een app zonder globale CSS heeft geen app.css.
+  }
+  return { js, css };
+}
+
+function metBody(html: string, attribuut: string): string {
+  return html.replace(/<body(\s|>)/, `<body ${attribuut}$1`);
+}
+
+function sitePagina(
+  html: string,
+  css: string,
+  js: string,
+  route: string,
+): string {
+  const diepte = route.split("/").filter(Boolean).length;
+  const voorvoegsel = "../".repeat(diepte);
+  const pagina = html
+    .replaceAll("./app.css", `${voorvoegsel}app.css`)
+    .replaceAll("./app.js", `${voorvoegsel}app.js`);
+  return metBody(pagina, `data-route="${route}"`);
+}
+
+function inlinePagina(
+  html: string,
+  css: string,
+  js: string,
+  startRoute?: string,
+): string {
+  let pagina = html
+    .replace(
+      '<link rel="stylesheet" href="./app.css" />',
+      `<style>${css.replace(/<\/style/gi, "<\\/style")}</style>`,
+    )
+    .replace(
+      '<script type="module" src="./app.js"></script>',
+      `<script type="module">${js.replace(/<\/script/gi, "<\\/script")}</script>`,
+    );
+
+  if (startRoute) pagina = metBody(pagina, `data-start-route="${startRoute}"`);
+  if (pagina.includes('src="./app.js"')) {
+    throw new Error("De offline pagina bevat nog een externe module.");
+  }
+  return pagina;
+}
+
+function hostedHtml(shell: string): string {
+  return shell.replace(
+    scriptTag,
+    '<link rel="stylesheet" href="./app.css" />\n    <script type="module" src="./app.js"></script>',
+  );
+}
+
+async function bouwSingleHtml(startRoute?: string): Promise<string> {
+  const tijdelijk = join(wortel, ".build-inline");
+  try {
+    const { js, css } = await bouwJs(tijdelijk, false);
+    return inlinePagina(hostedHtml(leesShell()), css, js, startRoute);
   } finally {
     rmSync(tijdelijk, { recursive: true, force: true });
   }
 }
 
-function sitePagina(html: string, route: string): string {
-  const diepte = route.split("/").filter(Boolean).length;
-  const prefix = "../".repeat(diepte);
-  return html
-    .replace(/(href|src)="\.\/assets\//g, `$1="${prefix}assets/`)
-    .replace(/<body(\s|>)/, `<body data-route="${route}"$1`);
+function rapporteer(js: string, css: string, single: string): void {
+  console.log(
+    `app.js ${kb(Buffer.byteLength(js))} (${kb(gzip(js))} gzip), ` +
+      `app.css ${kb(Buffer.byteLength(css))} (${kb(gzip(css))} gzip)`,
+  );
+  console.log(
+    `pq-widm.html ${kb(Buffer.byteLength(single))} (${kb(gzip(single))} gzip)`,
+  );
+}
+
+async function buildSpa(): Promise<void> {
+  const { js, css } = await bouwJs(dist, true);
+  const basis = hostedHtml(leesShell());
+  writeFileSync(join(dist, "index.html"), sitePagina(basis, css, js, "/"));
+
+  const single = await bouwSingleHtml();
+  writeFileSync(join(dist, "pq-widm.html"), single);
+  rapporteer(js, css, single);
+  console.log("dist/index.html en dist/pq-widm.html geschreven.");
 }
 
 async function buildSite(): Promise<void> {
-  const map = join(wortel, "dist");
-  await bouwSpa("dist");
-  const basis = leesHtml(map);
-  const single = inlineHtml(map, basis);
-  schrijfSingle(map, single);
+  const { js, css } = await bouwJs(dist, true);
+  const basis = hostedHtml(leesShell());
+  writeFileSync(join(dist, "index.html"), sitePagina(basis, css, js, "/"));
 
-  // Ook de root krijgt een expliciete route, zodat de app in een submap
-  // (bijvoorbeeld /pq-widm/) niet de mapnaam als route leest.
-  writeFileSync(htmlPad(map), sitePagina(basis, "/"));
-
-  const urls: string[] = [];
+  const urls: string[] = ["/"];
   for (const route of STATISCHE_ROUTES) {
-    if (route === "/") {
-      urls.push(route);
-      continue;
-    }
-
-    const paginaHtml = sitePagina(basis, route);
-    const paginaPad = join(map, route.replace(/^\//, ""), "index.html");
-    if (paginaPad === htmlPad(map)) {
-      throw new Error(`Route "${route}" wijst naar de SPA-root.`);
-    }
-    mkdirSync(dirname(paginaPad), { recursive: true });
-    writeFileSync(paginaPad, paginaHtml);
+    if (route === "/") continue;
+    const pagina = sitePagina(basis, css, js, route);
+    const pad = join(dist, route.replace(/^\//, ""), "index.html");
+    mkdirSync(dirname(pad), { recursive: true });
+    writeFileSync(pad, pagina);
     urls.push(route);
   }
+
+  const single = await bouwSingleHtml();
+  writeFileSync(join(dist, "pq-widm.html"), single);
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -148,8 +215,19 @@ ${urls
   .join("\n")}
 </urlset>
 `;
-  writeFileSync(join(map, "sitemap.xml"), sitemap);
-  console.log(`Site gebouwd: ${urls.length} pagina's en sitemap.xml`);
+  writeFileSync(join(dist, "sitemap.xml"), sitemap);
+  rapporteer(js, css, single);
+  console.log(`Site gebouwd: ${urls.length} pagina's en sitemap.xml.`);
+}
+
+async function buildSingle(): Promise<void> {
+  rmSync(dist, { recursive: true, force: true });
+  mkdirSync(dist, { recursive: true });
+  const single = await bouwSingleHtml();
+  writeFileSync(join(dist, "pq-widm.html"), single);
+  console.log(
+    `dist/pq-widm.html ${kb(Buffer.byteLength(single))} (${kb(gzip(single))} gzip).`,
+  );
 }
 
 async function buildTool(id: string): Promise<void> {
@@ -158,22 +236,11 @@ async function buildTool(id: string): Promise<void> {
       `Tool "${id}" heeft nog geen offline variant. Beschikbaar: ${timerModule.meta.id}.`,
     );
   }
-
-  const tijdelijk = join(wortel, ".build-tool");
-  try {
-    await bouwSpa(".build-tool");
-    const html = inlineHtml(tijdelijk, leesHtml(tijdelijk), `/tool/${id}`);
-    const doel = join(wortel, "dist", "offline", id);
-    mkdirSync(doel, { recursive: true });
-    writeFileSync(join(doel, "index.html"), html);
-    console.log(`dist/offline/${id}/index.html geschreven`);
-  } finally {
-    rmSync(tijdelijk, { recursive: true, force: true });
-  }
-}
-
-async function buildTools(): Promise<void> {
-  await buildTool(timerModule.meta.id);
+  const single = await bouwSingleHtml(`/tool/${id}`);
+  const doel = join(dist, "offline", id);
+  mkdirSync(doel, { recursive: true });
+  writeFileSync(join(doel, "index.html"), single);
+  console.log(`dist/offline/${id}/index.html geschreven.`);
 }
 
 if (!modus) {
@@ -190,8 +257,11 @@ try {
   else if (modus === "tool") {
     if (!toolArgument) throw new Error("Geef een tool-id op: timer.");
     await buildTool(toolArgument);
-  } else if (modus === "tools") await buildTools();
-  else throw new Error(`Onbekende buildmodus "${modus}".`);
+  } else if (modus === "tools") {
+    await buildTool(timerModule.meta.id);
+  } else {
+    throw new Error(`Onbekende buildmodus "${modus}".`);
+  }
 } catch (fout) {
   console.error(fout instanceof Error ? fout.message : fout);
   process.exit(1);

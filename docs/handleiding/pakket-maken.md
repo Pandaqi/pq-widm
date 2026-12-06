@@ -1,0 +1,328 @@
+# Een pakket maken
+
+Je wilt je eigen avond maken. Dat kan zonder programmeerkennis: je typt een
+paar regels in de editor en de app controleert ze.
+
+Een pakket is één gewoon tekstbestand met de extensie `.widm`. Je kunt het in
+de editor van de app maken, maar ook in Notepad, VS Code of een andere
+teksteditor. De app controleert het en kan er een schoon bestand van maken.
+
+Deze pagina begint met een werkend voorbeeld. Daarna leggen we de regels uit.
+De [volledige referentie](/formaten/widm) noemt elke sleutel, elk type en elke
+grens.
+
+## Zo begin je
+
+1. Open **Editor** in de app.
+2. Maak de tekst leeg en typ het voorbeeld hieronder over.
+3. Kijk rechts naar de meldingen. Er zou geen rode fout moeten staan.
+4. Klik op **Download** om je tekst als `.widm`-bestand te bewaren.
+
+## Het kleinste werkende pakket
+
+```text
+# Pakket
+Naam => Mijn avond
+
+# Spelers
+## Tiamo
+## Noor
+
+# Mol
+## Noor
+
+# Opdrachten
+## Het gemeentehuis
+### Timer
+Duur => 20m
+```
+
+Dit is genoeg voor een geldig pakket: een naam, twee spelers, een mol en één
+opdracht met een timer. De editor geeft geen fouten.
+
+## Twee soorten regels
+
+Alles in een pakket is één van deze twee:
+
+1. **Een kop** begint met `#` en een spatie. De kop is alleen een naam.
+2. **Een instelling** is `Sleutel => Waarde`.
+
+Een kop bevat **nooit** een pijl. Schrijf dus niet `# Speler => Tiamo`, maar:
+
+```text
+# Spelers
+## Tiamo
+```
+
+De kop vertelt waar je bent; de sleutel vertelt wat je instelt. Daardoor leest
+een pakket als een document en kan de editor je bij de juiste regel wijzen.
+
+## De vier niveaus
+
+| Niveau | Vorm | Waarvoor | Voorbeeld |
+|--------|------|----------|-----------|
+| 1 | `# Sectie` | Vaste sectie | `# Pakket`, `# Spelers`, `# Mol`, `# Opdrachten` |
+| 2 | `## Element` | Speler, mol of opdracht | `## Tiamo`, `## Het gemeentehuis` |
+| 3 | `### Tool` | Tool binnen de opdracht | `### Timer`, `### Test` |
+| 4 | `#### Record` | Vraag, scherm, slot of hint | `#### Wie is de mol?` |
+
+Dieper dan vier niveaus bestaat niet. Een `#####`-kop is een fout.
+
+## Een vollediger voorbeeld
+
+```text
+// Proefpakket voor de demo-avond.
+
+# Pakket
+Naam => De Verdwenen Burgemeester
+Versie => 1
+Bijgewerkt => 2026-12-06
+Thema => widm
+Spelleider => Tiamo
+Beschrijving => >
+  Een korte demo-avond voor vier spelers.
+AantalSpelers => 4
+Duur => 75m
+
+# Spelers
+## Tiamo
+Kleur => groen
+
+## Noor
+Kleur => blauw
+
+## Bram
+## Jada
+
+# Mol
+## Noor
+
+# Opdrachten
+## Het gemeentehuis
+Intro => >
+  De burgemeester is verdwenen. Jullie hebben twintig minuten
+  om zijn laatste code te vinden.
+Pot => 500
+
+### Timer
+Duur => 20m
+Aftellen => Ja
+Interactief => Stop
+Alarm => Ja
+Waarschuwing => 2m
+
+### Code
+Volgorde => hek | kluis
+
+#### Slot: hek
+Tekst => Voer de code van het hek in.
+Code => 4711
+Pogingen => 3
+
+## De Test
+### Test
+Naam => De test van aflevering 1
+Modus => Live
+Punten => 1
+
+#### Wie verliet als eerste de kamer?
+Antwoorden => Tiamo | Noor | Bram | Jada
+Correct => Noor
+```
+
+Let op de lege regels: ze maken het bestand leesbaar, maar zijn niet
+verplicht. Commentaar begint met `//` aan het begin van een regel. Er is geen
+commentaar aan het einde van een regel, zodat `https://…` en `#1f5c40` veilig
+blijven.
+
+## De secties
+
+### `# Pakket`
+
+Verplicht en precies één keer. Hier staan de naam, de versie, het thema, de
+spelleider, de beschrijving, het verwachte aantal spelers, de duur en de
+datum. Alleen `Naam` is verplicht.
+
+```text
+# Pakket
+Naam => De Verdwenen Burgemeester
+AantalSpelers => 4
+Duur => 75m
+```
+
+Een onbekende sleutel is een waarschuwing en blijft bewaard. Een subkop onder
+`# Pakket` is een fout: gebruik alleen sleutels.
+
+### `# Spelers`
+
+Elke speler is een `##`-kop met alleen de naam. Daaronder staan optionele
+sleutels zoals `Kleur`, `Team` en `Code`.
+
+```text
+# Spelers
+## Tiamo
+Kleur => groen
+Team => rood
+
+## Noor
+Kleur => blauw
+```
+
+Een sleutel direct onder `# Spelers` is een fout (`SUBHEADER_NODIG`). Een
+speler zonder naam geeft `LEGE_NAAM`; een dubbele naam is een waarschuwing en
+de eerste blijft staan.
+
+### `# Mol`
+
+De mol is één speler. Dat mag met een subkop of met een sleutel:
+
+```text
+# Mol
+## Noor
+```
+
+of:
+
+```text
+# Mol
+Naam => Noor
+```
+
+De naam moet bij de spelers staan. Anders krijg je `MOL_NIET_GEVONDEN`. Twee
+keer een mol geeft een waarschuwing; de laatste naam telt.
+
+### `# Opdrachten`
+
+Elke opdracht is een `##`-kop. Daaronder staan `Intro`, `Pot` en één of meer
+tools.
+
+```text
+# Opdrachten
+## Het gemeentehuis
+Intro => >
+  De burgemeester is verdwenen.
+Pot => 500
+
+### Timer
+Duur => 20m
+```
+
+De volgorde van de `##`-koppen is de volgorde van de avond. Een opdracht
+zonder eigen kop komt in de impliciete opdracht **Hele avond**; zo blijven
+korte bestanden mogelijk.
+
+### `### Tool`
+
+Een toolkop noemt de tool. De ingebouwde namen zijn `Timer`, `Test`,
+`Schermen`, `Code`, `Portofoon`, `Hoofdkwartier`, `Mol` en `Spelleider`.
+Sommige daarvan hebben nog geen werkende weergave; de app bewaart ze wel.
+
+Met een dubbele punt geef je een instantie een eigen naam:
+
+```text
+### Timer: hoofdklok
+Duur => 5m
+```
+
+Zo kun je dezelfde tool meerdere keren in één opdracht gebruiken.
+
+### `#### Record`
+
+Een record is één vraag, scherm, slot of hint. De kop is de naam. Heeft een
+tool meerdere recordsoorten, zet dan de soort voor de dubbele punt:
+
+```text
+### Code
+#### Slot: hek
+Code => 4711
+
+#### Hint: hek
+Tekst => Tel de jaartallen op de poster op.
+```
+
+De soortnamen staan in het schema van de tool. Zonder soort gebruikt de
+app de eerste soort en geeft hij `RECORDSOORT_NODIG`.
+
+## Waarden
+
+| Type | Voorbeeld | Opmerking |
+|------|-----------|-----------|
+| Tekst | `Kleur => groen` | Eén regel |
+| Tekstblok | `Intro => >` en ingesprongen regels | Regeleinden blijven bewaard |
+| Getal | `Pot => 500`, `2,5`, `-1` | Nederlandse komma mag |
+| Duur | `500ms`, `90s`, `20m`, `1u30m`, `2:30` | Kaal getal = minuten |
+| Ja/nee | `Ja`, `Nee`, `Waar`, `Onwaar`, `Aan`, `Uit` | Case-insensitive |
+| Keuze | Eén waarde uit het schema | Case-insensitive |
+| Lijst | `A \| B \| C` | `\|` voor een letterlijke pipe |
+| Kleur | `#1f5c40`, `#abc`, `groen` | Hex of bekende naam |
+| Verwijzing | Naam of id van speler, tool of record | Later gecontroleerd |
+
+Een lege waarde betekent "niet gezet", behalve bij een lijst: dan is het een
+lege lijst. Een verplicht veld zonder waarde geeft `VERPLICHT_VELD`.
+
+## Veelgemaakte fouten
+
+| Melding | Wat er misgaat | Oplossing |
+|---------|----------------|-----------|
+| `HEADER_MET_PIJL` | `# Speler => Tiamo` | `# Spelers` en `## Tiamo` |
+| `KOP_ZONDER_SPATIE` | `##Tiamo` | `## Tiamo` |
+| `LEGE_KOP` | Alleen hekjes | Zet een naam achter de hekjes |
+| `TE_DIEP` | `#####` of een kop die niet past | Gebruik maximaal vier niveaus |
+| `SUBHEADER_NODIG` | Sleutel direct onder `# Spelers` | Zet eerst `## Naam` |
+| `SUBHEADER_ZONDER_HEADER` | `### Timer` zonder opdracht | Zet eerst `## Opdrachtnaam` |
+| `SUBHEADER_ZONDER_SECTIE` | Sleutel vóór de eerste `#` | Begin met `# Pakket` |
+| `GEEN_PAKKET` | Geen `# Pakket` | Voeg de pakketsectie toe |
+| `MOL_NIET_GEVONDEN` | De mol staat niet bij de spelers | Voeg de speler toe of verbeter de naam |
+| `VERPLICHT_VELD` | Een verplicht veld ontbreekt | Vul de waarde in |
+| `ONGELDIG_GETAL` | Letters bij een getal | Gebruik cijfers, eventueel met komma |
+| `ONGELDIGE_DUUR` | `twintig minuten` | Gebruik `20m` of `20` |
+| `ONGELDIGE_KLEUR` | Een onbekende kleur | Gebruik hex of een bekende naam |
+| `ANTWOORD_NIET_IN_LIJST` | `Correct` staat niet bij `Antwoorden` | Verbeter de spelling of de lijst |
+
+Een fout blokkeert het laden niet. De editor en de hub tonen de melding en
+laten jou beslissen. Zo blijft een bijna-goed pakket bruikbaar.
+
+## Grenzen
+
+| Limiet | Waarde |
+|--------|--------|
+| Bestandsgrootte | 2 MB |
+| Regels | 2.000 |
+| Records per pakket | 500 |
+| Opdrachten per pakket | 200 |
+
+Bij overschrijding geeft de app één duidelijke `LIMIET`-melding. De grenzen
+zijn er voor snelheid, niet als beveiligingsgrens.
+
+## Een pakket met code
+
+Een `.widm-pakket` is een zip met `pakket.widm` en optioneel `code/main.js`,
+een thema en assets. Alleen de zip-vorm kan code bevatten; een los `.widm`-
+bestand is altijd tekst.
+
+::: danger Code is niet sandboxed
+De app voert `code/main.js` uit met `new Function`. Er is geen sandbox en geen
+scanner. Importeer alleen pakketten van makers die je vertrouwt. De app vraagt
+altijd eerst toestemming, maar die vraag is geen beveiligingsgrens.
+:::
+
+De technische afspraken staan in
+[ADR-0002](https://github.com/pandaqi/pq-widm/blob/main/docs/adr/0002-toolcontract-en-package-runtime.md)
+en in [Architectuur](/architectuur).
+
+## Controleren en bewaren
+
+1. Open de editor en plak of open je tekst.
+2. Los de rode fouten op. Waarschuwingen mag je bewust laten staan.
+3. Klik op **Download** voor een schoon bestand.
+4. Bewaar dat bestand in je eigen map of repository.
+
+De round-trip is waarden-gelijk: commentaar en lege regels mogen verdwijnen,
+maar spelers, records, verwijzingen en onbekende delen blijven behouden.
+
+## Verder lezen
+
+- [Het volledige `.widm`-formaat](/formaten/widm)
+- [De editor](/handleiding/editor)
+- [Importeren](/handleiding/importeren)
+- [Veelgestelde vragen](/handleiding/veelgestelde-vragen)

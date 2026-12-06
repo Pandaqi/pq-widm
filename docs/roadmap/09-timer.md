@@ -1,6 +1,6 @@
 # M09 · Timer
 
-[← Executie](./08-executie.md) · [Roadmap](../../ROADMAP.md) · [Volgende: code →](./10-code.md)
+[← Executie](./08-executie.md) · [Roadmap](./index.md) · [Volgende: code →](./10-code.md)
 
 > **Status:** Te doen · **Fase:** C — Tools · **Release:** v0.5
 > **Afhankelijk van:** [M04](./04-app-en-sessies.md), [M07](./07-schermen.md) · **Kan starten:** na M07
@@ -13,8 +13,12 @@ De timer is een van de meest gebruikte tools. Hij moet sneller te openen zijn da
 
 ## Configuratie
 
+> **Schema-status:** deze tabel is de eindspecificatie voor M09. De
+> M02-schema's bevatten alleen de velden die de parser nu al valideert; M09
+> breidt `schemas.ts` uit en houdt de editor, docs en tests gelijk.
+
 ```text
-# Tool => Timer
+### Timer
 Naam => hoofdklok
 Duur => 20m
 Aftellen => Ja
@@ -43,6 +47,14 @@ Weergave => Groot
 | `Weergave` | keuze `Groot`, `Compact` | `Groot` | Projector of telefoon |
 | `Verlengen` | duur | `1m` | Stap voor de +-knop |
 | `PerSpeler` | ja/nee | `Nee` | Beurt-timer: na stop gaat de volgende speler verder |
+| `Modus` | keuze `Aftellen`, `Opbouwen`, `Knop`, `Bom`, `Veiling` | `Aftellen` | Spelvorm |
+| `BomMin` | duur | `30s` | Kortste lont |
+| `BomMax` | duur | `2m` | Langste lont |
+| `BodStap` | getal | `50` | Stap van de veilingklok |
+| `Synchroniseer` | ja/nee | `Nee` | Alle apparaten starten samen |
+| `Verborgen` | ja/nee | `Nee` | Spelers zien de rest niet |
+| `TijdAlsGeld` | ja/nee | `Nee` | Seconden zijn bezit |
+| `Straf` | duur | `0s` | Tijdstraf bij een fout |
 
 De schema-resolver past de `5m`-default alleen toe als `Fases` leeg is. Is `Fases` gevuld, dan blijft `Duur` afwezig tenzij de auteur hem expliciet invult; de som van de fasen is dan de duur.
 
@@ -176,9 +188,40 @@ Sneltoetsen (presentator): `Spatie` start/pauze, `R` reset, `+`/`-` verlengen, `
 - Bediening met toetsenbord; knoppen hebben labels.
 - Een speler die niet kan zien, hoort op verzoek de rest ("nog 5 minuten") via de spelleider of een optionele gesproken cue.
 
+## Spelvormen met tijd
+
+De timer is ook een spelsysteem. Naast aftellen kent het systeem een aantal
+vormen die in de series terugkomen. Ze gebruiken dezelfde timestamp-motor.
+
+| Vorm | Configuratie | Verloop |
+|------|--------------|---------|
+| **Push-the-button** | `Modus => Knop` | Iedereen heeft een knop; de eerste indrukker wint |
+| **Bom** | `Modus => Bom`, `BomMin => 30s`, `BomMax => 2m` | De timer tikt naar een geheime nul; niemand ziet hoe lang |
+| **Veilingklok** | `Modus => Veiling`, `BodStap => 50` | De klok loopt terug; biedingen verlengen of stoppen hem |
+| **Verborgen timer** | `Verborgen => Ja` | Spelers zien de rest niet; de spelleider wel |
+| **Tijd als geld** | `TijdAlsGeld => Ja` | Seconden zijn te koop, te stelen of in te zetten |
+| **Tijdstraf** | `Straf => 10s` | Een fout antwoord kost tijd |
+| **Synchroon** | `Synchroniseer => Ja` | Alle apparaten starten op hetzelfde moment |
+
+Regels:
+
+- Een bom heeft een minimum en maximum; de werkelijke nul is willekeurig en
+  wordt nooit naar de spelers gestuurd.
+- Een veilingklok stopt pas bij de laatste klik of bij nul; de host kan
+  verlengen.
+- `Verborgen` verbergt alleen de weergave, niet de status; de spelleider ziet
+  altijd de rest.
+- `Synchroniseer` gebruikt de hostklok; bij een verbroken verbinding valt de
+  timer terug op de lokale klok en waarschuwt.
+- Tijdstraf is nooit negatief; de timer stopt op nul.
+
+De systemen rond geld en inzet staan in
+[M20](./20-spelsystemen-en-geld.md).
+
 ## Acceptatiecriteria
 
 - [ ] Een timer van 20 minuten loopt na 20 minuten exact op 0, ook na een verborgen tab.
+- [ ] Push-the-button, bom, veilingklok, verborgen timer en tijdstraf werken.
 - [ ] Pauzeren, hervatten, +, − en reset werken zonder drift.
 - [ ] Fases wisselen op de juiste momenten en tonen de juiste namen.
 - [ ] `Interactief => Nee/Stop/Ja` verbergt en toont precies de juiste knoppen.

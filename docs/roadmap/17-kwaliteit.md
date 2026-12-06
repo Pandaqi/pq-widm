@@ -1,6 +1,6 @@
 # M17 · Kwaliteit, toegankelijkheid en tests
 
-[← Documentatie](./16-documentatie.md) · [Roadmap](../../ROADMAP.md) · [Volgende: hosting →](./18-hosting.md)
+[← Documentatie](./16-documentatie.md) · [Roadmap](./index.md) · [Volgende: hosting →](./18-hosting.md)
 
 > **Status:** Te doen · **Fase:** D — Inhoud en kwaliteit · **Release:** v1.0
 > **Afhankelijk van:** de v1.0-tools (M06–M11 en M14); M12/M13 zijn optioneel · **Kan starten:** na M04, groeit mee
@@ -52,12 +52,12 @@ Elke v1.0-tool heeft minimaal:
 - Een pakket importeren, starten, exporteren en opnieuw importeren.
 - Een thema importeren, toepassen, wisselen en verwijderen.
 - Een sessie exporteren en op een "ander apparaat" (tweede context) openen.
-- Een `.widmresult` importeren: alleen het eigen resultaat van één speler, samengevoegd zonder de host-sessie te overschrijven.
+- Een `.widm-resultaat` importeren: alleen het eigen resultaat van één speler, samengevoegd zonder de host-sessie te overschrijven.
 - Opslag die weigert: fallback naar sessionStorage/geheugen met banner.
 - Quota overschreden: duidelijke melding, geen dataverlies.
 - BroadcastChannel: twee tabs, scherm volgt presentator.
 - Onbekende tool in een pakket: unavailable-kaart, rest werkt.
-- Een `.widmpakket` met `code/main.js`: vertrouwensvraag, annuleren, laden, eigen tool, foutgrens.
+- Een `.widm-pakket` met `code/main.js`: vertrouwensvraag, annuleren, laden, eigen tool, foutgrens.
 
 ## Pakketcode en vertrouwen
 
@@ -65,13 +65,13 @@ Dit is een praktische trusttest; hij controleert of de belofte uit [M02](./02-pa
 
 | Test | Bewijst |
 |------|---------|
-| Waarschuwing verschijnt | Een codepakket vraagt **"Dit pakket laadt code. Vertrouw je het?"** vóór uitvoering |
+| Waarschuwing verschijnt | Een codepakket vraagt **"Dit pakket bevat code. Vertrouw je het?"** vóór uitvoering |
 | Annuleren | Er wordt geen code uitgevoerd en het pakket wordt niet actief |
 | Laden | `code/main.js` draait en `app.addTool` voegt een tool toe |
 | Overschrijven | `app.override('timer', …)` vervangt de timerweergave |
 | Foutgrens | Een `throw` in pakketcode stopt alleen dat pakket; de hub blijft werken |
-| Twee-fasenload | Een eigen `# Tool => <id>` werkt alleen als de code de tool vóór de parse registreert |
-| Schema-configuratie | `# Tool => mijn-tool` met `Tekst => …` komt aan als `ctx.waarden.Tekst` |
+| Twee-fasenload | Een eigen `### <id>` werkt alleen als de code de tool vóór de parse registreert |
+| Schema-configuratie | `### mijn-tool` met `Tekst => …` komt aan als `ctx.waarden.Tekst` |
 | Verwijderen | Na verwijderen is de code weg en de app terug bij de basis |
 | Thema-CSS | `thema.css` wordt na de tokens toegepast |
 | Editor-preview | De voorbeeldknop vraagt om vertrouwen voordat code draait |

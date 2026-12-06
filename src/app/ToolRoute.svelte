@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { t } from "../core/i18n";
   import type { ToolMeta } from "../core/types";
   import type { ToolRegistry } from "../core/tool-registry";
+  import { vindToolWaarden } from "./pakket-import";
   import PackageToolView from "./PackageToolView.svelte";
   import Placeholder from "./Placeholder.svelte";
   import TimerView from "./TimerView.svelte";
@@ -19,25 +21,32 @@
   let eigenaar = $derived(
     pakketten.find((pakket) => pakket.geladen?.heeftTool(id)),
   );
+  let timerWaarden = $derived(
+    id === "timer"
+      ? (pakketten
+          .map((pakket) => vindToolWaarden(pakket, "timer"))
+          .find((waarden) => Object.keys(waarden).length > 0) ?? {})
+      : {},
+  );
 </script>
 
 {#if builtin?.id === "timer"}
-  <TimerView />
+  <TimerView waarden={timerWaarden} />
 {:else if builtin}
   <Placeholder
-    titel="Weergave volgt"
-    tekst={`${builtin.naam} is geregistreerd, maar heeft in deze shell nog geen eigen view.`}
+    titel={t("tool.weergaveVolgt.titel")}
+    tekst={t("tool.weergaveVolgt.tekst", { naam: builtin.naam })}
   />
 {:else if eigenaar?.geladen}
   <PackageToolView
     pakket={eigenaar.geladen}
     tool={eigenaar.geladen.metaFor(id)}
-    waarden={eigenaar.mini.tools[id] ?? {}}
+    waarden={vindToolWaarden(eigenaar, id)}
     {registry}
   />
 {:else}
   <Placeholder
-    titel="Tool niet gevonden"
-    tekst="Deze tool hoort niet bij een geladen pakket. Importeer het pakket opnieuw via de hub."
+    titel={t("tool.nietGevonden.titel")}
+    tekst={t("tool.nietGevonden.tekst")}
   />
 {/if}

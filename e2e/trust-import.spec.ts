@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 
 const fixture = fileURLToPath(
-  new URL("../pakketten/demo/demo.widmpakket", import.meta.url),
+  new URL("../pakketten/demo/demo.widm-pakket", import.meta.url),
 );
 
 async function kiesFixture(page: Page): Promise<void> {
@@ -12,7 +12,7 @@ async function kiesFixture(page: Page): Promise<void> {
 test.beforeEach(async ({ page }) => {
   await page.goto("/#/");
   await expect(
-    page.getByRole("heading", { name: "Een avond. Eén mol." }),
+    page.getByRole("heading", { name: "Bereid je avond voor." }),
   ).toBeVisible();
 });
 
@@ -22,14 +22,14 @@ test("annuleren start geen code en laat geen pakket achter", async ({ page }) =>
   const dialoog = page.getByRole("dialog");
   await expect(dialoog).toBeVisible();
   await expect(dialoog).toContainText(
-    "Dit pakket laadt code. Vertrouw je het?",
+    "Dit pakket bevat code. Vertrouw je het?",
   );
 
   await dialoog.getByRole("button", { name: "Annuleer" }).click();
 
   await expect(dialoog).toBeHidden();
   await expect(page.getByRole("status")).toContainText(
-    "Import geannuleerd. Er is geen code uitgevoerd.",
+    "Niets geïmporteerd.",
   );
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.locator("style[data-pakket-hash]")).toHaveCount(0);
@@ -49,7 +49,9 @@ test("accepteren registreert de pakkettool en start hem in de view", async ({
   await expect(
     page.getByRole("heading", { name: "Demo met code" }),
   ).toBeVisible();
-  await expect(page.getByText("1 eigen tool")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Tools uit code" }),
+  ).toBeVisible();
   await expect(page.locator("style[data-pakket-hash]")).toHaveCount(1);
 
   await page.getByRole("link", { name: "Hallo-tool" }).click();

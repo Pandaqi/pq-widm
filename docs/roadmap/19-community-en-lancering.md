@@ -1,6 +1,6 @@
 # M19 · Community en lancering
 
-[← Hosting](./18-hosting.md) · [Roadmap](../../ROADMAP.md)
+[← Hosting](./18-hosting.md) · [Roadmap](./index.md)
 
 > **Status:** Te doen · **Fase:** E — Uitgave · **Release:** v1.0
 > **Afhankelijk van:** [M18](./18-hosting.md) · **Kan starten:** na M18

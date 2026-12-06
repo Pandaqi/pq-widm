@@ -1,6 +1,6 @@
 # M16 · Documentatie en onboarding
 
-[← Pakketten](./15-pakketten.md) · [Roadmap](../../ROADMAP.md) · [Volgende: kwaliteit →](./17-kwaliteit.md)
+[← Pakketten](./15-pakketten.md) · [Roadmap](./index.md) · [Volgende: kwaliteit →](./17-kwaliteit.md)
 
 > **Status:** Te doen · **Fase:** D — Inhoud en kwaliteit · **Release:** v1.0
 > **Afhankelijk van:** [M02](./02-pakketformaat.md), [M15](./15-pakketten.md) · **Kan starten:** na M02
@@ -78,7 +78,7 @@ De snelstart is maximaal één scherm en vijf stappen:
 
 Daarna: "Wil je je eigen avond? Lees de handleiding **Een pakket schrijven** (`docs/handleiding/pakket-schrijven.md`)."
 
-Geen installatie, geen account, geen terminal. Als de gebruiker een eigen `.widmpakket` heeft: "Sleep het in het venster; bevat het code, dan vraagt de app eerst of je het vertrouwt."
+Geen installatie, geen account, geen terminal. Als de gebruiker een eigen `.widm-pakket` heeft: "Sleep het in het venster; bevat het code, dan vraagt de app eerst of je het vertrouwt."
 
 ## Handleidingen
 
@@ -108,7 +108,7 @@ Geen installatie, geen account, geen terminal. Als de gebruiker een eigen `.widm
 - Een thema baseren op een bestaand thema.
 - Fonts en afbeeldingen toevoegen.
 - Contrast meten.
-- Exporteren als `.widmthema`.
+- Exporteren als `.widm-thema`.
 - Optionele `thema.css` voor volledige controle, met de waarschuwing dat contrastgaranties dan vervallen.
 - Licenties en toestemming.
 
@@ -142,8 +142,8 @@ Een tabel met symptoom → oorzaak → oplossing:
 - Heb ik internet nodig? Nee, behalve voor live multi-device; zelfs dan is er een fallback.
 - Is dit officieel Wie is de Mol? Nee; fan-made, niet verbonden aan AVROTROS/NPO.
 - Kan ik het op mijn telefoon gebruiken? Ja, als gehoste PWA of via de browser.
-- Kan ik mijn eigen thema maken? Ja, met een `.widmthema`, inclusief optionele `thema.css`.
-- Kan ik code aan een pakket toevoegen? Ja, met `code/main.js` in een `.widmpakket`; de app vraagt eerst of je het vertrouwt.
+- Kan ik mijn eigen thema maken? Ja, met een `.widm-thema`, inclusief optionele `thema.css`.
+- Kan ik code aan een pakket toevoegen? Ja, met `code/main.js` in een `.widm-pakket`; de app vraagt eerst of je het vertrouwt.
 - Kan ik een pakket verkopen? Ja, als je de rechten hebt; de engine is MIT en de Trol-PDF's blijven apart.
 - Waar wordt mijn data opgeslagen? In je browser; niets gaat naar een server.
 - Kan ik het op een usb-stick zetten? Ja, met de single-file build.
@@ -205,6 +205,10 @@ De cheatsheet wordt met dezelfde printstijl als het draaiboek gemaakt en in zwar
 6. `docs.md` wordt een stub met "De documentatie is verhuisd naar docs/README.md".
 
 Geen enkele `@TODO` verdwijnt zonder eigenaar. Wat niet in v1.0 past, staat in M19 of de backlog.
+
+## Overgenomen uit M02
+
+- [ ] **Schema-gegenereerde toolreferentie.** Acceptatie: elke tool verwijst naar zijn schema in `src/core/widm/schemas.ts`; type, default, verplichting en een voorbeeld staan in de referentie; de dekkingstest faalt bij een veld zonder documentatie.
 
 ## Acceptatiecriteria
 

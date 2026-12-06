@@ -1,5 +1,3 @@
-import { strFromU8, unzipSync } from "fflate";
-
 export class PakketZipError extends Error {
   constructor(bericht: string) {
     super(bericht);
@@ -15,19 +13,204 @@ export interface WidmpakketInhoud {
 
 const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_CODE_BYTES = 2 * 1024 * 1024;
+const MAX_BESTANDEN = 512;
+
+const EOCD = 0x06054b50;
+const CENTRAL = 0x02014b50;
+const LOCAL = 0x04034b50;
+const ENCRYPTED = 0x0001;
+
+interface ZipBestand {
+  naam: string;
+  methode: number;
+  flags: number;
+  gecomprimeerd: number;
+  uitgepakt: number;
+  offset: number;
+}
+
+function lees16(view: DataView, offset: number): number {
+  return view.getUint16(offset, true);
+}
+
+function lees32(view: DataView, offset: number): number {
+  return view.getUint32(offset, true);
+}
+
+function vindEocd(view: DataView): number {
+  const laatste = view.byteLength - 22;
+  const eerste = Math.max(0, laatste - 0xffff);
+  for (let offset = laatste; offset >= eerste; offset -= 1) {
+    if (lees32(view, offset) === EOCD) return offset;
+  }
+  return -1;
+}
+
+function leesNaam(data: Uint8Array, start: number, lengte: number): string {
+  return new TextDecoder("utf-8").decode(
+    data.subarray(start, start + lengte),
+  );
+}
 
 function isVeiligPad(pad: string): boolean {
-  if (!pad || pad.startsWith("/") || pad.startsWith("\\")) return false;
-  if (pad.includes("..") || pad.includes("\0")) return false;
-  return true;
+  if (!pad || pad.startsWith("/") || /^[a-zA-Z]:/.test(pad)) return false;
+  if (pad.includes("\0")) return false;
+  return !pad.split("/").some((deel) => deel === "..");
+}
+
+function leesCentraleMap(data: Uint8Array): ZipBestand[] {
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  if (data.byteLength < 22) {
+    throw new PakketZipError("Dit is geen leesbare zip.");
+  }
+
+  const eocd = vindEocd(view);
+  if (eocd < 0) {
+    throw new PakketZipError("Dit is geen leesbare zip.");
+  }
+
+  const aantal = lees16(view, eocd + 10);
+  const mapGrootte = lees32(view, eocd + 12);
+  const mapOffset = lees32(view, eocd + 16);
+
+  if (aantal > MAX_BESTANDEN) {
+    throw new PakketZipError(
+      `Het pakket bevat meer dan ${MAX_BESTANDEN} bestanden.`,
+    );
+  }
+  if (mapOffset + mapGrootte > eocd) {
+    throw new PakketZipError("De zip heeft een ongeldige inhoudsopgave.");
+  }
+
+  const bestanden: ZipBestand[] = [];
+  let offset = mapOffset;
+  for (let index = 0; index < aantal; index += 1) {
+    if (offset + 46 > data.byteLength || lees32(view, offset) !== CENTRAL) {
+      throw new PakketZipError("De zip heeft een ongeldige inhoudsopgave.");
+    }
+
+    const flags = lees16(view, offset + 8);
+    const methode = lees16(view, offset + 10);
+    const gecomprimeerd = lees32(view, offset + 20);
+    const uitgepakt = lees32(view, offset + 24);
+    const naamLengte = lees16(view, offset + 28);
+    const extraLengte = lees16(view, offset + 30);
+    const commentaarLengte = lees16(view, offset + 32);
+    const lokaleOffset = lees32(view, offset + 42);
+    const naamStart = offset + 46;
+
+    if (
+      gecomprimeerd === 0xffffffff ||
+      uitgepakt === 0xffffffff ||
+      lokaleOffset === 0xffffffff
+    ) {
+      throw new PakketZipError(
+        "Dit pakket gebruikt ZIP64; dat leest de app niet.",
+      );
+    }
+
+    const naam = leesNaam(data, naamStart, naamLengte);
+    bestanden.push({
+      naam,
+      methode,
+      flags,
+      gecomprimeerd,
+      uitgepakt,
+      offset: lokaleOffset,
+    });
+
+    offset = naamStart + naamLengte + extraLengte + commentaarLengte;
+  }
+
+  return bestanden;
+}
+
+async function pakUit(
+  data: Uint8Array,
+  bestand: ZipBestand,
+): Promise<Uint8Array> {
+  if (bestand.flags & ENCRYPTED) {
+    throw new PakketZipError("Het pakket is versleuteld.");
+  }
+  if (bestand.methode !== 0 && bestand.methode !== 8) {
+    throw new PakketZipError(
+      `Het pakket gebruikt compressiemethode ${bestand.methode}; die leest de app niet.`,
+    );
+  }
+
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const local = bestand.offset;
+  if (local + 30 > data.byteLength || lees32(view, local) !== LOCAL) {
+    throw new PakketZipError(`Het bestand "${bestand.naam}" is beschadigd.`);
+  }
+
+  const naamLengte = lees16(view, local + 26);
+  const extraLengte = lees16(view, local + 28);
+  const start = local + 30 + naamLengte + extraLengte;
+  const einde = start + bestand.gecomprimeerd;
+  if (einde > data.byteLength) {
+    throw new PakketZipError(`Het bestand "${bestand.naam}" is beschadigd.`);
+  }
+
+  const bytes = data.subarray(start, einde);
+  if (bestand.methode === 0) {
+    if (bytes.byteLength !== bestand.uitgepakt) {
+      throw new PakketZipError(`Het bestand "${bestand.naam}" is beschadigd.`);
+    }
+    return bytes;
+  }
+
+  let uitgepakt: Uint8Array;
+  try {
+    const kopie = new Uint8Array(bytes.byteLength);
+    kopie.set(bytes);
+    const stroom = new Blob([kopie.buffer])
+      .stream()
+      .pipeThrough(new DecompressionStream("deflate-raw"));
+    uitgepakt = new Uint8Array(await new Response(stroom).arrayBuffer());
+  } catch {
+    throw new PakketZipError(`Het bestand "${bestand.naam}" is beschadigd.`);
+  }
+
+  if (uitgepakt.byteLength > MAX_BYTES) {
+    throw new PakketZipError("Het pakket is groter dan 8 MB.");
+  }
+  return uitgepakt;
+}
+
+async function leesZip(
+  data: Uint8Array,
+): Promise<Record<string, Uint8Array>> {
+  const bestanden: Record<string, Uint8Array> = Object.create(null);
+  let totaal = 0;
+
+  for (const bestand of leesCentraleMap(data)) {
+    if (!isVeiligPad(bestand.naam)) {
+      throw new PakketZipError(
+        `Onveilig pad in het pakket: "${bestand.naam}".`,
+      );
+    }
+    if (bestand.naam.endsWith("/")) continue;
+
+    const bytes = await pakUit(data, bestand);
+    totaal += bytes.byteLength;
+    if (totaal > MAX_BYTES) {
+      throw new PakketZipError("Het pakket is groter dan 8 MB.");
+    }
+    bestanden[bestand.naam] = bytes;
+  }
+
+  return bestanden;
 }
 
 /**
- * Leest alleen de twee bestanden die de runtime nodig heeft. Thema-assets en
- * afbeeldingen blijven beschikbaar in `bestanden`, maar worden hier niet
- * geïnterpreteerd; dat is M02/M03.
+ * Leest `pakket.widm` en `code/main.js` uit een `.widm-pakket`. Alle andere
+ * bestanden blijven beschikbaar in `bestanden`; de app interpreteert ze nog
+ * niet.
  */
-export function leesWidmpakket(data: Uint8Array): WidmpakketInhoud {
+export async function leesWidmpakket(
+  data: Uint8Array,
+): Promise<WidmpakketInhoud> {
   if (data.byteLength === 0) {
     throw new PakketZipError("Het pakket is leeg.");
   }
@@ -35,17 +218,7 @@ export function leesWidmpakket(data: Uint8Array): WidmpakketInhoud {
     throw new PakketZipError("Het pakket is groter dan 8 MB.");
   }
 
-  let bestanden: Record<string, Uint8Array>;
-  try {
-    bestanden = unzipSync(data);
-  } catch (fout) {
-    throw new PakketZipError(
-      `Dit is geen leesbare .widmpakket-zip: ${
-        fout instanceof Error ? fout.message : String(fout)
-      }`,
-    );
-  }
-
+  const bestanden = await leesZip(data);
   const tekstBytes = bestanden["pakket.widm"];
   if (!tekstBytes) {
     throw new PakketZipError("Het pakket mist pakket.widm.");
@@ -54,20 +227,15 @@ export function leesWidmpakket(data: Uint8Array): WidmpakketInhoud {
     throw new PakketZipError("pakket.widm is groter dan 2 MB.");
   }
 
-  for (const pad of Object.keys(bestanden)) {
-    if (!isVeiligPad(pad)) {
-      throw new PakketZipError(`Onveilig pad in het pakket: "${pad}".`);
-    }
-  }
-
   const codeBytes = bestanden["code/main.js"];
   if (codeBytes && codeBytes.byteLength > MAX_CODE_BYTES) {
     throw new PakketZipError("code/main.js is groter dan 2 MB.");
   }
 
+  const decoder = new TextDecoder("utf-8");
   return {
-    tekst: strFromU8(tekstBytes).replace(/^\uFEFF/, ""),
-    code: codeBytes ? strFromU8(codeBytes) : undefined,
+    tekst: decoder.decode(tekstBytes).replace(/^\uFEFF/, ""),
+    code: codeBytes ? decoder.decode(codeBytes) : undefined,
     bestanden,
   };
 }

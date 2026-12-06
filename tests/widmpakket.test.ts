@@ -1,79 +1,109 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { strToU8, zipSync } from "fflate";
-import { leesMiniPakket } from "../src/app/pakket-import";
+import { bouwPakketOpties } from "../src/app/pakket-import";
 import { laadPakketMetVraag } from "../src/core/package-runtime";
 import { ToolRegistry } from "../src/core/tool-registry";
-import {
-  leesWidmpakket,
-  PakketZipError,
-} from "../src/core/widmpakket";
+import { parseWidm, serialiseerWidm } from "../src/core/widm";
+import { leesWidmpakket, PakketZipError } from "../src/core/widmpakket";
 import { maakOpslag, maakUi } from "./helpers";
+import { maakZip } from "../scripts/zip";
 
-const fixture = new URL("../pakketten/demo/demo.widmpakket", import.meta.url);
+const fixture = new URL(
+  "../pakketten/demo/demo.widm-pakket",
+  import.meta.url,
+);
 
-describe("echte .widmpakket-fixture", () => {
-  test("leest pakket.widm en code/main.js uit de zip", () => {
-    const inhoud = leesWidmpakket(readFileSync(fixture));
-    expect(inhoud.tekst).toContain("# Pakket => Demo met code");
+describe("echte .widm-pakket-fixture", () => {
+  test("leest pakket.widm en code/main.js uit de zip", async () => {
+    const inhoud = await leesWidmpakket(readFileSync(fixture));
+    expect(inhoud.tekst).toContain("# Pakket");
+    expect(inhoud.tekst).toContain("Naam => Demo met code");
     expect(inhoud.code).toContain("app.addTool");
     expect(inhoud.bestanden["code/main.js"]).toBeDefined();
   });
 
-  test("de minimale metadata leest de pakkettool en zijn waarde", () => {
-    const inhoud = leesWidmpakket(readFileSync(fixture));
-    const mini = leesMiniPakket(inhoud.tekst);
-    expect(mini.naam).toBe("Demo met code");
-    expect(mini.thema).toBe("basis");
-    expect(mini.tools["hallo-tool"]?.Tekst).toBe(
-      "Hallo vanaf de pakketcode.",
+  test("zonder pakketcode is de eigen tool onbekend maar blijft het leesbaar", async () => {
+    const inhoud = await leesWidmpakket(readFileSync(fixture));
+    const resultaat = parseWidm(inhoud.tekst);
+
+    expect(resultaat.diagnoses.map((item) => item.code)).toContain(
+      "ONBEKENDE_TOOL",
     );
+    const tool = resultaat.pakket.opdrachten[0]?.tools[0];
+    expect(tool?.type).toBe("hallo-tool");
+    expect(tool?.extra.Tekst).toBe("Hallo vanaf de pakketcode.");
   });
 
-  test("leest een datapakket zonder code/main.js", () => {
-    const bytes = zipSync({
-      "pakket.widm": strToU8("# Pakket => Alleen data\nThema => basis\n"),
+  test("leest een datapakket zonder code/main.js", async () => {
+    const bytes = maakZip({
+      "pakket.widm": "# Pakket\nNaam => Alleen data\nThema => basis\n",
     });
-    const inhoud = leesWidmpakket(bytes);
+    const inhoud = await leesWidmpakket(bytes);
     expect(inhoud.code).toBeUndefined();
-    expect(inhoud.bestanden["pakket.widm"]).toBeDefined();
+    expect(parseWidm(inhoud.tekst).diagnoses).toEqual([]);
   });
 
-  test("weigert een lege of kapotte zip", () => {
-    expect(() => leesWidmpakket(new Uint8Array())).toThrow(PakketZipError);
-    expect(() => leesWidmpakket(new Uint8Array([1, 2, 3]))).toThrow(
+  test("weigert een lege of kapotte zip", async () => {
+    await expect(leesWidmpakket(new Uint8Array())).rejects.toThrow(
       PakketZipError,
     );
+    await expect(
+      leesWidmpakket(new Uint8Array([1, 2, 3])),
+    ).rejects.toThrow(PakketZipError);
+  });
+
+  test("weigert een pad buiten het pakket", async () => {
+    const bytes = maakZip({
+      "pakket.widm": "# Pakket\nNaam => Test\n",
+      "../buiten.txt": "nee",
+    });
+    await expect(leesWidmpakket(bytes)).rejects.toThrow(PakketZipError);
   });
 });
 
 describe("fixture end-to-end door de trustloader", () => {
   test("vraagt toestemming, registreert de tool en start met .widm-waarden", async () => {
-    const inhoud = leesWidmpakket(readFileSync(fixture));
-    const mini = leesMiniPakket(inhoud.tekst);
-    const root = { textContent: "", classList: { add() {} } } as unknown as HTMLElement;
+    const inhoud = await leesWidmpakket(readFileSync(fixture));
+    const root = {
+      textContent: "",
+      classList: { add() {} },
+    } as unknown as HTMLElement;
     const ui = maakUi(true);
     const registry = new ToolRegistry();
 
     const pakket = await laadPakketMetVraag({
       packageId: "demo-fixture",
-      packageName: mini.naam,
-      bestand: "demo.widmpakket",
+      packageName: "Demo met code",
+      bestand: "demo.widm-pakket",
       code: inhoud.code ?? "",
       root,
       opslag: maakOpslag(),
       ui,
     });
 
-    expect(ui.vragen).toEqual(["Dit pakket laadt code. Vertrouw je het?"]);
+    expect(ui.vragen).toEqual(["Dit pakket bevat code. Vertrouw je het?"]);
     registry.addPackage(pakket);
     expect(registry.getSchema("hallo-tool")?.sleutels.Tekst?.type).toBe("tekst");
+
+    const resultaat = parseWidm(inhoud.tekst, bouwPakketOpties(pakket));
+    expect(resultaat.diagnoses).toEqual([]);
+    expect(resultaat.pakket.spelers.map((speler) => speler.naam)).toEqual([
+      "Tiamo",
+      "Noor",
+    ]);
+    const waarden = resultaat.pakket.opdrachten[0]?.tools[0]?.waarden ?? {};
+    expect(waarden.Tekst).toBe("Hallo vanaf de pakketcode.");
+
+    const geexporteerd = serialiseerWidm(resultaat.pakket, {
+      schemas: bouwPakketOpties(pakket).schemas,
+    });
+    expect(geexporteerd).toContain("Tekst => Hallo vanaf de pakketcode.");
 
     const started = registry.startPackageTool(
       "demo-fixture",
       "hallo-tool",
       null,
-      mini.tools["hallo-tool"],
+      waarden,
     );
     expect(started.summary()).toBe("Hallo-tool uit code");
     expect(root.textContent).toBe("Hallo vanaf de pakketcode.");
@@ -84,7 +114,7 @@ describe("fixture end-to-end door de trustloader", () => {
   });
 
   test("annuleren voert geen code uit", async () => {
-    const inhoud = leesWidmpakket(readFileSync(fixture));
+    const inhoud = await leesWidmpakket(readFileSync(fixture));
     const ui = maakUi(false);
 
     await expect(
@@ -95,6 +125,6 @@ describe("fixture end-to-end door de trustloader", () => {
         opslag: maakOpslag(),
         ui,
       }),
-    ).rejects.toThrow("Dit pakket laadt code. Vertrouw je het?");
+    ).rejects.toThrow("Dit pakket bevat code. Vertrouw je het?");
   });
 });

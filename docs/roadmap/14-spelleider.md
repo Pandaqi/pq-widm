@@ -1,6 +1,6 @@
 # M14 · Spelleider en draaiboek
 
-[← Mol en rollen](./13-mol-rollen.md) · [Roadmap](../../ROADMAP.md) · [Volgende: pakketten →](./15-pakketten.md)
+[← Mol en rollen](./13-mol-rollen.md) · [Roadmap](./index.md) · [Volgende: pakketten →](./15-pakketten.md)
 
 > **Status:** Te doen · **Fase:** C — Tools · **Release:** v1.0
 > **Afhankelijk van:** [M04](./04-app-en-sessies.md), [M07](./07-schermen.md), [M09](./09-timer.md) · **Kan starten:** na M09
@@ -46,7 +46,7 @@ Het draaiboek komt uit de `# Opdracht`-blokken in het pakket. Elke opdracht heef
 ## Configuratie
 
 ```text
-# Tool => Spelleider
+### Spelleider
 Thema => widm
 PotDoel => 5000
 PotStap => 100
@@ -61,6 +61,14 @@ Noodknop => Bevestigen
 | `PotStap` | keuze `50`, `100`, `250` | `100` | Stap van de +- en −-knoppen |
 | `Geluid` | ja/nee | `Ja` | Geluidseffecten van het geluidsbord |
 | `Noodknop` | keuze `Direct`, `Bevestigen` | `Bevestigen` | Of de noodknop eerst om bevestiging vraagt |
+| `Penningmeester` | tekst | leeg | Naam van de persoon die de kas beheert |
+| `Kas` | keuze `Groep`, `Team`, `Speler` | `Groep` | Wie het geld bezit |
+| `Koffers` | ja/nee | `Nee` | Geldkoffers aan |
+| `Veiling` | ja/nee | `Nee` | Veiling aan |
+| `Dilemmas` | ja/nee | `Nee` | Dilemma's aan |
+| `Materiaal` | lijst | leeg | Materiaal voor deze opdracht |
+| `Crew` | lijst | leeg | Wie helpt |
+| `Groepen` | getal | `1` | Aantal parallelle groepen |
 
 Deze waarden komen uit het pakket en zijn in de spelleider aan te passen; de sessie onthoudt de keuze. `PotDoel` en `PotStap` zijn geen financiële administratie: het zijn de knoppen en het doel van de avond.
 
@@ -193,9 +201,45 @@ Op een telefoon wordt dit één kolom: status, actieve opdracht, pot, knoppen. D
 | Speler valt weg | Status in de lobby; draaiboek gaat door |
 | Twee spelleiders | Niet ondersteund in v1.0; één host |
 
+## Geld, bezit en dilemma's
+
+De pot is het begin, niet het einde. M14 beheert ook de kas, de koffers, de
+veiling en de dilemma's; de regels en de tools staan in
+[M20](./20-spelsystemen-en-geld.md).
+
+- **Penningmeester:** één speler of crewlid beheert de kas; de host ziet
+  dezelfde stand.
+- **Kas:** pot, teamkas en schulden; elke mutatie heeft een reden.
+- **Koffers:** openen, ruilen, stelen; de host bevestigt elke stap.
+- **Veiling:** kavel, bod, klok en hoogste bod.
+- **Dilemma:** twee opties, met een expliciete keuze en een logregel.
+- **Bezit:** jokers, vrijstellingen, pasvragen en geld per speler.
+
+De spelleider kan elk systeem handmatig toepassen; de automaat is een gemak.
+
+## Productie en organisatie
+
+Naast de live-bediening ondersteunt de spelleider de voorbereiding:
+
+- **Draaiboek:** tijd, materiaal, crew, opzet en reserve per opdracht.
+- **Printcentrum:** briefgeld, jokers, vrijstellingen, enveloppen,
+  molboekjes en testformulieren.
+- **Materiaallijst:** per opdracht, met aantallen en status.
+- **Crew:** rollen, taken en telefoonnummers.
+- **Grote groepen:** teams, meerdere presentatoren en een centrale host.
+- **Leeftijd:** een filter op de bibliotheek en de standaardwaarden.
+- **Locatie en weer:** binnen/buiten, bereikbaarheid, vergunning, EHBO en
+  een noodplan.
+- **Proefdraaien:** een generale repetitie en een checklist.
+
+De volledige uitwerking staat in
+[M23](./23-productie-en-organisatie.md).
+
 ## Acceptatiecriteria
 
 - [ ] Een demo-avond is volledig vanuit het draaiboek te draaien zonder andere pagina's te openen.
+- [ ] Kas, koffers, veiling, dilemma's en bezit zijn vanuit hetzelfde scherm te bedienen.
+- [ ] Het draaiboek bevat tijd, materiaal, crew en opzet en is te printen.
 - [ ] Opdrachten starten/stoppen/overslaan werkt en wordt gelogd.
 - [ ] De pot is te muteren, te corrigeren en te tonen; hij kan niet onder nul.
 - [ ] De stand toont de testranglijst en de afvallers; de mol is verbergbaar.

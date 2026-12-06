@@ -1,6 +1,6 @@
 # M10 · Code
 
-[← Timer](./09-timer.md) · [Roadmap](../../ROADMAP.md) · [Volgende: portofoon →](./11-portofoon.md)
+[← Timer](./09-timer.md) · [Roadmap](./index.md) · [Volgende: portofoon →](./11-portofoon.md)
 
 > **Status:** Te doen · **Fase:** C — Tools · **Release:** v1.0
 > **Afhankelijk van:** [M02](./02-pakketformaat.md), [M04](./04-app-en-sessies.md), [M07](./07-schermen.md) · **Kan starten:** na M07
@@ -23,7 +23,7 @@ Spelers voeren een code of antwoord in en krijgen direct feedback. Dat lijkt sim
 ## Configuratie
 
 ```text
-# Tool => Code
+### Code
 Naam => De kluis
 Volgorde => hek | kluis
 Mastercode => 0000
@@ -76,12 +76,15 @@ Validatie: `Code` is verplicht; bij `Velden > 1` moet `Code` evenveel delen hebb
 
 ### Eén canonieke vorm
 
-Er is geen oude vorm en geen alias. Elk slot begint met `Slot => naam`; de toolnaam komt uit `# Tool => Code`. Een voorbeeld:
+Er is geen oude vorm en geen alias. Elk slot begint met `#### Slot: naam`; de toolnaam komt uit `### Code`. Een voorbeeld:
 
 ```text
-# Tool => Code
-Naam => De deur van het gemeentehuis
-Slot => hoofd
+# Opdrachten
+## De deur van het gemeentehuis
+### Code
+Naam => De kluis
+
+#### Slot: hoofd
 Kop => De deur van het gemeentehuis
 Tekst => Voer de code in die je op het bord vond.
 Type => Getal

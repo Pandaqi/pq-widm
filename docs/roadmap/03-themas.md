@@ -1,6 +1,6 @@
 # M03 · Thema's en beeldtaal
 
-[← Pakketformaat](./02-pakketformaat.md) · [Roadmap](../../ROADMAP.md) · [Volgende: app en sessies →](./04-app-en-sessies.md)
+[← Pakketformaat](./02-pakketformaat.md) · [Roadmap](./index.md) · [Volgende: app en sessies →](./04-app-en-sessies.md)
 
 > **Status:** Te doen · **Fase:** A — Fundament · **Release:** v0.1
 > **Afhankelijk van:** [M01](./01-architectuur.md), [M02](./02-pakketformaat.md) · **Kan starten:** na M02
@@ -197,7 +197,7 @@ De fallback hoeft niet identiek te zijn; hij moet dezelfde rol vervullen en mag 
 Een thema is een zip met deze structuur:
 
 ```text
-trol-ontwaakt.widmthema
+trol-ontwaakt.widm-thema
 ├─ thema.txt
 ├─ thema.css            # optioneel, ruwe CSS
 ├─ LICENTIE.txt         # aanbevolen, niet verplicht
@@ -270,7 +270,7 @@ papier-inkt => #1b1710
 - Geïmporteerde thema's staan in IndexedDB (`pqwidm:v1:thema-assets`), niet in `localStorage`.
 - Fonts worden via `FontFace` uit een blob geladen; afbeeldingen via object-URL's.
 - Bij wisselen worden oude object-URL's vrijgegeven.
-- Een thema is **apparaatgebonden**: het staat in IndexedDB en wordt nooit onderdeel van de sessie. Een `.widmpakket` mag een thema als bijlage meebrengen; de app toont het als aanbevolen thema en installeert het pas na bevestiging. Ontbreekt het, dan valt de app terug op `basis` met een duidelijke melding.
+- Een thema is **apparaatgebonden**: het staat in IndexedDB en wordt nooit onderdeel van de sessie. Een `.widm-pakket` mag een thema als bijlage meebrengen; de app toont het als aanbevolen thema en installeert het pas na bevestiging. Ontbreekt het, dan valt de app terug op `basis` met een duidelijke melding.
 - Een thema mag geen JavaScript bevatten. Een pakket dat meer nodig heeft, gebruikt `code/main.js`; zo blijft een thema uitwisselbaar.
 - Er is één actief thema per app/sessie. Een `Thema`-sleutel in een tool of pakket is een aanbeveling voor de hele app, geen per-tool of per-scherm override.
 - Voorrang: het actieve app-thema wint altijd. Een pakket- of tool-`Thema` is alleen een voorstel bij een **nieuwe** sessie; bij een bestaande sessie verandert niets tot de gebruiker het voorstel accepteert.
@@ -313,6 +313,10 @@ Aanvullend:
 - De papiertextuur met de tekst "WIE IS DE MOL? 2025 Tiamo Pastoor" is eigen werk, maar bevat de merknaam. Voor publieke distributie: tekst verwijderen of vervangen door "PQ WIDM", tenzij de eigenaar expliciet anders beslist.
 - De Trol-PDF's zijn printmateriaal en worden niet in de app meegeleverd; het ingebouwde Trol-thema bevat de kleuren, typografie en texturen uit de themamap.
 
+## Overgenomen uit M02
+
+- [ ] **`.widm-thema` importeren en previewen.** De M02-import herkent de extensie al en verwijst door. Acceptatie: een zip met `thema.txt`, assets en een optionele `thema.css`; preview vóór activeren; een ongeldig thema geeft een Nederlandse fout met regelnummer en verandert niets; een ontbrekend thema valt terug op `basis`.
+
 ## Acceptatiecriteria
 
 - [ ] De shell en de demo-tool gebruiken alleen tokens; een grep op hexkleuren en fontnamen in views levert niets op.
@@ -321,8 +325,8 @@ Aanvullend:
 - [ ] De contrastmeting slaagt voor alle verplichte paren in alle drie thema's.
 - [ ] De fonts zijn gesubset en als WOFF2 opgenomen; de totale fontlast per thema is ≤ 250 KB.
 - [ ] De afbeeldingen zijn geoptimaliseerd; het Trol-thema blijft onder 800 KB aan assets.
-- [ ] Een `.widmthema` importeren, previewen, activeren, exporteren en verwijderen werkt.
-- [ ] Een `.widmthema` met `thema.css` past de eigen CSS toe na de tokens.
+- [ ] Een `.widm-thema` importeren, previewen, activeren, exporteren en verwijderen werkt.
+- [ ] Een `.widm-thema` met `thema.css` past de eigen CSS toe na de tokens.
 - [ ] Een ongeldig thema geeft een Nederlandse fout met regelnummer en verandert niets.
 - [ ] Een ontbrekend thema valt terug op `basis` met uitleg.
 - [ ] De single-file build bevat beide standaardthema's en werkt offline.

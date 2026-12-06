@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { t } from "../core/i18n";
+  import { VERTROUWENSVRAAG } from "../core/trust";
 
   interface Props {
     vraag: string;
@@ -33,19 +35,15 @@
   aria-describedby="trust-uitleg"
 >
   <div class="trust-inhoud">
-    <span class="trust-label">Pakketcode</span>
-    <h2 id="trust-titel">{vraag}</h2>
-    <p id="trust-uitleg">
-      Deze code kan alles doen wat de app kan: de pagina aanpassen, gegevens op
-      dit apparaat lezen en wijzigen, en het internet op gaan. Laad alleen
-      pakketten van makers die je vertrouwt.
-    </p>
+    <span class="trust-label">{t("trust.label")}</span>
+    <h2 id="trust-titel">{vraag === VERTROUWENSVRAAG ? t("trust.vraag") : vraag}</h2>
+    <p id="trust-uitleg">{t("trust.uitleg")}</p>
     <div class="trust-acties">
       <button class="knop" type="button" onclick={() => onAntwoord(false)}>
-        Annuleer
+        {t("trust.annuleer")}
       </button>
       <button class="knop knop--primair" type="button" onclick={() => onAntwoord(true)}>
-        Laad pakket
+        {t("trust.laad")}
       </button>
     </div>
   </div>

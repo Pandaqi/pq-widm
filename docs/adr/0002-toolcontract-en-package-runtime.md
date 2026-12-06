@@ -13,7 +13,7 @@ onbetrouwbaar in de zin dat de maker zelf code schrijft; de app kiest één
 bewuste grens: de vertrouwensvraag. Daarna krijgt de code volledige toegang.
 
 Deze ADR legt het contract en de runtime vast. De Svelte-shell, de
-`.widmpakket`-zip en de buildmodi zijn in M01 gebouwd. De volledige
+`.widm-pakket`-zip en de buildmodi zijn in M01 gebouwd. De volledige
 `.widm`-parser/validatie is M02; de shell leest voorlopig alleen de minimale
 metadata en waarden die de hub en de demo nodig hebben.
 
@@ -42,7 +42,7 @@ registry niet met twee verschillende levensduren werken.
 ### 2. Twee-fasenload
 
 1. De zip wordt gelezen; alleen `pakket.widm` en `code/main.js` gaan verder.
-2. De app toont **"Dit pakket laadt code. Vertrouw je het?"**.
+2. De app toont **"Dit pakket bevat code. Vertrouw je het?"**.
 3. Zonder bevestiging wordt `new Function` nooit aangeroepen.
 4. Met bevestiging draait `main.js` in registratiemodus. `app.sessie` is dan
    `null`; `addTool`, `addScreen`, `override`, `css`, `load`, `on` en
@@ -104,7 +104,8 @@ registry niet met twee verschillende levensduren werken.
 ## Stand van M01
 
 - De Svelte-shell, routes, hub, zichtbare timer en modale trustdialoog staan.
-- `.widmpakket`-zips worden gelezen; `code/main.js` gaat door de trustloader.
+- `.widm-pakket`-zips worden gelezen; `code/main.js` gaat door de trustloader.
 - `build`, `build:site`, `build:single`, `build:tool` en `build:tools` staan.
-- De volledige `.widm`-parser/validatie, schrijven van zips, theme-tokens en
-  sessiepersistentie volgen in M02/M03/M04 en hebben eigen acceptatietests.
+- De volledige `.widm`-parser/validatie staat in M02. Het schrijven van
+  zips, theme-tokens en sessiepersistentie volgen in M15/M03/M04 en hebben
+  eigen acceptatietests.

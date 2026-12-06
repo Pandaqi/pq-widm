@@ -1,6 +1,6 @@
 # M12 · Hoofdkwartier
 
-[← Portofoon](./11-portofoon.md) · [Roadmap](../../ROADMAP.md) · [Volgende: mol en rollen →](./13-mol-rollen.md)
+[← Portofoon](./11-portofoon.md) · [Roadmap](./index.md) · [Volgende: mol en rollen →](./13-mol-rollen.md)
 
 > **Status:** Te doen · **Fase:** C — Tools · **Release:** v1.1 (experimenteel)
 > **Afhankelijk van:** [M05](./05-verbindingen.md), [M07](./07-schermen.md) · **Kan starten:** na M05
@@ -35,7 +35,7 @@ De app toont deze waarschuwing vóór de eerste keer en laat de gebruiker explic
 ## Configuratie
 
 ```text
-# Tool => Hoofdkwartier
+### Hoofdkwartier
 Naam => Controlekamer
 Kanalen => 4
 Resolutie => 480p

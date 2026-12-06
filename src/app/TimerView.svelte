@@ -1,11 +1,19 @@
 <script lang="ts">
+  import { untrack } from "svelte";
+  import { t } from "../core/i18n";
   import {
     duurNaarSeconden,
     secondenNaarKlok,
   } from "../tools/timer/logic";
   import { maakTimer, type TimerZichtbaar } from "../tools/timer";
 
-  const timer = maakTimer({});
+  interface Props {
+    waarden?: Record<string, unknown>;
+  }
+
+  let { waarden = {} }: Props = $props();
+
+  const timer = maakTimer(untrack(() => waarden));
   let weergave = $state<TimerZichtbaar>(
     timer.state() as TimerZichtbaar,
   );
@@ -63,12 +71,9 @@
 </script>
 
 <section class="tool-pane" aria-labelledby="timer-kop">
-  <span class="meta">Ingebouwde tool · tijd</span>
-  <h1 id="timer-kop">Timer</h1>
-  <p class="tool-intro">
-    Een grote klok voor een opdracht. De tijd wordt uit timestamps berekend,
-    zodat een verborgen tab niet achterloopt.
-  </p>
+  <span class="meta">{t("timer.meta")}</span>
+  <h1 id="timer-kop">{t("timer.titel")}</h1>
+  <p class="tool-intro">{t("timer.intro")}</p>
 
   <div class="timer-card">
     <div class="timer-display" aria-live="polite" aria-atomic="true">
@@ -78,25 +83,25 @@
       <span style={`width: ${voortgang}%`}></span>
     </div>
 
-    <div class="timer-presets" aria-label="Duur kiezen">
+    <div class="timer-presets" aria-label={t("timer.presets")}>
       {#each [5, 10, 20, 30] as minuten}
         <button
           type="button"
           class:actief={duurSeconden === minuten * 60}
           onclick={() => kies(minuten * 60)}
         >
-          {minuten} min
+          {t("timer.minuten", { aantal: minuten })}
         </button>
       {/each}
     </div>
 
     <div class="timer-acties">
       {#if loopt}
-        <button class="knop knop--primair" type="button" onclick={pauzeer}>Pauzeer</button>
+        <button class="knop knop--primair" type="button" onclick={pauzeer}>{t("timer.pauze")}</button>
       {:else}
-        <button class="knop knop--primair" type="button" onclick={start}>Start</button>
+        <button class="knop knop--primair" type="button" onclick={start}>{t("timer.start")}</button>
       {/if}
-      <button class="knop" type="button" onclick={reset}>Reset</button>
+      <button class="knop" type="button" onclick={reset}>{t("timer.reset")}</button>
     </div>
   </div>
 </section>

@@ -1,6 +1,6 @@
 # M15 · Pakketten en maatwerk
 
-[← Spelleider](./14-spelleider.md) · [Roadmap](../../ROADMAP.md) · [Volgende: documentatie →](./16-documentatie.md)
+[← Spelleider](./14-spelleider.md) · [Roadmap](./index.md) · [Volgende: documentatie →](./16-documentatie.md)
 
 > **Status:** Te doen · **Fase:** D — Inhoud en kwaliteit · **Release:** v1.0
 > **Afhankelijk van:** [M02](./02-pakketformaat.md), [M06](./06-test.md)–[M11](./11-portofoon.md) en [M14](./14-spelleider.md); [M12](./12-hoofdkwartier.md) en [M13](./13-mol-rollen.md) zijn optioneel · **Kan starten:** na M14
@@ -9,7 +9,7 @@
 
 Losse tools zijn gereedschap; een pakket is een avond. Deze milestone levert kant-en-klare pakketten, een galerij, een wizard voor beginners en een editor voor makers. De editor ondersteunt niet alleen tekst en thema's, maar ook **eigen code**: een pakket mag een eigen tool, scherm, stijl of volledige flow toevoegen.
 
-Na M15 kan iemand de repository downloaden, de demo openen en binnen twee minuten een avond starten. Een maker kan een eigen `.widmpakket` bouwen, er code in zetten en dat pakket met anderen delen. Er is geen winkel, geen account en geen verkooplaag nodig.
+Na M15 kan iemand de repository downloaden, de demo openen en binnen twee minuten een avond starten. Een maker kan een eigen `.widm-pakket` bouwen, er code in zetten en dat pakket met anderen delen. Er is geen winkel, geen account en geen verkooplaag nodig.
 
 ## Soorten pakketten
 
@@ -33,7 +33,7 @@ De app levert wel het thema `trol-ontwaakt`: kleuren, typografie en texturen, zo
 Een los `.widm`-bestand is genoeg voor een avond. Een compleet pakket is een zip:
 
 ```text
-mijn-avond.widmpakket
+mijn-avond.widm-pakket
 ├─ pakket.widm
 ├─ LEESMIJ.txt
 ├─ code/
@@ -114,7 +114,9 @@ app.addTool({
 In het tekstbestand gebruik je dezelfde id:
 
 ```text
-# Tool => mijn-tool
+# Opdrachten
+## De avond
+### mijn-tool
 Tekst => Hallo vanaf de avond
 ```
 
@@ -149,8 +151,8 @@ Dit voorbeeld is een volledige tool: `schema` maakt hem configureerbaar, `state`
 
 Zodra een pakket `code/main.js` bevat, toont de app:
 
-> **Dit pakket laadt code. Vertrouw je het?**
-> Deze code kan alles doen wat de app kan: de pagina aanpassen, gegevens op dit apparaat lezen en wijzigen, en het internet op gaan. Laad alleen pakketten van makers die je vertrouwt.
+> **Dit pakket bevat code. Vertrouw je het?**
+> De code kan alles doen wat de pagina kan: gegevens op dit apparaat lezen en wijzigen, en het internet op gaan. Laad alleen pakketten van makers die je vertrouwt.
 
 Keuzes: **Laad pakket** en **Annuleer**. Zonder bevestiging wordt er niets uitgevoerd. De app onthoudt de keuze voor deze sessie; bij een nieuwe app-start of een ander pakket vraagt hij opnieuw.
 
@@ -216,11 +218,11 @@ De editor heeft vier standen:
 
 Functies:
 
-- Opent een `.widm` of `.widmpakket`.
+- Opent een `.widm` of `.widm-pakket`.
 - Toont een live preview van het draaiboek.
 - Waarschuwt bij ontbrekende tools, onbekende thema's en fouten in de code.
 - "Testloop" start een sessie met dummy-spelers en doorloopt de opdrachten zonder echte namen. De voorbeeldknop in de code-tab vraagt eerst dezelfde vertrouwensvraag.
-- "Exporteer" schrijft een canoniek `.widm` of een `.widmpakket` met thema en code.
+- "Exporteer" schrijft een canoniek `.widm` of een `.widm-pakket` met thema en code.
 - "Print" maakt een draaiboek, codekaarten, hintkaarten en QR-posters.
 - Een nieuwe codefile beginnen kan met een voorbeeld: eigen tool, eigen scherm of eigen stijl.
 
@@ -246,6 +248,17 @@ Alles in zwart-wit leesbaar, A4, met duidelijke snijlijnen. Geen donkere achterg
 - Een maker kan een nieuwe versie importeren; de app toont de verschillen in opdrachten, vragen en codebestanden. De oude installatie blijft bestaan tot de sessie klaar is.
 - De galerij toont "nieuw" en "bijgewerkt" op basis van de meegeleverde metadata.
 
+## Overgenomen uit M02
+
+Deze taken hoorden bij de oorspronkelijke M02-opdracht en zijn hier ondergebracht. M02 is zonder deze taken afgerond; ze zijn hier uitvoerbaar.
+
+- [ ] **Vorm-editor.** Formulieren voor spelers, opdrachten en alle tools, met dezelfde schema's als de parser. Acceptatie: elk schema-veld heeft een label, fout en helpregel; een vormwijziging schrijft geldige `.widm`; de tekststand blijft de bron van waarheid.
+- [ ] **Code-editor en preview.** `code/main.js` openen, bewerken, toevoegen en verwijderen; de voorbeeldknop vraagt dezelfde trustvraag. Acceptatie: een `.widm-pakket` met code kan zonder handmatig zippen opnieuw worden geëxporteerd; een fout in de code geeft een foutkaart en laat de editor werken.
+- [ ] **Drag-and-drop en plakken.** Een `.widm`, `.widm-pakket` of tekst op de hub slepen en uit het klembord plakken. Acceptatie: dezelfde trust- en foutflow als de bestandskiezer; geen tweede importpad met eigen regels.
+- [ ] **Wizard voor een nieuwe opdracht of tool.** Acceptatie: de wizard genereert een geldig `.widm`, toont een controleoverzicht en kan downloaden of starten.
+- [ ] **Wijzigingslijst bij normalisatie.** Vóór export tonen welke commentaar, lege regels en volgorde vervallen. Acceptatie: de lijst is concreet en de gebruiker kan annuleren.
+- [ ] **Schema-referentie in de editor.** Per tool een gegenereerde veldenlijst en een voorbeeld. Acceptatie: dezelfde schema's als parser en serializer; geen handmatige kopie in de editor.
+
 ## Acceptatiecriteria
 
 - [ ] De demo is van begin tot eind te spelen en dekt timer, code, schermen, test en executie; de golden subset en het volledige demo-pakket zijn apart benoemd.
@@ -254,8 +267,8 @@ Alles in zwart-wit leesbaar, A4, met duidelijke snijlijnen. Geen donkere achterg
 - [ ] De galerij toont, zoekt, previewt, start en kopieert pakketten.
 - [ ] De wizard maakt een geldig `.widm` en kan het downloaden/starten.
 - [ ] De editor kan een pakket openen, bewerken, testlopen en exporteren.
-- [ ] Een `.widmpakket` met thema importeert, valideert en speelt.
-- [ ] Een `.widmpakket` met `code/main.js` toont de vertrouwensvraag; annuleren voert niets uit.
+- [ ] Een `.widm-pakket` met thema importeert, valideert en speelt.
+- [ ] Een `.widm-pakket` met `code/main.js` toont de vertrouwensvraag; annuleren voert niets uit.
 - [ ] Na "Laad pakket" verschijnt de eigen tool in de hub en werkt hij in een sessie.
 - [ ] Een kapot codepakket toont een foutkaart en laat de hub werken.
 - [ ] De editor kan een codebestand toevoegen, bewerken en exporteren.
@@ -280,7 +293,7 @@ Alles in zwart-wit leesbaar, A4, met duidelijke snijlijnen. Geen donkere achterg
 |-------|---------|
 | Aantal gratis pakketten | 3 (demo, klassiek, leeg) |
 | Trol in de repo | Alleen het thema; de PDF's blijven buiten de app |
-| Pakketformaat | `.widm`, optioneel `.widmpakket` |
+| Pakketformaat | `.widm`, optioneel `.widm-pakket` |
 | Wizard | Alleen skelet |
 | Galerij | Statisch, curated |
 | Code-entry | `code/main.js` |

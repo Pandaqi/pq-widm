@@ -1,6 +1,6 @@
 import type { PakketUi } from "./types";
 
-export const VERTROUWENSVRAAG = "Dit pakket laadt code. Vertrouw je het?";
+export const VERTROUWENSVRAAG = "Dit pakket bevat code. Vertrouw je het?";
 
 export class PakketTrustError extends Error {
   constructor() {

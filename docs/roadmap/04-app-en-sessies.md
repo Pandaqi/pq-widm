@@ -1,6 +1,6 @@
 # M04 · App, hub en sessies
 
-[← Thema's](./03-themas.md) · [Roadmap](../../ROADMAP.md) · [Volgende: verbindingen →](./05-verbindingen.md)
+[← Thema's](./03-themas.md) · [Roadmap](./index.md) · [Volgende: verbindingen →](./05-verbindingen.md)
 
 > **Status:** Te doen · **Fase:** A — Fundament · **Release:** v0.1
 > **Afhankelijk van:** [M01](./01-architectuur.md), [M03](./03-themas.md) · **Kan starten:** na M03
@@ -17,7 +17,7 @@ De app voelt als één product, niet als een map met losse tools. Deze milestone
 | `/pakket/<id>/` | Pakket bekijken, spelers kiezen, starten | spelleider |
 | `/spelleider/` | Draaiboek en bediening (M14) | spelleider |
 | `/speler/` | Joinen, lobby, eigen tools | speler |
-| `/rol/` | Privérolcheck met persoonlijke code of `.widmrol` | speler |
+| `/rol/` | Privérolcheck met persoonlijke code of `.widm-rol` | speler |
 | `/scherm/` | Projectieweergave | scherm |
 | `/tool/<id>/` | Losse tool zonder sessie | iedereen |
 | `/instellingen/` | Thema, geluid, data, opslag, info | iedereen |
@@ -60,7 +60,7 @@ Dezelfde persoon kan meerdere rollen hebben; de UI gebruikt steeds hetzelfde woo
 | **Mol** | Geheime spelrol; alleen de spelleider en de mol kennen hem. |
 | **Sessie** | Eén avond op één apparaat, inclusief pakketkopie, resultaten en log. |
 | **Pakket** | Een `.widm`-bestand met spelers, opdrachten en tools. |
-| **Thema** | Een `.widmthema`-zip met tokens en assets. |
+| **Thema** | Een `.widm-thema`-zip met tokens en assets. |
 
 ## Sneltoetsen
 
@@ -89,10 +89,10 @@ De home is één scrollbare pagina met een duidelijke hiërarchie:
 4. **Demo** — "Probeer de demo — uitleg in 2 minuten, spelen ±75 minuten" opent het demo-pakket met timer, code en test.
 5. **Pakketten** — drie kaarten: demo, klassiek en leeg; eigen imports staan ernaast, met een badge als ze code bevatten.
 6. **Alle tools** — een raster met zoekveld; elke tool opent ook los, zonder sessie.
-7. **Importeren** — sleepzone en bestandskiezer voor `.widm`, `.widmpakket`, `.widmsessie`, `.widmresult`, `.widmthema` en `.widmrol`. Bij een `.widmpakket` met code volgt eerst de vertrouwensvraag.
+7. **Importeren** — sleepzone en bestandskiezer voor `.widm`, `.widm-pakket`, `.widm-sessie`, `.widm-resultaat`, `.widm-thema` en `.widm-rol`. Bij een `.widm-pakket` met code volgt eerst de vertrouwensvraag.
 8. **Voettekst** — versie, thema, help, privacy, licenties, zelftest.
 
-Een `.widmresult` wordt alleen op de host samengevoegd; een `.widmrol` opent alleen de rolcheck op het apparaat waar hij wordt geopend en komt nooit in de hostsessie. Zo blijft de volledige sessie van de spelleider gescheiden van wat een speler deelt.
+Een `.widm-resultaat` wordt alleen op de host samengevoegd; een `.widm-rol` opent alleen de rolcheck op het apparaat waar hij wordt geopend en komt nooit in de hostsessie. Zo blijft de volledige sessie van de spelleider gescheiden van wat een speler deelt.
 
 Ontwerpregels:
 
@@ -127,14 +127,14 @@ nieuw → lobby → actief → gepauzeerd → afgerond → gearchiveerd
 
 | Actie | Gedrag |
 |-------|--------|
-| **Hervatten** | Laatste sessie openen; de pakkettekst zit in de sessie. Ontbreekt een codepakket, dan waarschuwt de app en vraagt om dezelfde `.widmpakket` opnieuw te importeren |
+| **Hervatten** | Laatste sessie openen; de pakkettekst zit in de sessie. Ontbreekt een codepakket, dan waarschuwt de app en vraagt om dezelfde `.widm-pakket` opnieuw te importeren |
 | **Opnieuw spelen** | Nieuwe sessie met hetzelfde pakket, lege resultaten, dezelfde spelers |
 | **Dupliceren** | Kopie om te testen; beide sessies blijven bestaan |
 | **Archiveren** | Alleen-lezen; verdwijnt uit "doorgaan" |
 | **Verwijderen** | Expliciete bevestiging; nooit stil bij een update |
-| **Exporteren** | `.widmsessie` JSON met alles behalve thema-assets |
+| **Exporteren** | `.widm-sessie` JSON met alles behalve thema-assets |
 | **Importeren** | Sessie openen; de tekst zit erin, maar een codepakket moet lokaal geïnstalleerd zijn |
-| **Resultaat importeren** | `.widmresult` van één speler samenvoegen; nooit de sessie overschrijven |
+| **Resultaat importeren** | `.widm-resultaat` van één speler samenvoegen; nooit de sessie overschrijven |
 
 ## Startwizard
 
@@ -242,12 +242,16 @@ Printen is een eerste-klas functie, niet een afterthought.
 - Geen jargon: "pakket" en "opdracht", niet "configuratie" of "instance".
 - Een fout zegt wat er mis is én wat je kunt doen.
 - Geen uitroeptekens in fouten; wel in een viering.
-- Alle UI-teksten staan in `src/core/teksten/nl.ts`; een lintregel verbiedt losse Nederlandse strings in views.
+- Alle UI-teksten staan in `src/core/i18n/nl.ts`; een andere taal is een losse, lazy catalogus. Een lintregel verbiedt losse Nederlandse strings in views.
+
+## Overgenomen uit M02
+
+- [ ] **`.widm-sessie` importeren en exporteren.** De M02-import herkent de extensie al. Acceptatie: een sessie met spelers, mol, thema en pakketverwijzingen; importeren vraagt bevestiging als er al een sessie loopt; exporteren is round-trip-gelijk; een resultaat of rol overschrijft nooit de hostsessie.
 
 ## Acceptatiecriteria
 
 - [ ] De hub werkt zonder sessie en biedt doorgaan, starten, demo, pakketten, tools en importeren.
-- [ ] `.widmpakket`, `.widmsessie`, `.widmresult`, `.widmthema` en `.widmrol` volgen de importregels uit [M02](./02-pakketformaat.md); een resultaat of rol overschrijft nooit de hostsessie.
+- [ ] `.widm-pakket`, `.widm-sessie`, `.widm-resultaat`, `.widm-thema` en `.widm-rol` volgen de importregels uit [M02](./02-pakketformaat.md); een resultaat of rol overschrijft nooit de hostsessie.
 - [ ] De startwizard maakt een sessie met spelers, mol en thema, en toont een controleoverzicht.
 - [ ] De drie rollen zijn gescheiden; een speler kan de spelleiderroute niet openen zonder de sessie te verlaten.
 - [ ] Een sessie hervatten werkt na refresh en na het sluiten van de tab; een codepakket vraagt om dezelfde installatie als de code ontbreekt.
@@ -258,7 +262,7 @@ Printen is een eerste-klas functie, niet een afterthought.
 - [ ] De shell is volledig met het toetsenbord te bedienen en heeft zichtbare focus.
 - [ ] 320 px en 200% zoom geven geen horizontale scroll.
 - [ ] Print van de hub en een sessieoverzicht is leesbaar in zwart-wit.
-- [ ] Alle copy staat in één tekstbestand; geen losse strings in views.
+- [ ] Alle UI-copy staat in de taalcatalogus; geen losse strings in views. De app bouwt met één taal en laadt andere talen lazy (zie [docs/i18n.md](../i18n.md)).
 
 ## Risico's
 

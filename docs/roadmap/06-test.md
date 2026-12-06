@@ -1,6 +1,6 @@
 # M06 · Test
 
-[← Verbindingen](./05-verbindingen.md) · [Roadmap](../../ROADMAP.md) · [Volgende: schermen →](./07-schermen.md)
+[← Verbindingen](./05-verbindingen.md) · [Roadmap](./index.md) · [Volgende: schermen →](./07-schermen.md)
 
 > **Status:** Te doen · **Fase:** C — Tools · **Release:** v0.5
 > **Afhankelijk van:** [M02](./02-pakketformaat.md), [M04](./04-app-en-sessies.md), [M05](./05-verbindingen.md) · **Kan starten:** na M05
@@ -54,7 +54,11 @@ En als het netwerk faalt: elke speler kan de test **los** maken en een bestand o
 
 ## Configuratie
 
-Gebruik `# Tool => Test` in een opdracht of bovenaan het pakket.
+> **Schema-status:** deze tabel is de eindspecificatie voor M06. De
+> M02-schema's bevatten alleen de velden die de parser nu al valideert; M06
+> breidt `schemas.ts` uit en houdt de editor, docs en tests gelijk.
+
+Gebruik `### Test` onder een opdracht. Een tool voor de hele avond zet je in een opdracht `## Hele avond`.
 
 | Sleutel | Type | Default | Betekenis |
 |---------|------|---------|-----------|
@@ -77,14 +81,29 @@ Gebruik `# Tool => Test` in een opdracht of bovenaan het pakket.
 | `Mol` | tekst | pakketmol | Optionele override; waarschuwt als hij niet in de spelerslijst staat |
 | `Spelers` | lijst | pakketspelers | Optionele override van de spelerslijst |
 | `Thema` | tekst | pakketthema | Aanbeveling voor de hele app; meestal niet nodig |
+| `VragenSet` | keuze `Vrij`, `20`, `30`, `40` | `Vrij` | Vaste set of vrije vragenlijst |
+| `Trek` | ja/nee | `Nee` | Willekeurige vragen uit een grotere bank |
+| `Pasvragen` | getal | `0` | Aantal vragen dat een speler mag overslaan |
+| `Verdubbelaar` | ja/nee | `Nee` | Eén vraag telt dubbel |
+| `Inzet` | ja/nee | `Nee` | Punten inzetten op een vraag |
+| `Biecht` | ja/nee | `Nee` | Niet-scorende verdenkingsvraag |
+| `Jury` | keuze `Nee`, `Afgevallen`, `TienMollen` | `Nee` | Wie de finale mede bepaalt |
+| `TieBreak` | keuze `Tijd`, `Fouten`, `Spelleider` | `Spelleider` | Beslissing bij een gelijke stand |
+| `Finale` | ja/nee | `Nee` | Finalemodus |
 
 ### Vraagrecords
 
-Elke `Vraag => …` opent een nieuw record.
+Elke `#### …` opent een vraag. De kop is de vraagtekst; daaronder staan de velden.
+
+```text
+### Test
+#### Wie verliet als eerste de kamer?
+Antwoorden => Tiamo | Noor | Bram | Jada
+Correct => Noor
+```
 
 | Sleutel | Type | Default | Betekenis |
 |---------|------|---------|-----------|
-| `Vraag` | tekst | verplicht | De vraagtekst |
 | `Type` | keuze `Meerkeuze`, `Open`, `Getal`, `JaNee` | `Meerkeuze` als `Antwoorden` bestaat, anders `Open` | Vraagvorm |
 | `Antwoorden` | lijst | verplicht bij meerkeuze | De opties |
 | `Correct` | tekst of lijst | leeg | Het juiste antwoord; meerdere alternatieven mogen |
@@ -139,6 +158,37 @@ Troeven zijn beperkte hulpmiddelen. De speler ziet ze onderaan de vraag, met een
 - Bij `Troeven =>` een lege lijst zijn er geen hulpmiddelen.
 - De standaardwaarde volgt `docs.md`: alles wat de auteur toestaat is toegestaan; niets daarbuiten.
 
+## Testvarianten en extra systemen
+
+De kern hierboven is de standaardtest. Voor langere avonden en echte
+WIDM-varianten komen daar optionele systemen bij. Ze zijn in M20 uitgewerkt;
+M06 levert de test-API die ze aanstuurt.
+
+| Systeem | Configuratie | Effect |
+|---------|--------------|--------|
+| **20/30/40-vragen** | `VragenSet => 20` | De editor kiest een vaste set; `Trek => Ja` haalt willekeurige vragen uit een grotere bank |
+| **Pasvragen** | `Pasvragen => 2` | De speler slaat twee vragen over; een pasvraag telt als "niet ingevuld" maar niet als fout |
+| **Verdubbelaar** | `Verdubbelaar => Ja` | Eén keer per test, vóór het antwoord, verdubbelt de punten van die vraag |
+| **Inzet** | `Inzet => Ja` | De speler zet punten in op een vraag; goed is winst, fout is verlies |
+| **Biecht** | `Biecht => Ja` | Eén niet-scorende vraag: "Wie verdenk je?"; voedt het molboekje |
+| **Jury** | `Jury => TienMollen` | De afgevallen spelers stemmen in de finale |
+| **Tiebreak** | `TieBreak => Tijd` | Bij een gelijke stand beslist de tijd, het aantal fouten of de spelleider |
+| **Finale** | `Finale => Ja` | De laatste test is korter en telt zwaarder; daarna volgt de onthulling |
+
+Regels:
+
+- Een pasvraag, inzet of verdubbelaar is **vóór** het antwoord een keuze;
+  daarna is hij definitief.
+- De spelleider ziet wie welke troef heeft gebruikt, maar niet welke optie
+  een speler koos.
+- De mol kan alle systemen gebruiken; de uitslag verraadt niets.
+- Een 20/30/40-set is een gemak, geen beperking: elk aantal vragen blijft
+  mogelijk.
+- De tiebreak is expliciet; de app kiest nooit stil een winnaar.
+
+De volledige administratie van jokers, vrijstellingen en geld staat in
+[M20](./20-spelsystemen-en-geld.md).
+
 ## Scores en ranglijst
 
 ```text
@@ -175,7 +225,7 @@ Eigenschappen:
 ### Los
 
 - De speler opent de test zonder kamer, vult de naam in en maakt de test.
-- Aan het eind ziet hij een **inlevercode** en kan hij een `.widmresult`-bestand downloaden met alleen zijn eigen antwoorden.
+- Aan het eind ziet hij een **inlevercode** en kan hij een `.widm-resultaat`-bestand downloaden met alleen zijn eigen antwoorden.
 - De spelleider importeert de bestanden op het hoofdscherm.
 - Dit is de fallback voor een locatie zonder betrouwbaar netwerk; de UI biedt hem altijd aan.
 
@@ -253,9 +303,16 @@ De documentatie legt uit: spelers kunnen de pagina inspecteren. Spreek sportivit
 - `prefers-reduced-motion` schakelt alle overgangen uit.
 - De test is volledig met het toetsenbord te doen; de 48 px-regel geldt voor alle antwoorden.
 
+## Overgenomen uit M02
+
+- [ ] **`.widm-resultaat` importeren.** De M02-import herkent de extensie al. Acceptatie: het resultaat wordt op de host samengevoegd; dubbele inzendingen en onbekende spelers hebben een expliciete regel; de hostsessie en het pakket blijven ongewijzigd.
+- [ ] **JSON-export/import van testresultaten.** Acceptatie: JSON is een export van de tekstvorm, met een gepubliceerd schema; een onbekende versie geeft een waarschuwing en blijft leesbaar.
+
 ## Acceptatiecriteria
 
 - [ ] Een test met 10 vragen, 8 spelers en 3 troeven is volledig live te draaien.
+- [ ] De 20/30/40-presets, pasvragen, verdubbelaar, inzet, biecht en tiebreak werken.
+- [ ] De jury en de finale zijn voorbereid op M20/M08 en verraden de mol niet.
 - [ ] Dezelfde test is volledig los te draaien en via bestand/code te importeren.
 - [ ] De uitslag klopt bij gelijke scores, onbeantwoorde vragen, correcties en een mol onderaan.
 - [ ] Een speler die zijn verbinding verliest, kan hervatten zonder antwoorden te verliezen.

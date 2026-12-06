@@ -349,6 +349,314 @@ main {
   }
 }
 
+/* Gedeelde pakket- en editorstijlen (M02). */
+.meta {
+  color: var(--kleur-accent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.chips span {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--kleur-rand);
+  border-radius: 999px;
+  background: var(--kleur-paneel);
+  color: var(--kleur-muted);
+  font-size: 0.8rem;
+}
+
+.chips .chip-goed {
+  border-color: var(--kleur-accent);
+  color: var(--kleur-accent);
+}
+
+.chips .chip-fout {
+  border-color: var(--kleur-gevaar);
+  color: var(--kleur-gevaar);
+}
+
+.codeblok {
+  overflow-x: auto;
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--kleur-rand);
+  border-radius: 0.45rem;
+  background: #0c100c;
+  color: var(--kleur-tekst);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.diagnoseblok {
+  margin: 1.5rem 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--kleur-rand);
+  border-radius: 0.8rem;
+  background: var(--kleur-paneel);
+}
+
+.diagnoseblok h2 {
+  margin-top: 0;
+}
+
+.diagnoses {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.diagnoses li {
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--kleur-focus);
+  background: var(--kleur-paneel-hoog);
+}
+
+.diagnoses li.is-fout {
+  border-left-color: var(--kleur-gevaar);
+}
+
+.diagnose-ernst {
+  display: inline-block;
+  margin-right: 0.5rem;
+  color: var(--kleur-focus);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.is-fout .diagnose-ernst {
+  color: var(--kleur-gevaar);
+}
+
+.diagnoses p {
+  margin: 0.35rem 0 0;
+  color: var(--kleur-muted);
+  line-height: 1.45;
+}
+
+.diagnoses .hint {
+  color: var(--kleur-tekst);
+}
+
+.diagnoses .codeblok {
+  margin-top: 0.5rem;
+}
+
+.editor-pagina {
+  max-width: 78rem;
+}
+
+.editor-kop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.editor-kop h1 {
+  margin: 0.4rem 0 0.5rem;
+  font-size: clamp(1.8rem, 5vw, 3rem);
+}
+
+.editor-kop .tool-intro {
+  max-width: 46rem;
+}
+
+.editor-acties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(19rem, 0.8fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.editor-tekst {
+  overflow: hidden;
+  border: 1px solid var(--kleur-rand);
+  border-radius: 0.8rem;
+  background: var(--kleur-paneel);
+}
+
+.editor-balk {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--kleur-rand);
+  color: var(--kleur-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.editor-tekst textarea {
+  display: block;
+  width: 100%;
+  min-height: 34rem;
+  padding: 0.9rem;
+  border: 0;
+  background: transparent;
+  color: var(--kleur-tekst);
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.45;
+  resize: vertical;
+  tab-size: 2;
+}
+
+.editor-tekst textarea:focus-visible {
+  outline-offset: -3px;
+}
+
+.editor-zij {
+  min-width: 0;
+}
+
+.editor-zij h2 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.editor-zij h2:first-child {
+  margin-top: 0;
+}
+
+.editor-zij .goed {
+  padding: 0.8rem 1rem;
+  border-left: 3px solid var(--kleur-accent);
+  background: var(--kleur-accent-donker);
+}
+
+.editor-zij .uitleg {
+  color: var(--kleur-muted);
+  line-height: 1.55;
+}
+
+.diagnose-kop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--kleur-tekst);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.diagnose-kop:hover span:not(.diagnose-ernst) {
+  text-decoration: underline;
+}
+
+.diagnose-code {
+  color: var(--kleur-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.spelers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.spelers li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.stip {
+  display: inline-block;
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  border: 1px solid var(--kleur-rand);
+  border-radius: 50%;
+  background: var(--speler-kleur, transparent);
+}
+
+.opdracht {
+  margin: 1.5rem 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--kleur-rand);
+  border-radius: 0.8rem;
+  background: var(--kleur-paneel);
+}
+
+.opdracht h2 {
+  margin: 0 0 0.4rem;
+}
+
+.opdracht .intro {
+  color: var(--kleur-muted);
+  white-space: pre-line;
+}
+
+.toolblok {
+  margin-top: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--kleur-rand);
+  background: var(--kleur-paneel-hoog);
+}
+
+.toolblok h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+}
+
+.toolblok h3 .meta {
+  margin-left: 0.4rem;
+  font-size: 0.7rem;
+}
+
+.toolblok ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+  line-height: 1.5;
+}
+
+.acties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.pakket-detail h2 {
+  margin-top: 2rem;
+}
+
+@media (max-width: 900px) {
+  .editor-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

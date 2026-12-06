@@ -1,15 +1,8 @@
 import type { ToolSchema } from "../../core/types";
+import { FORMAAT_SCHEMAS } from "../../core/widm/schemas";
 
-export const timerSchema: ToolSchema = {
-  sleutels: {
-    duur: { type: "duur", label: "Duur", default: "5m" },
-    aftellen: { type: "jaNee", label: "Aftellen", default: true },
-    interactief: {
-      type: "keuze",
-      label: "Interactief",
-      waarden: ["nee", "stop", "ja"],
-      default: "stop",
-    },
-  },
-  records: {},
-};
+/**
+ * De timer gebruikt het formaatschema uit de catalogus. Zo zijn parser, UI,
+ * documentatie en tool het altijd eens over de sleutels.
+ */
+export const timerSchema: ToolSchema = FORMAAT_SCHEMAS.timer;

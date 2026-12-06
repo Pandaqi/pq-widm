@@ -1,14 +1,14 @@
 # PQ WIDM — Roadmap
 
-**Naam:** PQ WIDM · **Doel:** een gratis, open source systeem waarmee mensen zelf een *Wie is de Mol?*-achtige avond kunnen organiseren — offline in de browser, of gehost op een eigen (sub)domein.
+**Naam:** PQ WIDM · **Doel:** een systeem waarmee je zelf een *Wie is de Mol?*-achtige avond kunt organiseren, offline in de browser of op je eigen (sub)domein.
 
-**Stand:** M00 en M01 zijn klaar; de licentiecontrole van bestaande assets is een releasegate in M18/M19. M01 heeft de Svelte-shell, hub, routes, zichtbare timer, trustdialoog, echte zip-import, buildmodi en een browser-UI-test. De volledige parser/validatie (M02) en sessiepersistentie (M04) volgen nog.
+**Stand:** M00, M01 en M02 zijn klaar. M02 levert de tekstvorm: de volledige `.widm`-grammar, parser, validatie, diagnostiek, serialisatie, teksteditor, import/export en de gestreepte extensies. De vorm- en code-editor, wizard en drag-and-drop staan als zelfstandige taken in M15; de andere bestandsformaten in M03/M04/M06/M13. Sessiepersistentie is M04. De licentiecontrole van bestaande assets is een releasegate in M18/M19. M01 heeft de Svelte-shell, hub, routes, zichtbare timer, trustdialoog, echte zip-import, buildmodi en een browser-UI-test.
 
 Dit bestand is de inhoudsopgave. Elk hoofdstuk staat in `docs/roadmap/` en is zelfstandig leesbaar: doel, aanpak, specificatie, acceptatiecriteria en risico's. Lees ze in nummervolgorde; ze bouwen op elkaar voort.
 
 ## Zo lees je dit
 
-- **Status** — `Te doen` (nog niet begonnen), `Bezig` (actief) of `Klaar` (voldoet aan de acceptatiecriteria). Deze roadmap begint met alles op `Te doen`.
+- **Status** — `Te doen` (nog niet begonnen), `Bezig` (actief) of `Klaar` (voldoet aan de acceptatiecriteria). Elke milestone begint op `Te doen`; de stand hierboven is de stand van nu.
 - **Afhankelijk van** — de milestones die eerst af moeten zijn.
 - **Release** — het eerste releasepunt waarvoor dit onderdeel nodig is. De volgorde hieronder is de aanbevolen bouwvolgorde, niet een strikte deadline.
 - **Kwaliteitslat** — elke milestone eindigt met dezelfde basischecks: offline, 320 px, beide thema's, toetsenbord, geen netwerk, documentatie en een werkende export/import. De volledige lijst staat in [M00 — Definition of Done](./docs/roadmap/00-fundament.md#definition-of-done).
@@ -21,7 +21,7 @@ Eerst de keuzes, de architectuur, het tekstformaat, de thema's en de app-shell. 
 |---|-----------|--------|---------|
 | 00 | [Fundament en beslissingen](./docs/roadmap/00-fundament.md) | Naam, scope, licenties, repo-inrichting en de kwaliteitslat | v0.1 |
 | 01 | [Architectuur en skelet](./docs/roadmap/01-architectuur.md) | Werkende app-shell, toolcontract, buildmodi en CI | v0.1 |
-| 02 | [Pakketformaat en parser](./docs/roadmap/02-pakketformaat.md) | Het `.widm`-tekstformaat, validatie, editor en round-trip | v0.1 |
+| 02 | [Pakketformaat en parser](./docs/roadmap/02-pakketformaat.md) | Het `.widm`-tekstformaat, validatie, teksteditor en round-trip | v0.1 |
 | 03 | [Thema's en beeldtaal](./docs/roadmap/03-themas.md) | Themamotor, `widm` en `trol-ontwaakt` als standaardthema's | v0.1 |
 | 04 | [App, hub en sessies](./docs/roadmap/04-app-en-sessies.md) | Home, rollen, sessies, PWA, offline en instellingen | v0.1 |
 
@@ -67,5 +67,18 @@ Publiceren, delen en onderhouden.
 |---|-----------|--------|---------|
 | 18 | [Hosting en releases](./docs/roadmap/18-hosting.md) | Cloudflare Pages, subdomein, CI/CD, versies en downloads | v1.0 |
 | 19 | [Community en lancering](./docs/roadmap/19-community-en-lancering.md) | Licenties, bijdragen, launchchecklist en onderhoud | v1.0 |
+
+## Fase F — Spelsystemen, media en productie
+
+De basis staat. Deze fase vult de avond aan met spelsystemen, opdrachtvormen, presentatie en productie. De milestones zijn onafhankelijk te bouwen en bouwen voort op Fase C en D.
+
+| # | Milestone | Levert | Release |
+|---|-----------|--------|---------|
+| 20 | [Spelsystemen en geld](./docs/roadmap/20-spelsystemen-en-geld.md) | Jokers, vrijstellingen, pasvragen, veiling, koffers, bommen, dilemma's, kas en jury | v1.2 |
+| 21 | [Opdrachtvormen en bibliotheek](./docs/roadmap/21-opdrachtvormen.md) | Speurtocht, foto/video, push-the-button, biecht, molboekje, hints en 30+ voorbeelden | v1.2 |
+| 22 | [Presentatie, media en sfeer](./docs/roadmap/22-presentatie-en-media.md) | Leader, muziek, ondertitels, molbrief, fotomuur, sfeer en rechten | v1.2 |
+| 23 | [Productie en organisatie](./docs/roadmap/23-productie-en-organisatie.md) | Draaiboek, printcentrum, crew, grote groepen, leeftijd, locatie en noodplan | v1.2 |
+
+Deze fase is het resultaat van een onderzoek naar Wie is de Mol?, De Mol (Vlaams) en The Mole (internationaal), inclusief opdrachten, terugkerende systemen en forums. De bevindingen zijn per milestone uitgewerkt; de bestaande milestones M06, M08, M09 en M14 krijgen de systeemhaken die ze nodig hebben.
 
 

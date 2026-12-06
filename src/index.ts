@@ -24,3 +24,14 @@ export {
   PakketZipError,
   type WidmpakketInhoud,
 } from "./core/widmpakket";
+export * from "./core/widm";
+export {
+  BESTANDSNAMEN,
+  IMPORT_ACCEPT,
+  bestandsnaamVoor,
+  extensieVoor,
+  herkenBestand,
+  isZipSoort,
+  type Bestandsdefinitie,
+  type Bestandssoort,
+} from "./core/bestandsnamen";

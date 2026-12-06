@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { t } from "../core/i18n";
+
   interface Props {
     titel: string;
     tekst: string;
@@ -10,5 +12,5 @@
 <section class="placeholder">
   <h1>{titel}</h1>
   <p>{tekst}</p>
-  <a class="knop" href="#/">Terug naar de hub</a>
+  <a class="knop" href="#/">{t("placeholder.back")}</a>
 </section>

@@ -1,11 +1,15 @@
 export const STANDAARD_DUUR = 5 * 60;
 
 /**
- * Leest de eenvoudige duurnotatie uit `.widm`: seconden, minuten, uren.
- * Ongeldige waarden vallen terug op vijf minuten; de parser toont daarnaast
- * een waarschuwing, maar de timer zelf crasht nooit.
+ * Leest een duur uit `.widm` of uit de parser. De parser levert milliseconden;
+ * de losse tool en oudere state gebruiken een korte tekstnotatie. Ongeldige
+ * waarden vallen terug op vijf minuten; de parser toont daarnaast een
+ * waarschuwing, maar de timer zelf crasht nooit.
  */
 export function duurNaarSeconden(duur: unknown): number {
+  if (typeof duur === "number" && Number.isFinite(duur) && duur >= 0) {
+    return Math.round(duur / 1000);
+  }
   if (typeof duur !== "string") return STANDAARD_DUUR;
   const match = duur.trim().match(/^(\d+)\s*(s|m|u|h)?$/i);
   if (!match) return STANDAARD_DUUR;

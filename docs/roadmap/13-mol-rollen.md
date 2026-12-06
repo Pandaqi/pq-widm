@@ -1,6 +1,6 @@
 # M13 · Mol, rollen en geheimen
 
-[← Hoofdkwartier](./12-hoofdkwartier.md) · [Roadmap](../../ROADMAP.md) · [Volgende: spelleider →](./14-spelleider.md)
+[← Hoofdkwartier](./12-hoofdkwartier.md) · [Roadmap](./index.md) · [Volgende: spelleider →](./14-spelleider.md)
 
 > **Status:** Te doen · **Fase:** C — Tools · **Release:** v1.1
 > **Afhankelijk van:** [M04](./04-app-en-sessies.md), [M06](./06-test.md) · **Kan starten:** na M06
@@ -29,7 +29,7 @@ De bestaande tools zijn openbaar: iedereen ziet dezelfde timer, dezelfde scherme
 ## Configuratie
 
 ```text
-# Tool => Mol
+### Mol
 Naam => Geheimen
 Rolcheck => Ja
 Molpost => Ja
@@ -62,7 +62,7 @@ Er zijn twee routes: online en offline. Beide geven een speler alleen de **eigen
 
 **Offline**
 
-- De host genereert per speler een `.widmrol`-bestand of een printkaart met **alleen die rol**.
+- De host genereert per speler een `.widm-rol`-bestand of een printkaart met **alleen die rol**.
 - De speler opent het bestand op het eigen apparaat, of leest de kaart in een dichte envelop.
 - De 6-tekencode is in deze route alleen een label; de beveiliging is de persoonlijke overdracht, niet de code.
 - Er is geen lokale lijst met alle rollen; wie zijn eigen bestand leest, ziet alleen zijn eigen uitkomst.
@@ -207,6 +207,11 @@ Een eenvoudig grootboek:
 | Speler is verwijderd | Codes vervallen; geheimen blijven in het log |
 | Twee keer dezelfde code | Tweede apparaat krijgt dezelfde rol; de spelleider kan de code vervangen |
 | Projector toont per ongeluk een geheim | Alleen via een expliciete "toon op scherm"-actie, met bevestiging |
+
+## Overgenomen uit M02
+
+- [ ] **`.widm-rol` openen.** De M02-import herkent de extensie al. Acceptatie: een speler opent zijn persoonlijke rolbestand zonder dat alle rollen op het spelersapparaat staan; een verkeerde of verlopen code geeft geen hint over de juiste naam.
+- [ ] **JSON-export/import van rollen.** Acceptatie: JSON is een export van de tekstvorm; standaard bevat het bestand geen codes of geheimen.
 
 ## Acceptatiecriteria
 

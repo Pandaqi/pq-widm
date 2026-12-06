@@ -1,10 +1,10 @@
 # M00 · Fundament en beslissingen
 
-[← Roadmap](../../ROADMAP.md) · [Volgende: architectuur →](./01-architectuur.md)
+[← Roadmap](./index.md) · [Volgende: architectuur →](./01-architectuur.md)
 
 > **Status:** Klaar · **Fase:** A — Fundament · **Release:** v0.1
 > **Afhankelijk van:** niets · **Kan starten:** nu
-> **Bewijs:** [ADR-0001](../adr/0001-naam-scope-licenties.md) · [BRAND](../../src/brand.ts)
+> **Bewijs:** [ADR-0001](../adr/0001-naam-scope-licenties.md) · [BRAND](https://github.com/pandaqi/pq-widm/blob/main/src/brand.ts)
 > **Assetvrijgave:** de drie fonts en vier beelden met onbevestigde herkomst zitten niet in de publieke build; controle is een releasegate in M18/M19, geen open M00-besluit.
 
 ## Doel
@@ -70,7 +70,7 @@ Deze principes zijn de meetlat voor elke latere discussie.
 - Test, schermen, executie, timer, code en portofoon.
 - Draaiboek, pot, scorebord, geluidsbord en noodknop.
 - Twee standaardthema's plus een neutrale fallback.
-- `.widm`-pakketten, `.widmpakket` met eigen code, thema-import/export, sessie-export/import.
+- `.widm`-pakketten, `.widm-pakket` met eigen code, thema-import/export, sessie-export/import.
 - Offline HTML-bestand, losse offline toolpagina's (`dist/offline/<id>/`), PWA en gehoste versie.
 - Documentatie, voorbeeldpakketten en een kwaliteitsgate.
 

@@ -29,7 +29,7 @@ trustvraag.
 
 M04 voegt het echte sessiemodel toe: pakkettekst, installatie-id, spelers,
 toolstatussen, resultaten en autosave. Een codepakket zonder lokale
-installatie vraagt dan om dezelfde `.widmpakket` opnieuw te importeren.
+installatie vraagt dan om dezelfde `.widm-pakket` opnieuw te importeren.
 
 ### 2. Opslag is een smalle adapter
 

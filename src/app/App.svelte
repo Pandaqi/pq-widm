@@ -1,25 +1,15 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, type Component } from "svelte";
   import { BRAND } from "../brand";
-  import {
-    laadPakketMetVraag,
-    PakketTrustError,
-  } from "../core/package-runtime";
+  import type { GeladenPakket } from "../core/package-runtime";
+  import { t } from "../core/i18n";
   import { ToolRegistry } from "../core/tool-registry";
-  import { leesWidmpakket } from "../core/widmpakket";
+  import { decodeerDeel } from "../core/widm/delen";
   import { timerModule } from "../tools/timer";
   import Hub from "./Hub.svelte";
-  import PakketView from "./PakketView.svelte";
-  import PackageToolView from "./PackageToolView.svelte";
   import Placeholder from "./Placeholder.svelte";
-  import TimerView from "./TimerView.svelte";
-  import ToolRoute from "./ToolRoute.svelte";
   import TrustDialog from "./TrustDialog.svelte";
-  import { maakBrowserOpslag } from "./opslag";
-  import {
-    leesMiniPakket,
-    maakInstallatieId,
-  } from "./pakket-import";
+  import { leesConcept, wisConceptOpties } from "./editor-opslag";
   import {
     hashVoor,
     leesRoute,
@@ -36,9 +26,43 @@
   let pakketten = $state.raw<PakketRecord[]>([]);
   let melding = $state("");
   let importBezig = $state(false);
+  let importFout = $state<{ naam: string; bericht: string } | null>(null);
+  let mislukteFile = $state.raw<File | null>(null);
   let trustVraag = $state<string | null>(null);
   let trustResolver: ((antwoord: boolean) => void) | null = null;
   let meldingTimer: ReturnType<typeof setTimeout> | undefined;
+
+  let Editor = $state<Component<{ startTekst?: string }> | null>(null);
+  let PakketView = $state<
+    Component<{ record: PakketRecord; onVerwijder: (id: string) => void }> | null
+  >(null);
+  let ToolRoute = $state<
+    Component<{
+      id: string;
+      pakketten: PakketRecord[];
+      builtins: typeof builtins;
+      registry: ToolRegistry;
+    }> | null
+  >(null);
+  let laadFout = $state("");
+
+  $effect(() => {
+    if (route.naam === "editor" && !Editor) {
+      void import("./Editor.svelte")
+        .then((module) => (Editor = module.default))
+        .catch(() => (laadFout = t("app.laden.fout")));
+    }
+    if (route.naam === "pakket" && !PakketView) {
+      void import("./PakketView.svelte")
+        .then((module) => (PakketView = module.default))
+        .catch(() => (laadFout = t("app.laden.fout")));
+    }
+    if (route.naam === "tool" && !ToolRoute) {
+      void import("./ToolRoute.svelte")
+        .then((module) => (ToolRoute = module.default))
+        .catch(() => (laadFout = t("app.laden.fout")));
+    }
+  });
 
   onMount(() => {
     const sync = () => {
@@ -88,73 +112,68 @@
     resolver?.(antwoord);
   }
 
+  function voegCssToe(geladen: GeladenPakket): void {
+    for (const css of geladen.css) {
+      if (
+        document.querySelector(
+          `style[data-pakket-hash="${geladen.codeHash}"]`,
+        )
+      ) {
+        continue;
+      }
+      const stijl = document.createElement("style");
+      stijl.dataset.pakketHash = geladen.codeHash;
+      stijl.dataset.pakketId = geladen.packageId;
+      stijl.textContent = css;
+      document.head.append(stijl);
+    }
+  }
+
+  function verwijderCss(id: string): void {
+    for (const stijl of document.querySelectorAll(
+      `style[data-pakket-id="${id}"]`,
+    )) {
+      stijl.remove();
+    }
+  }
+
   async function importeer(file: File): Promise<void> {
     importBezig = true;
     try {
-      const inhoud = leesWidmpakket(new Uint8Array(await file.arrayBuffer()));
-      const mini = leesMiniPakket(inhoud.tekst);
-
-      if (!inhoud.code) {
-        const record: PakketRecord = {
-          id: maakInstallatieId(),
-          naam: mini.naam,
-          bestand: file.name,
-          mini,
-        };
-        pakketten = [...pakketten, record];
-        toonMelding(
-          `Datapakket "${mini.naam}" is geladen. Er is geen code uitgevoerd.`,
-        );
-        window.location.hash = `#/pakket/${record.id}`;
-        return;
-      }
-
-      const pakket = await laadPakketMetVraag({
-        packageId: maakInstallatieId(),
-        packageName: mini.naam,
-        bestand: file.name,
-        code: inhoud.code,
-        root: document.createElement("div"),
-        opslag: maakBrowserOpslag(),
-        ui: {
-          melding: toonMelding,
-          bevestig,
-        },
-        log: (tekst) => {
-          if (import.meta.env.DEV) console.info("[pakket]", tekst);
-        },
+      importFout = null;
+      mislukteFile = null;
+      const { importeerBestand } = await import("./importer");
+      const resultaat = await importeerBestand({
+        file,
+        toonMelding,
+        bevestig,
       });
+      if (!resultaat) return;
 
-      registry.addPackage(pakket);
-      for (const css of pakket.css) {
-        const bestaatAl = document.querySelector(
-          `style[data-pakket-hash="${pakket.codeHash}"]`,
+      if (resultaat.geladen) {
+        const nieuweIds = new Set(resultaat.geladen.toolIds);
+        const botsing = pakketten.find(
+          (item) =>
+            item.geladen &&
+            item.geladen.toolIds.some((id) => nieuweIds.has(id)),
         );
-        if (!bestaatAl) {
-          const stijl = document.createElement("style");
-          stijl.dataset.pakketHash = pakket.codeHash;
-          stijl.textContent = css;
-          document.head.append(stijl);
+        if (botsing?.geladen) {
+          registry.removePackage(botsing.geladen.packageId);
+          verwijderCss(botsing.geladen.packageId);
+          pakketten = pakketten.filter((item) => item !== botsing);
         }
+        registry.addPackage(resultaat.geladen);
+        voegCssToe(resultaat.geladen);
       }
-      const record: PakketRecord = {
-        id: pakket.packageId,
-        naam: mini.naam,
-        bestand: file.name,
-        mini,
-        geladen: pakket,
-      };
-      pakketten = [...pakketten, record];
-      toonMelding(`Pakket "${mini.naam}" is geladen.`);
-      window.location.hash = `#/pakket/${pakket.packageId}`;
+
+      pakketten = [...pakketten, resultaat.record];
+      window.location.hash = `#/pakket/${resultaat.record.id}`;
     } catch (fout) {
-      if (fout instanceof PakketTrustError) {
-        toonMelding("Import geannuleerd. Er is geen code uitgevoerd.");
-      } else {
-        toonMelding(
-          fout instanceof Error ? fout.message : "Het pakket kon niet worden geladen.",
-        );
-      }
+      const bericht =
+        fout instanceof Error ? fout.message : t("app.import.failed");
+      importFout = { naam: file.name, bericht };
+      mislukteFile = file;
+      toonMelding(bericht);
     } finally {
       importBezig = false;
     }
@@ -163,24 +182,51 @@
   function vindPakket(id: string): PakketRecord | undefined {
     return pakketten.find((pakket) => pakket.id === id);
   }
+
+  function verwijderPakket(id: string): void {
+    const record = vindPakket(id);
+    if (!record) return;
+    if (!window.confirm(t("app.delete.confirm", { naam: record.naam }))) {
+      return;
+    }
+    if (record.geladen) registry.removePackage(record.geladen.packageId);
+    verwijderCss(id);
+    if (leesConcept() === record.tekst) wisConceptOpties();
+    pakketten = pakketten.filter((item) => item.id !== id);
+    toonMelding(t("app.delete.done", { naam: record.naam }));
+    window.location.hash = "#/";
+  }
+
+  function herprobeerImport(): void {
+    const bestand = mislukteFile;
+    importFout = null;
+    mislukteFile = null;
+    if (bestand) void importeer(bestand);
+  }
+
+  function titelVoorRoute(pad: Route): string {
+    if (pad.naam === "hub") return BRAND.name;
+    return `${BRAND.name} · ${t(`route.${pad.naam}`)}`;
+  }
+
+  $effect(() => {
+    document.title = titelVoorRoute(route);
+  });
 </script>
 
-<svelte:head>
-  <title>{route.naam === "hub" ? BRAND.name : `${BRAND.name} · ${route.naam}`}</title>
-</svelte:head>
-
-<a class="skip-link" href="#main">Naar de inhoud</a>
+<a class="skip-link" href="#main">{t("app.skip")}</a>
 
 <div class="app-shell">
   <header class="site-header">
-    <a class="merk" href="#/" aria-label="{BRAND.name} home">
+    <a class="merk" href="#/" aria-label={t("app.home", { naam: BRAND.name })}>
       PQ <span>WIDM</span>
     </a>
-    <nav class="site-nav" aria-label="Hoofdnavigatie">
-      <a href="#/" aria-current={route.naam === "hub" ? "page" : undefined}>Hub</a>
-      <a href="#/tool/timer" aria-current={route.naam === "tool" && route.id === "timer" ? "page" : undefined}>Timer</a>
-      <a href="#/help" aria-current={route.naam === "help" ? "page" : undefined}>Hulp</a>
-      <a href="#/instellingen" aria-current={route.naam === "instellingen" ? "page" : undefined}>Instellingen</a>
+    <nav class="site-nav" aria-label={t("app.nav.label")}>
+      <a href="#/" aria-current={route.naam === "hub" ? "page" : undefined}>{t("app.nav.hub")}</a>
+      <a href="#/editor" aria-current={route.naam === "editor" ? "page" : undefined}>{t("app.nav.editor")}</a>
+      <a href="#/tool/timer" aria-current={route.naam === "tool" && route.id === "timer" ? "page" : undefined}>{t("app.nav.timer")}</a>
+      <a href="#/help" aria-current={route.naam === "help" ? "page" : undefined}>{t("app.nav.help")}</a>
+      <a href="#/instellingen" aria-current={route.naam === "instellingen" ? "page" : undefined}>{t("app.nav.settings")}</a>
     </nav>
   </header>
 
@@ -189,69 +235,109 @@
       <p class="melding" role="status">{melding}</p>
     {/if}
 
+    {#if importFout}
+      <section class="diagnoseblok" aria-labelledby="importfout-kop">
+        <h2 id="importfout-kop">{t("app.import.errorTitle")}</h2>
+        <p><strong>{importFout.naam}</strong>: {importFout.bericht}</p>
+        <div class="acties">
+          {#if mislukteFile}
+            <button class="knop" type="button" onclick={herprobeerImport}>
+              {t("app.import.retry")}
+            </button>
+          {/if}
+          <button
+            class="knop"
+            type="button"
+            onclick={() => {
+              importFout = null;
+              mislukteFile = null;
+            }}
+          >
+            {t("app.import.close")}
+          </button>
+        </div>
+      </section>
+    {/if}
+
     {#if route.naam === "hub"}
       <Hub
         {pakketten}
         {builtins}
         {importBezig}
         onImport={importeer}
-        onGa={(pad: string) => (window.location.hash = `#${pad}`)}
       />
     {:else if route.naam === "tool"}
-      <ToolRoute id={route.id} {pakketten} {builtins} {registry} />
-    {:else if route.naam === "pakket"}
-      {#if vindPakket(route.id)}
-        <PakketView record={vindPakket(route.id)!} />
+      {#if ToolRoute}
+        <ToolRoute id={route.id} {pakketten} {builtins} {registry} />
       {:else}
+        <p>{laadFout || t("app.laden")}</p>
+      {/if}
+    {:else if route.naam === "pakket"}
+      {#if !vindPakket(route.id)}
         <Placeholder
-          titel="Pakket niet gevonden"
-          tekst="Dit pakket is niet in deze sessie geladen. Importeer de .widmpakket opnieuw via de hub."
+          titel={t("app.pakket.nietGevonden.titel")}
+          tekst={t("app.pakket.nietGevonden.tekst")}
         />
+      {:else if PakketView}
+        <PakketView
+          record={vindPakket(route.id)!}
+          onVerwijder={verwijderPakket}
+        />
+      {:else}
+        <p>{laadFout || t("app.laden")}</p>
+      {/if}
+    {:else if route.naam === "editor"}
+      {#if Editor}
+        {#key route.deel ?? "leeg"}
+          <Editor startTekst={route.deel ? (decodeerDeel(route.deel) ?? "") : ""} />
+        {/key}
+      {:else}
+        <p>{laadFout || t("app.laden")}</p>
       {/if}
     {:else if route.naam === "help"}
       <Placeholder
-        titel="Hulp"
-        tekst="De hub opent de timer en geladen pakketten. Importeer een .widmpakket via de hub; bij code volgt eerst de vertrouwensvraag. De volledige handleiding komt in M16."
+        titel={t("app.help.titel")}
+        tekst={t("app.help.tekst")}
       />
     {:else if route.naam === "instellingen"}
       <Placeholder
-        titel="Instellingen"
-        tekst="Thema, geluid en opslag krijgen hun eigen pagina in M03/M04. Deze M01-shell bewaart alleen de actieve pakketten in dit tabblad."
+        titel={t("app.instellingen.titel")}
+        tekst={t("app.instellingen.tekst")}
       />
     {:else if route.naam === "spelleider"}
       <Placeholder
-        titel="Spelleider"
-        tekst="Het draaiboek en de bediening volgen in M14. De timer is nu los te openen via de hub."
+        titel={t("app.spelleider.titel")}
+        tekst={t("app.spelleider.tekst")}
       />
     {:else if route.naam === "speler"}
       <Placeholder
-        titel="Speler"
-        tekst="Joinen en spelerstools volgen in M04/M05. Deze versie heeft nog geen lobby."
+        titel={t("app.speler.titel")}
+        tekst={t("app.speler.tekst")}
       />
     {:else if route.naam === "scherm"}
       <Placeholder
-        titel="Scherm"
-        tekst="De projectieweergave volgt in M07. De timer is al zichtbaar op /tool/timer."
+        titel={t("app.scherm.titel")}
+        tekst={t("app.scherm.tekst")}
       />
     {:else if route.naam === "rol"}
       <Placeholder
-        titel="Rolcheck"
-        tekst="De privérolcheck volgt in M13. Er is nog geen rol of mol in deze demo."
+        titel={t("app.rol.titel")}
+        tekst={t("app.rol.tekst")}
       />
     {:else}
       <Placeholder
-        titel="Onbekende route"
-        tekst={`${route.pad} bestaat nog niet. Ga terug naar de hub om de timer of een geïmporteerd pakket te openen.`}
+        titel={t("app.onbekend.titel")}
+        tekst={t("app.onbekend.tekst", { pad: route.pad })}
       />
     {/if}
   </main>
 
   <footer class="site-footer">
-    <span>{BRAND.name} · v0.1 · offline-first</span>
+    <span>{t("app.footer.version", { naam: BRAND.name })}</span>
     <span>
-      <a href="#/help">Hulp</a>
+      <a href="#/help">{t("app.footer.help")}</a>
       ·
-      <a href="https://github.com/pandaqi/pq-widm">Bron</a>
+      <a href="https://github.com/pandaqi/pq-widm">{t("app.footer.source")}</a>
     </span>
   </footer>
 </div>

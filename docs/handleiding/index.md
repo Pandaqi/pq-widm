@@ -1,0 +1,62 @@
+# Handleiding
+
+Je wilt een avond doen met PQ WIDM. Deze pagina wijst je de weg. Je hoeft geen
+programmeur te zijn en je hoeft niets te installeren als je een kant-en-klaar
+bestand hebt.
+
+## Eerste keer? Begin hier
+
+1. **Open de app.** Dubbelklik op `pq-widm.html`. De app opent in je browser.
+2. **Open je pakket.** Kies je `.widm`- of `.widm-pakket`-bestand in de hub.
+3. **Start de timer.** Ga naar **Timer**, kies een tijd en druk op **Start**.
+
+De volledige uitleg, met de vragen die je onderweg tegenkomt, staat in de
+[Snelstart](/handleiding/snelstart).
+
+## Kies wat je wilt doen
+
+| Ik wil… | Begin hier |
+|---------|------------|
+| De app voor het eerst openen | [Snelstart](/handleiding/snelstart) |
+| Een pakket openen dat ik heb gekregen | [Importeren](/handleiding/importeren) |
+| Zelf een avond schrijven | [Een pakket maken](/handleiding/pakket-maken) |
+| Mijn tekst aanpassen | [De editor](/handleiding/editor) |
+| De timer op een scherm zetten | [Timer](/handleiding/timer) |
+| Een korte vraag stellen | [Veelgestelde vragen](/handleiding/veelgestelde-vragen) |
+
+## De woorden die je tegenkomt
+
+- **De app.** De pagina die je in je browser opent. Daarin zit de hub, de
+  editor en de timer.
+- **Een pakket.** Een tekstbestand met je spelers, de mol en de opdrachten.
+  `.widm` is één tekstbestand. `.widm-pakket` is een zip met daarin dat
+  tekstbestand en eventueel extra code, een thema en afbeeldingen.
+- **De hub.** Het beginscherm van de app. Daar open je pakketten en zie je wat
+  je al hebt geopend.
+- **De editor.** Het scherm waar je de tekst van je pakket schrijft of aanpast.
+- **De timer.** De klok voor een opdracht. Je kunt hem op een groot scherm
+  zetten.
+- **Code.** Extra JavaScript in een `.widm-pakket`. De app voert dat alleen uit
+  als jij op **Laad pakket** klikt. Vertrouw je het bestand niet? Klik op
+  **Annuleer**.
+
+## Wat je nodig hebt
+
+- Een moderne browser, zoals Chrome, Edge, Firefox of Safari.
+- Een pakketbestand. Dat kun je van iemand krijgen of zelf maken.
+- Eventueel een groot scherm voor de timer.
+
+Je hebt geen account en geen server nodig. Een pakket zonder code is alleen
+tekst en doet niets vanzelf.
+
+## Voor ontwikkelaars
+
+De bronversie draait op [Bun](https://bun.sh/). De commando's en de opbouw van
+de app staan in de [README](https://github.com/pandaqi/pq-widm#readme) en op
+[Architectuur](/architectuur). De documentatie zelf bouwt met VitePress:
+
+```bash
+bun run docs:build
+```
+
+De status van de milestones staat in de [roadmap](/roadmap/).

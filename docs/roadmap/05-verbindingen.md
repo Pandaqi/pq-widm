@@ -1,6 +1,6 @@
 # M05 · Verbindingen en multi-device
 
-[← App en sessies](./04-app-en-sessies.md) · [Roadmap](../../ROADMAP.md) · [Volgende: test →](./06-test.md)
+[← App en sessies](./04-app-en-sessies.md) · [Roadmap](./index.md) · [Volgende: test →](./06-test.md)
 
 > **Status:** Te doen · **Fase:** B — Verbindingen · **Release:** v0.1
 > **Afhankelijk van:** [M04](./04-app-en-sessies.md) · **Kan starten:** na M04
@@ -161,7 +161,7 @@ offline → zoeken → verbonden → verzwakt → verbroken → opnieuw
 
 De belangrijkste fallback is geen techniek maar een workflow:
 
-- Een speler maakt na de test een `.widmresult`-bestand of toont een korte **inlevercode**.
+- Een speler maakt na de test een `.widm-resultaat`-bestand of toont een korte **inlevercode**.
 - De spelleider importeert dat bestand op het hoofdscherm.
 - De uitslag wordt lokaal berekend; er is geen netwerk nodig.
 - Dezelfde route bestaat voor de portofoon (transcript exporteren) en het draaiboek (sessie back-uppen).

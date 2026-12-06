@@ -7,25 +7,41 @@ export type Rol = "spelleider" | "speler" | "scherm";
 
 export type VeldType =
   | "tekst"
+  | "tekstblok"
   | "getal"
   | "duur"
   | "jaNee"
   | "keuze"
   | "kleur"
-  | "lijst";
+  | "lijst"
+  | "verwijzing";
 
 export interface VeldDef {
   type: VeldType;
   label: string;
+  verplicht?: boolean;
   default?: unknown;
   waarden?: readonly string[];
   meerdere?: boolean;
   help?: string;
+  min?: number;
+  max?: number;
+  eenheid?: string;
+}
+
+/**
+ * Eén herhalend blok binnen een tool. De starter is de naam die in de
+ * documentatie en in de "Soort: naam"-vorm van een recordkop gebruikt wordt.
+ */
+export interface RecordSchema {
+  starter: string;
+  label: string;
+  velden: Record<string, VeldDef>;
 }
 
 export interface ToolSchema {
   sleutels: Record<string, VeldDef>;
-  records: Record<string, Record<string, VeldDef>>;
+  records: Record<string, RecordSchema>;
 }
 
 export const LEEG_SCHEMA: ToolSchema = { sleutels: {}, records: {} };

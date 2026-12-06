@@ -46,7 +46,7 @@ Een latere merkwijziging is toegestaan, maar kost een ADR en één wijziging in
 
 **v1.0:** hub, test, schermen, executie, timer, code, portofoon, draaiboek,
 pot, scorebord, geluidsbord, noodknop, drie thema's, `.widm`-pakketten,
-`.widmpakket` met code, thema-import/export, sessie-export/import, losse
+`.widm-pakket` met code, thema-import/export, sessie-export/import, losse
 offline tools, PWA en documentatie.
 
 **v1.1:** hoofdkwartier (camera/audio), rolcheck, molpost, hints, geheime
@@ -108,7 +108,7 @@ Harde regels:
 2. Een tool importeert geen andere tool.
 3. `core/` blijft framework-vrij; Svelte komt alleen in de view-laag.
 4. `assets/bron/` wordt nooit meegebouwd.
-5. `themas/` bevat geen JavaScript; code hoort in een `.widmpakket`.
+5. `themas/` bevat geen JavaScript; code hoort in een `.widm-pakket`.
 
 ### 6. Definition of Done
 

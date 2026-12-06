@@ -44,9 +44,12 @@ typografie en texturen. Zie [M00](./docs/roadmap/00-fundament.md#de-trol-ontwaak
 
 ## Derden
 
-- Bun, TypeScript, Vite en Svelte vallen onder hun eigen licenties; ze worden
-  via `bun install` als developmentdependency gebruikt. Svelte wordt
+- Bun, TypeScript, Svelte en VitePress vallen onder hun eigen licenties; ze
+  worden via `bun install` als developmentdependency gebruikt. Svelte wordt
   gecompileerd en heeft geen runtime-CDN nodig.
-- `fflate` (MIT) is de enige runtime-dependency en leest de `.widmpakket`-zip
-  lokaal in de browser; er gaan geen bestanden naar een server.
+- VitePress is alleen voor de documentsite. De app zelf heeft geen
+  runtime-dependencies.
+- De zip-lezer in `src/core/widmpakket.ts` is eigen code. Hij gebruikt
+  `DecompressionStream` uit de browser en leest een `.widm-pakket` lokaal; er
+  gaan geen bestanden naar een server.
 - Er zijn geen analytics-, cloud- of betaalde diensten in de core.

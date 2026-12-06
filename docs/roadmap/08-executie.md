@@ -1,6 +1,6 @@
 # M08 · Executie
 
-[← Schermen](./07-schermen.md) · [Roadmap](../../ROADMAP.md) · [Volgende: timer →](./09-timer.md)
+[← Schermen](./07-schermen.md) · [Roadmap](./index.md) · [Volgende: timer →](./09-timer.md)
 
 > **Status:** Te doen · **Fase:** C — Tools · **Release:** v0.5
 > **Afhankelijk van:** [M06](./06-test.md), [M07](./07-schermen.md) · **Kan starten:** na M07
@@ -38,8 +38,12 @@ Weergave en timing zijn twee losse keuzes. Een presentator kan bijvoorbeeld een 
 
 ## Configuratie
 
+> **Catalogus:** de tool `Executie` wordt in M08 aan de catalogus toegevoegd.
+> M02 kent alleen de acht basistools; tot die tijd is `### Executie` een
+> onbekende tool waarvan de waarden wel bewaard blijven.
+
 ```text
-# Tool => Executie
+### Executie
 Naam => De executie
 Weergave => Projector
 Timing => Handmatig
@@ -66,6 +70,11 @@ Geluid => Ja
 | `Geluid` | ja/nee | `Ja` | Geluidseffecten |
 | `Bron` | keuze `Test`, `Handmatig` | `Test` | Waar de uitslag vandaan komt |
 | `TieBreak` | keuze `Spelleider`, `Snelste`, `MinsteFouten` | `Spelleider` | Wat bij een gelijke stand gebeurt |
+| `Vrijstelling` | keuze `Geen`, `Groen`, `Zwart`, `Groep` | `Geen` | Wie is veilig deze ronde |
+| `Comeback` | ja/nee | `Nee` | Een afgevallen speler kan terugkomen |
+| `Finale` | ja/nee | `Nee` | Laatste aflevering met drie finalisten |
+| `Jury` | keuze `Nee`, `Afgevallen`, `TienMollen` | `Nee` | Wie de mol mede aanwijst |
+| `Molbrief` | ja/nee | `Nee` | De mol krijgt een brief of video |
 
 ## De regels
 
@@ -158,9 +167,39 @@ intro → opstelling → per kandidaat → afvaller → (mol onthullen) → teru
 | Publiek ziet de mol te vroeg | Alleen via een expliciete "onthul"-knop; geen automatische hint |
 | Iemand wil niet meedoen | "Passeer" zonder af te vallen; de host kan de speler uit de lijst halen |
 
+## Extra ceremonievormen
+
+Naast de standaardexecutie kent het systeem een aantal varianten. Ze zijn
+optioneel en veranderen niets aan de kern: één kandidaat per keer, groen of
+rood, met de presentator aan het roer.
+
+| Variant | Configuratie | Verloop |
+|---------|--------------|---------|
+| **Groepsvrijstelling** | `Vrijstelling => Groep` | Het winnende team blijft; de rest gaat naar de test |
+| **Zwarte vrijstelling** | `Vrijstelling => Zwart` | De eigenaar kiest wie afvalt |
+| **Dubbele afvaller** | `Afvallers => 2` | Twee rode schermen; de volgorde is instelbaar |
+| **Comeback** | `Comeback => Ja` | Een afgevallen speler kan terugkomen na een opdracht |
+| **Finale** | `Finale => Ja` | Drie finalisten, een laatste test, daarna de mol |
+| **Jury** | `Jury => TienMollen` | De afgevallen spelers stemmen op de mol |
+| **Molbrief** | `Molbrief => Ja` | De mol krijgt een envelop of video op het einde |
+| **Geen executie** | `Afvallers => 0` | Alleen de uitslag en de stand |
+
+- Een groepsvrijstelling vraagt om de teamindeling uit de sessie; zonder
+  teams is de optie verborgen.
+- Een comeback vraagt om een expliciete keuze van de spelleider; de app
+  herberekent de ranglijst niet stil.
+- De finale gebruikt de laatste test en de laatste executie; de mol wordt pas
+  onthuld als de presentator dat doet.
+- De jury is geheim: de stemmen gaan naar de host, niet naar de projector.
+
+De volledige systemen en de kas staan in
+[M20](./20-spelsystemen-en-geld.md).
+
 ## Acceptatiecriteria
 
 - [ ] Een executie met 8 kandidaten, 1 afvaller en de mol onderaan verloopt correct.
+- [ ] Groene, zwarte en groepsvrijstellingen werken zonder de mol te onthullen.
+- [ ] Een dubbele afvaller, comeback, finale en jury zijn te draaien.
 - [ ] `Projector` en `EigenScherm` geven het juiste beeld op het juiste apparaat.
 - [ ] `Weergave` en `Timing` zijn onafhankelijk te kiezen; elke combinatie start zonder fout.
 - [ ] De mol wordt nooit automatisch onthuld of afgewezen.

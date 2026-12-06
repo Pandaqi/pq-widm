@@ -1,0 +1,263 @@
+import type { RecordSchema, ToolSchema, VeldDef } from "../types";
+import { normaliseer } from "./normaliseer";
+
+const tekst = (label: string, extra: Partial<VeldDef> = {}): VeldDef => ({
+  type: "tekst",
+  label,
+  ...extra,
+});
+
+const blok = (label: string, extra: Partial<VeldDef> = {}): VeldDef => ({
+  type: "tekstblok",
+  label,
+  ...extra,
+});
+
+const getal = (label: string, extra: Partial<VeldDef> = {}): VeldDef => ({
+  type: "getal",
+  label,
+  ...extra,
+});
+
+const duur = (label: string, extra: Partial<VeldDef> = {}): VeldDef => ({
+  type: "duur",
+  label,
+  ...extra,
+});
+
+const jaNee = (label: string, standaard?: boolean): VeldDef => ({
+  type: "jaNee",
+  label,
+  ...(standaard === undefined ? {} : { default: standaard }),
+});
+
+const keuze = (
+  label: string,
+  waarden: readonly string[],
+  standaard?: string,
+): VeldDef => ({
+  type: "keuze",
+  label,
+  waarden,
+  ...(standaard === undefined ? {} : { default: standaard }),
+});
+
+const lijst = (label: string, extra: Partial<VeldDef> = {}): VeldDef => ({
+  type: "lijst",
+  label,
+  ...extra,
+});
+
+const kleur = (label: string): VeldDef => ({ type: "kleur", label });
+
+const record = (
+  starter: string,
+  label: string,
+  velden: Record<string, VeldDef>,
+): RecordSchema => ({ starter, label, velden });
+
+/**
+ * De canonieke tools van het formaat. Deze schema's zijn de enige bron voor
+ * validatie, de instellingen-UI, de documentatie en de serialisatie. Een tool
+ * die nog geen eigen logica heeft, heeft hier al wel zijn formaat.
+ */
+export type FormaatToolId =
+  | "timer"
+  | "test"
+  | "schermen"
+  | "code"
+  | "portofoon"
+  | "hoofdkwartier"
+  | "mol"
+  | "spelleider";
+
+export interface FormaatTool {
+  id: FormaatToolId;
+  naam: string;
+  schema: ToolSchema;
+}
+
+const timer: ToolSchema = {
+  sleutels: {
+    duur: duur("Duur", { default: 300000 }),
+    aftellen: jaNee("Aftellen", true),
+    interactief: keuze("Interactief", ["Nee", "Stop", "Ja"], "Stop"),
+    alarm: jaNee("Alarm", true),
+    waarschuwing: duur("Waarschuwing"),
+  },
+  records: {},
+};
+
+const test: ToolSchema = {
+  sleutels: {
+    naam: tekst("Naam"),
+    modus: keuze("Modus", ["Live", "Papier", "Projector"], "Live"),
+    punten: getal("Punten", { default: 1, min: 0 }),
+    winst: keuze("Winst", ["MeesteGoed", "SnelsteTijd", "HoogsteScore"], "MeesteGoed"),
+    troeven: lijst("Troeven"),
+    maximaletijd: duur("Maximale tijd"),
+  },
+  records: {
+    vraag: record("Vraag", "Vraag", {
+      antwoorden: lijst("Antwoorden"),
+      correct: tekst("Correct"),
+      type: keuze("Type", ["Meerkeuze", "Getal", "Tekst", "WaarNee"], "Meerkeuze"),
+      uitleg: blok("Uitleg"),
+      punten: getal("Punten", { min: 0 }),
+    }),
+  },
+};
+
+const schermen: ToolSchema = {
+  sleutels: {
+    volgorde: lijst("Volgorde"),
+    automatisch: jaNee("Automatisch", false),
+    loop: jaNee("Loop", false),
+    tijdvertraging: duur("Tijd vertraging"),
+    tijdzichtbaar: duur("Tijd zichtbaar"),
+  },
+  records: {
+    scherm: record("Scherm", "Scherm", {
+      kleur: kleur("Kleur"),
+      boodschap: blok("Boodschap"),
+      tijdvertraging: duur("Tijd vertraging"),
+      tijdzichtbaar: duur("Tijd zichtbaar"),
+      geluid: tekst("Geluid"),
+    }),
+  },
+};
+
+const code: ToolSchema = {
+  sleutels: {
+    volgorde: lijst("Volgorde"),
+  },
+  records: {
+    slot: record("Slot", "Slot", {
+      tekst: blok("Tekst"),
+      code: tekst("Code", { verplicht: true }),
+      pogingen: getal("Pogingen", { min: 0 }),
+      hint: tekst("Hint"),
+      type: keuze("Type", ["Tekst", "Getal"], "Tekst"),
+    }),
+  },
+};
+
+const portofoon: ToolSchema = {
+  sleutels: {
+    kanaal: tekst("Kanaal"),
+    anoniem: jaNee("Anoniem", true),
+    maximaleberichten: getal("Maximale berichten", { min: 0 }),
+    afbeeldingen: jaNee("Afbeeldingen", false),
+    video: jaNee("Video", false),
+    audio: jaNee("Audio", false),
+  },
+  records: {},
+};
+
+const hoofdkwartier: ToolSchema = {
+  sleutels: {
+    kamers: lijst("Kamers"),
+    video: jaNee("Video", true),
+    audio: jaNee("Audio", true),
+    opnemen: jaNee("Opnemen", false),
+  },
+  records: {},
+};
+
+const mol: ToolSchema = {
+  sleutels: {
+    molpost: jaNee("Molpost", false),
+    hints: getal("Hints", { min: 0 }),
+    geheim: blok("Geheime opdracht"),
+  },
+  records: {
+    hint: record("Hint", "Hint", {
+      tekst: blok("Tekst"),
+      moment: keuze("Moment", ["Start", "Test", "Executie", "Finale"], "Test"),
+      kosten: getal("Kosten", { min: 0 }),
+    }),
+  },
+};
+
+const spelleider: ToolSchema = {
+  sleutels: {
+    draaiboek: lijst("Draaiboek"),
+    noodknop: jaNee("Noodknop", true),
+    geluid: jaNee("Geluid", true),
+  },
+  records: {},
+};
+
+export const FORMAAT_TOOLS: readonly FormaatTool[] = [
+  { id: "timer", naam: "Timer", schema: timer },
+  { id: "test", naam: "Test", schema: test },
+  { id: "schermen", naam: "Schermen", schema: schermen },
+  { id: "code", naam: "Code", schema: code },
+  { id: "portofoon", naam: "Portofoon", schema: portofoon },
+  { id: "hoofdkwartier", naam: "Hoofdkwartier", schema: hoofdkwartier },
+  { id: "mol", naam: "Mol", schema: mol },
+  { id: "spelleider", naam: "Spelleider", schema: spelleider },
+];
+
+export const FORMAAT_SCHEMAS: Record<FormaatToolId, ToolSchema> = {
+  timer,
+  test,
+  schermen,
+  code,
+  portofoon,
+  hoofdkwartier,
+  mol,
+  spelleider,
+};
+
+export const FORMAAT_NAMEN: Record<FormaatToolId, string> = {
+  timer: "Timer",
+  test: "Test",
+  schermen: "Schermen",
+  code: "Code",
+  portofoon: "Portofoon",
+  hoofdkwartier: "Hoofdkwartier",
+  mol: "Mol",
+  spelleider: "Spelleider",
+};
+
+/** Genormaliseerde weergavenaam → tool-id. */
+export const TOOLNAMEN: Readonly<Record<string, FormaatToolId>> =
+  Object.fromEntries(
+    FORMAAT_TOOLS.map((tool) => [normaliseer(tool.naam), tool.id]),
+  );
+
+export function formaatSchema(id: string): ToolSchema | undefined {
+  return (FORMAAT_SCHEMAS as Record<string, ToolSchema | undefined>)[id];
+}
+
+export function formaatNaam(id: string): string | undefined {
+  return (FORMAAT_NAMEN as Record<string, string | undefined>)[id];
+}
+
+/** Velden van een spelerrecord. */
+export const SPELER_VELDEN: Record<string, VeldDef> = {
+  kleur: kleur("Kleur"),
+  team: tekst("Team"),
+  code: tekst("Code"),
+};
+
+/** Velden van een opdracht. */
+export const OPDRACHT_VELDEN: Record<string, VeldDef> = {
+  intro: blok("Intro"),
+  pot: getal("Pot", { min: 0 }),
+};
+
+/** Velden van het pakketblok. */
+export const PAKKET_VELDEN: Record<string, VeldDef> = {
+  naam: tekst("Naam", { verplicht: true }),
+  versie: getal("Versie", { min: 1 }),
+  thema: tekst("Thema"),
+  spelleider: tekst("Spelleider"),
+  beschrijving: blok("Beschrijving"),
+  aantalspelers: getal("Aantal spelers", { min: 0 }),
+  duur: duur("Duur"),
+  bijgewerkt: tekst("Bijgewerkt", {
+    help: "ISO-datum, bijvoorbeeld 2026-12-06.",
+  }),
+};
