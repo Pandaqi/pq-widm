@@ -18,7 +18,7 @@ De belangrijkste opbrengst is niet de demo, maar het **contract**: hoe een tool 
 - [x] De registry voor ingebouwde tools en pakketten.
 - [x] De package-runtime met trustloader, registratie, start/stop, teardown en rollback.
 - [x] De demo-timer als bewijs van het ingebouwde contract.
-- [x] De Svelte-shell met hub, hash-routes en een zichtbare timer.
+- [x] De Svelte-shell met hub, router en een zichtbare timer.
 - [x] De echte trustdialoog; de UI geeft het antwoord aan `laadPakketMetVraag()`.
 - [x] De `.widm-pakket`-zip lezen (alleen de twee runtimebestanden) en de minimale metadata voor de hub.
 - [x] `build`, `build:site`, `build:single`, `build:tool timer` en `build:tools`.
@@ -264,7 +264,7 @@ export interface Sessie {
 | `/instellingen/` | Thema, geluid, data, opslag, info | iedereen |
 | `/help/` | Hulp, snelstart, sneltoetsen | iedereen |
 
-In de **SPA** en de **single-file** build zijn dit hash-routes (`#/tool/timer`). In de **site** build bestaat elke route als echt bestand, met `data-route` op `<body>`; na het starten normaliseert de app de URL naar de hash-route, zodat een reload altijd op dezelfde plek uitkomt. De rootpagina krijgt `data-route="/"`, zodat ook een deploy in een submap als hub opent.
+In de **SPA** en de **single-file** build zijn dit hash-routes (`#/tool/timer`). In de **site** build bestaat elke route als echt bestand en houdt de URL zijn pad; de router leest dat pad en werkt de geschiedenis bij zonder reload. De rootpagina krijgt `data-route="/"` als vangnet, zodat ook een deploy in een submap als hub opent. Pakketdetails en pakket-tools blijven hash-only.
 
 **Pakketools hebben geen statische route.** Een tool die pas door `code/main.js` wordt geregistreerd, bestaat niet in `routes.ts` en krijgt geen `index.html`. Hij opent als `#/tool/<id>` binnen de actieve pakketsessie. De hub linkt ernaar; een koude reload op `/tool/<id>/` is alleen voor ingebouwde tools. Zo blijven de site-build en de sitemap eerlijk over wat er echt bestaat.
 
@@ -279,9 +279,18 @@ In de **SPA** en de **single-file** build zijn dit hash-routes (`#/tool/timer`).
 | Tool | `bun run build:tool <id>` | `dist/offline/<id>/index.html`, zelfstandig en offline |
 | Tools | `bun run build:tools` | Alle tools met een offline variant onder `dist/offline/`; de rest krijgt een uitlegkaart |
 
+Elke modus accepteert `--alles` (standaard) of `--minimaal`. Het profiel kiest de
+themaset: volledig (Basis, Klassiek, Trol Ontwaakt) of minimaal (alleen
+Klassiek, meteen het standaardthema). De generator schrijft beide sets; de build
+wijst de import naar de gekozen set. Zo bevat de minimale site geen Trol-fonts.
+`--minimaal` laat ook de thema-editor en de ingebouwde hulp weg. Daarnaast zet
+`--zonder=editor,wizard` onderdelen los uit en `--met=help,thema` ze weer aan;
+de namen staan in `src/core/onderdelen.ts`. Een uitgezet onderdeel levert geen
+pagina, knop, chunk of teksten op.
+
 De SPA- en site-build eindigen met een tweede pas waarin alle dynamische imports worden geïnlined voor `dist/pq-widm.html`. De site-pagina's gebruiken relatieve paden, zodat de app ook in een submap van een domein werkt.
 
-`build:site` leest dezelfde routetabel (`src/app/routes.ts`) als de app. Elke route levert een `index.html`; een route zonder pagina laat de build falen. Daarmee bestaat `/rol/` net zo echt als `/speler/` en `/tool/test/`. Pakketools staan bewust niet in deze tabel: die zijn hash-only en horen bij een geïmporteerd pakket, niet bij de statische site.
+`build:site` leest dezelfde routetabel (`src/app/routes.ts`) als de app. Elke route levert een `index.html`, behalve een route waarvan het onderdeel is uitgezet; die pagina wordt overgeslagen. Daarmee bestaat `/rol/` net zo echt als `/speler/` en `/tool/test/`. Pakketools staan bewust niet in deze tabel: die zijn hash-only en horen bij een geïmporteerd pakket, niet bij de statische site.
 
 De **tool-build** bewaart de belofte uit `docs.md`: één tool is één `index.html` die je dubbelklikt. De M01-build gebruikt dezelfde Svelte-shell met `data-start-route="/tool/<id>"`, zodat de pagina direct op de timer opent en geen server nodig heeft; een smallere, alleen-timer-shell is een latere optimalisatie. De site-pagina's onder `/tool/<id>/` zijn de hosted variant. Tools die niet los kunnen werken (zoals het Hoofdkwartier, dat camera's en een gedeelde sessie nodig heeft) krijgen later een kleine uitlegkaart in plaats van een halfwerkende build.
 
@@ -412,6 +421,7 @@ Geen deployment in deze milestone; die komt in [M18](./18-hosting.md).
 - [x] `bun run dev` start en toont de hub zonder consolefouten.
 - [x] De demo-tool (`timer`) voldoet aan het contract en verschijnt via `ToolRegistry.listBuiltins()` in de hub.
 - [x] `bun run build`, `bun run build:site`, `bun run build:single`, `bun run build:tool timer` en `bun run build:tools` slagen.
+- [x] `bun run build:site:minimaal` slaat de drie andere thema's en hun fonts over en gebruikt Klassiek als standaard.
 - [x] `dist/pq-widm.html` is een inline HTML-bestand zonder externe script-, CSS- of module-URL's.
 - [x] `dist/offline/timer/index.html` is een inline HTML-bestand met `data-start-route="/tool/timer"`.
 - [x] De M01-shell bewaart geen sessie over een refresh heen; sessieherstel is als M04-vervolg besloten in ADR-0004.

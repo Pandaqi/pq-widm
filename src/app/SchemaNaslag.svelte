@@ -95,16 +95,16 @@
 
   .naslag-uitleg {
     margin: 0;
-    color: var(--kleur-muted);
+    color: var(--thema-tekst-zwak);
     line-height: 1.6;
   }
 
   .naslag-blok {
     min-width: 0;
     padding: 0.9rem 1rem;
-    border: 1px solid var(--kleur-rand);
+    border: 1px solid var(--thema-lijn);
     border-radius: 0.6rem;
-    background: var(--kleur-paneel);
+    background: var(--thema-paneel);
   }
 
   .naslag-blok summary {
@@ -114,7 +114,7 @@
 
   .naslag-beschrijving {
     display: block;
-    color: var(--kleur-muted);
+    color: var(--thema-tekst-zwak);
     font-size: 0.9rem;
   }
 
@@ -137,31 +137,31 @@
   th,
   td {
     padding: 0.35rem 0.5rem;
-    border-block-end: 1px solid var(--kleur-rand);
+    border-block-end: 1px solid var(--thema-lijn);
     text-align: start;
     vertical-align: top;
   }
 
   th {
-    color: var(--kleur-muted);
-    font-family: var(--font-mono);
+    color: var(--thema-tekst-zwak);
+    font-family: var(--thema-font-cijfers);
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
 
   code {
-    font-family: var(--font-mono);
+    font-family: var(--thema-font-cijfers);
   }
 
   .codeblok {
     overflow-x: auto;
     margin: 0.5rem 0 0;
     padding: 0.75rem;
-    border: 1px solid var(--kleur-rand);
+    border: 1px solid var(--thema-lijn);
     border-radius: 0.4rem;
-    background: var(--kleur-achtergrond);
-    font-family: var(--font-mono);
+    background: var(--thema-achtergrond);
+    font-family: var(--thema-font-cijfers);
     font-size: 0.85rem;
   }
 </style>

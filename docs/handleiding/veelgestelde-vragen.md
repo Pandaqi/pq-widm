@@ -51,15 +51,17 @@ bekijken in de codestand van de editor.
 ## Waar blijven mijn gegevens?
 
 In je browser en in de bestanden die je zelf kiest. Er is geen server die je
-pakketten ontvangt. De editor bewaart zijn tekst als concept in de
-browseropslag. Geïmporteerde pakketten leven in het geheugen en verdwijnen bij
+pakketten ontvangt. Sessies, instellingen en thema's worden in de browseropslag
+bewaard; sessies overleven dus een herlaad. De editor bewaart zijn tekst als
+concept. Geïmporteerde pakketten zelf leven in het geheugen en verdwijnen bij
 een herlaad.
 
 ## Waarom is mijn pakket weg na een herlaad?
 
 Omdat pakketopslag nog niet is gebouwd. De hub is nu een sessieweergave. Bewaar
-je bron als bestand; de editor bewaart zijn eigen tekst wel als concept. Echte
-pakketopslag komt in een latere versie.
+je bron als bestand; de editor bewaart zijn eigen tekst wel als concept. Een
+sessie die je start of importeert, blijft wél bewaard. Echte pakketopslag komt
+in een latere versie.
 
 ## Kan ik een eigen pakket maken?
 
@@ -79,13 +81,16 @@ volledige weergave.
 ## Kan ik meerdere pakketten tegelijk openen?
 
 Ja, de hub kan meerdere pakketten in één sessie tonen. Ze staan naast elkaar in
-de lijst. Na een herlaad is de lijst leeg.
+de lijst. Na een herlaad is de lijst leeg. Er is één actieve sessie per tab;
+start of hervat je een andere, dan pauzeert de vorige.
 
 ## Werkt het op een telefoon?
 
 De app past zich aan je scherm aan en de timer is groot genoeg voor een
-telefoon. Voor een avond met spelers is een groter scherm prettiger.
-Spelerstools en rolverdeling zijn nog niet gebouwd.
+telefoon. Voor een avond met spelers is een groter scherm prettiger. De
+gehoste versie heeft een webapp-manifest en een serviceworker, zodat je hem op
+een telefoon als app kunt openen. De spelerstools en rolverdeling zijn nog niet
+gebouwd.
 
 ## Wat kost het?
 
@@ -146,11 +151,10 @@ leggen de gemaakte keuzes vast.
 
 ### Waar horen de nog niet gebouwde onderdelen?
 
-- Het `.widm-thema`-formaat is klaar; de themamotor, preview en het activeren
-  zijn M03.
-- Het `.widm-sessie`-formaat is klaar; pakketopslag, hervatten en de
-  startwizard met rollen zijn M04.
+- De themamotor, preview en het activeren van een thema zijn M03 en staan.
+- Het `.widm-sessie`-formaat, de startwizard, het hervatten en de rollen
+  staan in M04. De lobby en QR-join zijn M05; de schermstand is M07.
 - Het `.widm-resultaat`-formaat en de JSON-export zijn klaar; de test-UI en het
-  samenvoegen op de host zijn M06.
+  volledige samenvoegen op de host zijn M06.
 - Het `.widm-rol`-formaat is klaar; de rolcheck en molpost zijn M13.
 - De galerij, print en versiebeheer van pakketten: M15.

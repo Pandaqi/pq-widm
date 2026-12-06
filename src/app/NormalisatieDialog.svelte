@@ -71,15 +71,15 @@
     width: min(100% - 2rem, 40rem);
     max-block-size: min(90vh, 44rem);
     padding: 0;
-    border: 1px solid var(--kleur-rand);
+    border: 1px solid var(--thema-lijn);
     border-radius: 0.9rem;
-    background: var(--kleur-paneel);
-    color: var(--kleur-tekst);
-    box-shadow: 0 1.5rem 4rem #000a;
+    background: var(--thema-paneel);
+    color: var(--thema-tekst);
+    box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.45);
   }
 
   .norm-dialog::backdrop {
-    background: #050705cc;
+    background: var(--thema-sluier);
   }
 
   .norm-inhoud {
@@ -94,7 +94,7 @@
 
   p {
     margin: 0;
-    color: var(--kleur-muted);
+    color: var(--thema-tekst-zwak);
     line-height: 1.6;
   }
 
@@ -107,17 +107,17 @@
 
   .norm-lijst > li > span {
     margin-inline-start: 0.35rem;
-    color: var(--kleur-muted);
+    color: var(--thema-tekst-zwak);
   }
 
   .norm-voorbeelden {
     margin: 0.35rem 0 0;
     padding-inline-start: 1rem;
-    color: var(--kleur-muted);
+    color: var(--thema-tekst-zwak);
   }
 
   .norm-voorbeelden code {
-    font-family: var(--font-mono);
+    font-family: var(--thema-font-cijfers);
     font-size: 0.85rem;
   }
 

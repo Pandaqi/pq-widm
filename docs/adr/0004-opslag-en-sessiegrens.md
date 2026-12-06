@@ -2,7 +2,7 @@
 
 - **Status:** Geaccepteerd
 - **Datum:** 2026-12-06
-- **Bewijs:** M01 (opslagadapter en shell)
+- **Bewijs:** M01 (opslagadapter en shell), M04 (sessieopslag)
 - **Gerelateerd:** [ADR-0002](./0002-toolcontract-en-package-runtime.md), [M04](../roadmap/04-app-en-sessies.md)
 
 ## Context
@@ -27,9 +27,10 @@ roadmap. Er is nog geen sessie-id, geen autosave en geen herstel van
 pakketcode. Daardoor kan een codepakket nooit stil opnieuw starten zonder de
 trustvraag.
 
-M04 voegt het echte sessiemodel toe: pakkettekst, installatie-id, spelers,
+M04 voegde het echte sessiemodel toe: pakkettekst, installatie-id, spelers,
 toolstatussen, resultaten en autosave. Een codepakket zonder lokale
-installatie vraagt dan om dezelfde `.widm-pakket` opnieuw te importeren.
+installatie waarschuwt en vraagt om dezelfde `.widm-pakket` opnieuw te
+importeren.
 
 ### 2. Opslag is een smalle adapter
 
@@ -59,8 +60,10 @@ handtekening.
 - De app werkt zonder `localStorage`; alleen de duurzaamheid van
   pakketcode-instellingen vervalt.
 - Er is één opslagcontract voor ingebouwde tools en pakketten.
-- Bij M04 komt er een aparte sessieopslag bovenop deze adapter; de prefix en
-  het contract blijven bruikbaar.
+- Bij M04 is er een aparte sessieopslag gekomen in
+  `src/app/sessie-opslag.ts`. Die leest en schrijft `localStorage` rechtstreeks,
+  omdat de sessie synchroon vóór de eerste render nodig is. De prefix
+  `pqwidm:v1:` blijft gelijk.
 
 ## Niet gekozen
 

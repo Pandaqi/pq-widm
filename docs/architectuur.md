@@ -14,12 +14,20 @@ document beschrijft wat er nu echt staat.
 ```text
 src/
 ├─ brand.ts                 # naam en disclaimer
-├─ main.ts                  # starttaal laden en Svelte mounten
+├─ main.ts                  # starttaal, startroute en Svelte mounten
 ├─ app/
-│  ├─ App.svelte            # shell, hash-routes en import
-│  ├─ Hub.svelte            # hub en bestandskiezer
+│  ├─ App.svelte            # shell, router en import
+│  ├─ router.ts             # pad- of hashroute, links en navigatie
+│  ├─ routes.ts             # routes, sitepaden en onderdeeleisen
+│  ├─ Help.svelte           # ingebouwde hulp, lazy geladen
+│  ├─ Hub.svelte            # hub, bestandskiezer en archief
+│  ├─ SessiePaneel.svelte   # sessiekaart met levenscyclusacties
+│  ├─ SessieStart.svelte    # startwizard: spelers, mol en thema
+│  ├─ Onboarding.svelte     # eerste-keer-uitleg
+│  ├─ Instellingen.svelte   # thema, geluid, opslag en zelftest
+│  ├─ RolGuard.svelte       # UX-grens voor speler en scherm
 │  ├─ TimerView.svelte      # zichtbare timer met timestamp-ticker
-│  ├─ ToolRoute.svelte      # timer of pakkettool op #/tool/<id>
+│  ├─ ToolRoute.svelte      # tool op /tool/<id>/ of #/tool/<id>
 │  ├─ PackageToolView.svelte
 │  ├─ PakketView.svelte     # samenvatting, diagnostiek en opdrachten
 │  ├─ Editor.svelte         # vier standen: tekst, vorm, code, naslag
@@ -29,10 +37,16 @@ src/
 │  ├─ SchemaNaslag.svelte   # gegenereerde toolreferentie
 │  ├─ NormalisatieDialog.svelte # wijzigingslijst vóór download
 │  ├─ Wizard.svelte         # vijf stappen naar een geldig pakket
+│  ├─ teksten/              # teksten per optioneel scherm
 │  ├─ TrustDialog.svelte    # modale trustvraag
-│  ├─ routes.ts             # hash- en sitepadnormalisatie
 │  ├─ pakket-import.ts      # parseropties uit een geladen codepakket
 │  ├─ editor-opslag.ts      # lokaal concept, geen upload
+│  ├─ sessie-opslag.ts      # sessies in localStorage
+│  ├─ sessie-start.ts       # startconfiguratie van de wizard
+│  ├─ sessie-acties.ts      # acties van het sessiepaneel
+│  ├─ instellingen.ts       # apparaatinstellingen en zelftest
+│  ├─ rol.ts                # rol per tab via ?als=
+│  ├─ wakker.ts             # wake lock tijdens een actieve sessie
 │  └─ opslag.ts             # optionele localStorage-adapter
 ├─ core/
 │  ├─ types.ts              # tool-, sessie- en pakketcontract
@@ -50,10 +64,14 @@ src/
 │  │  ├─ sessie.ts          # het .widm-sessie-model
 │  │  ├─ resultaat.ts       # resultaattekst, JSON en samenvoegen
 │  │  └─ rol.ts             # persoonlijk rolbestand en controle
+│  ├─ sessie/
+│  │  └─ cyclus.ts          # pure sessiestatus en acties
 │  ├─ i18n/
-│  │  ├─ nl.ts              # Nederlandse catalogus
+│  │  ├─ index.ts           # register, t(), laden en formatteren
+│  │  ├─ sleutels.ts        # alle berichtsleutels als type
 │  │  ├─ types.ts           # catalogus, meervoud en taallader
-│  │  └─ index.ts           # t(), laden, wisselen en formatteren
+│  │  ├─ nl.ts              # re-export van de kern
+│  │  └─ teksten/kern.ts    # teksten die elk scherm nodig heeft
 │  ├─ widm/
 │  │  ├─ parser.ts          # koppen, subkoppen, records, validatie
 │  │  ├─ schemas.ts         # velden van alle acht tools
@@ -63,16 +81,20 @@ src/
 │  │  ├─ voorbeeld.ts       # referentiepakket
 │  │  └─ delen.ts           # base64url-deellink
 │  ├─ ids.ts                # id-validatie
+│  ├─ onderdelen.ts         # onderdelen voor de buildvlaggen
 │  └─ fouten.ts             # fout naar leesbare tekst
-├─ tools/timer/             # ingebouwde tool
+├─ tools/index.ts           # ingebouwde tools van deze build
+├─ tools/timer/             # tool: meta, schema, logica, teksten en view
 └─ index.ts                 # publieke exports
 scripts/
 ├─ dev.ts                   # Bun.serve dev-server
 ├─ svelte-compile.ts        # Svelte-plugin voor Bun
 ├─ build.ts                 # SPA, site, single-file en offline tools
 ├─ maak-fixture.ts          # demo.widm-pakket maken
+├─ maak-pwa-iconen.ts       # PNG-iconen uit het SVG-logo
 ├─ zip.ts                   # minimale zip-writer voor tests
 └─ genereer-toolreferentie.ts # docs/tools/referentie.md
+public/                     # manifest, serviceworker en iconen
 bunfig.toml                 # Svelte-plugin voor de dev-server
 pakketten/demo/              # tekst, code/main.js en demo.widm-pakket
 tests/                      # unit- en contracttests
@@ -111,6 +133,38 @@ volgt `Bun.build`:
 | Tool | `bun run build:tool timer` | `dist/offline/timer/index.html` |
 | Tools | `bun run build:tools` | Alle tools met een offline variant |
 
+Elke modus kent twee profielen:
+
+| Profiel | Vlag | Thema's | Standaardthema | Onderdelen |
+|---------|------|---------|----------------|------------|
+| Volledig | `--alles` (standaard) | Basis, Klassiek, Trol Ontwaakt | Basis | alles |
+| Minimaal | `--minimaal` | Klassiek | Klassiek | geen thema-editor, geen hulp |
+
+`scripts/build.ts` kiest bij het bundelen de bijbehorende themaset
+(`src/core/thema/standaard/alles.ts` of `minimaal.ts`). De bron blijft
+`themas/`; `bun run thema:genereer` schrijft beide sets. Het eerste thema van
+een set is het standaardthema en de fallback. De buildgate controleert alleen
+de thema's die in dat profiel zitten. `bun run thema:controleer` en
+`bun run contrast` controleren de bron en dus alle thema's.
+
+Bovenop het profiel zet je elk onderdeel los aan of uit:
+
+```bash
+bun run build:site --zonder=editor,wizard,timer
+bun run build:site:minimaal --met=help,thema
+```
+
+De namen staan in `src/core/onderdelen.ts`: `editor`, `thema`, `wizard`,
+`help` en `timer`. `--minimaal` is dus niets anders dan het volledige profiel
+met `thema` en `help` uit; `--met` zet ze weer aan. Een uitgezet onderdeel
+levert geen eigen pagina, knop, chunk of teksten op. De buildvlaggen staan als
+bare constanten in de app (`__PQ_EDITOR__`, `__PQ_THEMA__`, `__PQ_WIZARD__`,
+`__PQ_HELP__`, `__PQ_TIMER__`, `__PQ_PAD_ROUTER__`); Bun vervangt ze tijdens
+het bundelen. De dev-server zet ze in `index.html` op `true`, want daar staat
+alles aan.
+
+Voorbeeld: `bun run scripts/build.ts site --minimaal`.
+
 De SPA- en site-build splitsen de routes in chunks. De single-file build zet
 splitting uit en inlinet daarna JavaScript en CSS. De build controleert of de
 offline pagina niet meer naar `app.js` verwijst.
@@ -125,14 +179,32 @@ config in `docs/.vitepress/config.ts`. De appbuild staat daar los van.
 
 ## Routes
 
-De Svelte-shell gebruikt hash-routes. De site-build maakt daarnaast echte
-routebestanden en normaliseert die bij het openen naar dezelfde hash. De
-single-file build inlinet JavaScript en CSS; de offline tool zet
-`data-start-route` op de body.
+Er is één router met twee vervoermiddelen:
+
+- De **site-build** gebruikt echte paden: `/help/`, `/thema/`, `/tool/timer/`.
+  Elke pagina is een eigen `index.html`, dus een reload en een deep link werken
+  zonder hash. Een submap zoals `/pq-widm/help/` werkt ook: de router haalt de
+  deploybase uit het pad en schrijft hem bij elke link terug.
+- De **SPA, de single-file build en de offline tools** gebruiken hash-routes:
+  `#/help`, `#/tool/timer`. Die werken ook vanaf `file://`, waar geen server
+  paden kan afhandelen.
+
+`src/app/router.ts` is de enige ingang. `linkVoor()` maakt van een route de
+juiste href, `navigeer()` past de geschiedenis aan zonder reload en
+`volgLink()` vangt een gewone klik af. Ctrl/Cmd, Shift en de middelste
+muisknop blijven gewone browserlinks. `huidigeRoute()` leest eerst een hash en
+dan het pad; `startRouteToepassen()` zet de startroute van een offline bestand
+(`data-start-route`) of de SPA goed.
+
+Pakketdetails en pakket-tools hebben geen statische pagina en blijven altijd
+een hash-route. Een site-pagina kan dus een pad hebben en daarnaast een hash
+voor een pakket. De build zet `data-route` op de body van elke pagina; de
+rootpagina gebruikt dat als vangnet voor een submap.
 
 De routecomponenten en de pakketimport worden pas geladen als een route ze
 nodig heeft. Daardoor blijft de eerste chunk klein. De shell bevat de hub, de
-navigatie en de gedeelde state.
+navigatie en de gedeelde state. Een uitgezet onderdeel wordt niet geïmporteerd;
+de bijbehorende route bestaat dan ook niet in de site-build.
 
 ## Editor en import
 
@@ -149,10 +221,14 @@ commentaar niet stil. Bij het verlaten van de stand of bij downloaden toont de
 editor eerst de normalisatiedialoog.
 
 Import gaat altijd door `importeerBestand()` in `src/app/importer.ts`: de
-bestandskiezer, slepen en plakken gebruiken dezelfde trust- en foutflow. De
-wizard op `#/nieuw` maakt een pakket en opent het via dezelfde importflow. De
+bestandskiezer, slepen en plakken gebruiken dezelfde trust- en foutflow. De wizard op `#/nieuw` maakt een pakket en opent het via dezelfde importflow. De
 vijf uitwisselingsformaten komen uit `src/core/formaten/` en worden bij import
 gelezen, gecontroleerd en samengevat.
+
+Een sessie wordt na het lezen geopend en in `localStorage` bewaard; een
+resultaat wordt alleen toegevoegd aan de sessie met dezelfde `sessieId`. Een
+rolbestand verandert nooit de hostsessie: de app controleert het en toont de
+melding op het apparaat waar het bestand wordt geopend.
 
 ## Uitwisselingsformaten
 
@@ -171,11 +247,39 @@ bewaard; een fout krijgt een regelnummer en een Nederlandse uitleg. De
 resultaat- en rolmodellen hebben daarnaast een JSON-schema en een export die
 standaard geen codes of geheimen meeneemt.
 
+Een `.widm-sessie` is het enige formaat dat de app ook zelf bewaart. De sessie
+staat onder `pqwidm:v1:sessies`, met de actieve id in dezelfde opslag. De
+statusovergangen staan puur in `src/core/sessie/cyclus.ts`; de UI roept die aan
+en bewaart het resultaat. Zo blijven starten, pauzeren, hervatten, afronden,
+heropenen, archiveren, dupliceren en opnieuw spelen los van Svelte testbaar.
+
+## Sessies, instellingen en offline
+
+De sessie-opslag is klein genoeg voor `localStorage` en is synchroon te lezen
+vóór de eerste render. Thema-assets blijven in IndexedDB; pakketten en
+pakketcode leven in het geheugen en moeten na een herlaad opnieuw worden
+geïmporteerd. Een sessie bewaart de pakkettekst, spelers, mol, thema,
+resultaten en het log, zodat de avond niet van het bronbestand afhankelijk is.
+
+De instellingen staan onder `pqwidm:v1:instellingen` en gelden per apparaat.
+De rol staat in `sessionStorage` en komt uit `?als=speler` of `?als=scherm`.
+De hostroutes weigeren die rollen via een UX-guard; dat is geen
+beveiligingsgrens. Zie [ADR-0004](./adr/0004-opslag-en-sessiegrens.md).
+
+De gehoste build heeft `public/manifest.webmanifest`, een serviceworker en
+192/512-iconen. De serviceworker wordt alleen op https of een lokale gebouwde
+versie geregistreerd, nooit in de dev-server of de single-file build. Hij
+cachet de app-shell, gebruikt een versie in de cachenaam en toont een
+herlaadvraag bij een update. De single-file build detecteert `file://` en toont
+een offline-tip. De PWA-installatie op een fysiek toestel is nog niet getest.
+
 ## Taal
 
-De UI en de parser gebruiken `t()` uit `src/core/i18n/`. Nederlands staat in
-`nl.ts` en is de fallback. Andere talen zijn losse `Catalogus`-objecten die via
-een dynamic import worden geladen.
+De UI en de parser gebruiken `t()` uit `src/core/i18n/`. De Nederlandse kern
+staat altijd in `teksten/kern.ts`. Elk optioneel scherm en elke tool heeft een
+eigen tekstmodule die zich bij het laden registreert met `registreerTeksten()`.
+Daardoor kan een build de teksten van een uitgezet onderdeel weglaten zonder in
+één groot bestand te filteren. De sleutels staan als type in `sleutels.ts`.
 
 De starttaal staat in `STANDAARD_TAAL` en komt via `standaardTaal()` terug.
 `laadStandaardTaal()` wacht op die catalogus vóór de eerste render. Er is nog
@@ -290,11 +394,13 @@ De unit- en browsertests dekken:
   en annuleren;
 - de echte UI-flow: annuleren start geen code, accepteren registreert de tool
   en de view toont de pakketcode en -CSS;
-- hash-routes en normalisatie van `/tool/timer/` en `/help/index.html`.
+- de routevertaling van `/tool/timer/`, `/help/index.html` en een submap;
+- welke routes een echt sitepad hebben en welk onderdeel ze nodig hebben.
 
 ## Volgende stappen
 
-De parser, validatie, serialisatie en teksteditor staan. De vorm- en
-code-editor volgen in M15; sessiepersistentie en de thema- en opslagadapters in
-M03/M04. De grens staat in
+De parser, validatie, serialisatie, teksteditor, themamotor en de
+sessielevenscyclus staan. De vorm- en code-editor volgen in M15. De lobby en
+QR-join (M05), de schermstand (M07) en het draaiboek (M14) bouwen op de sessie
+en de rollen. De grens tussen app-opslag en pakketopslag staat in
 [ADR-0004](./adr/0004-opslag-en-sessiegrens.md).

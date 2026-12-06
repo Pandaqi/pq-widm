@@ -57,8 +57,8 @@
 
 <style>
   .meta {
-    color: var(--kleur-accent);
-    font-family: var(--font-mono);
+    color: var(--thema-accent);
+    font-family: var(--thema-font-cijfers);
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -66,9 +66,9 @@
 
   .fout {
     padding: 0.8rem 1rem;
-    border-left: 3px solid var(--kleur-gevaar);
-    background: #3a1c18;
-    color: var(--kleur-tekst);
+    border-left: 3px solid var(--thema-gevaar);
+    background: color-mix(in srgb, var(--thema-gevaar) 20%, var(--thema-paneel));
+    color: var(--thema-tekst);
   }
 
   .pakket-tool-root {

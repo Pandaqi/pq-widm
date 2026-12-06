@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { t } from "../core/i18n";
+  import "../tools/timer/teksten";
   import {
     duurNaarSeconden,
     secondenNaarKlok,
@@ -108,8 +109,8 @@
 
 <style>
   .meta {
-    color: var(--kleur-accent);
-    font-family: var(--font-mono);
+    color: var(--thema-accent);
+    font-family: var(--thema-font-cijfers);
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -118,18 +119,18 @@
   .timer-card {
     margin-top: 1.5rem;
     padding: clamp(1.25rem, 4vw, 2.25rem);
-    border: 1px solid var(--kleur-rand);
+    border: 1px solid var(--thema-lijn);
     border-radius: 1rem;
-    background: var(--kleur-paneel);
+    background: var(--thema-paneel);
   }
 
   .timer-display {
-    font-family: var(--font-mono);
+    font-family: var(--thema-font-cijfers);
     font-size: clamp(4rem, 18vw, 10rem);
     font-variant-numeric: tabular-nums;
     line-height: 0.9;
     letter-spacing: -0.06em;
-    color: var(--kleur-tekst);
+    color: var(--thema-tekst);
     overflow-wrap: anywhere;
   }
 
@@ -138,13 +139,13 @@
     margin: 1.5rem 0;
     overflow: hidden;
     border-radius: 999px;
-    background: var(--kleur-paneel-hoog);
+    background: var(--thema-paneel-2);
   }
 
   .timer-progress span {
     display: block;
     height: 100%;
-    background: var(--kleur-accent);
+    background: var(--thema-accent);
     transition: width 180ms linear;
   }
 
@@ -162,20 +163,20 @@
   .timer-presets button {
     min-height: 2.5rem;
     padding: 0.4rem 0.7rem;
-    border: 1px solid var(--kleur-rand);
+    border: 1px solid var(--thema-lijn);
     border-radius: 0.45rem;
     background: transparent;
-    color: var(--kleur-muted);
+    color: var(--thema-tekst-zwak);
     cursor: pointer;
   }
 
   .timer-presets button:hover,
   .timer-presets button.actief {
-    border-color: var(--kleur-accent);
-    color: var(--kleur-tekst);
+    border-color: var(--thema-accent);
+    color: var(--thema-tekst);
   }
 
   .timer-presets button.actief {
-    background: var(--kleur-accent-donker);
+    background: var(--thema-accent-zacht);
   }
 </style>

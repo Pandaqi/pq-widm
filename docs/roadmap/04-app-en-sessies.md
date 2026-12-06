@@ -2,12 +2,27 @@
 
 [← Thema's](./03-themas.md) · [Roadmap](./index.md) · [Volgende: verbindingen →](./05-verbindingen.md)
 
-> **Status:** Te doen · **Fase:** A — Fundament · **Release:** v0.1
+> **Status:** Bezig · **Fase:** A — Fundament · **Release:** v0.1
 > **Afhankelijk van:** [M01](./01-architectuur.md), [M03](./03-themas.md) · **Kan starten:** na M03
 
 ## Doel
 
 De app voelt als één product, niet als een map met losse tools. Deze milestone bouwt de home, de rolscheiding, de sessielevenscyclus, de eerste-keer-onboarding, instellingen en de offline/PWA-laag. Na M04 kan iemand de app openen, een demo starten, een thema kiezen en een sessie hervatten — ook zonder internet.
+
+## Wat er nu staat
+
+De kern van M04 staat:
+
+- de hub met doorgaan, demo, onboarding, tools zoeken, pakketten, archief en importeren;
+- de startwizard van pakket tot controle, met 4–20 spelers, een mol en een thema;
+- sessies in `localStorage`, inclusief starten, pauzeren, hervatten, afronden, heropenen, archiveren, dupliceren, opnieuw spelen, verwijderen en exporteren;
+- import van een sessie, resultaat en rol zonder de hostsessie te overschrijven;
+- de rollen spelleider, speler en scherm met een UX-guard en een nieuwe tab per rol;
+- instellingen voor thema, grote tekst, beweging, geluid, wake lock en projectorveilige modus, plus opslaggebruik en alles wissen;
+- een PWA-manifest en serviceworker voor de gehoste build, en een offline-tip in het losse bestand;
+- de toegankelijkheidsbasis: skip-link, landmarks, één `h1` per pagina, focus naar de nieuwe `h1` en printregels.
+
+De browsercontroles dekken de hub, de demo, de startwizard, pauzeren en hervatten na een reload, de instellingen en de rolguard. Nog open in deze milestone: de PWA installeren op een fysiek Android- of desktoptoestel, 200%-zoom en de printcontrole op papier. De lobby en QR (M05), de schermstand (M07), het draaiboek (M14) en de brede kwaliteitsmatrix (M17) blijven in hun eigen milestone.
 
 ## Informatiearchitectuur
 
@@ -23,7 +38,7 @@ De app voelt als één product, niet als een map met losse tools. Deze milestone
 | `/instellingen/` | Thema, geluid, data, opslag, info | iedereen |
 | `/help/` | Snelstart, sneltoetsen, probleemoplossing | iedereen |
 
-In de SPA en het losse bestand zijn dit hash-routes. In de site-build bestaat elke route als echt bestand; de pagina geeft de route door aan de shell en normaliseert daarna naar de hash.
+In de SPA en het losse bestand zijn dit hash-routes. In de site-build bestaat elke route als echt bestand en houdt de pagina zijn eigen pad; de router leest dat pad en werkt de geschiedenis bij zonder reload.
 
 ## Rollen
 
@@ -39,8 +54,8 @@ Het systeem kent drie gebruikersrollen. Ze zijn **niet** hetzelfde als de spelro
 
 - De spelleider kan "Open als scherm" kiezen; dat opent een **nieuw venster** of tab in de schermrol. Het huidige venster blijft spelleider.
 - "Bekijk als speler" opent een nieuwe tab met een tijdelijke spelerssessie; handig om te testen.
-- De rol staat in de URL/hash en in het sessiegeheugen, niet in een account.
-- Een speler kan niet zelf naar de spelleiderrol switchen zonder de sessie te verlaten; de UI verbergt de knop en de route weigert de rol.
+- De rol staat in de URL (`?als=`) en in het sessiegeheugen, niet in een account.
+- Een speler kan via de UI niet naar de spelleiderrol switchen: de knop ontbreekt en een hostroute toont de rolgrens. Wie zelf `?als=spelleider` in de URL zet, is technisch weer host; dat is de eerlijke UX-grens.
 
 ### Geen auth, wel grenzen
 
@@ -66,6 +81,8 @@ Dezelfde persoon kan meerdere rollen hebben; de UI gebruikt steeds hetzelfde woo
 
 Deze lijst is globaal. Een tool mag alleen een toets gebruiken die hier staat of in zijn eigen documentatie; in een tekstveld gaan toetsen altijd naar het veld.
 
+Deze set is nog niet gebouwd. In M04 werken de skip-link, Tab/Enter en de focus naar de nieuwe `h1`; de globale sneltoetsen komen met de tools die ze nodig hebben.
+
 | Toets | Actie |
 |-------|-------|
 | `?` | Dit overzicht |
@@ -83,20 +100,20 @@ Deze lijst is globaal. Een tool mag alleen een toets gebruiken die hier staat of
 
 De home is één scrollbare pagina met een duidelijke hiërarchie:
 
-1. **Merk en status** — naam, "Offline. Opgeslagen op dit apparaat." en een kleine offline-indicator.
-2. **Doorgaan** — als er een recente sessie is: pakketnaam, stap, tijd, "Hervatten".
-3. **Start een avond** — primaire knop: pakket kiezen of leeg beginnen.
-4. **Demo** — "Probeer de demo — uitleg in 2 minuten, spelen ±75 minuten" opent het demo-pakket met timer, code en test.
-5. **Pakketten** — drie kaarten: demo, klassiek en leeg; eigen imports staan ernaast, met een badge als ze code bevatten.
-6. **Alle tools** — een raster met zoekveld; elke tool opent ook los, zonder sessie.
-7. **Importeren** — sleepzone en bestandskiezer voor `.widm`, `.widm-pakket`, `.widm-sessie`, `.widm-resultaat`, `.widm-thema` en `.widm-rol`. Bij een `.widm-pakket` met code volgt eerst de vertrouwensvraag.
-8. **Voettekst** — versie, thema, help, privacy, licenties, zelftest.
+1. **Merk en status** — naam, "Online. Je gegevens blijven op dit apparaat." en een offline-indicator.
+2. **Doorgaan** — als er een recente sessie is: pakketnaam, status, tijd en de acties van die sessie.
+3. **Starten** — de demo, een nieuw pakket via de wizard of importeren. De importkaart is ook de sleepzone voor `.widm`, `.widm-pakket`, `.widm-sessie`, `.widm-resultaat`, `.widm-thema` en `.widm-rol`. Bij een `.widm-pakket` met code volgt eerst de vertrouwensvraag.
+4. **Alle tools** — een raster met zoekveld; elke tool opent ook los, zonder sessie.
+5. **Pakketten** — geïmporteerde pakketten met spelers, opdrachten en tools; een codepakket toont zijn codehash.
+6. **Archief** — gearchiveerde sessies, ingeklapt en nog exporteerbaar.
+7. **Editor** — de link naar de vier editorstanden, als dat onderdeel in de build zit.
+8. **Voettekst** — versie, online-status, hulp en de bronlink.
 
 Een `.widm-resultaat` wordt alleen op de host samengevoegd; een `.widm-rol` opent alleen de rolcheck op het apparaat waar hij wordt geopend en komt nooit in de hostsessie. Zo blijft de volledige sessie van de spelleider gescheiden van wat een speler deelt.
 
 Ontwerpregels:
 
-- Eén primaire actie per scherm; "Start een avond" is de grote knop.
+- Eén duidelijke start: de demo of een eigen pakket; de wizard opent vanuit een geladen pakket.
 - De hub werkt zonder sessie; een bezoeker mag eerst een losse timer proberen.
 - Geen account- of nieuwsbriefblokken, geen cookiemelding, geen analytics.
 - Een lege staat zegt wat je kunt doen, niet "geen data".
@@ -115,6 +132,8 @@ nieuw → lobby → actief → gepauzeerd → afgerond → gearchiveerd
 | **Gepauzeerd** | Timer staat stil, scherm toont "pauze", verbindingen blijven |
 | **Afgerond** | Resultaten en pot staan vast; geen wijzigingen meer zonder "heropenen" |
 | **Gearchiveerd** | Alleen-lezen, telt niet mee voor "doorgaan", blijft exporteerbaar |
+
+In M04 zet de startwizard een nieuwe sessie meteen op **actief**. De statussen `nieuw` en `lobby` bestaan in het model, maar de joinflow is M05. Er is één actieve sessie per tab: een tweede sessie starten of hervatten pauzeert de vorige.
 
 ### Wat een sessie bewaart
 
@@ -136,19 +155,23 @@ nieuw → lobby → actief → gepauzeerd → afgerond → gearchiveerd
 | **Importeren** | Sessie openen; de tekst zit erin, maar een codepakket moet lokaal geïnstalleerd zijn |
 | **Resultaat importeren** | `.widm-resultaat` van één speler samenvoegen; nooit de sessie overschrijven |
 
+De acties staan op de hub en in het archief. Een tweede sessie starten of hervatten pauzeert de vorige actieve sessie; er is één actieve sessie per tab.
+
 ## Startwizard
 
 Vijf korte stappen, met een "alles klopt"-overzicht aan het eind:
 
-1. **Pakket** — demo, leeg, recent of import.
-2. **Spelers** — namen toevoegen, verwijderen, volgorde; minimaal 4, maximaal 20; dubbele namen worden geweigerd.
+1. **Pakket** — toont het gekozen pakket met spelers en opdrachten. De wizard start vanuit een geladen pakket of de demo.
+2. **Spelers** — namen toevoegen en verwijderen; minimaal 4, maximaal 20; dubbele namen worden geweigerd.
 3. **Mol** — zelf kiezen of willekeurig aanwijzen. De keuze is alleen zichtbaar op het spelleiderscherm en wordt nooit naar spelers gestuurd.
-4. **Thema** — `basis`, `Klassiek`, `Trol Ontwaakt` of een geïmporteerd thema; live preview.
-5. **Controle** — aantal opdrachten/tools, thema geladen, scherm open, geluid getest, spelers gekoppeld, backup gemaakt.
+4. **Thema** — `basis`, `Klassiek`, `Trol Ontwaakt` of het nu actieve geïmporteerde thema. Het thema wordt bij **Start avond** toegepast.
+5. **Controle** — aantal spelers, mol, thema, aantal opdrachten en of de code geladen is. Bij fouten in het pakket blijft **Start avond** uit.
 
-De wizard slaat niets op voordat de gebruiker op "Start avond" drukt. "Opslaan als concept" is een aparte knop.
+De wizard bewaart niets voordat je op **Start avond** drukt. **Annuleer** laat bestaande sessies staan; er is nog geen aparte knop **Opslaan als concept**.
 
-## Spelerjoin en lobby
+## Spelerjoin en lobby (M05)
+
+Deze flow hoort bij M05. De sessiestatus `lobby` bestaat al in het model, maar er is nog geen join- of QR-scherm.
 
 - De spelleider opent de lobby en toont een **QR-code** en een korte code (bijv. `MOL-4F7K`).
 - De speler opent de link, kiest de eigen naam uit de lijst (of scant en typt de code), en komt in de lobby.
@@ -157,7 +180,9 @@ De wizard slaat niets op voordat de gebruiker op "Start avond" drukt. "Opslaan a
 - Een apparaat is één speler. Wil iemand met twee spelers op één telefoon, dan kan dat via "Wissel van speler" in de lobby (niet tijdens een test).
 - De lobby is de enige plek waar namen zichtbaar zijn voor andere spelers; daarna alleen wat de tool nodig heeft.
 
-## Schermstand
+## Schermstand (M07)
+
+De rol **scherm** bestaat en **Open als scherm** opent een nieuw tabblad met die rol. De echte schermstand met scènes volgt in M07; tot die tijd staat er een placeholder. De lijst hieronder is de doelstand voor M07.
 
 - Opent in een nieuw venster, bij voorkeur op de projector.
 - Vraagt fullscreen aan na een gebruikersactie; zonder toestemming blijft het een gewoon venster met een "Fullscreen"-knop.
@@ -175,20 +200,21 @@ Een nieuwe gebruiker ziet geen lange uitleg, maar drie korte stappen:
 2. **Eén bestand is één avond.** "Pakketten zijn leesbare tekstbestanden; je kunt ze openen, aanpassen en delen."
 3. **Jij houdt de regie.** "De spelleider start, pauzeert en onthult; spelers doen alleen hun eigen onderdeel."
 
-Daarna: "Probeer de demo" of "Start met een leeg pakket". De uitleg is overslaanbaar en komt niet terug als de gebruiker hem één keer heeft gezien.
+Daarna: "Probeer de demo" of "Start met een leeg pakket". De uitleg is overslaanbaar en komt niet terug als de gebruiker hem één keer heeft gezien. Zowel de demo openen als overslaan markeert hem als gezien.
 
 ## Instellingen
 
 | Groep | Instellingen |
 |-------|--------------|
-| **Weergave** | Thema, grote tekst/table mode, motion, projectorveilige modus |
-| **Geluid** | Aan/uit, volume, testtoon, alarmgeluid |
-| **Spel** | Wake lock, automatisch doorgaan, bevestiging bij verlaten |
-| **Data** | Sessies exporteren, alles exporteren, opslaggebruik, alles wissen |
-| **Info** | Versie, changelog, licenties, privacy, zelftest, hulp |
+| **Weergave** | Thema, grote tekst, beweging |
+| **Geluid** | Aan/uit, volume, testtoon |
+| **Spel** | Wake lock, projectorveilige modus |
+| **Data** | Aantal sessies, opslaggebruik, alle sessies exporteren, alles wissen |
+| **Info** | Versie, wijzigingen, licenties, privacy, zelftest, hulp |
 
 - Instellingen zijn **apparaatgebonden** en blijven bewaard.
-- "Alles wissen" vraagt twee keer om bevestiging en noemt precies wat er verdwijnt.
+- **Alles wissen** vraagt twee keer om bevestiging en verwijdert daarna alle sessies, concepten, thema's en instellingen van dit apparaat; de app herlaadt.
+- **Exporteer alle sessies** downloadt één `.widm-sessie` per sessie.
 - Er is geen account, geen sync en geen "inloggen".
 - Taal staat op Nederlands; de selector is verborgen tot er een tweede taal is.
 
@@ -197,44 +223,44 @@ Daarna: "Probeer de demo" of "Start met een leeg pakket". De uitleg is overslaan
 ### Gehoste build
 
 - `manifest.webmanifest`: naam, korte naam, start-URL, display `standalone`, themakleur, achtergrondkleur, 192/512-iconen.
-- Service worker cachet de app-shell en statische chunks; versie in de cachenaam.
-- Bij een nieuwe versie: "Er is een update. Herladen?" — nooit stil herladen tijdens een sessie.
+- De serviceworker cachet de app-shell en statische chunks; de versie zit in de cachenaam.
+- Bij een nieuwe versie: "Er is een update. Herladen?" — nooit stil herladen tijdens een sessie. De prompt staat klaar; een echte versiewissel is nog niet getest.
 - Offline fallback: de app-shell, geen browserfout.
-- De service worker wordt niet gebruikt in de single-file build.
+- De serviceworker wordt niet gebruikt in de single-file build.
+
+De serviceworker is op een lokale statische build gecontroleerd: hij werd actief, beheerde de pagina en vulde de cache. De installatie op een fysiek toestel is nog niet getest.
 
 ### Single-file build
 
-- `data-offline="1"` op `<body>`.
-- Geen service worker, geen externe fonts, geen externe afbeeldingen.
+- Geen serviceworker, geen externe fonts, geen externe afbeeldingen.
 - De app detecteert `file://` en toont een kleine tip: "Je gebruikt het losse bestand. Je data blijft in deze browser."
-- Safari kan opslag op `file://` isoleren; de app waarschuwt en biedt exporteren aan.
 
 ### Installatie
 
-- De installeerknop verschijnt pas na een betekenisvolle actie (bijvoorbeeld een sessie starten), niet op de eerste pagina.
-- iOS krijgt een korte "Zet op beginscherm"-uitleg in de help, geen doodlopende knop.
+Er is nog geen eigen installeerknop. De browser kan de gehoste app zelf aanbieden; dat is nog niet op een fysiek Android- of desktoptoestel getest. Een aparte iOS-uitleg staat nog niet in de help.
 
 ## Printbasis
 
-Printen is een eerste-klas functie, niet een afterthought.
+De basis staat in `src/app/app.css`:
 
-- `@media print`: geen achtergrond, geen schaduw, geen navigatie; `papier`/`papier-inkt`.
-- Pagina-einden vóór grote blokken; tabellen herhalen hun kop.
-- QR-codes en codes blijven scanbaar in zwart-wit.
+- `@media print`: papierkleuren, geen achtergrond, geen schaduw en geen navigatie.
+- Grote blokken krijgen `break-inside: avoid`.
 - Het draaiboek, de spelerslijst, codekaarten en testvellen krijgen eigen printstijlen in [M14](./14-spelleider.md) en [M15](./15-pakketten.md).
-- Testen op A4 en op een laserprinter zonder kleur.
+
+Op papier is dit nog niet gecontroleerd.
 
 ## Toegankelijkheid in de shell
 
+De basis staat:
+
 - Skip-link naar de hoofdinhoud.
 - Landmarks (`header`, `nav`, `main`, `footer`) en één `h1` per pagina.
-- Focus gaat naar de nieuwe `h1` bij een routewissel; focus blijft nooit achter een modal.
-- Escape sluit een dialoog; Tab verlaat hem nooit.
-- Sneltoetsen: `?` voor hulp, `g` + `h` naar home, `B` voor blackout in de schermstand (M07), `Ctrl+.` voor stoppen/pauzeren en `spatie` voor de timer (M09).
+- Focus gaat naar de nieuwe `h1` bij een routewissel.
 - Knoppen hebben tekst of een `aria-label`; iconen zijn nooit de enige betekenis.
-- Minimale tikgrootte 48 px; focusring 3 px en zichtbaar op elk thema.
 - `prefers-reduced-motion` en een in-app override.
 - Schermlezers krijgen statusupdates via een live region, niet via een plotselinge focusverplaatsing.
+
+Nog niet gedaan: de globale sneltoetsen, de volledige toetsenbordtest en de 48px-controle. Die staan in M17.
 
 ## Copy en toon
 
@@ -242,7 +268,7 @@ Printen is een eerste-klas functie, niet een afterthought.
 - Geen jargon: "pakket" en "opdracht", niet "configuratie" of "instance".
 - Een fout zegt wat er mis is én wat je kunt doen.
 - Geen uitroeptekens in fouten; wel in een viering.
-- Alle UI-teksten staan in `src/core/i18n/nl.ts`; een andere taal is een losse, lazy catalogus. Een lintregel verbiedt losse Nederlandse strings in views.
+- Alle UI-teksten staan in tekstmodules per onderdeel of tool; de kern staat in `src/core/i18n/teksten/kern.ts`. Een andere taal is een losse, lazy catalogus. Een lintregel verbiedt losse Nederlandse strings in views.
 
 ## Het sessieformaat
 
@@ -250,26 +276,29 @@ Printen is een eerste-klas functie, niet een afterthought.
   pakkettekst, installatie-id, codeHash, spelers, mol, thema, resultaten en
   log, plus een round-trip en Nederlandse diagnostiek. Zie
   [het sessieformaat](/formaten/sessie).
-- [ ] **Sessielevenscyclus en importeren in de app.** Bovenop het model uit
+- [x] **Sessielevenscyclus en importeren in de app.** Bovenop het model uit
   M02: een sessie starten, hervatten, archiveren en verwijderen; importeren
   vraagt bevestiging als er al een sessie loopt; een resultaat of rol
   overschrijft nooit de hostsessie.
 
 ## Acceptatiecriteria
 
-- [ ] De hub werkt zonder sessie en biedt doorgaan, starten, demo, pakketten, tools en importeren.
-- [ ] `.widm-pakket`, `.widm-sessie`, `.widm-resultaat`, `.widm-thema` en `.widm-rol` volgen de importregels uit [M02](./02-pakketformaat.md); een resultaat of rol overschrijft nooit de hostsessie.
-- [ ] De startwizard maakt een sessie met spelers, mol en thema, en toont een controleoverzicht.
-- [ ] De drie rollen zijn gescheiden; een speler kan de spelleiderroute niet openen zonder de sessie te verlaten.
-- [ ] Een sessie hervatten werkt na refresh en na het sluiten van de tab; een codepakket vraagt om dezelfde installatie als de code ontbreekt.
-- [ ] "Opnieuw spelen", dupliceren, archiveren en verwijderen werken met de juiste bevestiging.
-- [ ] De PWA installeert op Android/desktop en werkt offline; de single-file build werkt vanaf `file://`.
-- [ ] Een update tijdens een actieve sessie vraagt om toestemming en herlaadt nooit stil.
-- [ ] Instellingen blijven bewaard en "alles wissen" wist precies wat het belooft.
-- [ ] De shell is volledig met het toetsenbord te bedienen en heeft zichtbare focus.
-- [ ] 320 px en 200% zoom geven geen horizontale scroll.
-- [ ] Print van de hub en een sessieoverzicht is leesbaar in zwart-wit.
-- [ ] Alle UI-copy staat in de taalcatalogus; geen losse strings in views. De app bouwt met één taal en laadt andere talen lazy (zie [docs/i18n.md](../i18n.md)).
+- [x] De hub werkt zonder sessie en biedt doorgaan, starten, demo, pakketten, tools en importeren.
+- [x] `.widm-pakket`, `.widm-sessie`, `.widm-resultaat`, `.widm-thema` en `.widm-rol` volgen de importregels uit [M02](./02-pakketformaat.md); een resultaat of rol overschrijft nooit de hostsessie.
+- [x] De startwizard maakt een sessie met spelers, mol en thema, en toont een controleoverzicht.
+- [x] De drie rollen zijn in de UI gescheiden; een speler krijgt op een hostroute de rolgrens. Dit is geen beveiligingsgrens.
+- [x] Een sessie hervatten werkt na refresh en na het sluiten van de tab; een codepakket vraagt om dezelfde installatie als de code ontbreekt.
+- [x] "Opnieuw spelen", dupliceren, archiveren en verwijderen werken met de juiste bevestiging.
+- [x] De gehoste build heeft een manifest, een serviceworker en een offline fallback; lokaal gecontroleerd.
+- [ ] De PWA installeert op Android/desktop en de single-file build werkt vanaf `file://`; nog niet op een fysiek toestel of via `file://` getest.
+- [ ] Een update tijdens een actieve sessie vraagt om toestemming en herlaadt nooit stil; de prompt staat, maar een echte versiewissel is nog niet getest.
+- [x] Instellingen blijven bewaard.
+- [ ] "Alles wissen" vraagt twee keer om bevestiging en wist alle sessies, concepten, thema's en instellingen; nog niet in de browser uitgevoerd.
+- [ ] De shell is volledig met het toetsenbord te bedienen en heeft zichtbare focus; de basis staat, de volledige controle volgt in M17.
+- [x] 320 px geeft geen horizontale scroll op de hub en de instellingen.
+- [ ] 200% zoom geeft geen horizontale scroll; nog niet getest.
+- [ ] Print van de hub en een sessieoverzicht is leesbaar in zwart-wit; de basis-CSS staat, de papiercontrole volgt in M17.
+- [x] Alle UI-copy staat in de taalcatalogus; geen losse strings in views. De app bouwt met één taal en laadt andere talen lazy (zie [docs/i18n.md](../i18n.md)).
 
 ## Risico's
 

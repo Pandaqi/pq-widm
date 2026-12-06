@@ -1,0 +1,11 @@
+Basis (thema-id: basis)
+=======================
+
+Neutraal, licht en hoog contrast. De standaardwaarden, de systeemfonts en de
+printkleuren zijn eigen werk van Tiamo Pastoor.
+
+Licentie: MIT, dezelfde licentie als de code. Er zitten geen externe fonts of
+afbeeldingen in dit thema.
+
+Dit thema is de fallback: als een geïmporteerd thema ontbreekt of niet kan
+worden toegepast, gebruikt de app altijd dit thema.

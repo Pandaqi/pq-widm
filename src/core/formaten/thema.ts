@@ -162,6 +162,36 @@ function leegThema(): WidmThemaBestand {
   };
 }
 
+/** Een gewichtsachtervoegsel hoort niet bij de familienaam. */
+const FONT_GEWICHTEN = new Set([
+  "thin",
+  "extralight",
+  "light",
+  "book",
+  "regular",
+  "medium",
+  "semibold",
+  "bold",
+  "extrabold",
+  "black",
+  "italic",
+  "oblique",
+  "mono",
+]);
+
+/**
+ * De familienaam van een fontbestand: `fonts/Recursive-Black.woff2` hoort bij
+ * de familie `Recursive`. Gewichtsaanduidingen horen niet bij de naam.
+ */
+export function fontFamilieVanBestand(pad: string): string {
+  const bestandsnaam = pad.split(/[\\/]/).pop() ?? pad;
+  const zonderExtensie = bestandsnaam.replace(/\.[a-z0-9]+$/i, "");
+  return zonderExtensie
+    .split(/[-_ ]+/)
+    .filter((deel) => deel && !FONT_GEWICHTEN.has(deel.toLowerCase()))
+    .join(" ");
+}
+
 function fontBestaat(font: string, bestanden: readonly string[]): boolean {
   const doel = normaliseer(font.replace(/["']/g, ""));
   if (!doel) return false;
@@ -170,7 +200,9 @@ function fontBestaat(font: string, bestanden: readonly string[]): boolean {
   return bestanden.some((pad) => {
     const bestandsnaam = pad.split("/").pop() ?? pad;
     const zonderExtensie = bestandsnaam.replace(/\.[a-z0-9]+$/i, "");
-    return normaliseer(zonderExtensie) === doel;
+    if (normaliseer(zonderExtensie) === doel) return true;
+    // `Recursive-Regular.woff2` hoort bij het token `Recursive`.
+    return normaliseer(fontFamilieVanBestand(pad)) === doel;
   });
 }
 

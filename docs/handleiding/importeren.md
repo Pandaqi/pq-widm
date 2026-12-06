@@ -54,10 +54,10 @@ niets uitgevoerd en er is geen toestemmingsvraag.
 | `.widm` | Eén tekstpakket | Lezen, controleren en tonen |
 | `.widm-pakket` | Pakketmap met tekst, eventueel code, thema en afbeeldingen | Lezen; code alleen na toestemming |
 | `.zip` | Zelfde als een pakketmap | Lezen |
-| `.widm-thema` | Een thema | Lezen, controleren en samenvatten; toepassen volgt in M03 |
-| `.widm-sessie` | Een bewaarde sessie | Lezen, controleren en samenvatten; hervatten volgt in M04 |
-| `.widm-resultaat` | Het resultaat van één speler | Lezen, controleren en samenvatten; samenvoegen volgt in M06 |
-| `.widm-rol` | De persoonlijke rol van één speler | Lezen, controleren en samenvatten; de rolcheck volgt in M13 |
+| `.widm-thema` | Een thema | Lezen, controleren, toepassen en bewaren |
+| `.widm-sessie` | Een bewaarde sessie | Lezen, controleren, openen en hervatten; vraagt bevestiging bij een bestaande sessie |
+| `.widm-resultaat` | Het resultaat van één speler | Lezen en toevoegen aan de passende sessie; de test-UI volgt in M06 |
+| `.widm-rol` | De persoonlijke rol van één speler | Lezen en controleren op dit apparaat; de rolcheck volgt in M13 |
 
 Oude namen zonder streepje blijven herkenbaar. Een onbekende extensie wordt als
 tekst geprobeerd, met een waarschuwing. Zo leest de app niets stilzwijgend
@@ -89,6 +89,11 @@ via de hub; de vraag over code hoort erbij.
 De hub houdt geïmporteerde pakketten in het geheugen. Na een herlaad zijn ze
 weg. Bewaar de bron altijd als bestand. De editor bewaart zijn tekst wel als
 concept in de browser, maar dat is geen pakketopslag.
+
+Sessies, instellingen en thema's worden wél bewaard op dit apparaat. Een
+geïmporteerde sessie staat na het openen bij **Doorgaan** en overleeft een
+herlaad. Een codepakket hoort daar niet bij: importeer dezelfde
+`.widm-pakket` opnieuw als de app om de code vraagt.
 
 ## Technische details
 

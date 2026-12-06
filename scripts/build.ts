@@ -5,23 +5,98 @@
  *   single  alleen dist/pq-widm.html, met JS en CSS inline
  *   tool    één losse tool als offline pagina
  *   tools   alle losse tools
+ *
+ * Elk profiel bouwt dezelfde app met een andere themaset:
+ *   --alles      Basis, Klassiek en Trol Ontwaakt (standaard)
+ *   --minimaal   alleen Klassiek, dat meteen het standaardthema is
+ *
+ *   bun run scripts/build.ts site --minimaal
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { STATISCHE_ROUTES } from "../src/app/routes";
+import { STATISCHE_ROUTES, routeVanPad, routeVereist } from "../src/app/routes";
+import { BRAND } from "../src/brand";
+import {
+  ALLE_ONDERDELEN,
+  ONDERDELEN,
+  type Onderdeel,
+} from "../src/core/onderdelen";
+import { t, type BerichtSleutel } from "../src/core/i18n";
+import { controleerStandaardThemas } from "../src/core/thema/controle";
+import { STANDAARD_THEMAS as ALLE_THEMAS } from "../src/core/thema/standaard/alles";
+import { STANDAARD_THEMAS as MINIMALE_THEMAS } from "../src/core/thema/standaard/minimaal";
 import { timerModule } from "../src/tools/timer";
+// De titel van de offline timerpagina komt uit de tekstmodule van de tool.
+import "../src/tools/timer/teksten";
 import type { BunPlugin } from "bun";
 import { svelteCompile } from "./svelte-compile";
 
 process.env.NODE_ENV = "production";
+
+type Profiel = "alles" | "minimaal";
 
 const wortel = resolve(import.meta.dir, "..");
 const dist = join(wortel, "dist");
 const shellPad = join(wortel, "index.html");
 const scriptTag = /<script\s+type="module"\s+src="\/src\/main\.ts"><\/script>/;
 
-const modus = process.argv[2];
-const toolArgument = process.argv[3];
+const argumenten = process.argv.slice(2);
+const modus = argumenten[0];
+const vlaggen = argumenten.filter((argument) => argument.startsWith("--"));
+const toolArgument = argumenten
+  .slice(1)
+  .find((argument) => !argument.startsWith("--"));
+
+if (vlaggen.includes("--minimaal") && vlaggen.includes("--alles")) {
+  console.error("Kies één profiel: --minimaal of --alles.");
+  process.exit(1);
+}
+
+const profiel: Profiel = vlaggen.includes("--minimaal") ? "minimaal" : "alles";
+
+/** De minimale build laat de thema-editor en de ingebouwde hulp weg. */
+const MINIMAAL: Readonly<Record<Onderdeel, boolean>> = {
+  ...ALLE_ONDERDELEN,
+  thema: false,
+  help: false,
+};
+
+const aan: Record<Onderdeel, boolean> = {
+  ...(profiel === "minimaal" ? MINIMAAL : ALLE_ONDERDELEN),
+};
+
+function zetOnderdelen(waarde: string, aanUit: boolean, vlag: string): void {
+  for (const naam of waarde.split(",").map((deel) => deel.trim()).filter(Boolean)) {
+    if (!(ONDERDELEN as readonly string[]).includes(naam)) {
+      console.error(
+        `Onbekend onderdeel "${naam}" bij ${vlag}. Kies uit: ${ONDERDELEN.join(", ")}.`,
+      );
+      process.exit(1);
+    }
+    aan[naam as Onderdeel] = !aanUit;
+  }
+}
+
+for (const vlag of vlaggen) {
+  const [naam, waarde] = vlag.slice(2).split("=");
+  if (naam === "minimaal" || naam === "alles") continue;
+  if (naam !== "zonder" && naam !== "met") {
+    console.error(`Onbekende vlag "${vlag}". Gebruik --minimaal, --alles, --zonder= of --met=.`);
+    process.exit(1);
+  }
+  if (!waarde) {
+    console.error(`Gebruik ${vlag}=editor,thema om onderdelen te kiezen.`);
+    process.exit(1);
+  }
+  zetOnderdelen(waarde, naam === "zonder", `--${naam}`);
+}
 
 /**
  * Svelte houdt dev-controles achter `if (DEV)`. Bun vouwt die niet weg als DEV
@@ -50,8 +125,58 @@ const svelteProductie: BunPlugin = {
   },
 };
 
+/**
+ * De app importeert altijd `./standaard`. Voor de minimale build wijst de
+ * bundelaar die import naar de kleine set, zodat de andere thema's en hun
+ * fonts niet in de uitvoer belanden. De bron blijft één set bestanden.
+ */
+const themaSet: BunPlugin = {
+  name: "pq-widm-thema-set",
+  setup(build) {
+    build.onResolve({ filter: /^\.\/standaard$/ }, (args) => {
+      const importer = args.importer.replace(/\\/g, "/");
+      if (
+        !importer.endsWith("/src/core/thema/standaard-lader.ts") &&
+        !importer.endsWith("/src/core/thema/controle.ts")
+      ) {
+        return;
+      }
+      return {
+        path: join(wortel, "src", "core", "thema", "standaard", "minimaal.ts"),
+      };
+    });
+  },
+};
+
+function pluginsVoor(bouwProfiel: Profiel): BunPlugin[] {
+  return [
+    svelteProductie,
+    svelteCompile({ dev: false }),
+    ...(bouwProfiel === "minimaal" ? [themaSet] : []),
+  ];
+}
+
+/** De vlaggen die de bundelaar in de app vervangt. */
+function definities(
+  bouwProfiel: Profiel,
+  padRouter: boolean,
+): Record<string, string> {
+  return {
+    "process.env.NODE_ENV": '"production"',
+    __PQ_EDITOR__: String(aan.editor),
+    __PQ_THEMA__: String(aan.thema),
+    __PQ_WIZARD__: String(aan.wizard),
+    __PQ_HELP__: String(aan.help),
+    __PQ_TIMER__: String(aan.timer),
+    __PQ_PAD_ROUTER__: String(padRouter),
+  };
+}
+
 function leesShell(): string {
-  const html = readFileSync(shellPad, "utf8");
+  const html = readFileSync(shellPad, "utf8").replace(
+    /<!-- dev-vlaggen -->[\s\S]*?<!-- \/dev-vlaggen -->\n?/,
+    "",
+  );
   if (!scriptTag.test(html)) {
     throw new Error("index.html mist het script van src/main.ts.");
   }
@@ -69,6 +194,8 @@ function gzip(bytes: string): number {
 async function bouwJs(
   map: string,
   splitting: boolean,
+  bouwProfiel: Profiel,
+  padRouter: boolean,
 ): Promise<{ js: string; css: string }> {
   rmSync(map, { recursive: true, force: true });
   mkdirSync(map, { recursive: true });
@@ -81,16 +208,17 @@ async function bouwJs(
       chunk: "chunks/[name]-[hash].[ext]",
       asset: "assets/[name]-[hash].[ext]",
     },
-    plugins: [svelteProductie, svelteCompile({ dev: false })],
+    plugins: pluginsVoor(bouwProfiel),
     conditions: ["production", "browser"],
     minify: true,
     sourcemap: "none",
     target: "browser",
     splitting,
-    define: {
-              "process.env.NODE_ENV": '"production"',
-
-    },
+    define: definities(bouwProfiel, padRouter),
+  }).catch((fout: unknown) => {
+    throw new Error(
+      `Bun.build stopte: ${fout instanceof Error ? fout.message : String(fout)}`,
+    );
   });
 
   if (!resultaat.success) {
@@ -112,18 +240,42 @@ function metBody(html: string, attribuut: string): string {
   return html.replace(/<body(\s|>)/, `<body ${attribuut}$1`);
 }
 
-function sitePagina(
-  html: string,
-  css: string,
-  js: string,
-  route: string,
-): string {
+/** De paginatitel hoort bij de route, zodat elke site-pagina zijn eigen titel heeft. */
+function titelVoor(pad: string): string {
+  const route = routeVanPad(pad);
+  if (route.naam === "hub") return BRAND.name;
+  const label =
+    route.naam === "tool"
+      ? t("timer.titel")
+      : t(`route.${route.naam}` as BerichtSleutel);
+  return `${BRAND.name} · ${label}`;
+}
+
+function sitePagina(html: string, route: string): string {
   const diepte = route.split("/").filter(Boolean).length;
   const voorvoegsel = "../".repeat(diepte);
   const pagina = html
     .replaceAll("./app.css", `${voorvoegsel}app.css`)
-    .replaceAll("./app.js", `${voorvoegsel}app.js`);
+    .replaceAll("./app.js", `${voorvoegsel}app.js`)
+    .replaceAll("./manifest.webmanifest", `${voorvoegsel}manifest.webmanifest`)
+    .replaceAll("./icon.svg", `${voorvoegsel}icon.svg`)
+    .replaceAll("./icon-192.png", `${voorvoegsel}icon-192.png`)
+    .replace(/<title>.*?<\/title>/, `<title>${titelVoor(route)}</title>`);
   return metBody(pagina, `data-route="${route}"`);
+}
+
+/** Kopieert de publieke bestanden en zet een unieke buildstempel in de sw. */
+function kopieerPublic(): void {
+  const bron = join(wortel, "public");
+  if (!existsSync(bron)) return;
+  cpSync(bron, dist, { recursive: true });
+  const sw = join(dist, "sw.js");
+  if (existsSync(sw)) {
+    writeFileSync(
+      sw,
+      readFileSync(sw, "utf8").replaceAll("__PQ_BUILD__", Date.now().toString(36)),
+    );
+  }
 }
 
 function inlinePagina(
@@ -150,16 +302,27 @@ function inlinePagina(
 }
 
 function hostedHtml(shell: string): string {
-  return shell.replace(
+  const html = shell.replace(
     scriptTag,
     '<link rel="stylesheet" href="./app.css" />\n    <script type="module" src="./app.js"></script>',
   );
+  return html.replace(
+    "</head>",
+    '    <link rel="manifest" href="./manifest.webmanifest" />\n' +
+      '    <link rel="icon" href="./icon.svg" type="image/svg+xml" />\n' +
+      '    <link rel="apple-touch-icon" href="./icon-192.png" />\n' +
+      "  </head>",
+  );
 }
 
-async function bouwSingleHtml(startRoute?: string): Promise<string> {
+async function bouwSingleHtml(
+  startRoute: string | undefined,
+  bouwProfiel: Profiel,
+  padRouter: boolean,
+): Promise<string> {
   const tijdelijk = join(wortel, ".build-inline");
   try {
-    const { js, css } = await bouwJs(tijdelijk, false);
+    const { js, css } = await bouwJs(tijdelijk, false, bouwProfiel, padRouter);
     return inlinePagina(hostedHtml(leesShell()), css, js, startRoute);
   } finally {
     rmSync(tijdelijk, { recursive: true, force: true });
@@ -176,34 +339,46 @@ function rapporteer(js: string, css: string, single: string): void {
   );
 }
 
-async function buildSpa(): Promise<void> {
-  const { js, css } = await bouwJs(dist, true);
-  const basis = hostedHtml(leesShell());
-  writeFileSync(join(dist, "index.html"), sitePagina(basis, css, js, "/"));
+async function bouwApp(
+  bouwProfiel: Profiel,
+  padRouter: boolean,
+): Promise<{ js: string; css: string; shell: string }> {
+  const { js, css } = await bouwJs(dist, true, bouwProfiel, padRouter);
+  return { js, css, shell: hostedHtml(leesShell()) };
+}
 
-  const single = await bouwSingleHtml();
+async function buildSpa(bouwProfiel: Profiel): Promise<void> {
+  const { js, css, shell } = await bouwApp(bouwProfiel, false);
+  writeFileSync(join(dist, "index.html"), sitePagina(shell, "/"));
+
+  const single = await bouwSingleHtml(undefined, bouwProfiel, false);
   writeFileSync(join(dist, "pq-widm.html"), single);
+  kopieerPublic();
   rapporteer(js, css, single);
   console.log("dist/index.html en dist/pq-widm.html geschreven.");
 }
 
-async function buildSite(): Promise<void> {
-  const { js, css } = await bouwJs(dist, true);
-  const basis = hostedHtml(leesShell());
-  writeFileSync(join(dist, "index.html"), sitePagina(basis, css, js, "/"));
+async function buildSite(bouwProfiel: Profiel): Promise<void> {
+  const { js, css, shell } = await bouwApp(bouwProfiel, true);
+  writeFileSync(join(dist, "index.html"), sitePagina(shell, "/"));
 
+  const routes = STATISCHE_ROUTES.filter((pad) => {
+    const vereist = routeVereist(pad);
+    return !vereist || aan[vereist];
+  });
   const urls: string[] = ["/"];
-  for (const route of STATISCHE_ROUTES) {
+  for (const route of routes) {
     if (route === "/") continue;
-    const pagina = sitePagina(basis, css, js, route);
+    const pagina = sitePagina(shell, route);
     const pad = join(dist, route.replace(/^\//, ""), "index.html");
     mkdirSync(dirname(pad), { recursive: true });
     writeFileSync(pad, pagina);
     urls.push(route);
   }
 
-  const single = await bouwSingleHtml();
+  const single = await bouwSingleHtml(undefined, bouwProfiel, false);
   writeFileSync(join(dist, "pq-widm.html"), single);
+  kopieerPublic();
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -217,26 +392,31 @@ ${urls
 `;
   writeFileSync(join(dist, "sitemap.xml"), sitemap);
   rapporteer(js, css, single);
-  console.log(`Site gebouwd: ${urls.length} pagina's en sitemap.xml.`);
+  console.log(
+    `Site gebouwd (${bouwProfiel}): ${urls.length} pagina's en sitemap.xml.`,
+  );
 }
 
-async function buildSingle(): Promise<void> {
+async function buildSingle(bouwProfiel: Profiel): Promise<void> {
   rmSync(dist, { recursive: true, force: true });
   mkdirSync(dist, { recursive: true });
-  const single = await bouwSingleHtml();
+  const single = await bouwSingleHtml(undefined, bouwProfiel, false);
   writeFileSync(join(dist, "pq-widm.html"), single);
   console.log(
     `dist/pq-widm.html ${kb(Buffer.byteLength(single))} (${kb(gzip(single))} gzip).`,
   );
 }
 
-async function buildTool(id: string): Promise<void> {
+async function buildTool(id: string, bouwProfiel: Profiel): Promise<void> {
   if (id !== timerModule.meta.id) {
     throw new Error(
       `Tool "${id}" heeft nog geen offline variant. Beschikbaar: ${timerModule.meta.id}.`,
     );
   }
-  const single = await bouwSingleHtml(`/tool/${id}`);
+  if (!aan.timer) {
+    throw new Error(`De timer is in deze build uitgezet (--zonder=timer).`);
+  }
+  const single = await bouwSingleHtml(`/tool/${id}`, bouwProfiel, false);
   const doel = join(dist, "offline", id);
   mkdirSync(doel, { recursive: true });
   writeFileSync(join(doel, "index.html"), single);
@@ -245,20 +425,43 @@ async function buildTool(id: string): Promise<void> {
 
 if (!modus) {
   console.error(
-    "Gebruik: bun run scripts/build.ts <spa|site|single|tool|tools> [tool-id]",
+    "Gebruik: bun run scripts/build.ts <spa|site|single|tool|tools> [tool-id] [--minimaal|--alles]",
   );
   process.exit(1);
 }
 
+// De contrastgate: een thema dat onleesbaar wordt, haalt de build niet. Dit
+// controleert altijd alle thema's in de repository, ook als de build er maar
+// één meeneemt.
+const profielThemas = profiel === "minimaal" ? MINIMALE_THEMAS : ALLE_THEMAS;
+const themaFouten = controleerStandaardThemas(profielThemas).flatMap(
+  ({ id, controle }) => controle.fouten.map((fout) => `${id}: ${fout}`),
+);
+if (themaFouten.length > 0) {
+  console.error("De ingebouwde thema's zijn niet in orde:");
+  for (const fout of themaFouten) console.error(`  ${fout}`);
+  process.exit(1);
+}
+
+const themaNamen = profielThemas.map((thema) => thema.naam).join(", ");
+const uitgeschakeld = ONDERDELEN.filter((naam) => !aan[naam]);
+console.log(
+  `Profiel ${profiel}: ${themaNamen}` +
+    (uitgeschakeld.length > 0
+      ? `; uit: ${uitgeschakeld.join(", ")}.`
+      : "; alle onderdelen aan."),
+);
+
 try {
-  if (modus === "spa") await buildSpa();
-  else if (modus === "site") await buildSite();
-  else if (modus === "single") await buildSingle();
+  if (modus === "spa") await buildSpa(profiel);
+  else if (modus === "site") await buildSite(profiel);
+  else if (modus === "single") await buildSingle(profiel);
   else if (modus === "tool") {
     if (!toolArgument) throw new Error("Geef een tool-id op: timer.");
-    await buildTool(toolArgument);
+    await buildTool(toolArgument, profiel);
   } else if (modus === "tools") {
-    await buildTool(timerModule.meta.id);
+    if (aan.timer) await buildTool(timerModule.meta.id, profiel);
+    else console.log("Geen ingebouwde tools met een offline variant in deze build.");
   } else {
     throw new Error(`Onbekende buildmodus "${modus}".`);
   }

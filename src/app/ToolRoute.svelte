@@ -1,11 +1,11 @@
 <script lang="ts">
+  import type { Component } from "svelte";
   import { t } from "../core/i18n";
   import type { ToolMeta } from "../core/types";
   import type { ToolRegistry } from "../core/tool-registry";
   import { vindToolWaarden } from "./pakket-import";
   import PackageToolView from "./PackageToolView.svelte";
   import Placeholder from "./Placeholder.svelte";
-  import TimerView from "./TimerView.svelte";
   import type { PakketRecord } from "./types";
 
   interface Props {
@@ -28,10 +28,27 @@
           .find((waarden) => Object.keys(waarden).length > 0) ?? {})
       : {},
   );
+
+  // De timerweergave hoort bij de timer-tool. Staat die uit, dan wordt dit
+  // bestand nooit geladen en blijven zijn code en teksten uit de bundel.
+  let TimerView = $state<Component<{ waarden: Record<string, unknown> }> | null>(
+    null,
+  );
+  $effect(() => {
+    if (__PQ_TIMER__ && builtin?.id === "timer" && !TimerView) {
+      void import("./TimerView.svelte").then((module) => {
+        TimerView = module.default;
+      });
+    }
+  });
 </script>
 
-{#if builtin?.id === "timer"}
-  <TimerView waarden={timerWaarden} />
+{#if __PQ_TIMER__ && builtin?.id === "timer"}
+  {#if TimerView}
+    <TimerView waarden={timerWaarden} />
+  {:else}
+    <p>{t("app.laden")}</p>
+  {/if}
 {:else if builtin}
   <Placeholder
     titel={t("tool.weergaveVolgt.titel")}

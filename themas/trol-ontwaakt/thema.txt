@@ -1,0 +1,38 @@
+# Thema
+Naam => Trol Ontwaakt
+versie => 1
+auteur => Tiamo Pastoor
+licentie => Eigen werk; zie LICENTIE.txt
+
+achtergrond => #12100c
+paneel => #1d1913
+paneel-2 => #262019
+veld => #2b241b
+tekst => #ede3cf
+tekst-zwak => #b9ac94
+lijn => #3d3326
+accent => #a3b36a
+accent-tekst => #14120c
+succes => #8fae5a
+waarschuwing => #d8a657
+gevaar => #d96c4f
+focus => #d6e39a
+scherm-achtergrond => #0d0b08
+scherm-tekst => #ede3cf
+
+font-kop => HVD Poster
+font-body => Recursive
+font-cijfers => HVD Poster
+
+radius => 0.35rem
+radius-klein => 0.2rem
+radius-groot => 0.75rem
+schaduw => groot
+
+tekstuur => beelden/plague-texture.webp
+tekstuur-dekking => 0.14
+tekstuur-modus => zacht-licht
+logo => geen
+
+papier => #f4ecd8
+papier-inkt => #1b1710

@@ -1,0 +1,38 @@
+# Thema
+Naam => Basis
+versie => 1
+auteur => Tiamo Pastoor
+licentie => MIT; eigen werk
+
+achtergrond => #f7f4ed
+paneel => #ffffff
+paneel-2 => #f0ece3
+veld => #ffffff
+tekst => #1b1b1b
+tekst-zwak => #55524c
+lijn => #d8d2c6
+accent => #14532d
+accent-tekst => #ffffff
+succes => #1f7a3f
+waarschuwing => #8a5a00
+gevaar => #a12a1f
+focus => #0b5fff
+scherm-achtergrond => #0b0b0b
+scherm-tekst => #ffffff
+
+font-kop => system-ui, sans-serif
+font-body => system-ui, sans-serif
+font-cijfers => system-ui, sans-serif
+
+radius => 0.5rem
+radius-klein => 0.25rem
+radius-groot => 0.75rem
+schaduw => klein
+
+tekstuur => geen
+tekstuur-dekking => 0
+tekstuur-modus => bedekken
+logo => geen
+
+papier => #ffffff
+papier-inkt => #1b1b1b

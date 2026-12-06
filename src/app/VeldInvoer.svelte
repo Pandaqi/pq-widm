@@ -171,7 +171,7 @@
   }
 
   .veld-verplicht {
-    color: var(--kleur-focus);
+    color: var(--thema-focus);
   }
 
   input[type="text"],
@@ -179,22 +179,22 @@
   select {
     inline-size: 100%;
     padding: 0.55rem 0.65rem;
-    border: 1px solid var(--kleur-rand);
+    border: 1px solid var(--thema-lijn);
     border-radius: 0.4rem;
-    background: var(--kleur-achtergrond);
-    color: var(--kleur-tekst);
+    background: var(--thema-achtergrond);
+    color: var(--thema-tekst);
     font: inherit;
   }
 
   input[type="text"]:focus,
   textarea:focus,
   select:focus {
-    border-color: var(--kleur-focus);
+    border-color: var(--thema-focus);
   }
 
   textarea {
     resize: vertical;
-    font-family: var(--font-mono);
+    font-family: var(--thema-font-cijfers);
     font-size: 0.88rem;
   }
 
@@ -207,7 +207,7 @@
   .veld-check input {
     inline-size: 1.15rem;
     block-size: 1.15rem;
-    accent-color: var(--kleur-accent);
+    accent-color: var(--thema-accent);
   }
 
   .veld-help,
@@ -218,14 +218,14 @@
   }
 
   .veld-help {
-    color: var(--kleur-muted);
+    color: var(--thema-tekst-zwak);
   }
 
   .veld-fout {
-    color: var(--kleur-gevaar);
+    color: var(--thema-gevaar);
   }
 
   [aria-invalid="true"] {
-    border-color: var(--kleur-gevaar);
+    border-color: var(--thema-gevaar);
   }
 </style>

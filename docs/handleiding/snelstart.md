@@ -80,7 +80,7 @@ Na het openen zie je wat er in het pakket zit:
 - of de tekst ergens niet klopt.
 
 Met **Open in editor** ga je naar de tekst. Met **Download** bewaar je een
-schoon tekstbestand. Met **Verwijder** haal je het pakket uit deze sessie.
+schoon tekstbestand. Met **Verwijder** haal je het pakket uit deze lijst.
 
 ## Stap 4: Start de timer
 
@@ -154,6 +154,17 @@ bun run build:single
 
 Dat schrijft `dist/pq-widm.html`. Alle JavaScript, CSS en het voorbeeld zitten
 in dat ene bestand.
+
+De volledige app heeft drie thema's. Wil je alleen **Klassiek**, dan gebruik je
+`bun run build:single:minimaal`. Die minimale build laat ook de thema-editor en
+de ingebouwde hulp weg. Elke buildmodus kent `--minimaal` en `--alles`.
+
+Onderdelen zet je daarnaast los aan of uit:
+
+```bash
+bun run build:site --zonder=editor,wizard,timer
+bun run build:site:minimaal --met=help,thema
+```
 
 De documentatie bouwt met VitePress:
 

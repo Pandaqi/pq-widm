@@ -1,12 +1,8 @@
-import { nl, type BerichtSleutel } from "./nl";
-import type {
-  Bericht,
-  Catalogus,
-  TaalInfo,
-  TaalLader,
-} from "./types";
+import { kern } from "./teksten/kern";
+import type { Bericht, Catalogus, TaalInfo, TaalLader } from "./types";
+import type { BerichtSleutel } from "./sleutels";
 
-export type { BerichtSleutel } from "./nl";
+export type { BerichtSleutel } from "./sleutels";
 export type { Catalogus, TaalInfo } from "./types";
 
 export const STANDAARD_TAAL = "nl";
@@ -15,13 +11,29 @@ const talen = new Map<string, TaalInfo>([
   ["nl", { naam: "Nederlands", richting: "ltr" }],
 ]);
 const laders = new Map<string, TaalLader>([
-  ["nl", async () => ({ default: nl })],
+  ["nl", async () => ({ default: kern })],
 ]);
 
-let catalogus: Catalogus = nl;
+/**
+ * De Nederlandse kern staat altijd klaar. Elk optioneel onderdeel en elke tool
+ * heeft een eigen tekstmodule die zich bij laden hierbij voegt. Zo kan een
+ * build teksten weglaten zonder ze uit één groot bestand te filteren.
+ */
+const eigen = new Map<string, Bericht>(Object.entries(kern));
+
+let catalogus: Map<string, Bericht> = eigen;
 let actieveTaal = STANDAARD_TAAL;
 let richting: "ltr" | "rtl" = "ltr";
 let pluralRegels = new Intl.PluralRules(actieveTaal);
+
+/** Voegt de teksten van een onderdeel of tool toe aan de Nederlandse basis. */
+export function registreerTeksten(
+  teksten: Readonly<Record<string, Bericht>>,
+): void {
+  for (const [sleutel, bericht] of Object.entries(teksten)) {
+    eigen.set(sleutel, bericht);
+  }
+}
 
 function pasDocumentAan(): void {
   if (typeof document === "undefined") return;
@@ -46,14 +58,16 @@ function kiesVorm(bericht: Bericht, aantal: number): string {
 }
 
 /**
- * Vertaalt een sleutel en vult `{naam}`-plaatsaanduidingen in. Zonder
- * geladen catalogus valt de functie terug op het Nederlands.
+ * Vertaalt een sleutel en vult `{naam}`-plaatsaanduidingen in. Een sleutel die
+ * nog niet geregistreerd is, blijft zichtbaar als sleutel; zo valt een
+ * ontbrekende module meteen op.
  */
 export function t(
   sleutel: BerichtSleutel,
   params: Record<string, string | number> = {},
 ): string {
-  const bericht = catalogus[sleutel] ?? nl[sleutel];
+  const bericht = catalogus.get(sleutel) ?? eigen.get(sleutel);
+  if (!bericht) return sleutel;
   return vulIn(kiesVorm(bericht, Number(params.aantal ?? 0)), params);
 }
 
@@ -84,7 +98,8 @@ export async function laadTaal(code: string): Promise<boolean> {
   if (code === actieveTaal) return true;
 
   const module = await lader();
-  catalogus = module.default;
+  catalogus =
+    code === STANDAARD_TAAL ? eigen : new Map(Object.entries(module.default));
   actieveTaal = code;
   richting = talen.get(code)?.richting ?? "ltr";
   try {

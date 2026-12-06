@@ -1,3 +1,5 @@
+import type { Onderdeel } from "../core/onderdelen";
+
 export type Route =
   | { naam: "hub" }
   | { naam: "tool"; id: string }
@@ -5,6 +7,7 @@ export type Route =
   | { naam: "editor"; deel?: string }
   | { naam: "nieuw" }
   | { naam: "help" }
+  | { naam: "thema" }
   | { naam: "instellingen" }
   | { naam: "spelleider" }
   | { naam: "speler" }
@@ -17,6 +20,7 @@ export const STATISCHE_ROUTES = [
   "/editor",
   "/nieuw",
   "/help",
+  "/thema",
   "/instellingen",
   "/spelleider",
   "/speler",
@@ -24,6 +28,48 @@ export const STATISCHE_ROUTES = [
   "/rol",
   "/tool/timer",
 ] as const;
+
+const ROUTE_DELEN = new Set([
+  "tool",
+  "pakket",
+  "editor",
+  "nieuw",
+  "help",
+  "thema",
+  "instellingen",
+  "spelleider",
+  "speler",
+  "scherm",
+  "rol",
+]);
+
+export function isBekendeRouteDeel(deel: string): boolean {
+  return ROUTE_DELEN.has(deel);
+}
+
+/** Het pad van een route als de site er een echte pagina voor heeft. */
+export function statischePad(route: Route): string | null {
+  const pad = routePad(route);
+  return (STATISCHE_ROUTES as readonly string[]).includes(pad) ? pad : null;
+}
+
+/** Welk optioneel onderdeel deze pagina nodig heeft, of `null` voor de kern. */
+export function routeVereist(pad: string): Onderdeel | null {
+  switch (pad) {
+    case "/editor":
+      return "editor";
+    case "/nieuw":
+      return "wizard";
+    case "/help":
+      return "help";
+    case "/thema":
+      return "thema";
+    case "/tool/timer":
+      return "timer";
+    default:
+      return null;
+  }
+}
 
 function decode(waarde: string): string {
   try {
@@ -51,6 +97,7 @@ function routeVanDelen(delen: string[]): Route {
   }
   if (
     eerste === "help" ||
+    eerste === "thema" ||
     eerste === "instellingen" ||
     eerste === "spelleider" ||
     eerste === "speler" ||
@@ -71,9 +118,9 @@ export function leesRoute(hash?: string): Route {
 }
 
 /**
- * De site-build maakt echte bestanden per route. Bij het openen daarvan
- * normaliseert de app naar de hash-route, zodat een reload op dezelfde plek
- * uitkomt en dezelfde router blijft gelden.
+ * De site-build maakt echte bestanden per route. Bij het openen daarvan leest
+ * de app het pad, zodat een reload op dezelfde plek uitkomt en dezelfde router
+ * blijft gelden. Een eventuele deploybase vóór de route valt weg.
  */
 export function routeVanPad(pad: string): Route {
   if (typeof pad !== "string" || !pad.startsWith("/")) {
@@ -96,19 +143,7 @@ export function routeVanPad(pad: string): Route {
   // De site kan in een submap staan, bijvoorbeeld /pq-widm/tool/timer/.
   // Zoek de eerste bekende routedelen vanaf links en laat een eventuele
   // deploybase ervoor vallen.
-  const eersteBekende = delen.findIndex(
-    (deel) =>
-      deel === "tool" ||
-      deel === "pakket" ||
-      deel === "editor" ||
-      deel === "nieuw" ||
-      deel === "help" ||
-      deel === "instellingen" ||
-      deel === "spelleider" ||
-      deel === "speler" ||
-      deel === "scherm" ||
-      deel === "rol",
-  );
+  const eersteBekende = delen.findIndex(isBekendeRouteDeel);
   if (eersteBekende > 0) return routeVanDelen(delen.slice(eersteBekende));
   return routeVanDelen(delen);
 }

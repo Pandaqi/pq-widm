@@ -11,6 +11,25 @@
     <title>PQ WIDM</title>
   </head>
   <body>
+    <!-- dev-vlaggen -->
+    <script>
+      // De dev-server bouwt zonder vaste vlaggen; hier staan alle onderdelen
+      // aan. De productiebuild vervangt deze vlaggen en verwijdert dit blok.
+      (() => {
+        const vlaggen = {
+          __PQ_EDITOR__: true,
+          __PQ_THEMA__: true,
+          __PQ_WIZARD__: true,
+          __PQ_HELP__: true,
+          __PQ_TIMER__: true,
+          __PQ_PAD_ROUTER__: true,
+        };
+        for (const [naam, waarde] of Object.entries(vlaggen)) {
+          if (typeof globalThis[naam] === "undefined") globalThis[naam] = waarde;
+        }
+      })();
+    </script>
+    <!-- /dev-vlaggen -->
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

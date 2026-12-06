@@ -75,7 +75,7 @@ Dit is geen "redirect" maar een echt custom domain. Wil de eigenaar een oude URL
 - `/speler/`, `/rol/`, `/scherm/`, `/spelleider/`, `/instellingen/`, `/help/`.
 - `404.html` — Nederlandse uitleg en een link naar de hub.
 - `_redirects` voor koppelbare paden (bijv. `/demo` → `/pakket/demo/`).
-- Geen SPA-fallback nodig: elke route bestaat als bestand; de hash-routes werken binnen de shell.
+- Geen SPA-fallback nodig: elke route bestaat als bestand met een eigen pad; pakketdetails en pakket-tools gebruiken een hash binnen de shell.
 
 ## SEO en delen
 

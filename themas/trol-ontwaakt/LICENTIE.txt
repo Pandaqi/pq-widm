@@ -1,0 +1,39 @@
+Trol Ontwaakt (thema-id: trol-ontwaakt)
+=======================================
+
+Dit thema is eigen werk van Tiamo Pastoor, met uitzondering van de fonts
+hieronder. De kleuren, het papierpalet en de textuur horen bij het verhaal
+"De Trol Ontwaakt".
+
+Fonts
+-----
+
+HVD Poster
+  Bron: 1001fonts.com (trol-ontwaakt-theme/hvd-poster-header-font.zip)
+  Bewerkt: gesubset naar de Nederlandse tekenset en omgezet naar WOFF2.
+  Licentie: de zip bevat alleen een Readme.txt zonder voorwaarden. Herkomst
+  vastleggen of vervangen door een OFL-font voordat dit thema openbaar wordt
+  verspreid.
+  Rol: dit is het vaste displayfont van De Trol Ontwaakt, voor koppen en
+  cijfers. De subset is groter dan het displaybudget omdat de outlines van dit
+  grungefont zwaar zijn; het font blijft ongewijzigd.
+
+Recursive
+  Bron: Google Fonts (trol-ontwaakt-theme/recursive-body-font.zip)
+  Bewerkt: gesubset naar de Nederlandse tekenset en omgezet naar WOFF2.
+  Licentie: SIL Open Font License 1.1. De volledige tekst staat in
+  fonts/OFL-Recursive.txt en hoort bij de fontbestanden.
+
+Beeld
+-----
+
+beelden/plague-texture.webp
+  Bron: trol-ontwaakt-theme/plague-texture.jpg uit de bestaande projectmap.
+  Bewerkt: verkleind en als WebP opnieuw opgeslagen.
+  Eigen werk bij het verhaal "De Trol Ontwaakt".
+
+Opmerking
+---------
+
+De Trol-PDF's zijn printmateriaal en horen niet bij dit thema. Dit thema bevat
+alleen kleuren, typografie en texturen.

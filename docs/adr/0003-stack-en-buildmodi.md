@@ -2,7 +2,7 @@
 
 - **Status:** Geaccepteerd
 - **Datum:** 2026-12-06
-- **Bewijs:** M01 (shell, routes en builds)
+- **Bewijs:** M01 (shell en builds), M03 (router, profielen en onderdelenvlaggen)
 - **Gerelateerd:** [ADR-0002](./0002-toolcontract-en-package-runtime.md)
 
 ## Context
@@ -45,17 +45,22 @@ De eisen die dit besluit sturen:
   `DecompressionStream("deflate-raw")`; daarom is `leesWidmpakket()` async.
   De lezer weigert ZIP64, versleuteling en onveilige paden.
 
-### 2. Hash-routes in de app, echte pagina's op de site
+### 2. Echte paden op de site, hash in de app
 
-- De SPA en de single-file build gebruiken hash-routes, bijvoorbeeld
-  `#/tool/timer`.
-- De site-build maakt per statische route een `index.html` aan. De pagina zet
-  `data-route` op `<body>`; de app leest die bij het starten en normaliseert
-  daarna naar de hash-route.
-- De rootpagina krijgt `data-route="/"`. Daardoor opent ook een deploy in een
-  submap, zoals `/pq-widm/`, als hub.
+- De site-build maakt per statische route een `index.html` aan. De URL houdt
+  dat pad (`/help/`, `/tool/timer/`); `router.ts` leest het pad en werkt de
+  geschiedenis bij zonder reload. Een reload en een deep link werken daardoor
+  zonder hash.
+- De SPA, de single-file build en de offline tools gebruiken hash-routes,
+  bijvoorbeeld `#/tool/timer`. Die werken ook vanaf `file://`.
+- De site leidt de deploybase af uit het pad, zodat ook `/pq-widm/help/` werkt
+  en elke link `/pq-widm/` houdt. De rootpagina krijgt `data-route="/"` als
+  vangnet.
 - Pakketdetails en pakket-tools zijn hash-only. Ze bestaan pas nadat een
   pakket is geïmporteerd en horen niet in de statische sitemap.
+- Eén router (`linkVoor`, `navigeer`, `volgLink`, `huidigeRoute`) bedient beide
+  vervoermiddelen. Ctrl/Cmd, Shift en de middelste muisknop blijven gewone
+  browserlinks.
 
 ### 3. Buildmodi
 
@@ -66,6 +71,21 @@ De eisen die dit besluit sturen:
 | Single | `build:single` | Alleen `dist/pq-widm.html`, alles inline |
 | Losse tool | `build:tool <id>` | `dist/offline/<id>/index.html` |
 | Alle tools | `build:tools` | Alle tools met een offline variant |
+
+Elke modus accepteert `--alles` (standaard) of `--minimaal`. Het profiel bepaalt
+welke themaset de bundel meeneemt en welk thema de standaard en de fallback is.
+De volledige set is Basis, Klassiek en Trol Ontwaakt; de minimale set is alleen
+Klassiek en laat de thema-editor en de ingebouwde hulp weg. De app importeert
+één module (`src/core/thema/standaard.ts`); de build wijst die naar de gekozen
+set, zodat ongebruikte thema's en fonts niet in de uitvoer belanden. De
+buildgate controleert alleen de thema's van het profiel; de broncontrole kijkt
+naar alle thema's.
+
+Onderdelen gaan daarnaast los aan en uit met `--zonder` en `--met`. De namen
+staan in `src/core/onderdelen.ts`; de build vertaalt ze naar bare constanten
+(`__PQ_EDITOR__`, `__PQ_TIMER__`, enzovoort) en laat uitgezette routes,
+componenten en teksten weg. De dev-server zet alle vlaggen aan in
+`index.html`.
 
 De SPA- en site-build gebruiken `Bun.build` met splitting. De single-file
 build gebruikt dezelfde Svelte-bron zonder splitting en vervangt daarna de
@@ -93,8 +113,11 @@ publiceert `docs/.vitepress/dist` naar GitHub Pages.
   Nieuwe assets moeten via de bestaande inline-stap mee.
 - De site-build moet na iedere nieuwe statische route opnieuw draaien; een
   ontbrekende pagina laat de build falen.
-- Een submap werkt alleen als de site de rootpagina met `data-route="/"` serveert
-  en de relatieve assetpaden behouden blijven.
+- Een nieuw profiel is een set in `scripts/genereer-themas.ts`, geen tweede
+  app. De app kent alleen `standaard.ts` en weet niet welk profiel er gebouwd is.
+- Een submap werkt doordat de router de deploybase uit het pad afleidt en de
+  relatieve assetpaden behouden blijven; de rootpagina heeft
+  `data-route="/"` als vangnet.
 - De zip-lezer is eigen code. Nieuwe zipvarianten vragen een test en,
   belangrijker, een bewuste keuze over wat de app wel en niet leest.
 - VitePress is een developmentdependency voor de docs. Hij verandert de
@@ -111,3 +134,5 @@ publiceert `docs/.vitepress/dist` naar GitHub Pages.
 - **Alleen hash-routes op de site**: eenvoudiger, maar geeft minder deelbare
   URL's en een slechtere statische hostingervaring.
 - **Twee aparte apps voor SPA en offline**: dubbele routes en dubbele bugs.
+- **Thema's tijdens runtime verbergen**: dan zit Trol alsnog met zijn fonts in
+  de bundel. Een buildset is de enige manier om hem echt weg te laten.

@@ -15,6 +15,7 @@ export {
   THEMA_DEFAULTS,
   THEMA_TOKEN_DEFINITIES,
   ThemaZipError,
+  fontFamilieVanBestand,
   leesWidmThema,
   parseThema,
   schrijfWidmThema,

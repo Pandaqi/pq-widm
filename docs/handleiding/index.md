@@ -22,6 +22,7 @@ De volledige uitleg, met de vragen die je onderweg tegenkomt, staat in de
 | Zelf een avond schrijven | [Een pakket maken](/handleiding/pakket-maken) |
 | Mijn tekst aanpassen | [De editor](/handleiding/editor) |
 | De timer op een scherm zetten | [Timer](/handleiding/timer) |
+| De app een andere sfeer geven | [Thema's](/handleiding/themas) |
 | Een korte vraag stellen | [Veelgestelde vragen](/handleiding/veelgestelde-vragen) |
 
 ## De woorden die je tegenkomt

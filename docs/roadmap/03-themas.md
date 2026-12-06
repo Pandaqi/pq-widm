@@ -2,14 +2,14 @@
 
 [← Pakketformaat](./02-pakketformaat.md) · [Roadmap](./index.md) · [Volgende: app en sessies →](./04-app-en-sessies.md)
 
-> **Status:** Te doen · **Fase:** A — Fundament · **Release:** v0.1
+> **Status:** Klaar · **Fase:** A — Fundament · **Release:** v0.1
 > **Afhankelijk van:** [M01](./01-architectuur.md), [M02](./02-pakketformaat.md) · **Kan starten:** na M02
 
 ## Doel
 
 Een themamotor waarmee dezelfde tools er als een donkere molavond, als "De Trol Ontwaakt" of als een neutrale, hoogcontrastversie uitzien — zonder dat een tool één kleur of lettertype hardcodeert. De twee bestaande themamappen worden de standaardthema's; een organisator kan ze kiezen, aanpassen en als bestand delen.
 
-Deze milestone levert ook de optimalisatie van de bestaande themamappen: fonts subsetten, beelden comprimeren en de herkomst vastleggen. Beide thema's zijn standaard en worden meegeleverd; er is geen betaald digitaal pakket dat ze later aanvult.
+Deze milestone levert ook de optimalisatie van de bestaande themamappen: fonts subsetten, beelden comprimeren en de herkomst vastleggen. De drie thema's worden in de volledige build meegeleverd; de minimale build bevat alleen Klassiek en laat de thema-editor en de ingebouwde hulp weg. Er is geen betaald digitaal pakket dat ze later aanvult.
 
 ## Ontwerpprincipes
 
@@ -143,6 +143,47 @@ Gebaseerd op de grunge- en plague-texturen, HVD Poster en Recursive. Aards, verw
 
 Neutraal, licht, systeemfonts, maximale leesbaarheid. `basis` is de bron van alle defaults uit de tabel hierboven; het thema bestaat dus altijd volledig, ook als een geïmporteerd thema een token mist. Het vangt ontbrekende assets op, is de printstandaard en is de veilige keuze op een onbekende beamer.
 
+## Buildprofielen
+
+Dezelfde app wordt in twee samenstellingen gebouwd. Het profiel bepaalt welke
+thema's in de bundel zitten en welk thema de standaard en de fallback is.
+
+| Profiel | Vlag | Thema's | Standaardthema | Onderdelen |
+|---------|------|---------|----------------|------------|
+| Volledig | `--alles` (standaard) | Basis, Klassiek, Trol Ontwaakt | Basis | alles |
+| Minimaal | `--minimaal` | Klassiek | Klassiek | geen thema-editor, geen hulp |
+
+- De bron blijft `themas/`. `bun run thema:genereer` schrijft per thema een
+  bestand en daarboven `standaard/alles.ts` en `standaard/minimaal.ts`.
+- De app importeert alleen `src/core/thema/standaard.ts`. De build wijst die
+  import naar de gekozen set; de andere thema's en hun fonts komen niet in de
+  uitvoer. Het eerste thema van een set is het standaardthema.
+- De buildgate controleert alleen de thema's van het gekozen profiel. De
+  broncontrole (`bun run thema:controleer`) en `bun run contrast` bekijken
+  alles in de repository.
+- De minimale build is bedoeld voor de statische website: één duidelijke
+  identiteit, één taal (Nederlands), geen thema-editor en geen ingebouwde
+  hulp.
+
+Onderdelen gaan daarnaast los aan en uit. De namen staan in
+`src/core/onderdelen.ts`: `editor`, `thema`, `wizard`, `help` en `timer`.
+
+```bash
+bun run build:site --zonder=editor,wizard,timer
+bun run build:site:minimaal --met=help,thema
+```
+
+Een uitgezet onderdeel levert geen route, pagina, knop, chunk of teksten op.
+De site-build laat de pagina ook echt weg; de SPA en de offline bestanden
+houden de route wel bereikbaar, maar tonen dan de onbekend-melding. De
+contrastgate kijkt alleen naar de themaset die in de build zit.
+
+```bash
+bun run build:minimaal          # SPA, alleen Klassiek
+bun run build:site:minimaal     # statische site met echte mappen per pagina
+bun run build:single:minimaal   # één offline bestand, alleen Klassiek
+```
+
 ## Thema-assets: inventarisatie en optimalisatie
 
 De twee themamappen zijn de bron. M03 maakt ze klein en bruikbaar zonder hun uiterlijk te verliezen.
@@ -152,7 +193,7 @@ De twee themamappen zijn de bron. M03 maakt ze klein en bruikbaar zonder hun uit
 | `widm-theme/xband-rough.ttf` (61 KB) | Display | Subsetten naar WOFF2; herkomst in `LICENTIES.md` |
 | `widm-theme/ocr-a-extended.ttf` (55 KB) | Cijfers/mono | Subsetten naar WOFF2; herkomst in `LICENTIES.md` |
 | `widm-theme/fonts/Recursive.zip` | Body | Subsetten naar Regular + Black, WOFF2, OFL-tekst meeleveren |
-| `trol-ontwaakt-theme/hvd-poster-header-font.zip` (1,2 MB TTF) | Display | Subsetten naar WOFF2; anders een gelijkwaardige fallback |
+| `trol-ontwaakt-theme/hvd-poster-header-font.zip` (1,2 MB TTF) | Display | Subsetten naar WOFF2. Blijft het identity-font van Trol Ontwaakt, ook boven het displaybudget (328 kB); niet vervangen |
 | `trol-ontwaakt-theme/recursive-body-font.zip` | Body | Hergebruiken uit `widm` |
 | `widm-theme/widm-bg-image.webp` (1200×675, 20 KB) | Achtergrond | Behouden; herkomst controleren |
 | `widm-theme/achtergrond-algemeen.png` (2261×3390, 5,9 MB) | Printpapier | Verkleinen naar ±1600 px, WebP/JPEG |
@@ -271,7 +312,7 @@ papier-inkt => #1b1710
 - Geïmporteerde thema's staan in IndexedDB (`pqwidm:v1:thema-assets`), niet in `localStorage`.
 - Fonts worden via `FontFace` uit een blob geladen; afbeeldingen via object-URL's.
 - Bij wisselen worden oude object-URL's vrijgegeven.
-- Een thema is **apparaatgebonden**: het staat in IndexedDB en wordt nooit onderdeel van de sessie. Een `.widm-pakket` mag een thema als bijlage meebrengen; de app toont het als aanbevolen thema en installeert het pas na bevestiging. Ontbreekt het, dan valt de app terug op `basis` met een duidelijke melding.
+- Een thema is **apparaatgebonden**: het staat in IndexedDB en wordt nooit onderdeel van de sessie. Een `.widm-pakket` mag een thema als bijlage meebrengen; de app toont het als aanbevolen thema en installeert het pas na bevestiging. Ontbreekt het, dan valt de app terug op het standaardthema van de build (`basis`, of Klassiek in de minimale build) met een duidelijke melding.
 - Een thema mag geen JavaScript bevatten. Een pakket dat meer nodig heeft, gebruikt `code/main.js`; zo blijft een thema uitwisselbaar.
 - Er is één actief thema per app/sessie. Een `Thema`-sleutel in een tool of pakket is een aanbeveling voor de hele app, geen per-tool of per-scherm override.
 - Voorrang: het actieve app-thema wint altijd. Een pakket- of tool-`Thema` is alleen een voorstel bij een **nieuwe** sessie; bij een bestaande sessie verandert niets tot de gebruiker het voorstel accepteert.
@@ -298,12 +339,12 @@ Aanvullend:
 
 ## Thema-editor en preview
 
-- Route `#/thema` met een live preview van hub, testvraag, timer en scherm.
+- Route `/thema/` op de site (en `#/thema` in de SPA) met een live preview van hub, testvraag, timer en scherm.
 - Kleurkiezers per token, fontkeuze uit de meegeleverde/geïmporteerde fonts, radius en textuurdekking.
 - Een contrastmeter toont elk paar met groen/oranje/rood.
 - "Exporteer thema" maakt een zip met `thema.txt`, gebruikte fonts/beelden en `LICENTIE.txt`.
 - "Importeer thema" opent de zip, valideert en toont een preview vóór activeren.
-- "Verwijder thema" brengt de app terug naar `basis` en wist de assets.
+- "Verwijder thema" brengt de app terug naar het standaardthema en wist de assets.
 - De editor is in v1.0 bruikbaar maar niet volledig visueel; kleurkiezers en preview zijn verplicht, een volledige visuele builder is v1.1.
 
 ## Merk en licentie
@@ -320,27 +361,56 @@ Aanvullend:
   assets en optionele `thema.css`, alle 31 tokens met defaults, validatie,
   round-trip en een Nederlandse importmelding. Zie
   [het themaformaat](/formaten/thema).
-- [ ] **Themamotor, preview en activeren.** Bovenop het model uit M02: de
+- [x] **Themamotor, preview en activeren.** Bovenop het model uit M02: de
   tokens toepassen, fonts en beelden laden, een preview vóór activeren tonen,
   een ongeldig thema niets laten veranderen en bij een ontbrekend thema
   terugvallen op `basis`.
 
+## Gebouwd in deze milestone
+
+- **Themamotor** (`src/core/thema/`): tokens naar CSS-variabelen, fonts als
+  `FontFace` uit een blob, de textuur als losse laag, `thema.css` na de tokens
+  en een `stop()` die alles opruimt.
+- **Drie ingebouwde thema's** in `themas/`: `basis`, `widm` (publieke naam
+  Klassiek) en `trol-ontwaakt`. De generator schrijft per thema een bestand en
+  twee sets, zodat de single-file build ze meedraagt en de minimale build ze
+  kan overslaan.
+- **Themapagina** op `/thema/` (en `#/thema` in de SPA): kiezen, live preview
+  van hub, testvraag, timer en projector, kleurkiezers, fontkeuze, radius,
+  schaduw, textuur, logo, contrastmeter, importeren met preview, activeren,
+  exporteren en verwijderen.
+- **Opslag** in IndexedDB (`pqwidm:v1`, store `thema-assets`), actief thema in
+  `pqwidm:v1:actief-thema`, met terugval op `basis` en een melding.
+- **Contrastgate** in `scripts/contrast.ts` en in `scripts/build.ts`; de build
+  stopt bij een paar onder de drempel.
+- **Buildprofielen** (`--alles`/`--minimaal`) en onderdelenvlaggen
+  (`--zonder`/`--met`) voor elke buildmodus, met de themaset en het
+  standaardthema uit de generator.
+- **Router en teksten per onderdeel:** de site gebruikt echte paden, de SPA en
+  offline bestanden hash-routes; elk optioneel scherm en elke tool heeft een
+  eigen tekstmodule die alleen met dat onderdeel wordt geladen.
+- **Assets:** fonts gesubset naar WOFF2, beelden naar WebP, herkomst in
+  `LICENTIES.md` en per thema in `LICENTIE.txt`.
+
 ## Acceptatiecriteria
 
-- [ ] De shell en de demo-tool gebruiken alleen tokens; een grep op hexkleuren en fontnamen in views levert niets op.
-- [ ] De canonieke tokentabel en de defaults staan in `docs/formaten/thema.md`; het voorbeeld in dit document parseert zonder waarschuwing.
-- [ ] `basis`, `widm` en `trol-ontwaakt` zijn te kiezen, blijven na reload actief en werken op 320 px en projector.
-- [ ] De contrastmeting slaagt voor alle verplichte paren in alle drie thema's.
-- [ ] De fonts zijn gesubset en als WOFF2 opgenomen; de totale fontlast per thema is ≤ 250 KB.
-- [ ] De afbeeldingen zijn geoptimaliseerd; het Trol-thema blijft onder 800 KB aan assets.
-- [ ] Een `.widm-thema` importeren, previewen, activeren, exporteren en verwijderen werkt.
-- [ ] Een `.widm-thema` met `thema.css` past de eigen CSS toe na de tokens.
-- [ ] Een ongeldig thema geeft een Nederlandse fout met regelnummer en verandert niets.
-- [ ] Een ontbrekend thema valt terug op `basis` met uitleg.
-- [ ] De single-file build bevat beide standaardthema's en werkt offline.
-- [ ] `LICENTIES.md` noemt elk font en elke afbeelding met herkomst; ontbrekende licenties zijn een waarschuwing, geen blokkade.
-- [ ] `docs/formaten/thema.md` beschrijft alle tokens en het zipformaat.
-- [ ] Er is visueel gecontroleerd op een echte projector en een telefoon (niet alleen in de browser).
+- [x] De shell en de demo-tool gebruiken alleen tokens; een grep op hexkleuren en fontnamen in views levert niets op. De enige uitzondering is data: de spelerskleur in `PakketView` en het kleurvoorbeeld in `VeldInvoer`.
+- [x] De canonieke tokentabel en de defaults staan in `docs/formaten/thema.md`; het voorbeeld in dit document parseert zonder waarschuwing (getest in `tests/thema-motor.test.ts`).
+- [x] `basis`, `widm` en `trol-ontwaakt` zijn te kiezen, blijven na reload actief en werken op 320 px.
+- [x] De contrastmeting slaagt voor alle verplichte paren in alle drie thema's.
+- [x] De fonts zijn gesubset en als WOFF2 opgenomen; de totale fontlast per thema is ≤ 250 KB, behalve Trol Ontwaakt: HVD Poster is het identity-font en blijft, ook boven budget (362 kB samen met Recursive).
+- [x] De afbeeldingen zijn geoptimaliseerd; het Trol-thema blijft onder 800 KB aan assets (92 kB textuur).
+- [x] Een `.widm-thema` importeren, previewen, activeren, exporteren en verwijderen werkt.
+- [x] Een `.widm-thema` met `thema.css` past de eigen CSS toe na de tokens.
+- [x] Een ongeldig thema geeft een Nederlandse fout met regelnummer en verandert niets.
+- [x] Een ontbrekend thema valt terug op `basis` met uitleg.
+- [x] De volledige single-file build bevat alle drie de thema's en werkt offline; de minimale single-file build bevat alleen Klassiek en gebruikt dat als standaard.
+- [x] `build:site` schrijft per statische route een eigen map met `index.html`, een eigen paginatitel en een sitemap; dat werkt met beide profielen.
+- [x] De site gebruikt echte paden en werkt in een submap; de SPA, het losse bestand en de offline tool gebruiken hash-routes.
+- [x] Elk onderdeel kan met `--zonder` en `--met` aan of uit; een uitgezet onderdeel levert geen pagina, knop, chunk of teksten op.
+- [x] De contrastgate controleert alleen de thema's die in de build zitten.
+- [x] `LICENTIES.md` noemt elk font en elke afbeelding met herkomst; ontbrekende licenties zijn een waarschuwing, geen blokkade.
+- [x] `docs/formaten/thema.md` beschrijft alle tokens en het zipformaat.
 
 ## Risico's
 
@@ -348,7 +418,7 @@ Aanvullend:
 |--------|--------|-----------|
 | Fontlicentie verbiedt herdistributie | Een font moet worden vervangen | OFL-fallback; de theme-ID en layouts blijven werken |
 | Merkgebruik in thema's | Klacht of naamsverandering | "Klassiek", disclaimer, geen logo/tune |
-| Contrast zakt door sfeer | Onleesbaar op projector | Contrastgate in CI en een projectorcheck |
+| Contrast zakt door sfeer | Onleesbaar op projector | Contrastgate in CI; de visuele controle op locatie volgt in M17 |
 | Thema-assets blazen de single-file op | Offline bestand te groot | Budgetten, subsetten, q80, alleen benodigde bestanden |
 | `thema.css` breekt de layout | Onleesbare kaarten | Preview, contrastwaarschuwing, makkelijk terug naar `basis` |
 | Thema-assets zijn te groot | Trage opslag | Budgetten, subsetten, q80 |

@@ -1,30 +1,90 @@
 <script lang="ts">
-  import { onMount, type Component } from "svelte";
+  import { onMount, tick, type Component } from "svelte";
   import { BRAND } from "../brand";
   import { bestandsnaamVoor } from "../core/bestandsnamen";
   import type { GeladenPakket } from "../core/package-runtime";
   import { t } from "../core/i18n";
   import { ToolRegistry } from "../core/tool-registry";
   import { decodeerDeel } from "../core/widm/delen";
-  import { timerModule } from "../tools/timer";
+  import { VOORBEELD_WIDM } from "../core/widm/voorbeeld";
+  import {
+    serialiseerSessieBestand,
+    voegResultaatToe,
+    type WidmSessieBestand,
+  } from "../core/formaten";
+  import {
+    archiveerSessie,
+    dupliceerSessie,
+    hervatSessie,
+    heropenSessie,
+    maakSessie,
+    opnieuwSpelen,
+    pauzeerSessie,
+    rondSessieAf,
+    startSessie,
+  } from "../core/sessie/cyclus";
+  import { ingebouwdeTools } from "../tools";
+  import {
+    STANDAARD_THEMA_ID,
+    huidigThema,
+    kiesThema,
+    themaStartMelding,
+  } from "../core/thema";
   import Hub from "./Hub.svelte";
   import Placeholder from "./Placeholder.svelte";
   import TrustDialog from "./TrustDialog.svelte";
-  import { leesConcept, wisConceptOpties } from "./editor-opslag";
+  import Instellingen from "./Instellingen.svelte";
+  import RolGuard from "./RolGuard.svelte";
   import {
-    hashVoor,
-    leesRoute,
-    routeVanPad,
-    type Route,
-  } from "./routes";
+    bewaarSessieOpslag,
+    leesSessieOpslag,
+    legeSessieOpslag,
+    wisSessies,
+    type SessieOpslag,
+  } from "./sessie-opslag";
+  import {
+    bewaarInstellingen,
+    heeftOnboardingGezien,
+    leesInstellingen,
+    markeerOnboardingGezien,
+    pasInstellingenToe,
+    STANDAARD_INSTELLINGEN,
+    type AppInstellingen,
+  } from "./instellingen";
+  import { leesRol, rolHeeftToegang, rolUrl, type Rol } from "./rol";
+  import { zetWakker } from "./wakker";
+  import { leesConcept, wisConceptOpties } from "./editor-opslag";
+  import { downloadTekst } from "./pakket-import";
+  import { huidigeRoute, linkVoor, navigeer, volgLink } from "./router";
+  import { routePad, type Route } from "./routes";
   import type { PakketRecord } from "./types";
+  import type { SessieStartConfig } from "./sessie-start";
+  import type { SessieActie } from "./sessie-acties";
+  import "./teksten/sessie";
 
   const registry = new ToolRegistry();
-  registry.registerBuiltin(timerModule);
+  for (const module of ingebouwdeTools()) registry.registerBuiltin(module);
   const builtins = registry.listBuiltins();
 
-  let route = $state<Route>(leesRoute());
+  const ROUTE_HUB: Route = { naam: "hub" };
+  const ROUTE_EDITOR: Route = { naam: "editor" };
+  const ROUTE_TIMER: Route = { naam: "tool", id: "timer" };
+  const ROUTE_HELP: Route = { naam: "help" };
+  const ROUTE_THEMA: Route = { naam: "thema" };
+  const ROUTE_SETTINGS: Route = { naam: "instellingen" };
+
+  let route = $state<Route>(huidigeRoute());
   let pakketten = $state.raw<PakketRecord[]>([]);
+  let sessies = $state.raw<WidmSessieBestand[]>([]);
+  let actieveSessieId = $state<string | null>(null);
+  let opslag = $state<SessieOpslag>(legeSessieOpslag());
+  let instellingen = $state<AppInstellingen>({ ...STANDAARD_INSTELLINGEN });
+  let rol = $state<Rol>("spelleider");
+  let onboardingGezien = $state(true);
+  let themaId = $state(STANDAARD_THEMA_ID);
+  let online = $state(true);
+  let wachtOpUpdate = $state(false);
+  let toonOfflineTip = $state(false);
   let melding = $state("");
   let importBezig = $state(false);
   let importFout = $state<{ naam: string; bericht: string } | null>(null);
@@ -35,11 +95,17 @@
 
   let Editor = $state<Component<{ startTekst?: string }> | null>(null);
   let PakketView = $state<
-    Component<{ record: PakketRecord; onVerwijder: (id: string) => void }> | null
+    Component<{
+      record: PakketRecord;
+      onVerwijder: (id: string) => void;
+      onStartSessie: (config: SessieStartConfig) => void;
+    }> | null
   >(null);
   let Wizard = $state<
     Component<{ onStart: (tekst: string, naam: string) => void }> | null
   >(null);
+  let Thema = $state<Component | null>(null);
+  let Help = $state<Component | null>(null);
   let ToolRoute = $state<
     Component<{
       id: string;
@@ -50,8 +116,14 @@
   >(null);
   let laadFout = $state("");
 
+  let actieveSessie = $derived(
+    sessies.find((sessie) => sessie.id === actieveSessieId),
+  );
+  let toonOnboarding = $derived(!onboardingGezien && sessies.length === 0);
+  let toegang = $derived(rolHeeftToegang(rol, route));
+
   $effect(() => {
-    if (route.naam === "editor" && !Editor) {
+    if (__PQ_EDITOR__ && route.naam === "editor" && !Editor) {
       void import("./Editor.svelte")
         .then((module) => (Editor = module.default))
         .catch(() => (laadFout = t("app.laden.fout")));
@@ -66,46 +138,126 @@
         .then((module) => (ToolRoute = module.default))
         .catch(() => (laadFout = t("app.laden.fout")));
     }
-    if (route.naam === "nieuw" && !Wizard) {
+    if (__PQ_WIZARD__ && route.naam === "nieuw" && !Wizard) {
       void import("./Wizard.svelte")
         .then((module) => (Wizard = module.default))
         .catch(() => (laadFout = t("app.laden.fout")));
     }
+    if (__PQ_THEMA__ && route.naam === "thema" && !Thema) {
+      void import("./Thema.svelte")
+        .then((module) => (Thema = module.default))
+        .catch(() => (laadFout = t("app.laden.fout")));
+    }
+    if (__PQ_HELP__ && route.naam === "help" && !Help) {
+      void import("./Help.svelte")
+        .then((module) => (Help = module.default))
+        .catch(() => (laadFout = t("app.laden.fout")));
+    }
+  });
+
+  $effect(() => {
+    void zetWakker(
+      instellingen.wakeLock && actieveSessie?.status === "actief",
+    );
+  });
+
+  $effect(() => {
+    document.title = titelVoorRoute(route);
+  });
+
+  let vorigeRoute = $state("");
+  $effect(() => {
+    const huidig = routePad(route);
+    if (vorigeRoute && vorigeRoute !== huidig) {
+      void tick().then(() => {
+        const kop = document.querySelector<HTMLElement>("#main h1");
+        if (!kop) return;
+        kop.tabIndex = -1;
+        kop.focus({ preventScroll: true });
+      });
+    }
+    vorigeRoute = huidig;
   });
 
   onMount(() => {
     const sync = () => {
-      route = leesRoute();
+      route = huidigeRoute();
     };
     window.addEventListener("hashchange", sync);
+    window.addEventListener("popstate", sync);
+    window.addEventListener("pq:navigatie", sync);
 
-    const startRoute = document.body.dataset.startRoute;
-    const dataRoute = document.body.dataset.route;
-    if (startRoute) {
-      window.location.hash = `#${startRoute}`;
-    } else if (!window.location.hash && dataRoute) {
-      window.location.hash = hashVoor(leesRoute(`#${dataRoute}`));
-    } else if (!window.location.hash && window.location.protocol !== "file:") {
-      const padRoute = routeVanPad(window.location.pathname);
-      if (padRoute.naam !== "hub") {
-        window.location.hash = hashVoor(padRoute);
-      }
+    opslag = leesSessieOpslag();
+    sessies = opslag.sessies;
+    actieveSessieId = opslag.actief;
+    instellingen = leesInstellingen();
+    pasInstellingenToe(instellingen);
+    onboardingGezien = heeftOnboardingGezien();
+    rol = leesRol();
+    themaId = huidigThema()?.id ?? STANDAARD_THEMA_ID;
+    online = navigator.onLine;
+    try {
+      toonOfflineTip =
+        window.location.protocol === "file:" &&
+        sessionStorage.getItem("pqwidm:v1:offline-tip") !== "1";
+    } catch {
+      toonOfflineTip = window.location.protocol === "file:";
     }
 
-    if (!window.location.hash) {
-      window.location.hash = "#/";
-    }
+    const themaMelding = themaStartMelding();
+    if (themaMelding) toonMelding(themaMelding);
 
     const stopDrag = (event: DragEvent) => event.preventDefault();
     window.addEventListener("paste", plak);
     window.addEventListener("dragover", stopDrag);
     window.addEventListener("drop", stopDrag);
 
+    const opOnline = () => (online = true);
+    const opOffline = () => (online = false);
+    window.addEventListener("online", opOnline);
+    window.addEventListener("offline", opOffline);
+
+    const appScript = document.querySelector<HTMLScriptElement>(
+      'script[type="module"][src$="app.js"]',
+    );
+    const lokaleTest =
+      (window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1") &&
+      Boolean(appScript);
+    if (
+      "serviceWorker" in navigator &&
+      (window.location.protocol === "https:" || lokaleTest)
+    ) {
+      navigator.serviceWorker
+        .register(
+          new URL("sw.js", appScript?.src ?? document.baseURI).href,
+        )
+        .then((nieuw) => {
+          if (nieuw.waiting) wachtOpUpdate = true;
+          nieuw.addEventListener("updatefound", () => {
+            const werker = nieuw.installing;
+            werker?.addEventListener("statechange", () => {
+              if (werker.state === "installed" && navigator.serviceWorker.controller) {
+                wachtOpUpdate = true;
+              }
+            });
+          });
+        })
+        .catch(() => {
+          // Zonder service worker werkt de site nog steeds online.
+        });
+    }
+
     return () => {
       window.removeEventListener("hashchange", sync);
+      window.removeEventListener("popstate", sync);
+      window.removeEventListener("pq:navigatie", sync);
       window.removeEventListener("paste", plak);
       window.removeEventListener("dragover", stopDrag);
       window.removeEventListener("drop", stopDrag);
+      window.removeEventListener("online", opOnline);
+      window.removeEventListener("offline", opOffline);
+      void zetWakker(false);
     };
   });
 
@@ -130,6 +282,291 @@
     trustResolver = null;
     trustVraag = null;
     resolver?.(antwoord);
+  }
+
+  function zonderAndereActieve(
+    nieuw: WidmSessieBestand[],
+    behalve: string,
+    nu: string,
+  ): WidmSessieBestand[] {
+    return nieuw.map((sessie) =>
+      sessie.id !== behalve &&
+      (sessie.status === "actief" || sessie.status === "lobby")
+        ? pauzeerSessie(sessie, nu)
+        : sessie,
+    );
+  }
+
+  function bewaarSessies(
+    nieuw: WidmSessieBestand[],
+    actief: string | null = actieveSessieId,
+  ): void {
+    sessies = nieuw;
+    actieveSessieId = actief;
+    opslag = { versie: 1, sessies: nieuw, actief };
+    if (!bewaarSessieOpslag(opslag)) toonMelding(t("sessie.opslag.fout"));
+  }
+
+  function vindSessie(id: string | null): WidmSessieBestand | undefined {
+    return sessies.find((sessie) => sessie.id === id);
+  }
+
+  function sessieCodeOntbreekt(sessie: WidmSessieBestand): boolean {
+    const hash = sessie.pakket.codeHash;
+    if (!hash) return false;
+    return !pakketten.some(
+      (pakket) => pakket.geladen?.codeHash === hash,
+    );
+  }
+
+  function startSessieVoorRoute(config: SessieStartConfig): void {
+    if (route.naam !== "pakket") return;
+    const record = vindPakket(route.id);
+    if (record) startSessieVanPakket(record, config);
+  }
+
+  function startSessieVanPakket(
+    record: PakketRecord,
+    config: SessieStartConfig,
+  ): void {
+    const loopt = sessies.some(
+      (sessie) =>
+        sessie.status === "actief" ||
+        sessie.status === "gepauzeerd" ||
+        sessie.status === "nieuw" ||
+        sessie.status === "lobby",
+    );
+    if (loopt && !window.confirm(t("sessie.confirm.nieuw"))) return;
+
+    const nu = new Date().toISOString();
+    const sessie = maakSessie({
+      pakketNaam: record.naam,
+      pakketTekst: record.tekst,
+      installatieId: record.id,
+      codeHash: record.geladen?.codeHash,
+      spelers: config.spelers,
+      mol: config.mol,
+      thema: config.thema,
+      nu,
+    });
+    sessie.log.push({ tijd: nu, regel: t("sessie.log.gestart") });
+    bewaarSessies(
+      zonderAndereActieve([...sessies, sessie], sessie.id, nu),
+      sessie.id,
+    );
+    themaId = config.thema;
+    toonMelding(t("sessie.gestart", { naam: sessie.naam }));
+    navigeer({ naam: "hub" });
+  }
+
+  function openRol(soort: "speler" | "scherm"): void {
+    const doel: Route = { naam: soort };
+    const venster = window.open(rolUrl(doel, soort), "_blank");
+    if (venster) {
+      // De nieuwe tab hoeft geen lijntje naar dit venster.
+      venster.opener = null;
+    } else {
+      toonMelding(t("rol.popup"));
+    }
+  }
+
+  function sessieActie(actie: SessieActie, id: string): void {
+    const sessie = vindSessie(id);
+    if (!sessie) return;
+    const nu = new Date().toISOString();
+
+    switch (actie) {
+      case "hervat": {
+        let bijgewerkt = sessie;
+        if (sessie.status === "nieuw" || sessie.status === "lobby") {
+          bijgewerkt = startSessie(sessie, nu);
+          bijgewerkt.log = [
+            ...bijgewerkt.log,
+            { tijd: nu, regel: t("sessie.log.gestart") },
+          ];
+        } else if (sessie.status === "gepauzeerd") {
+          bijgewerkt = hervatSessie(sessie, nu);
+          bijgewerkt.log = [
+            ...bijgewerkt.log,
+            { tijd: nu, regel: t("sessie.log.hervat") },
+          ];
+        }
+        bewaarSessies(
+          zonderAndereActieve(
+            sessies.map((item) => (item.id === id ? bijgewerkt : item)),
+            id,
+            nu,
+          ),
+          id,
+        );
+        navigeer({ naam: "hub" });
+        if (sessie.status === "gepauzeerd") {
+          toonMelding(t("sessie.hervat", { naam: sessie.naam }));
+        }
+        break;
+      }
+      case "pauzeer": {
+        const bijgewerkt = pauzeerSessie(sessie, nu);
+        bijgewerkt.log = [
+          ...bijgewerkt.log,
+          { tijd: nu, regel: t("sessie.log.gepauzeerd") },
+        ];
+        bewaarSessies(
+          sessies.map((item) => (item.id === id ? bijgewerkt : item)),
+        );
+        toonMelding(t("sessie.gepauzeerd", { naam: sessie.naam }));
+        break;
+      }
+      case "afronden": {
+        const bijgewerkt = rondSessieAf(sessie, nu);
+        bijgewerkt.log = [
+          ...bijgewerkt.log,
+          { tijd: nu, regel: t("sessie.log.afgerond") },
+        ];
+        bewaarSessies(
+          sessies.map((item) => (item.id === id ? bijgewerkt : item)),
+        );
+        toonMelding(t("sessie.afgerond", { naam: sessie.naam }));
+        break;
+      }
+      case "heropen": {
+        const bijgewerkt = heropenSessie(sessie, nu);
+        bijgewerkt.log = [
+          ...bijgewerkt.log,
+          { tijd: nu, regel: t("sessie.log.hervat") },
+        ];
+        bewaarSessies(
+          zonderAndereActieve(
+            sessies.map((item) => (item.id === id ? bijgewerkt : item)),
+            id,
+            nu,
+          ),
+          id,
+        );
+        break;
+      }
+      case "archiveer": {
+        if (!window.confirm(t("sessie.confirm.archief", { naam: sessie.naam }))) {
+          return;
+        }
+        const bijgewerkt = archiveerSessie(sessie, nu);
+        bijgewerkt.log = [
+          ...bijgewerkt.log,
+          { tijd: nu, regel: t("sessie.log.gearchiveerd") },
+        ];
+        bewaarSessies(
+          sessies.map((item) => (item.id === id ? bijgewerkt : item)),
+          actieveSessieId === id ? null : actieveSessieId,
+        );
+        toonMelding(t("sessie.gearchiveerd", { naam: sessie.naam }));
+        break;
+      }
+      case "verwijder": {
+        if (!window.confirm(t("sessie.confirm.verwijder", { naam: sessie.naam }))) {
+          return;
+        }
+        bewaarSessies(
+          sessies.filter((item) => item.id !== id),
+          actieveSessieId === id ? null : actieveSessieId,
+        );
+        toonMelding(t("sessie.verwijderd", { naam: sessie.naam }));
+        break;
+      }
+      case "exporteer": {
+        downloadTekst(
+          serialiseerSessieBestand(sessie),
+          sessie.naam,
+          "sessie",
+        );
+        break;
+      }
+      case "dupliceer": {
+        const kopie = dupliceerSessie(sessie, nu);
+        bewaarSessies([...sessies, kopie]);
+        toonMelding(
+          t("sessie.gedupliceerd", { naam: sessie.naam }),
+        );
+        break;
+      }
+      case "opnieuw": {
+        const nieuw = opnieuwSpelen(sessie, nu);
+        nieuw.log.push({ tijd: nu, regel: t("sessie.log.gestart") });
+        bewaarSessies(
+          zonderAndereActieve([...sessies, nieuw], nieuw.id, nu),
+          nieuw.id,
+        );
+        toonMelding(t("sessie.opnieuw", { naam: sessie.naam }));
+        navigeer({ naam: "hub" });
+        break;
+      }
+      case "scherm":
+        openRol("scherm");
+        break;
+      case "speler":
+        openRol("speler");
+        break;
+    }
+  }
+
+  function openDemo(): void {
+    markeerOnboardingGezien();
+    onboardingGezien = true;
+    void importeer(
+      new File([VOORBEELD_WIDM], "demo.widm", { type: "text/plain" }),
+    );
+  }
+
+  function sluitOnboarding(): void {
+    markeerOnboardingGezien();
+    onboardingGezien = true;
+  }
+
+  async function wisselThema(id: string): Promise<void> {
+    try {
+      await kiesThema(id);
+      themaId = id;
+    } catch {
+      toonMelding(t("instellingen.themaFout"));
+    }
+  }
+
+  function wijzigInstellingen(next: AppInstellingen): void {
+    instellingen = next;
+    bewaarInstellingen(next);
+    pasInstellingenToe(next);
+  }
+
+  async function exporteerAlles(): Promise<void> {
+    for (const [index, sessie] of sessies.entries()) {
+      if (index > 0) {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+      downloadTekst(
+        serialiseerSessieBestand(sessie),
+        sessie.naam,
+        "sessie",
+      );
+    }
+  }
+
+  async function wisAlles(): Promise<void> {
+    wisSessies();
+    wisConceptOpties();
+    try {
+      for (const sleutel of Object.keys(localStorage)) {
+        if (sleutel.startsWith("pqwidm:")) localStorage.removeItem(sleutel);
+      }
+      sessionStorage.clear();
+    } catch {
+      // De pagina herlaadt zo toch.
+    }
+    try {
+      indexedDB.deleteDatabase("pqwidm:v1");
+    } catch {
+      // Zonder IndexedDB is er ook niets te wissen.
+    }
+    toonMelding(t("instellingen.wisAlles.klaar"));
+    setTimeout(() => window.location.reload(), 400);
   }
 
   function voegCssToe(geladen: GeladenPakket): void {
@@ -168,9 +605,97 @@
         toonMelding,
         bevestig,
       });
-      if (!resultaat?.record) return;
+      if (!resultaat) return;
 
-	  if (resultaat.geladen) {
+      const heeftFout =
+        resultaat.diagnoses?.some((diagnose) => diagnose.ernst === "fout") ??
+        false;
+
+      if (resultaat.sessie && !heeftFout) {
+        const geimporteerd = resultaat.sessie;
+        const bestaand = sessies.find((sessie) => sessie.id === geimporteerd.id);
+        if (
+          bestaand &&
+          !window.confirm(t("sessie.confirm.vervang"))
+        ) {
+          return;
+        }
+        if (
+          !bestaand &&
+          sessies.length > 0 &&
+          !window.confirm(t("sessie.confirm.import"))
+        ) {
+          return;
+        }
+        const zonderDubbel = sessies.filter(
+          (sessie) => sessie.id !== geimporteerd.id,
+        );
+        bewaarSessies(
+          zonderAndereActieve(
+            [...zonderDubbel, geimporteerd],
+            geimporteerd.id,
+            new Date().toISOString(),
+          ),
+          geimporteerd.id,
+        );
+        toonMelding(t("sessie.import.klaar", { naam: geimporteerd.naam }));
+        navigeer({ naam: "hub" });
+        return;
+      }
+
+      if (resultaat.resultaat && !heeftFout) {
+        const geimporteerdResultaat = resultaat.resultaat;
+        const doel = sessies.find(
+          (sessie) => sessie.id === geimporteerdResultaat.sessieId,
+        );
+        if (!doel) {
+          toonMelding(t("sessie.resultaat.geenSessie"));
+          return;
+        }
+        const samen = voegResultaatToe(doel, geimporteerdResultaat);
+        if (!samen.ok) {
+          toonMelding(samen.bericht);
+          return;
+        }
+        const nu = new Date().toISOString();
+        const bijgewerkt: WidmSessieBestand = {
+          ...samen.sessie,
+          bijgewerkt: nu,
+          log: [
+            ...samen.sessie.log,
+            {
+              tijd: nu,
+              regel: t("sessie.log.resultaat", {
+                speler: resultaat.resultaat.speler,
+              }),
+            },
+          ],
+        };
+        bewaarSessies(
+          sessies.map((sessie) =>
+            sessie.id === doel.id ? bijgewerkt : sessie,
+          ),
+          doel.id,
+        );
+        toonMelding(
+          t("sessie.resultaat.toegevoegd", {
+            speler: resultaat.resultaat.speler,
+            tool: resultaat.resultaat.tool,
+          }),
+        );
+        navigeer({ naam: "hub" });
+        return;
+      }
+
+      if (resultaat.rol) {
+        // Een rolbestand is voor één speler; het verandert de hostsessie nooit.
+        toonMelding(resultaat.bericht ?? "");
+        return;
+      }
+
+      if (!resultaat.record) return;
+
+      if (resultaat.geladen) {
         const nieuweIds = new Set(resultaat.geladen.toolIds);
         const botsing = pakketten.find(
           (item) =>
@@ -187,7 +712,7 @@
       }
 
       pakketten = [...pakketten, resultaat.record];
-      window.location.hash = `#/pakket/${resultaat.record.id}`;
+      navigeer({ naam: "pakket", id: resultaat.record.id });
     } catch (fout) {
       const bericht =
         fout instanceof Error ? fout.message : t("app.import.failed");
@@ -245,7 +770,7 @@
     if (leesConcept() === record.tekst) wisConceptOpties();
     pakketten = pakketten.filter((item) => item.id !== id);
     toonMelding(t("app.delete.done", { naam: record.naam }));
-    window.location.hash = "#/";
+    navigeer({ naam: "hub" });
   }
 
   function herprobeerImport(): void {
@@ -259,31 +784,108 @@
     if (pad.naam === "hub") return BRAND.name;
     return `${BRAND.name} · ${t(`route.${pad.naam}`)}`;
   }
-
-  $effect(() => {
-    document.title = titelVoorRoute(route);
-  });
 </script>
 
 <a class="skip-link" href="#main">{t("app.skip")}</a>
 
 <div class="app-shell">
   <header class="site-header">
-    <a class="merk" href="#/" aria-label={t("app.home", { naam: BRAND.name })}>
-      PQ <span>WIDM</span>
+    <a
+      class="merk"
+      href={linkVoor(ROUTE_HUB)}
+      onclick={(event) => volgLink(event, ROUTE_HUB)}
+      aria-label={t("app.home", { naam: BRAND.name })}
+    >
+      <span class="merk-logo" aria-hidden="true"></span>PQ <span>WIDM</span>
     </a>
-    <nav class="site-nav" aria-label={t("app.nav.label")}>
-      <a href="#/" aria-current={route.naam === "hub" ? "page" : undefined}>{t("app.nav.hub")}</a>
-      <a href="#/editor" aria-current={route.naam === "editor" ? "page" : undefined}>{t("app.nav.editor")}</a>
-      <a href="#/tool/timer" aria-current={route.naam === "tool" && route.id === "timer" ? "page" : undefined}>{t("app.nav.timer")}</a>
-      <a href="#/help" aria-current={route.naam === "help" ? "page" : undefined}>{t("app.nav.help")}</a>
-      <a href="#/instellingen" aria-current={route.naam === "instellingen" ? "page" : undefined}>{t("app.nav.settings")}</a>
-    </nav>
+    {#if rol === "spelleider"}
+      <nav class="site-nav" aria-label={t("app.nav.label")}>
+        <a
+          href={linkVoor(ROUTE_HUB)}
+          onclick={(event) => volgLink(event, ROUTE_HUB)}
+          aria-current={route.naam === "hub" ? "page" : undefined}>{t("app.nav.hub")}</a>
+        {#if __PQ_EDITOR__}
+          <a
+            href={linkVoor(ROUTE_EDITOR)}
+            onclick={(event) => volgLink(event, ROUTE_EDITOR)}
+            aria-current={route.naam === "editor" ? "page" : undefined}>{t("app.nav.editor")}</a>
+        {/if}
+        {#if __PQ_TIMER__}
+          <a
+            href={linkVoor(ROUTE_TIMER)}
+            onclick={(event) => volgLink(event, ROUTE_TIMER)}
+            aria-current={route.naam === "tool" && route.id === "timer" ? "page" : undefined}>{t("app.nav.timer")}</a>
+        {/if}
+        {#if __PQ_HELP__}
+          <a
+            href={linkVoor(ROUTE_HELP)}
+            onclick={(event) => volgLink(event, ROUTE_HELP)}
+            aria-current={route.naam === "help" ? "page" : undefined}>{t("app.nav.help")}</a>
+        {/if}
+        {#if __PQ_THEMA__}
+          <a
+            href={linkVoor(ROUTE_THEMA)}
+            onclick={(event) => volgLink(event, ROUTE_THEMA)}
+            aria-current={route.naam === "thema" ? "page" : undefined}>{t("app.nav.thema")}</a>
+        {/if}
+        <a
+          href={linkVoor(ROUTE_SETTINGS)}
+          onclick={(event) => volgLink(event, ROUTE_SETTINGS)}
+          aria-current={route.naam === "instellingen" ? "page" : undefined}>{t("app.nav.settings")}</a>
+      </nav>
+    {:else}
+      <nav class="site-nav" aria-label={t("rol.label")}>
+        <span class="rol-badge">
+          {rol === "speler" ? t("rol.speler") : t("rol.scherm")}
+        </span>
+        <a
+          href={rolUrl(
+            rol === "speler" ? { naam: "speler" } : { naam: "scherm" },
+            rol,
+          )}
+        >{rol === "speler" ? t("rol.naarSpeler") : t("rol.naarScherm")}</a>
+        {#if __PQ_HELP__}
+          <a
+            href={linkVoor(ROUTE_HELP)}
+            onclick={(event) => volgLink(event, ROUTE_HELP)}
+          >{t("app.nav.help")}</a>
+        {/if}
+      </nav>
+    {/if}
   </header>
 
   <main id="main" tabindex="-1">
     {#if melding}
       <p class="melding" role="status">{melding}</p>
+    {/if}
+
+    {#if toonOfflineTip}
+      <section class="melding offline-tip" role="status">
+        <strong>{t("pwa.offline.titel")}</strong>
+        <span>{t("pwa.offline.tekst")}</span>
+        <button
+          class="knop"
+          type="button"
+          onclick={() => {
+            toonOfflineTip = false;
+            try {
+              sessionStorage.setItem("pqwidm:v1:offline-tip", "1");
+            } catch {
+              // De tip komt dan bij een volgend bezoek terug.
+            }
+          }}
+        >{t("pwa.offline.sluit")}</button>
+      </section>
+    {/if}
+
+    {#if wachtOpUpdate}
+      <section class="melding pwa-update" role="status">
+        <strong>{t("pwa.update.titel")}</strong>
+        <span>{t("pwa.update.tekst")}</span>
+        <button class="knop" type="button" onclick={() => window.location.reload()}>
+          {t("pwa.update.knop")}
+        </button>
+      </section>
     {/if}
 
     {#if importFout}
@@ -310,12 +912,23 @@
       </section>
     {/if}
 
-    {#if route.naam === "hub"}
+    {#if !toegang && rol === "speler"}
+      <RolGuard rol="speler" />
+    {:else if !toegang && rol === "scherm"}
+      <RolGuard rol="scherm" />
+    {:else if route.naam === "hub"}
       <Hub
         {pakketten}
         {builtins}
+        {sessies}
+        {actieveSessieId}
         {importBezig}
+        {toonOnboarding}
+        codeOntbreekt={sessieCodeOntbreekt}
         onImport={importeer}
+        onSessieActie={sessieActie}
+        onDemo={openDemo}
+        onOnboardingSluit={sluitOnboarding}
       />
     {:else if route.naam === "tool"}
       {#if ToolRoute}
@@ -333,11 +946,12 @@
         <PakketView
           record={vindPakket(route.id)!}
           onVerwijder={verwijderPakket}
+          onStartSessie={startSessieVoorRoute}
         />
       {:else}
         <p>{laadFout || t("app.laden")}</p>
       {/if}
-    {:else if route.naam === "editor"}
+    {:else if route.naam === "editor" && __PQ_EDITOR__}
       {#if Editor}
         {#key route.deel ?? "leeg"}
           <Editor startTekst={route.deel ? (decodeerDeel(route.deel) ?? "") : ""} />
@@ -345,21 +959,33 @@
       {:else}
         <p>{laadFout || t("app.laden")}</p>
       {/if}
-    {:else if route.naam === "nieuw"}
+    {:else if route.naam === "nieuw" && __PQ_WIZARD__}
       {#if Wizard}
         <Wizard onStart={startVanTekst} />
       {:else}
         <p>{laadFout || t("app.laden")}</p>
       {/if}
-    {:else if route.naam === "help"}
-      <Placeholder
-        titel={t("app.help.titel")}
-        tekst={t("app.help.tekst")}
-      />
+    {:else if route.naam === "thema" && __PQ_THEMA__}
+      {#if Thema}
+        <Thema />
+      {:else}
+        <p>{laadFout || t("app.laden")}</p>
+      {/if}
+    {:else if route.naam === "help" && __PQ_HELP__}
+      {#if Help}
+        <Help />
+      {:else}
+        <p>{laadFout || t("app.laden")}</p>
+      {/if}
     {:else if route.naam === "instellingen"}
-      <Placeholder
-        titel={t("app.instellingen.titel")}
-        tekst={t("app.instellingen.tekst")}
+      <Instellingen
+        {sessies}
+        {themaId}
+        {instellingen}
+        onThema={wisselThema}
+        onInstellingen={wijzigInstellingen}
+        onExportAlles={exporteerAlles}
+        onWisAlles={wisAlles}
       />
     {:else if route.naam === "spelleider"}
       <Placeholder
@@ -384,7 +1010,7 @@
     {:else}
       <Placeholder
         titel={t("app.onbekend.titel")}
-        tekst={t("app.onbekend.tekst", { pad: route.pad })}
+        tekst={t("app.onbekend.tekst", { pad: routePad(route) })}
       />
     {/if}
   </main>
@@ -392,7 +1018,16 @@
   <footer class="site-footer">
     <span>{t("app.footer.version", { naam: BRAND.name })}</span>
     <span>
-      <a href="#/help">{t("app.footer.help")}</a>
+      <span class="offline-badge" class:is-offline={!online}>
+        {online ? t("hub.status.online") : t("hub.status.offline")}
+      </span>
+      {#if __PQ_HELP__}
+        ·
+        <a
+          href={linkVoor(ROUTE_HELP)}
+          onclick={(event) => volgLink(event, ROUTE_HELP)}
+        >{t("app.footer.help")}</a>
+      {/if}
       ·
       <a href="https://github.com/pandaqi/pq-widm">{t("app.footer.source")}</a>
     </span>

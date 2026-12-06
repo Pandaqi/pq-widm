@@ -53,15 +53,15 @@
   .trust-dialog {
     width: min(100% - 2rem, 34rem);
     padding: 0;
-    border: 1px solid var(--kleur-rand);
+    border: 1px solid var(--thema-lijn);
     border-radius: 0.9rem;
-    background: var(--kleur-paneel);
-    color: var(--kleur-tekst);
-    box-shadow: 0 1.5rem 4rem #000a;
+    background: var(--thema-paneel);
+    color: var(--thema-tekst);
+    box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.45);
   }
 
   .trust-dialog::backdrop {
-    background: #050705cc;
+    background: var(--thema-sluier);
   }
 
   .trust-inhoud {
@@ -69,8 +69,8 @@
   }
 
   .trust-label {
-    color: var(--kleur-accent);
-    font-family: var(--font-mono);
+    color: var(--thema-accent);
+    font-family: var(--thema-font-cijfers);
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -83,7 +83,7 @@
   }
 
   p {
-    color: var(--kleur-muted);
+    color: var(--thema-tekst-zwak);
     line-height: 1.6;
   }
 

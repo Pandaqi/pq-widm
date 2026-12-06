@@ -500,7 +500,7 @@
 
   .vorm-uitleg {
     margin: 0;
-    color: var(--kleur-muted);
+    color: var(--thema-tekst-zwak);
     line-height: 1.6;
   }
 
@@ -555,9 +555,9 @@
   .vorm-record {
     min-width: 0;
     padding: 1rem;
-    border: 1px solid var(--kleur-rand);
+    border: 1px solid var(--thema-lijn);
     border-radius: 0.6rem;
-    background: var(--kleur-paneel);
+    background: var(--thema-paneel);
   }
 
   .vorm-kaart {
@@ -572,13 +572,13 @@
   }
 
   .vorm-record {
-    background: var(--kleur-achtergrond);
+    background: var(--thema-achtergrond);
   }
 
   legend {
     padding: 0 0.35rem;
-    color: var(--kleur-muted);
-    font-family: var(--font-mono);
+    color: var(--thema-tekst-zwak);
+    font-family: var(--thema-font-cijfers);
     font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -586,7 +586,7 @@
 
   .vorm-leeg {
     margin: 0;
-    color: var(--kleur-muted);
+    color: var(--thema-tekst-zwak);
   }
 
   .vorm-mol {
@@ -599,16 +599,16 @@
   .vorm-toevoegen {
     inline-size: 100%;
     padding: 0.55rem 0.65rem;
-    border: 1px solid var(--kleur-rand);
+    border: 1px solid var(--thema-lijn);
     border-radius: 0.4rem;
-    background: var(--kleur-achtergrond);
-    color: var(--kleur-tekst);
+    background: var(--thema-achtergrond);
+    color: var(--thema-tekst);
     font: inherit;
   }
 
   .knop--gevaar {
     justify-self: start;
-    border-color: var(--kleur-gevaar);
-    color: var(--kleur-gevaar);
+    border-color: var(--thema-gevaar);
+    color: var(--thema-gevaar);
   }
 </style>

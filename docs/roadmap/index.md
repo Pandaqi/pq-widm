@@ -4,9 +4,12 @@ PQ WIDM groeit in kleine, afgeronde milestones. Elke milestone heeft een eigen
 pagina met het doel, de acceptatiecriteria en het bewijs. Deze pagina is de
 inhoudsopgave.
 
-**Status:** M00, M01 en M02 zijn klaar. M03 is de volgende. Een milestone is
-pas klaar als de acceptatiecriteria op zijn eigen pagina zijn afgevinkt en
-`bun run check` groen is.
+**Status:** M00, M01, M02 en M03 zijn klaar. M04 is bezig: de hub, startwizard,
+sessies, rollen, instellingen en de PWA-basis staan. De PWA-installatie,
+200%-zoom en printcontrole zijn nog niet gedaan. Een milestone is pas klaar als
+de acceptatiecriteria op zijn eigen pagina zijn afgevinkt en `bun run check`
+groen is. De visuele controle op een echte projector en telefoon is bewust
+doorgeschoven naar M17.
 
 ## Overzicht
 
@@ -15,8 +18,8 @@ pas klaar als de acceptatiecriteria op zijn eigen pagina zijn afgevinkt en
 | [M00](/roadmap/00-fundament) | Fundament en beslissingen | Klaar |
 | [M01](/roadmap/01-architectuur) | Architectuur en skelet | Klaar |
 | [M02](/roadmap/02-pakketformaat) | Pakketformaat en parser | Klaar |
-| [M03](/roadmap/03-themas) | Thema's en beeldtaal | Gepland |
-| [M04](/roadmap/04-app-en-sessies) | App, hub en sessies | Gepland |
+| [M03](/roadmap/03-themas) | Thema's en beeldtaal | Klaar |
+| [M04](/roadmap/04-app-en-sessies) | App, hub en sessies | Bezig |
 | [M05](/roadmap/05-verbindingen) | Verbindingen en multi-device | Gepland |
 | [M06](/roadmap/06-test) | Test | Gepland |
 | [M07](/roadmap/07-schermen) | Schermen | Gepland |
@@ -49,18 +52,26 @@ pas klaar als de acceptatiecriteria op zijn eigen pagina zijn afgevinkt en
   terugverdienen. De documentatiesite is een aparte build en hoort niet in de
   appbundel.
 
-## Klaar voor M03
+## Stand na M03 en M04
 
-M02 is klaar: de grammar, parser, validatie, serialisatie, de tekst-, vorm-,
-code- en naslagstand, import/export, de wizard, de toolreferentie en de tests
-staan. Ook de vijf uitwisselingsformaten zijn klaar: `.widm-thema`,
-`.widm-sessie`, `.widm-resultaat`, `.widm-rol` en de JSON-export van een
-resultaat. Elk formaat heeft een model, parser, schrijver, round-trip en
-Nederlandse diagnostiek.
+M02 leverde de grammar, parser, validatie, serialisatie, de tekst-, vorm-,
+code- en naslagstand, import/export, de wizard, de toolreferentie en de tests.
+Ook de vijf uitwisselingsformaten zijn klaar: `.widm-thema`, `.widm-sessie`,
+`.widm-resultaat`, `.widm-rol` en de JSON-export van een resultaat.
 
-M03 begint bij de themamotor, M04 bij de sessielevenscyclus, M06 bij de test
-en M13 bij de rolcheck. Die gebruiken dezelfde geteste modellen; de formaten
-zelf hoeven daar niet opnieuw te worden uitgevonden.
+M03 voegt de themamotor toe: drie ingebouwde thema's, tokens als
+CSS-variabelen, WOFF2-fonts, een themapagina met live preview, contrastmeter,
+import/export en IndexedDB-opslag, en een contrastgate in de build. De app
+heeft daarmee één bron voor kleuren en letters. De site-build gebruikt echte
+paden; de SPA en offline bestanden houden hash-routes. Elk onderdeel en elke
+tool draagt zijn eigen teksten en kan uit de build.
+
+M04 bouwt daarop de hub, de startwizard, de sessielevenscyclus, de rollen,
+de onboarding, de instellingen en de PWA-basis. Sessies staan in
+`localStorage` en overleven een refresh; de wizard zet spelers, mol en thema
+in één flow. De lobby en QR-join (M05), de schermstand (M07) en het draaiboek
+(M14) volgen in hun eigen milestone. De PWA-installatie, 200%-zoom en
+printcontrole staan nog open.
 
 ## Verder lezen
 

@@ -1,0 +1,38 @@
+# Thema
+Naam => Klassiek
+versie => 1
+auteur => Tiamo Pastoor
+licentie => Eigen werk; zie LICENTIE.txt
+
+achtergrond => #051f18
+paneel => #0a2a21
+paneel-2 => #10352b
+veld => #0d2f25
+tekst => #f3f3f3
+tekst-zwak => #b9c9c1
+lijn => #1d4a3c
+accent => #09c251
+accent-tekst => #04140f
+succes => #09c251
+waarschuwing => #f2c14e
+gevaar => #ff6b4a
+focus => #7cffb2
+scherm-achtergrond => #04140f
+scherm-tekst => #f3f3f3
+
+font-kop => Xband Rough
+font-body => Recursive
+font-cijfers => OCR-A Extended
+
+radius => 0.35rem
+radius-klein => 0.2rem
+radius-groot => 0.75rem
+schaduw => groot
+
+tekstuur => beelden/vingerafdruk.webp
+tekstuur-dekking => 0.05
+tekstuur-modus => zacht-licht
+logo => geen
+
+papier => #f6eedc
+papier-inkt => #1b1710

@@ -1,26 +1,69 @@
 <script lang="ts">
   import { IMPORT_ACCEPT } from "../core/bestandsnamen";
+  import type { WidmSessieBestand } from "../core/formaten/sessie";
   import { t } from "../core/i18n";
+  import { linkVoor, volgLink } from "./router";
   import type { ToolMeta } from "../core/types";
   import { telTools } from "./pakket-import";
   import type { PakketRecord } from "./types";
+  import Onboarding from "./Onboarding.svelte";
+  import SessiePaneel from "./SessiePaneel.svelte";
+  import type { SessieActie } from "./sessie-acties";
+  import "./teksten/sessie";
 
   interface Props {
     pakketten: PakketRecord[];
     builtins: ToolMeta[];
+    sessies: WidmSessieBestand[];
+    actieveSessieId: string | null;
     importBezig: boolean;
+    toonOnboarding: boolean;
+    codeOntbreekt: (sessie: WidmSessieBestand) => boolean;
     onImport: (file: File) => void;
+    onSessieActie: (actie: SessieActie, id: string) => void;
+    onDemo: () => void;
+    onOnboardingSluit: () => void;
   }
 
   let {
     pakketten = [],
     builtins = [],
+    sessies = [],
+    actieveSessieId = null,
     importBezig = false,
+    toonOnboarding = false,
+    codeOntbreekt,
     onImport,
+    onSessieActie,
+    onDemo,
+    onOnboardingSluit,
   }: Props = $props();
 
   let bestandInvoer: HTMLInputElement;
   let sleepActief = $state(false);
+  let zoek = $state("");
+
+  let zichtbareTools = $derived.by(() => {
+    const term = zoek.trim().toLowerCase();
+    if (!term) return builtins;
+    return builtins.filter((tool) =>
+      `${tool.naam} ${tool.blurb} ${tool.familie} ${tool.tags.join(" ")}`
+        .toLowerCase()
+        .includes(term),
+    );
+  });
+
+  let doorgaan = $derived.by(() => {
+    const actief = sessies.find((sessie) => sessie.id === actieveSessieId);
+    if (actief) return actief;
+    return [...sessies]
+      .filter((sessie) => sessie.status !== "gearchiveerd")
+      .sort((a, b) => b.bijgewerkt.localeCompare(a.bijgewerkt))[0];
+  });
+
+  let archief = $derived(
+    sessies.filter((sessie) => sessie.status === "gearchiveerd"),
+  );
 
   function kiesBestand(event: Event): void {
     const invoer = event.currentTarget as HTMLInputElement;
@@ -53,6 +96,31 @@
   <p>{t("hub.hero.intro")}</p>
 </section>
 
+{#if toonOnboarding}
+  <Onboarding {onDemo} onSluit={onOnboardingSluit} />
+{/if}
+
+{#if doorgaan}
+  <section aria-labelledby="doorgaan-kop">
+    <div class="sectie-kop">
+      <h2 id="doorgaan-kop">{t("hub.doorgaan.titel")}</h2>
+      <p>{t("hub.doorgaan.intro")}</p>
+    </div>
+    <SessiePaneel
+      sessie={doorgaan}
+      codeOntbreekt={codeOntbreekt(doorgaan)}
+      onActie={(actie) => onSessieActie(actie, doorgaan!.id)}
+    />
+  </section>
+{:else}
+  <section aria-labelledby="leeg-kop">
+    <div class="sectie-kop">
+      <h2 id="leeg-kop">{t("hub.doorgaan.titel")}</h2>
+      <p>{t("hub.doorgaan.leeg")}</p>
+    </div>
+  </section>
+{/if}
+
 <section aria-labelledby="start-kop">
   <div class="sectie-kop">
     <h2 id="start-kop">{t("hub.start.titel")}</h2>
@@ -60,24 +128,30 @@
   </div>
   <div class="kaarten">
     <article class="kaart">
-      <span class="meta">{t("hub.nieuw.meta")}</span>
-      <h3>{t("hub.nieuw.titel")}</h3>
-      <p>{t("hub.nieuw.tekst")}</p>
+      <span class="meta">{t("hub.demo.meta")}</span>
+      <h3>{t("hub.demo.titel")}</h3>
+      <p>{t("hub.demo.tekst")}</p>
       <div class="acties">
-        <a class="knop knop--primair" href="#/nieuw">{t("hub.nieuw.open")}</a>
+        <button class="knop knop--primair" type="button" onclick={onDemo}>
+          {t("hub.demo.open")}
+        </button>
       </div>
     </article>
 
-    {#each builtins as tool (tool.id)}
+    {#if __PQ_WIZARD__}
       <article class="kaart">
-        <span class="meta">{t("hub.builtin.meta", { familie: tool.familie })}</span>
-        <h3>{tool.naam}</h3>
-        <p>{tool.blurb}</p>
+        <span class="meta">{t("hub.nieuw.meta")}</span>
+        <h3>{t("hub.nieuw.titel")}</h3>
+        <p>{t("hub.nieuw.tekst")}</p>
         <div class="acties">
-          <a class="knop knop--primair" href={`#/tool/${tool.id}`}>{t("hub.builtin.open", { naam: tool.naam.toLowerCase() })}</a>
+          <a
+            class="knop"
+            href={linkVoor({ naam: "nieuw" })}
+            onclick={(event) => volgLink(event, { naam: "nieuw" })}
+          >{t("hub.nieuw.open")}</a>
         </div>
       </article>
-    {/each}
+    {/if}
 
     <article
       class="kaart"
@@ -112,17 +186,42 @@
         />
       </div>
     </article>
-
-    <article class="kaart">
-      <span class="meta">{t("hub.editor.meta")}</span>
-      <h3>{t("hub.editor.titel")}</h3>
-      <p>{t("hub.editor.tekst")}</p>
-      <div class="acties">
-        <a class="knop" href="#/editor">{t("hub.editor.open")}</a>
-      </div>
-    </article>
-
   </div>
+</section>
+
+<section aria-labelledby="tools-kop">
+  <div class="sectie-kop">
+    <h2 id="tools-kop">Tools</h2>
+    <label class="hub-zoek">
+      <span class="visueel-verborgen">{t("hub.tools.zoek")}</span>
+      <input
+        type="search"
+        placeholder={t("hub.tools.zoek")}
+        bind:value={zoek}
+        autocomplete="off"
+      />
+    </label>
+  </div>
+  {#if zichtbareTools.length === 0}
+    <p class="meta">{t("hub.tools.geen")}</p>
+  {:else}
+    <div class="kaarten">
+      {#each zichtbareTools as tool (tool.id)}
+        <article class="kaart">
+          <span class="meta">{t("hub.builtin.meta", { familie: tool.familie })}</span>
+          <h3>{tool.naam}</h3>
+          <p>{tool.blurb}</p>
+          <div class="acties">
+            <a
+              class="knop"
+              href={linkVoor({ naam: "tool", id: tool.id })}
+              onclick={(event) => volgLink(event, { naam: "tool", id: tool.id })}
+            >{t("hub.builtin.open", { naam: tool.naam.toLowerCase() })}</a>
+          </div>
+        </article>
+      {/each}
+    </div>
+  {/if}
 </section>
 
 <section aria-labelledby="pakketten-kop">
@@ -159,7 +258,11 @@
             {/if}
           </p>
           <div class="acties">
-            <a class="knop" href={`#/pakket/${pakket.id}`}>{t("hub.pakket.bekijk")}</a>
+            <a
+              class="knop"
+              href={linkVoor({ naam: "pakket", id: pakket.id })}
+              onclick={(event) => volgLink(event, { naam: "pakket", id: pakket.id })}
+            >{t("hub.pakket.bekijk")}</a>
           </div>
         </article>
       {/each}
@@ -167,9 +270,79 @@
   {/if}
 </section>
 
+{#if archief.length > 0}
+  <section aria-labelledby="archief-kop">
+    <div class="sectie-kop">
+      <h2 id="archief-kop">{t("hub.archief.titel")}</h2>
+      <p>{t("hub.archief.intro", { aantal: archief.length })}</p>
+    </div>
+    <div class="hub-archief">
+      {#each archief as sessie (sessie.id)}
+        <details>
+          <summary>{sessie.naam} · {sessie.pakket.naam}</summary>
+          <SessiePaneel
+            {sessie}
+            codeOntbreekt={codeOntbreekt(sessie)}
+            onActie={(actie) => onSessieActie(actie, sessie.id)}
+          />
+        </details>
+      {/each}
+    </div>
+  </section>
+{/if}
+
+{#if __PQ_EDITOR__}
+  <section aria-labelledby="editor-kop">
+    <div class="sectie-kop">
+      <h2 id="editor-kop">{t("hub.editor.titel")}</h2>
+      <p>{t("hub.editor.tekst")}</p>
+    </div>
+    <a
+      class="knop"
+      href={linkVoor({ naam: "editor" })}
+      onclick={(event) => volgLink(event, { naam: "editor" })}
+    >{t("hub.editor.open")}</a>
+  </section>
+{/if}
+
 <style>
   .kaart.is-sleep {
-    border-color: var(--kleur-accent);
-    box-shadow: 0 0 0 3px var(--kleur-accent-donker);
+    border-color: var(--thema-accent);
+    box-shadow: 0 0 0 3px var(--thema-accent-zacht);
+  }
+
+  .hub-zoek input {
+    min-inline-size: 12rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.4rem;
+    background: var(--thema-achtergrond);
+    color: var(--thema-tekst);
+    font: inherit;
+  }
+
+  .hub-archief {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .hub-archief details {
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.6rem;
+    background: var(--thema-paneel);
+  }
+
+  .hub-archief summary {
+    padding: 0.8rem 1rem;
+    cursor: pointer;
+  }
+
+  .visueel-verborgen {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 </style>

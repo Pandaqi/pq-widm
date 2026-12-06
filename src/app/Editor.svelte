@@ -11,6 +11,7 @@
     type WidmResultaat,
   } from "../core/widm";
   import { ernstLabel, t } from "../core/i18n";
+  import "./teksten/editor";
   import CodeEditor from "./CodeEditor.svelte";
   import NormalisatieDialog from "./NormalisatieDialog.svelte";
   import SchemaNaslag from "./SchemaNaslag.svelte";
@@ -466,7 +467,7 @@ Duur => 20m`}</pre>
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
-    border-block-end: 1px solid var(--kleur-rand);
+    border-block-end: 1px solid var(--thema-lijn);
   }
 
   .tab {
@@ -476,18 +477,18 @@ Duur => 20m`}</pre>
     border-start-start-radius: 0.4rem;
     border-start-end-radius: 0.4rem;
     background: transparent;
-    color: var(--kleur-muted);
+    color: var(--thema-tekst-zwak);
     font: inherit;
     cursor: pointer;
   }
 
   .tab:hover {
-    color: var(--kleur-tekst);
+    color: var(--thema-tekst);
   }
 
   .tab.is-actief {
-    border-color: var(--kleur-rand);
-    background: var(--kleur-paneel);
-    color: var(--kleur-tekst);
+    border-color: var(--thema-lijn);
+    background: var(--thema-paneel);
+    color: var(--thema-tekst);
   }
 </style>

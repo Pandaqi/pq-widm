@@ -1,0 +1,20 @@
+import type { kern } from "./teksten/kern";
+import type { editorTeksten } from "../../app/teksten/editor";
+import type { helpTeksten } from "../../app/teksten/help";
+import type { themaTeksten } from "../../app/teksten/thema";
+import type { wizardTeksten } from "../../app/teksten/wizard";
+import type { timerTeksten } from "../../tools/timer/teksten";
+import type { sessieTeksten } from "../../app/teksten/sessie";
+
+/**
+ * Alle sleutels die in de app kunnen voorkomen. Dit is een type-only lijst:
+ * de modules zelf worden pas geladen door het onderdeel dat ze gebruikt.
+ */
+export type BerichtSleutel =
+  | keyof typeof kern
+  | keyof typeof editorTeksten
+  | keyof typeof helpTeksten
+  | keyof typeof themaTeksten
+  | keyof typeof wizardTeksten
+  | keyof typeof sessieTeksten
+  | keyof typeof timerTeksten;

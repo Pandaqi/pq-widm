@@ -1,4 +1,4 @@
-import { bestandsnaamVoor } from "../core/bestandsnamen";
+import { bestandsnaamVoor, type Bestandssoort } from "../core/bestandsnamen";
 import type { ToolSchema } from "../core/types";
 import type { WidmOpties, WidmPakket } from "../core/widm";
 import type { GeladenPakket } from "../core/package-runtime";
@@ -42,8 +42,12 @@ export function downloadBytes(
 }
 
 /** Downloadt tekst als bestand en geeft de gebruikte bestandsnaam terug. */
-export function downloadTekst(tekst: string, naam: string): string {
-  const bestandsnaam = bestandsnaamVoor(naam, "tekst");
+export function downloadTekst(
+  tekst: string,
+  naam: string,
+  soort: Bestandssoort = "tekst",
+): string {
+  const bestandsnaam = bestandsnaamVoor(naam, soort);
   const blob = new Blob([tekst], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

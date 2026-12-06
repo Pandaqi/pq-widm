@@ -7,6 +7,9 @@ import {
   resultaatVanJson,
   rolVanJson,
   type FormaatDiagnose,
+  type WidmResultaatBestand,
+  type WidmRolBestand,
+  type WidmSessieBestand,
 } from "../core/formaten";
 import { t } from "../core/i18n";
 import {
@@ -31,6 +34,10 @@ export interface ImportResultaat {
   record?: PakketRecord;
   geladen?: GeladenPakket;
   bericht?: string;
+  sessie?: WidmSessieBestand;
+  resultaat?: WidmResultaatBestand;
+  rol?: WidmRolBestand;
+  diagnoses?: FormaatDiagnose[];
 }
 
 function eersteFout(
@@ -60,6 +67,10 @@ async function importeerUitwisseling(
   toonMelding: (tekst: string) => void,
 ): Promise<ImportResultaat> {
   let bericht: string;
+  let sessie: WidmSessieBestand | undefined;
+  let resultaat: WidmResultaatBestand | undefined;
+  let rol: WidmRolBestand | undefined;
+  let diagnoses: FormaatDiagnose[] = [];
 
   if (soort === "thema") {
     const { thema, diagnoses } = await leesWidmThema(
@@ -79,7 +90,9 @@ async function importeerUitwisseling(
     const json = tekst.trimStart().startsWith("{");
 
     if (soort === "sessie") {
-      const { sessie, diagnoses } = parseSessieBestand(tekst);
+      const gelezen = parseSessieBestand(tekst);
+      sessie = gelezen.sessie;
+      diagnoses = gelezen.diagnoses;
       const fout = eersteFout(file.name, diagnoses);
       bericht =
         fout ??
@@ -92,9 +105,11 @@ async function importeerUitwisseling(
           meldingen: meldingenSuffix(diagnoses),
         });
     } else if (soort === "resultaat") {
-      const { resultaat, diagnoses } = json
+      const gelezen = json
         ? resultaatVanJson(tekst)
         : parseResultaatBestand(tekst);
+      resultaat = gelezen.resultaat;
+      diagnoses = gelezen.diagnoses;
       const fout = eersteFout(file.name, diagnoses);
       bericht =
         fout ??
@@ -104,9 +119,9 @@ async function importeerUitwisseling(
           meldingen: meldingenSuffix(diagnoses),
         });
     } else {
-      const { rol, diagnoses } = json
-        ? rolVanJson(tekst)
-        : parseRolBestand(tekst);
+      const gelezen = json ? rolVanJson(tekst) : parseRolBestand(tekst);
+      rol = gelezen.rol;
+      diagnoses = gelezen.diagnoses;
       const fout = eersteFout(file.name, diagnoses);
       bericht =
         fout ??
@@ -119,7 +134,14 @@ async function importeerUitwisseling(
   }
 
   toonMelding(bericht);
-  return { soort, bericht };
+  return {
+    soort,
+    bericht,
+    diagnoses,
+    ...(sessie ? { sessie } : {}),
+    ...(resultaat ? { resultaat } : {}),
+    ...(rol ? { rol } : {}),
+  };
 }
 
 /** Leest een gekozen bestand en levert het klaar om aan de hub toe te voegen. */

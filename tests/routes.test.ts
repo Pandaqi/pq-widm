@@ -4,6 +4,8 @@ import {
   leesRoute,
   routePad,
   routeVanPad,
+  routeVereist,
+  statischePad,
 } from "../src/app/routes";
 
 describe("hash-routes", () => {
@@ -74,6 +76,21 @@ describe("sitepaden", () => {
       id: "timer",
     });
     expect(routeVanPad("/mijn-avond/help/")).toEqual({ naam: "help" });
+  });
+
+  test("geeft alleen echte pagina's een pad", () => {
+    expect(statischePad({ naam: "help" })).toBe("/help");
+    expect(statischePad({ naam: "hub" })).toBe("/");
+    expect(statischePad({ naam: "pakket", id: "demo" })).toBeNull();
+    expect(statischePad({ naam: "editor", deel: "abc" })).toBeNull();
+    expect(statischePad({ naam: "editor" })).toBe("/editor");
+  });
+
+  test("koppelt elke optionele pagina aan zijn onderdeel", () => {
+    expect(routeVereist("/help")).toBe("help");
+    expect(routeVereist("/thema")).toBe("thema");
+    expect(routeVereist("/tool/timer")).toBe("timer");
+    expect(routeVereist("/instellingen")).toBeNull();
   });
 
   test("laat een onbekend pad eerlijk onbekend", () => {

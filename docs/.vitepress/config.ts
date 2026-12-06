@@ -117,6 +117,10 @@ export default defineConfig({
           ],
         },
         {
+          text: "Uiterlijk",
+          items: [{ text: "Thema's", link: "/handleiding/themas" }],
+        },
+        {
           text: "Tijdens de avond",
           items: [{ text: "Timer", link: "/handleiding/timer" }],
         },

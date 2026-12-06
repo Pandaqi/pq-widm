@@ -1,23 +1,13 @@
+/*
+ * Alle kleuren en fonts komen uit het actieve thema. De motor zet de
+ * `--thema-…`-variabelen op het html-element voordat de app mount; deze file
+ * bevat daarom geen enkele kleur of fontnaam.
+ */
 :root {
-  color-scheme: dark;
-  --kleur-achtergrond: #111411;
-  --kleur-paneel: #181d18;
-  --kleur-paneel-hoog: #202820;
-  --kleur-rand: #3a463a;
-  --kleur-tekst: #edf3e9;
-  --kleur-muted: #a8b4a3;
-  --kleur-accent: #8fd18a;
-  --kleur-accent-donker: #16351f;
-  --kleur-gevaar: #ff9b8d;
-  --kleur-focus: #f3d36b;
-  --font-systeem:
-    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
-  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --maat: 1rem;
-  font-family: var(--font-systeem);
-  background: var(--kleur-achtergrond);
-  color: var(--kleur-tekst);
+  font-family: var(--thema-font-body);
+  background: var(--thema-achtergrond);
+  color: var(--thema-tekst);
 }
 
 * {
@@ -26,7 +16,7 @@
 
 html {
   min-width: 320px;
-  background: var(--kleur-achtergrond);
+  background: var(--thema-achtergrond);
 }
 
 body {
@@ -34,8 +24,33 @@ body {
   min-width: 320px;
   min-height: 100vh;
   background:
-    radial-gradient(circle at 15% 0%, #1b2a1c 0, transparent 38rem),
-    var(--kleur-achtergrond);
+    radial-gradient(
+      circle at 15% 0%,
+      color-mix(in srgb, var(--thema-accent) 12%, var(--thema-achtergrond)) 0,
+      transparent 38rem
+    ),
+    var(--thema-achtergrond);
+}
+
+/* De textuurlaag die de themamotor achter de inhoud hangt. */
+.thema-tekstuur {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--thema-tekstuur-afbeelding);
+  background-position: center;
+  background-repeat: repeat;
+  background-size: 40rem;
+  opacity: var(--thema-tekstuur-dekking);
+  mix-blend-mode: var(--thema-tekstuur-modus);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--thema-font-kop);
 }
 
 button,
@@ -52,15 +67,15 @@ input {
 }
 
 a {
-  color: var(--kleur-accent);
+  color: var(--thema-accent);
 }
 
 a:hover {
-  color: var(--kleur-tekst);
+  color: var(--thema-tekst);
 }
 
 :focus-visible {
-  outline: 3px solid var(--kleur-focus);
+  outline: 3px solid var(--thema-focus);
   outline-offset: 3px;
 }
 
@@ -70,8 +85,8 @@ a:hover {
   top: -5rem;
   z-index: 20;
   padding: 0.75rem 1rem;
-  background: var(--kleur-focus);
-  color: #111;
+  background: var(--thema-focus);
+  color: var(--thema-accent-tekst);
   border-radius: 0.4rem;
 }
 
@@ -80,6 +95,8 @@ a:hover {
 }
 
 .app-shell {
+  position: relative;
+  z-index: 1;
   width: min(100% - 2rem, 68rem);
   margin: 0 auto;
   padding: 1rem 0 3rem;
@@ -91,18 +108,31 @@ a:hover {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 0 1.5rem;
-  border-bottom: 1px solid var(--kleur-rand);
+  border-bottom: 1px solid var(--thema-lijn);
 }
 
 .merk {
-  color: var(--kleur-tekst);
+  color: var(--thema-tekst);
   text-decoration: none;
   font-weight: 800;
   letter-spacing: 0.08em;
 }
 
 .merk span {
-  color: var(--kleur-accent);
+  color: var(--thema-accent);
+}
+
+.merk-logo {
+  display: none;
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+  margin-right: 0.35rem;
+  vertical-align: -0.4rem;
+  background: var(--thema-logo-afbeelding) center / contain no-repeat;
+}
+
+html[data-heeft-logo] .merk-logo {
+  display: inline-block;
 }
 
 .site-nav {
@@ -115,12 +145,12 @@ a:hover {
 
 .site-nav a {
   text-decoration: none;
-  color: var(--kleur-muted);
+  color: var(--thema-tekst-zwak);
 }
 
 .site-nav a:hover,
 .site-nav a[aria-current="page"] {
-  color: var(--kleur-tekst);
+  color: var(--thema-tekst);
 }
 
 main {
@@ -142,7 +172,7 @@ main {
 .hero p {
   max-width: 38rem;
   margin: 1.25rem 0 0;
-  color: var(--kleur-muted);
+  color: var(--thema-tekst-zwak);
   font-size: clamp(1rem, 2.5vw, 1.2rem);
   line-height: 1.55;
 }
@@ -163,7 +193,7 @@ main {
 
 .sectie-kop p {
   margin: 0;
-  color: var(--kleur-muted);
+  color: var(--thema-tekst-zwak);
   font-size: 0.85rem;
 }
 
@@ -179,8 +209,8 @@ main {
   gap: 0.75rem;
   min-height: 12rem;
   padding: 1.25rem;
-  background: var(--kleur-paneel);
-  border: 1px solid var(--kleur-rand);
+  background: var(--thema-paneel);
+  border: 1px solid var(--thema-lijn);
   border-radius: 0.85rem;
 }
 
@@ -192,13 +222,13 @@ main {
 .kaart p {
   flex: 1;
   margin: 0;
-  color: var(--kleur-muted);
+  color: var(--thema-tekst-zwak);
   line-height: 1.5;
 }
 
 .kaart .meta {
-  color: var(--kleur-accent);
-  font-family: var(--font-mono);
+  color: var(--thema-accent);
+  font-family: var(--thema-font-cijfers);
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -217,29 +247,33 @@ main {
   justify-content: center;
   gap: 0.4rem;
   padding: 0.6rem 0.9rem;
-  border: 1px solid var(--kleur-rand);
+  border: 1px solid var(--thema-lijn);
   border-radius: 0.5rem;
-  background: var(--kleur-paneel-hoog);
-  color: var(--kleur-tekst);
+  background: var(--thema-paneel-2);
+  color: var(--thema-tekst);
   text-decoration: none;
   cursor: pointer;
 }
 
 .knop:hover {
-  border-color: var(--kleur-accent);
-  color: var(--kleur-tekst);
+  border-color: var(--thema-accent);
+  color: var(--thema-tekst);
 }
 
 .knop--primair {
-  border-color: var(--kleur-accent);
-  background: var(--kleur-accent);
-  color: #111;
+  border-color: var(--thema-accent);
+  background: var(--thema-accent);
+  color: var(--thema-accent-tekst);
   font-weight: 700;
 }
 
 .knop--primair:hover {
-  background: #b0e6a8;
-  color: #111;
+  background: color-mix(
+    in srgb,
+    var(--thema-accent) 82%,
+    var(--thema-achtergrond)
+  );
+  color: var(--thema-accent-tekst);
 }
 
 .knop:disabled {
@@ -250,9 +284,9 @@ main {
 .melding {
   margin: 1rem 0;
   padding: 0.8rem 1rem;
-  border-left: 3px solid var(--kleur-accent);
-  background: var(--kleur-accent-donker);
-  color: var(--kleur-tekst);
+  border-left: 3px solid var(--thema-accent);
+  background: var(--thema-accent-zacht);
+  color: var(--thema-tekst);
 }
 
 .importblok {
@@ -261,14 +295,14 @@ main {
   align-items: center;
   gap: 0.75rem;
   padding: 1.25rem;
-  border: 1px dashed var(--kleur-rand);
+  border: 1px dashed var(--thema-lijn);
   border-radius: 0.85rem;
 }
 
 .importblok p {
   flex: 1 1 18rem;
   margin: 0;
-  color: var(--kleur-muted);
+  color: var(--thema-tekst-zwak);
 }
 
 .tool-pane {
@@ -282,7 +316,7 @@ main {
 
 .tool-pane .tool-intro {
   margin: 0 0 1.5rem;
-  color: var(--kleur-muted);
+  color: var(--thema-tekst-zwak);
 }
 
 .pakket-detail {
@@ -295,8 +329,8 @@ main {
 }
 
 .pakket-detail .bestand {
-  color: var(--kleur-muted);
-  font-family: var(--font-mono);
+  color: var(--thema-tekst-zwak);
+  font-family: var(--thema-font-cijfers);
   font-size: 0.85rem;
 }
 
@@ -315,7 +349,7 @@ main {
 }
 
 .placeholder p {
-  color: var(--kleur-muted);
+  color: var(--thema-tekst-zwak);
   line-height: 1.6;
 }
 
@@ -325,13 +359,84 @@ main {
   justify-content: space-between;
   gap: 0.75rem;
   padding-top: 2rem;
-  border-top: 1px solid var(--kleur-rand);
-  color: var(--kleur-muted);
+  border-top: 1px solid var(--thema-lijn);
+  color: var(--thema-tekst-zwak);
   font-size: 0.8rem;
 }
 
 .site-footer a {
-  color: var(--kleur-muted);
+  color: var(--thema-tekst-zwak);
+}
+
+html[data-grote-tekst="aan"] {
+  font-size: 118%;
+}
+
+html[data-projector-veilig="aan"] {
+  font-size: 112%;
+}
+
+html[data-projector-veilig="aan"] body {
+  background: var(--thema-achtergrond);
+}
+
+html[data-projector-veilig="aan"] .thema-tekstuur {
+  display: none;
+}
+
+html[data-projector-veilig="aan"] .kaart,
+html[data-projector-veilig="aan"] .sessie-paneel,
+html[data-projector-veilig="aan"] .instellingen-blok {
+  border-width: 2px;
+  background: var(--thema-achtergrond);
+}
+
+html[data-beweging="uit"] *,
+html[data-beweging="uit"] *::before,
+html[data-beweging="uit"] *::after {
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+
+.rol-badge {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--thema-lijn);
+  border-radius: 999px;
+  color: var(--thema-tekst-zwak);
+  font-size: 0.78rem;
+}
+
+.offline-badge {
+  color: var(--thema-tekst-zwak);
+}
+
+.offline-badge.is-offline {
+  color: var(--thema-waarschuwing);
+}
+
+.pwa-update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pwa-update span,
+.offline-tip span {
+  flex: 1 1 16rem;
+}
+
+.offline-tip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sessie-paneel,
+.instellingen-blok {
+  break-inside: avoid;
 }
 
 @media (max-width: 520px) {
@@ -351,8 +456,8 @@ main {
 
 /* Gedeelde pakket- en editorstijlen (M02). */
 .meta {
-  color: var(--kleur-accent);
-  font-family: var(--font-mono);
+  color: var(--thema-accent);
+  font-family: var(--thema-font-cijfers);
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -367,32 +472,32 @@ main {
 
 .chips span {
   padding: 0.25rem 0.6rem;
-  border: 1px solid var(--kleur-rand);
+  border: 1px solid var(--thema-lijn);
   border-radius: 999px;
-  background: var(--kleur-paneel);
-  color: var(--kleur-muted);
+  background: var(--thema-paneel);
+  color: var(--thema-tekst-zwak);
   font-size: 0.8rem;
 }
 
 .chips .chip-goed {
-  border-color: var(--kleur-accent);
-  color: var(--kleur-accent);
+  border-color: var(--thema-accent);
+  color: var(--thema-accent);
 }
 
 .chips .chip-fout {
-  border-color: var(--kleur-gevaar);
-  color: var(--kleur-gevaar);
+  border-color: var(--thema-gevaar);
+  color: var(--thema-gevaar);
 }
 
 .codeblok {
   overflow-x: auto;
   margin: 0;
   padding: 0.7rem 0.8rem;
-  border: 1px solid var(--kleur-rand);
+  border: 1px solid var(--thema-lijn);
   border-radius: 0.45rem;
-  background: #0c100c;
-  color: var(--kleur-tekst);
-  font-family: var(--font-mono);
+  background: var(--thema-paneel-2);
+  color: var(--thema-tekst);
+  font-family: var(--thema-font-cijfers);
   font-size: 0.8rem;
   line-height: 1.5;
   white-space: pre;
@@ -401,9 +506,9 @@ main {
 .diagnoseblok {
   margin: 1.5rem 0;
   padding: 1rem 1.1rem;
-  border: 1px solid var(--kleur-rand);
+  border: 1px solid var(--thema-lijn);
   border-radius: 0.8rem;
-  background: var(--kleur-paneel);
+  background: var(--thema-paneel);
 }
 
 .diagnoseblok h2 {
@@ -420,36 +525,36 @@ main {
 
 .diagnoses li {
   padding: 0.75rem 0.9rem;
-  border-left: 3px solid var(--kleur-focus);
-  background: var(--kleur-paneel-hoog);
+  border-left: 3px solid var(--thema-focus);
+  background: var(--thema-paneel-2);
 }
 
 .diagnoses li.is-fout {
-  border-left-color: var(--kleur-gevaar);
+  border-left-color: var(--thema-gevaar);
 }
 
 .diagnose-ernst {
   display: inline-block;
   margin-right: 0.5rem;
-  color: var(--kleur-focus);
-  font-family: var(--font-mono);
+  color: var(--thema-focus);
+  font-family: var(--thema-font-cijfers);
   font-size: 0.7rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .is-fout .diagnose-ernst {
-  color: var(--kleur-gevaar);
+  color: var(--thema-gevaar);
 }
 
 .diagnoses p {
   margin: 0.35rem 0 0;
-  color: var(--kleur-muted);
+  color: var(--thema-tekst-zwak);
   line-height: 1.45;
 }
 
 .diagnoses .hint {
-  color: var(--kleur-tekst);
+  color: var(--thema-tekst);
 }
 
 .diagnoses .codeblok {
@@ -492,9 +597,9 @@ main {
 
 .editor-tekst {
   overflow: hidden;
-  border: 1px solid var(--kleur-rand);
+  border: 1px solid var(--thema-lijn);
   border-radius: 0.8rem;
-  background: var(--kleur-paneel);
+  background: var(--thema-paneel);
 }
 
 .editor-balk {
@@ -502,9 +607,9 @@ main {
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
-  border-bottom: 1px solid var(--kleur-rand);
-  color: var(--kleur-muted);
-  font-family: var(--font-mono);
+  border-bottom: 1px solid var(--thema-lijn);
+  color: var(--thema-tekst-zwak);
+  font-family: var(--thema-font-cijfers);
   font-size: 0.75rem;
 }
 
@@ -515,8 +620,8 @@ main {
   padding: 0.9rem;
   border: 0;
   background: transparent;
-  color: var(--kleur-tekst);
-  font-family: var(--font-mono);
+  color: var(--thema-tekst);
+  font-family: var(--thema-font-cijfers);
   font-size: 0.86rem;
   line-height: 1.45;
   resize: vertical;
@@ -542,12 +647,12 @@ main {
 
 .editor-zij .goed {
   padding: 0.8rem 1rem;
-  border-left: 3px solid var(--kleur-accent);
-  background: var(--kleur-accent-donker);
+  border-left: 3px solid var(--thema-accent);
+  background: var(--thema-accent-zacht);
 }
 
 .editor-zij .uitleg {
-  color: var(--kleur-muted);
+  color: var(--thema-tekst-zwak);
   line-height: 1.55;
 }
 
@@ -560,7 +665,7 @@ main {
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--kleur-tekst);
+  color: var(--thema-tekst);
   font: inherit;
   font-size: 0.8rem;
   text-align: left;
@@ -572,8 +677,8 @@ main {
 }
 
 .diagnose-code {
-  color: var(--kleur-muted);
-  font-family: var(--font-mono);
+  color: var(--thema-tekst-zwak);
+  font-family: var(--thema-font-cijfers);
   font-size: 0.7rem;
 }
 
@@ -595,7 +700,7 @@ main {
   display: inline-block;
   inline-size: 0.7rem;
   block-size: 0.7rem;
-  border: 1px solid var(--kleur-rand);
+  border: 1px solid var(--thema-lijn);
   border-radius: 50%;
   background: var(--speler-kleur, transparent);
 }
@@ -603,9 +708,9 @@ main {
 .opdracht {
   margin: 1.5rem 0;
   padding: 1rem 1.1rem;
-  border: 1px solid var(--kleur-rand);
+  border: 1px solid var(--thema-lijn);
   border-radius: 0.8rem;
-  background: var(--kleur-paneel);
+  background: var(--thema-paneel);
 }
 
 .opdracht h2 {
@@ -613,15 +718,15 @@ main {
 }
 
 .opdracht .intro {
-  color: var(--kleur-muted);
+  color: var(--thema-tekst-zwak);
   white-space: pre-line;
 }
 
 .toolblok {
   margin-top: 1rem;
   padding: 0.75rem 0.9rem;
-  border-left: 3px solid var(--kleur-rand);
-  background: var(--kleur-paneel-hoog);
+  border-left: 3px solid var(--thema-lijn);
+  background: var(--thema-paneel-2);
 }
 
 .toolblok h3 {
@@ -664,5 +769,31 @@ main {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* Print gebruikt altijd het papierpalet, ongeacht het actieve thema. */
+@media print {
+  html,
+  body {
+    background: var(--thema-papier);
+    color: var(--thema-papier-inkt);
+  }
+
+  .site-header,
+  .site-footer,
+  .skip-link,
+  .thema-tekstuur {
+    display: none;
+  }
+
+  .kaart,
+  .knop,
+  .opdracht,
+  .diagnoseblok {
+    background: transparent;
+    color: var(--thema-papier-inkt);
+    border-color: var(--thema-papier-inkt);
+    box-shadow: none;
   }
 }

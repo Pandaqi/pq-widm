@@ -55,6 +55,23 @@ bun run build:single
 Open daarna `dist/pq-widm.html`. Alle JavaScript, CSS en het voorbeeld zitten in
 dat ene bestand.
 
+De volledige app bevat drie thema's. Een kleine versie met alleen **Klassiek**,
+zonder thema-editor en zonder ingebouwde hulp:
+
+```bash
+bun run build:single:minimaal
+```
+
+Elke buildmodus accepteert `--minimaal` of `--alles`. Onderdelen kun je daarna
+los aan- of uitzetten met `--zonder` en `--met`:
+
+```bash
+bun run build:site --zonder=editor,wizard,timer
+bun run build:site:minimaal --met=help,thema
+```
+
+Zie [Architectuur](docs/architectuur.md) voor de namen en de routegevolgen.
+
 De volledige controle:
 
 ```bash
@@ -62,8 +79,9 @@ bun run check
 ```
 
 Dat draait `svelte-check`, `tsc --noEmit`, de unit-tests, het pakkettenlint, de
-site-, single-file- en toolbuilds, de VitePress-docs en daarna Playwright. De
-browsertest start zelf een Bun-dev-server op poort 5174.
+sitebuilds met beide themaprofielen, de single-file- en toolbuilds, de
+VitePress-docs en daarna Playwright. De browsertest start zelf een Bun-dev-server
+op poort 5174.
 
 ## Documentatie
 
@@ -83,16 +101,25 @@ De app zelf bouwt met Bun. VitePress is alleen voor de documentsite.
 
 ## Status
 
-M00, M01 en M02 zijn klaar. De app heeft een hub, hash-routes, een timer, een
-trustdialoog en import voor `.widm` en `.widm-pakket`. De parser leest en
-controleert het tekstformaat. De editor heeft vier standen: tekst, vorm, code
-en naslag. Slepen, plakken en de wizard gebruiken dezelfde importflow.
+M00, M01, M02 en M03 zijn klaar. De app heeft een hub, een pad-router op de
+statische site (hash op de SPA, het losse bestand en de offline tools), een
+timer, een trustdialoog en import voor `.widm` en `.widm-pakket`. De parser
+leest en controleert het tekstformaat. De editor heeft vier standen: tekst,
+vorm, code en naslag. Slepen, plakken en de wizard gebruiken dezelfde
+importflow.
+
+M04 is bezig. De hub heeft doorgaan, een demo, onboarding, tools zoeken,
+pakketten en een archief. De startwizard maakt een sessie met spelers, mol en
+thema; sessies worden in `localStorage` bewaard en overleven een refresh. De
+rollen spelleider, speler en scherm zijn gescheiden, en de instellingen,
+PWA-manifest en serviceworker staan. De PWA-installatie op een fysiek
+toestel, 200%-zoom en de printcontrole staan nog open.
 
 Ook de vijf uitwisselingsformaten zijn klaar: `.widm-thema`,
 `.widm-sessie`, `.widm-resultaat`, `.widm-rol` en de JSON-export van een
-resultaat. Elk heeft een model, parser, schrijver en tests. De themamotor,
-sessielevenscyclus, test en rolcheck staan in M03, M04, M06 en M13; die
-bouwen op dezelfde modellen. Zie [ROADMAP.md](./ROADMAP.md) voor de planning.
+resultaat. Elk heeft een model, parser, schrijver en tests. De test en rolcheck
+staan in M06 en M13; die bouwen op dezelfde modellen. Zie
+[ROADMAP.md](./ROADMAP.md) voor de planning.
 
 ## Opbouw
 
@@ -101,6 +128,9 @@ src/
 ├─ brand.ts                 # naam, domein en disclaimer
 ├─ main.ts                  # Svelte mount en starttaal
 ├─ app/                     # shell, routes, hub, editor, wizard, timer
+│  ├─ router.ts             # echte paden op de site, hash elders
+│  ├─ routes.ts             # routes, sitepaden en feature-eisen
+│  ├─ Help.svelte           # ingebouwde hulp, alleen in builds met hulp
 │  ├─ Editor.svelte         # tekst, vorm, code en naslag
 │  ├─ VormEditor.svelte     # formulieren uit de schema's
 │  ├─ CodeEditor.svelte     # pakketbestanden en zip-export
@@ -116,9 +146,12 @@ src/
 │  ├─ widmpakket-schrijven.ts # pakketmap maken
 │  ├─ bestandsnamen.ts      # extensies, aliassen en import
 │  ├─ formaten/             # thema, sessie, resultaat en rol
-│  ├─ i18n/                 # taalcatalogus en formatteren
+│  ├─ i18n/                 # kern, register en formatteren
+│  ├─ onderdelen.ts         # onderdelen die een build aan of uit zet
 │  └─ widm/                 # parser, schema's, serialisatie en vormmodel
-├─ tools/timer/             # ingebouwde tool
+├─ tools/index.ts           # ingebouwde tools van deze build
+├─ tools/timer/             # tool met eigen code, schema, teksten en view
+├─ app/teksten/             # teksten per optioneel scherm
 └─ index.ts                 # publieke exports
 scripts/
 ├─ dev.ts                   # Bun.serve dev-server

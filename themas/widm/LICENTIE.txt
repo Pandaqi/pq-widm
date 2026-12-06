@@ -1,0 +1,40 @@
+Klassiek (thema-id: widm)
+=========================
+
+Dit thema is eigen werk van Tiamo Pastoor, met uitzondering van de fonts
+hieronder. De kleuren, het papierpalet en de opbouw zijn eigen werk.
+
+Fonts
+-----
+
+Xband Rough
+  Bron: freefontdownload.org (widm-theme/fonts/xband-rough_freefontdownload_org.zip)
+  Bewerkt: gesubset naar de Nederlandse tekenset en omgezet naar WOFF2.
+  Licentie: geen licentietekst meegeleverd. Herkomst vastleggen of vervangen
+  door een OFL-font voordat dit thema openbaar wordt verspreid.
+
+OCR-A Extended
+  Bron: freefontdownload.org (widm-theme/fonts/ocr-a-extended_freefontdownload_org.zip)
+  Bewerkt: gesubset naar de Nederlandse tekenset en omgezet naar WOFF2.
+  Licentie: geen licentietekst meegeleverd. Herkomst vastleggen of vervangen
+  door een OFL-font voordat dit thema openbaar wordt verspreid.
+
+Recursive
+  Bron: Google Fonts (widm-theme/fonts/Recursive.zip)
+  Bewerkt: gesubset naar de Nederlandse tekenset en omgezet naar WOFF2.
+  Licentie: SIL Open Font License 1.1. De volledige tekst staat in
+  fonts/OFL-Recursive.txt en hoort bij de fontbestanden.
+
+Beeld
+-----
+
+beelden/vingerafdruk.webp
+  Bron: widm-theme/widm-bg-image.webp uit de bestaande projectmap.
+  Bewerkt: verkleind en als WebP opnieuw opgeslagen.
+  De afbeelding is eigen werk en bevat de woorden "DE MOL" als motief.
+
+Opmerking
+---------
+
+Dit is een fan-thema. Het is niet verbonden aan AVROTROS, NPO of het
+televisieprogramma Wie is de Mol?.

@@ -1,5 +1,11 @@
 <script lang="ts">
   import { t } from "../core/i18n";
+  import "./teksten/wizard";
+  import {
+    STANDAARD_IDS,
+    STANDAARD_THEMA_ID,
+    standaardThemaData,
+  } from "../core/thema";
   import {
     FORMAAT_TOOLS,
     leegPakket,
@@ -11,6 +17,7 @@
   } from "../core/widm";
   import { bewaarConcept } from "./editor-opslag";
   import { downloadTekst } from "./pakket-import";
+  import { navigeer } from "./router";
 
   interface Props {
     onStart: (tekst: string, naam: string) => void;
@@ -31,17 +38,18 @@
     "wizard.stap.5",
   ] as const;
 
-  const THEMAS = [
-    { id: "basis", label: "wizard.themaBasis" },
-    { id: "widm", label: "wizard.themaKlassiek" },
-    { id: "trol-ontwaakt", label: "wizard.themaTrol" },
-  ] as const;
+  // Alleen de thema's die deze build meebrengt; de naam komt uit het thema
+  // zelf, zodat een nieuw thema hier niets extra's nodig heeft.
+  const THEMAS = STANDAARD_IDS.map((id) => ({
+    id,
+    naam: standaardThemaData(id)?.naam ?? id,
+  }));
 
   let stap = $state(1);
   let naam = $state("Mijn molavond");
   let duur = $state(90);
   let spelersTekst = $state("Tiamo\nNoor\nBram\nJada");
-  let thema = $state("basis");
+  let thema = $state(STANDAARD_THEMA_ID);
   let opdrachten = $state<OpdrachtRegel[]>([
     { naam: "De eerste opdracht", tools: ["timer"] },
   ]);
@@ -119,7 +127,7 @@
 
   function naarEditor(): void {
     bewaarConcept(resultaat.tekst);
-    window.location.hash = "#/editor";
+    navigeer({ naam: "editor" });
   }
 
   function start(): void {
@@ -220,7 +228,7 @@
         {#each THEMAS as keuze (keuze.id)}
           <label class="wizard-tool">
             <input type="radio" name="thema" value={keuze.id} bind:group={thema} />
-            <span>{t(keuze.label)}</span>
+            <span>{keuze.naam}</span>
           </label>
         {/each}
       </fieldset>
@@ -262,9 +270,11 @@
       <button class="knop" type="button" onclick={download}>
         {t("wizard.download")}
       </button>
-      <button class="knop" type="button" onclick={naarEditor}>
-        {t("wizard.naarEditor")}
-      </button>
+      {#if __PQ_EDITOR__}
+        <button class="knop" type="button" onclick={naarEditor}>
+          {t("wizard.naarEditor")}
+        </button>
+      {/if}
       <button
         class="knop knop--primair"
         type="button"
@@ -304,23 +314,23 @@
     align-items: center;
     gap: 0.4rem;
     padding: 0.35rem 0.65rem;
-    border: 1px solid var(--kleur-rand);
+    border: 1px solid var(--thema-lijn);
     border-radius: 999px;
-    color: var(--kleur-muted);
+    color: var(--thema-tekst-zwak);
     font-size: 0.85rem;
   }
 
   .wizard-stappen li.is-actief {
-    border-color: var(--kleur-accent);
-    color: var(--kleur-tekst);
+    border-color: var(--thema-accent);
+    color: var(--thema-tekst);
   }
 
   .wizard-stappen li.is-geweest {
-    color: var(--kleur-accent);
+    color: var(--thema-accent);
   }
 
   .wizard-nummer {
-    font-family: var(--font-mono);
+    font-family: var(--thema-font-cijfers);
     font-size: 0.78rem;
   }
 
@@ -329,9 +339,9 @@
     gap: 1rem;
     min-width: 0;
     padding: 1.25rem;
-    border: 1px solid var(--kleur-rand);
+    border: 1px solid var(--thema-lijn);
     border-radius: 0.75rem;
-    background: var(--kleur-paneel);
+    background: var(--thema-paneel);
   }
 
   h2 {
@@ -354,40 +364,40 @@
   textarea {
     inline-size: 100%;
     padding: 0.6rem 0.7rem;
-    border: 1px solid var(--kleur-rand);
+    border: 1px solid var(--thema-lijn);
     border-radius: 0.4rem;
-    background: var(--kleur-achtergrond);
-    color: var(--kleur-tekst);
+    background: var(--thema-achtergrond);
+    color: var(--thema-tekst);
     font: inherit;
   }
 
   textarea {
     resize: vertical;
-    font-family: var(--font-mono);
+    font-family: var(--thema-font-cijfers);
   }
 
   .wizard-help {
     margin: 0;
-    color: var(--kleur-muted);
+    color: var(--thema-tekst-zwak);
     font-size: 0.88rem;
     line-height: 1.5;
   }
 
   .wizard-fout {
     margin: 0;
-    color: var(--kleur-gevaar);
+    color: var(--thema-gevaar);
     line-height: 1.5;
   }
 
   .wizard-goed {
     margin: 0;
-    color: var(--kleur-accent);
+    color: var(--thema-accent);
   }
 
   .wizard-fouten {
     margin: 0;
     padding-inline-start: 1.2rem;
-    color: var(--kleur-gevaar);
+    color: var(--thema-gevaar);
   }
 
   .wizard-opdracht,
@@ -396,15 +406,15 @@
     gap: 0.75rem;
     min-width: 0;
     padding: 1rem;
-    border: 1px solid var(--kleur-rand);
+    border: 1px solid var(--thema-lijn);
     border-radius: 0.6rem;
-    background: var(--kleur-achtergrond);
+    background: var(--thema-achtergrond);
   }
 
   legend {
     padding: 0 0.35rem;
-    color: var(--kleur-muted);
-    font-family: var(--font-mono);
+    color: var(--thema-tekst-zwak);
+    font-family: var(--thema-font-cijfers);
     font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -425,7 +435,7 @@
   .wizard-tool input {
     inline-size: 1.1rem;
     block-size: 1.1rem;
-    accent-color: var(--kleur-accent);
+    accent-color: var(--thema-accent);
   }
 
   .wizard-voorbeeld {
@@ -433,10 +443,10 @@
     max-block-size: 24rem;
     margin: 0;
     padding: 0.9rem;
-    border: 1px solid var(--kleur-rand);
+    border: 1px solid var(--thema-lijn);
     border-radius: 0.4rem;
-    background: var(--kleur-achtergrond);
-    font-family: var(--font-mono);
+    background: var(--thema-achtergrond);
+    font-family: var(--thema-font-cijfers);
     font-size: 0.85rem;
     line-height: 1.5;
   }
@@ -450,7 +460,7 @@
 
   .knop--gevaar {
     justify-self: start;
-    border-color: var(--kleur-gevaar);
-    color: var(--kleur-gevaar);
+    border-color: var(--thema-gevaar);
+    color: var(--thema-gevaar);
   }
 </style>

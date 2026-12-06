@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="PQ WIDM">
+  <rect width="512" height="512" rx="96" fill="#111411"/>
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#1f5c40" stroke-width="26"/>
+  <path d="M170 352V160h78c54 0 88 28 88 76s-34 76-88 76h-38v40zm40-80h34c30 0 48-13 48-36s-18-36-48-36h-34z" fill="#f2c14e"/>
+  <path d="M300 370l42-42" stroke="#c0392b" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="338" cy="178" r="30" fill="#c0392b"/>
+</svg>

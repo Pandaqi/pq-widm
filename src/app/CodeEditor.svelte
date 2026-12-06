@@ -342,7 +342,7 @@
 
   .code-uitleg {
     margin: 0;
-    color: var(--kleur-muted);
+    color: var(--thema-tekst-zwak);
     line-height: 1.6;
   }
 
@@ -355,20 +355,20 @@
 
   .code-fout {
     padding: 0.9rem 1rem;
-    border: 1px solid var(--kleur-gevaar);
+    border: 1px solid var(--thema-gevaar);
     border-radius: 0.5rem;
-    background: #2a1512;
+    background: color-mix(in srgb, var(--thema-gevaar) 14%, var(--thema-paneel));
   }
 
   .code-fout p {
     margin: 0.35rem 0 0.75rem;
-    font-family: var(--font-mono);
+    font-family: var(--thema-font-cijfers);
     font-size: 0.88rem;
   }
 
   .code-goed {
     margin: 0;
-    color: var(--kleur-accent);
+    color: var(--thema-accent);
   }
 
   .code-grid {
@@ -381,9 +381,9 @@
   .code-bestanden {
     min-width: 0;
     padding: 0.9rem;
-    border: 1px solid var(--kleur-rand);
+    border: 1px solid var(--thema-lijn);
     border-radius: 0.6rem;
-    background: var(--kleur-paneel);
+    background: var(--thema-paneel);
   }
 
   .code-bestanden h2 {
@@ -405,8 +405,8 @@
     border: 1px solid transparent;
     border-radius: 0.35rem;
     background: transparent;
-    color: var(--kleur-tekst);
-    font-family: var(--font-mono);
+    color: var(--thema-tekst);
+    font-family: var(--thema-font-cijfers);
     font-size: 0.82rem;
     text-align: start;
     overflow-wrap: anywhere;
@@ -414,21 +414,21 @@
   }
 
   .code-bestand:hover {
-    border-color: var(--kleur-rand);
+    border-color: var(--thema-lijn);
   }
 
   .code-bestand.is-actief {
-    border-color: var(--kleur-accent);
-    background: var(--kleur-accent-donker);
+    border-color: var(--thema-accent);
+    background: var(--thema-accent-zacht);
   }
 
   .code-tekst {
     display: grid;
     grid-template-rows: auto minmax(18rem, 1fr);
     min-width: 0;
-    border: 1px solid var(--kleur-rand);
+    border: 1px solid var(--thema-lijn);
     border-radius: 0.6rem;
-    background: var(--kleur-paneel);
+    background: var(--thema-paneel);
     overflow: hidden;
   }
 
@@ -438,8 +438,8 @@
     justify-content: space-between;
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
-    border-block-end: 1px solid var(--kleur-rand);
-    font-family: var(--font-mono);
+    border-block-end: 1px solid var(--thema-lijn);
+    font-family: var(--thema-font-cijfers);
     font-size: 0.82rem;
   }
 
@@ -448,9 +448,9 @@
     min-block-size: 22rem;
     padding: 0.9rem;
     border: 0;
-    background: var(--kleur-achtergrond);
-    color: var(--kleur-tekst);
-    font-family: var(--font-mono);
+    background: var(--thema-achtergrond);
+    color: var(--thema-tekst);
+    font-family: var(--thema-font-cijfers);
     font-size: 0.88rem;
     line-height: 1.55;
     resize: vertical;
@@ -460,11 +460,11 @@
   .code-leeg {
     margin: 0;
     padding: 1rem;
-    color: var(--kleur-muted);
+    color: var(--thema-tekst-zwak);
   }
 
   .meta {
-    color: var(--kleur-muted);
+    color: var(--thema-tekst-zwak);
   }
 
   @media (max-width: 52rem) {

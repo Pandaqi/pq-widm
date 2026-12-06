@@ -1,0 +1,354 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import type { WidmSessieBestand } from "../core/formaten/sessie";
+  import { t } from "../core/i18n";
+  import { STANDAARD_IDS, standaardThemaData } from "../core/thema";
+  import { linkVoor, volgLink } from "./router";
+  import { BRAND } from "../brand";
+  import {
+    formatteerBytes,
+    zelftest,
+    type AppInstellingen,
+    type Beweging,
+    type ZelftestRegel,
+  } from "./instellingen";
+  import "./teksten/sessie";
+
+  interface Props {
+    sessies: WidmSessieBestand[];
+    themaId: string;
+    instellingen: AppInstellingen;
+    onThema: (id: string) => void;
+    onInstellingen: (next: AppInstellingen) => void;
+    onExportAlles: () => void;
+    onWisAlles: () => void;
+  }
+
+  let {
+    sessies,
+    themaId,
+    instellingen,
+    onThema,
+    onInstellingen,
+    onExportAlles,
+    onWisAlles,
+  }: Props = $props();
+
+  let opslag = $state<{ gebruikt: number; totaal: number } | null>(null);
+  let opslagFout = $state(false);
+  let zelftestRegels = $state<ZelftestRegel[] | null>(null);
+
+  const THEMAS = STANDAARD_IDS.map((id) => ({
+    id,
+    naam: standaardThemaData(id)?.naam ?? id,
+  }));
+
+  onMount(() => {
+    void leesOpslag();
+  });
+
+  async function leesOpslag(): Promise<void> {
+    try {
+      const schatting = await navigator.storage?.estimate?.();
+      if (schatting?.usage !== undefined && schatting.quota !== undefined) {
+        opslag = { gebruikt: schatting.usage, totaal: schatting.quota };
+      } else {
+        opslagFout = true;
+      }
+    } catch {
+      opslagFout = true;
+    }
+  }
+
+  function wijzig(wijziging: Partial<AppInstellingen>): void {
+    onInstellingen({ ...instellingen, ...wijziging });
+  }
+
+  function testtoon(): void {
+    if (!instellingen.geluid) return;
+    try {
+      const context = new AudioContext();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      gain.gain.value = instellingen.volume * 0.2;
+      oscillator.frequency.value = 440;
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start();
+      oscillator.stop(context.currentTime + 0.18);
+      oscillator.addEventListener("ended", () => void context.close());
+    } catch {
+      // Geen audio in deze browser; de knop doet dan niets.
+    }
+  }
+
+  function bevestigWissen(): void {
+    if (!window.confirm(t("instellingen.wisAlles.eerste"))) return;
+    if (!window.confirm(t("instellingen.wisAlles.tweede"))) return;
+    onWisAlles();
+  }
+
+  let wakeLockBeschikbaar = $derived(
+    typeof navigator !== "undefined" && "wakeLock" in navigator,
+  );
+</script>
+
+<section class="instellingen" aria-labelledby="instellingen-kop">
+  <span class="meta">{t("app.nav.settings")}</span>
+  <h1 id="instellingen-kop">{t("instellingen.titel")}</h1>
+  <p class="tool-intro">{t("instellingen.intro")}</p>
+
+  <section class="instellingen-blok" aria-labelledby="weergave-kop">
+    <h2 id="weergave-kop">{t("instellingen.weergave")}</h2>
+
+    <label class="instelling-rij">
+      <span>{t("instellingen.thema")}</span>
+      <select
+        value={themaId}
+        onchange={(event) => onThema((event.currentTarget as HTMLSelectElement).value)}
+      >
+        {#each THEMAS as thema (thema.id)}
+          <option value={thema.id}>{thema.naam}</option>
+        {/each}
+      </select>
+    </label>
+
+    <label class="instelling-rij">
+      <span>{t("instellingen.groteTekst")}</span>
+      <input
+        type="checkbox"
+        checked={instellingen.groteTekst}
+        onchange={(event) =>
+          wijzig({ groteTekst: (event.currentTarget as HTMLInputElement).checked })}
+      />
+    </label>
+
+    <label class="instelling-rij">
+      <span>{t("instellingen.beweging")}</span>
+      <select
+        value={instellingen.beweging}
+        onchange={(event) =>
+          wijzig({
+            beweging: (event.currentTarget as HTMLSelectElement).value as Beweging,
+          })}
+      >
+        <option value="systeem">{t("instellingen.beweging.systeem")}</option>
+        <option value="aan">{t("instellingen.beweging.aan")}</option>
+        <option value="uit">{t("instellingen.beweging.uit")}</option>
+      </select>
+    </label>
+  </section>
+
+  <section class="instellingen-blok" aria-labelledby="geluid-kop">
+    <h2 id="geluid-kop">{t("instellingen.geluid")}</h2>
+    <label class="instelling-rij">
+      <span>{t("instellingen.geluidAan")}</span>
+      <input
+        type="checkbox"
+        checked={instellingen.geluid}
+        onchange={(event) =>
+          wijzig({ geluid: (event.currentTarget as HTMLInputElement).checked })}
+      />
+    </label>
+    <label class="instelling-rij">
+      <span>{t("instellingen.volume")}</span>
+      <input
+        type="range"
+        min="0"
+        max="1"
+        step="0.05"
+        value={instellingen.volume}
+        disabled={!instellingen.geluid}
+        oninput={(event) =>
+          wijzig({
+            volume: Number((event.currentTarget as HTMLInputElement).value),
+          })}
+      />
+    </label>
+    <button class="knop" type="button" onclick={testtoon}>
+      {t("instellingen.testtoon")}
+    </button>
+  </section>
+
+  <section class="instellingen-blok" aria-labelledby="spel-kop">
+    <h2 id="spel-kop">{t("instellingen.spel")}</h2>
+    <label class="instelling-rij">
+      <span>{t("instellingen.wakeLock")}</span>
+      <input
+        type="checkbox"
+        checked={instellingen.wakeLock}
+        disabled={!wakeLockBeschikbaar}
+        onchange={(event) =>
+          wijzig({ wakeLock: (event.currentTarget as HTMLInputElement).checked })}
+      />
+    </label>
+    <label class="instelling-rij">
+      <span>{t("instellingen.projectorVeilig")}</span>
+      <input
+        type="checkbox"
+        checked={instellingen.projectorVeilig}
+        onchange={(event) =>
+          wijzig({
+            projectorVeilig: (event.currentTarget as HTMLInputElement).checked,
+          })}
+      />
+    </label>
+  </section>
+
+  <section class="instellingen-blok" aria-labelledby="data-kop">
+    <h2 id="data-kop">{t("instellingen.data")}</h2>
+    <p>{t("instellingen.sessies", { aantal: sessies.length })}</p>
+    {#if opslag}
+      <p>
+        {t("instellingen.opslag", {
+          gebruikt: formatteerBytes(opslag.gebruikt),
+          totaal: formatteerBytes(opslag.totaal),
+        })}
+      </p>
+    {:else if opslagFout}
+      <p>{t("instellingen.opslagOnbekend")}</p>
+    {/if}
+    <div class="acties">
+      <button
+        class="knop"
+        type="button"
+        disabled={sessies.length === 0}
+        onclick={onExportAlles}
+      >
+        {t("instellingen.exportAlles")}
+      </button>
+      <button class="knop knop--gevaar" type="button" onclick={bevestigWissen}>
+        {t("instellingen.wisAlles")}
+      </button>
+    </div>
+    <p class="meta">{t("instellingen.wisAlles.uitleg")}</p>
+  </section>
+
+  <section class="instellingen-blok" aria-labelledby="info-kop">
+    <h2 id="info-kop">{t("instellingen.info")}</h2>
+    <p>{t("instellingen.versie", { versie: "0.1" })} · {BRAND.name}</p>
+    <details>
+      <summary>{t("instellingen.changelog")}</summary>
+      <p>M04: sessies, startwizard, rollen, instellingen en offline gebruik.</p>
+    </details>
+    <details>
+      <summary>{t("instellingen.licenties")}</summary>
+      <p>
+        De app gebruikt vrije lettertypen en eigen illustraties. De volledige
+        licentie staat in de broncode.
+      </p>
+    </details>
+    <details>
+      <summary>{t("instellingen.privacy")}</summary>
+      <p>
+        Je pakketten, sessies en thema's blijven op dit apparaat. De app stuurt
+        niets naar een server en gebruikt geen tracking.
+      </p>
+    </details>
+    <h3>{t("instellingen.zelftest")}</h3>
+    <button
+      class="knop"
+      type="button"
+      onclick={() => (zelftestRegels = zelftest())}
+    >
+      {t("instellingen.zelftest")}
+    </button>
+    {#if zelftestRegels}
+      <ul class="zelftest">
+        {#each zelftestRegels as regel (regel.naam)}
+          <li class:is-fout={!regel.ok}>
+            <strong>{regel.naam}</strong>: {regel.detail}
+          </li>
+        {/each}
+      </ul>
+    {/if}
+    {#if __PQ_HELP__}
+      <p>
+        <a
+          class="knop"
+          href={linkVoor({ naam: "help" })}
+          onclick={(event) => volgLink(event, { naam: "help" })}>{t("instellingen.help")}</a>
+      </p>
+    {/if}
+  </section>
+</section>
+
+<style>
+  .instellingen {
+    display: grid;
+    gap: 1rem;
+    max-inline-size: 58rem;
+    min-width: 0;
+  }
+
+  .instellingen h1 {
+    margin: 0;
+    font-size: clamp(1.7rem, 5vw, 2.5rem);
+  }
+
+  .instellingen-blok {
+    display: grid;
+    gap: 0.65rem;
+    min-width: 0;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.75rem;
+    background: var(--thema-paneel);
+  }
+
+  .instellingen-blok h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .instellingen-blok p {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .instelling-rij {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .instelling-rij select,
+  .instelling-rij input[type="range"] {
+    flex: 1 1 12rem;
+    max-inline-size: 20rem;
+    min-width: 0;
+    padding: 0.45rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.35rem;
+    background: var(--thema-achtergrond);
+    color: var(--thema-tekst);
+    font: inherit;
+  }
+
+  .instelling-rij input[type="checkbox"] {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    accent-color: var(--thema-accent);
+  }
+
+  .instellingen-blok > .knop {
+    justify-self: start;
+  }
+
+  .knop--gevaar {
+    border-color: var(--thema-gevaar);
+    color: var(--thema-gevaar);
+  }
+
+  .zelftest {
+    margin: 0;
+    padding-inline-start: 1.2rem;
+    line-height: 1.6;
+  }
+
+  .zelftest .is-fout {
+    color: var(--thema-gevaar);
+  }
+</style>

@@ -15,26 +15,40 @@ niet in deze repository.
 
 ## Fonts
 
-De fontbestanden staan als bronmateriaal in `widm-theme/` en
-`trol-ontwaakt-theme/`. Ze zijn nog niet naar de publieke build gekopieerd.
+De originele fontbestanden staan in `assets/bron/fonts/` (uitgepakt) en in de
+zips in `widm-theme/` en `trol-ontwaakt-theme/`. De thema's bevatten subsets in
+WOFF2 die met `bun run thema:assets` uit die originelen worden gemaakt. Een
+subset is een bewerkte versie van het origineel.
+
 Bestanden met een open status hieronder worden **niet gepubliceerd** voordat de
 licentie is bevestigd; die controle staat als releasegate in M18/M19.
 
 | Font | Bron | Licentie/certificaat | Status |
 |------|------|----------------------|--------|
-| Recursive | Google Fonts; `widm-theme/fonts/Recursive.zip` | SIL Open Font License 1.1; `OFL.txt` zit in de zip | Vrij te gebruiken en te herdistribueren |
+| Recursive (Regular, Black) | Google Fonts; `widm-theme/fonts/Recursive.zip` en `trol-ontwaakt-theme/recursive-body-font.zip` | SIL Open Font License 1.1; `OFL.txt` zit in de zip en als `fonts/OFL-Recursive.txt` in beide thema's | Vrij te gebruiken en te herdistribueren |
 | OCR-A Extended | freefontdownload.org; `widm-theme/fonts/ocr-a-extended_freefontdownload_org.zip` | Geen licentietekst in de zip | **Vóór publieke release verifiëren of vervangen door een OFL-font** |
 | Xband Rough | freefontdownload.org; `widm-theme/fonts/xband-rough_freefontdownload_org.zip` | Geen licentietekst in de zip | **Vóór publieke release verifiëren of vervangen door een OFL-font** |
-| HVD Poster | 1001fonts.com; `trol-ontwaakt-theme/hvd-poster-header-font.zip` | `Readme.txt` in de zip; voorwaarden niet meegeleverd | **Vóór publieke release verifiëren; anders niet herdistribueren** |
+| HVD Poster | 1001fonts.com; `trol-ontwaakt-theme/hvd-poster-header-font.zip` | `Readme.txt` in de zip; voorwaarden niet meegeleverd | **Vóór publieke release verifiëren.** Dit is het vaste identity-font van Trol Ontwaakt; het wordt niet vervangen. De subset is 328 kB, boven het displaybudget |
+
+De WOFF2-subsets staan per thema in `themas/<id>/fonts/`. Ze zijn gesubset naar
+de Nederlandse tekenset en hebben `font-display: swap`.
 
 ## Beeld en textuur
 
-| Bestand | Herkomst | Status |
-|---------|----------|--------|
-| `widm-theme/achtergrond-algemeen.png` | Bestaande projectmap | Herkomst vastleggen of vervangen vóór publieke release |
-| `widm-theme/widm-bg-image.webp` | Bestaande projectmap | Herkomst vastleggen of vervangen vóór publieke release |
-| `trol-ontwaakt-theme/grunge-bg.png` | Bestaande projectmap | Herkomst vastleggen of vervangen vóór publieke release |
-| `trol-ontwaakt-theme/plague-texture.jpg` | Bestaande projectmap | Herkomst vastleggen of vervangen vóór publieke release |
+De originelen staan in `widm-theme/` en `trol-ontwaakt-theme/`; de verkleinde
+versies staan in de thema's. Grote originelen en overlays die niet in de build
+horen, staan in `assets/bron/beelden/`.
+
+| Bestand | Herkomst | Rol | Status |
+|---------|----------|-----|--------|
+| `themas/widm/beelden/vingerafdruk.webp` | `widm-theme/widm-bg-image.webp` | Textuur van Klassiek | Eigen werk; bevat het motief "DE MOL". Herkomst vastleggen vóór publieke release |
+| `themas/trol-ontwaakt/beelden/plague-texture.webp` | `trol-ontwaakt-theme/plague-texture.jpg` | Textuur van Trol Ontwaakt | Eigen werk bij "De Trol Ontwaakt" |
+| `assets/bron/beelden/widm-papier.webp` | `widm-theme/achtergrond-algemeen.png` | Printpapier, buiten de build | Eigen werk; bevat de merknaam. Voor publieke distributie aanpassen |
+| `assets/bron/beelden/grunge-overlay.webp` | `trol-ontwaakt-theme/grunge-bg.png` | Herhaalbare overlay, buiten de build | Eigen werk bij "De Trol Ontwaakt" |
+| `widm-theme/achtergrond-algemeen.png` | Bestaande projectmap | Origineel printpapier | Herkomst vastleggen of vervangen vóór publieke release |
+| `widm-theme/widm-bg-image.webp` | Bestaande projectmap | Origineel vingerafdruk | Eigen werk |
+| `trol-ontwaakt-theme/grunge-bg.png` | Bestaande projectmap | Origineel overlay | Eigen werk |
+| `trol-ontwaakt-theme/plague-texture.jpg` | Bestaande projectmap | Origineel textuur | Eigen werk |
 
 ## Trol-PDF's
 

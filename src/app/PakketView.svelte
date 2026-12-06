@@ -1,7 +1,9 @@
 <script lang="ts">
   import { ernstLabel, formatteerGetal, t } from "../core/i18n";
+  import "./teksten/editor";
   import { serialiseerWidm } from "../core/widm";
   import { bewaarConcept } from "./editor-opslag";
+  import { navigeer } from "./router";
   import {
     bouwPakketOpties,
     downloadTekst,
@@ -10,13 +12,17 @@
     telTools,
   } from "./pakket-import";
   import type { PakketRecord } from "./types";
+  import SessieStart from "./SessieStart.svelte";
+  import type { SessieStartConfig } from "./sessie-start";
 
   interface Props {
     record: PakketRecord;
     onVerwijder?: (id: string) => void;
+    onStartSessie?: (config: SessieStartConfig) => void;
   }
 
-  let { record, onVerwijder }: Props = $props();
+  let { record, onVerwijder, onStartSessie }: Props = $props();
+  let starten = $state(false);
 
   const KLEUREN: Record<string, string> = {
     rood: "#c0392b",
@@ -51,7 +57,7 @@
       record.tekst,
       record.geladen ? bouwPakketOpties(record.geladen) : undefined,
     );
-    window.location.hash = "#/editor";
+    navigeer({ naam: "editor" });
   }
 
   function download(): void {
@@ -68,6 +74,16 @@
   }
 </script>
 
+{#if starten}
+  <SessieStart
+    {record}
+    onStart={(config) => {
+      starten = false;
+      onStartSessie?.(config);
+    }}
+    onAnnuleer={() => (starten = false)}
+  />
+{:else}
 <section class="pakket-detail" aria-labelledby="pakket-kop">
   <span class="meta">
     {record.geladen
@@ -110,7 +126,9 @@
       {#if record.diagnoses.length > 12}
         <p>{t("pakket.meer", { aantal: record.diagnoses.length - 12 })}</p>
       {/if}
-      <button class="knop" type="button" onclick={bewerk}>{t("pakket.openEditor")}</button>
+      {#if __PQ_EDITOR__}
+        <button class="knop" type="button" onclick={bewerk}>{t("pakket.openEditor")}</button>
+      {/if}
     </section>
   {/if}
 
@@ -174,8 +192,15 @@
   {/if}
 
   <div class="acties">
-    <button class="knop" type="button" onclick={bewerk}>{t("pakket.openEditor")}</button>
-    <button class="knop knop--primair" type="button" onclick={download}>
+    {#if onStartSessie}
+      <button class="knop knop--primair" type="button" onclick={() => (starten = true)}>
+        {t("sessie.start.start")}
+      </button>
+    {/if}
+    {#if __PQ_EDITOR__}
+      <button class="knop" type="button" onclick={bewerk}>{t("pakket.openEditor")}</button>
+    {/if}
+    <button class="knop" type="button" onclick={download}>
       {t("pakket.download")}
     </button>
     {#if onVerwijder}
@@ -189,3 +214,4 @@
     {/if}
   </div>
 </section>
+{/if}
