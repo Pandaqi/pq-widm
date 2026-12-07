@@ -475,9 +475,11 @@ Kanaal => veld
 Anoniem => Ja
 MaximaleBerichten => 10`,
   hoofdkwartier: `### Hoofdkwartier
-Kamers => hal | keuken
+Kanalen => 4
 Video => Ja
-Audio => Nee`,
+Audio => Nee
+Opnemen => Ja`,
+
   mol: `### Mol
 Molpost => Ja
 Hints => 2

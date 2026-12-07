@@ -62,6 +62,13 @@
           .find((waarden) => Object.keys(waarden).length > 0) ?? {})
       : {},
   );
+  let hoofdkwartierWaarden = $derived(
+    id === "hoofdkwartier"
+      ? (pakketten
+          .map((pakket) => vindToolWaarden(pakket, "hoofdkwartier"))
+          .find((waarden) => Object.keys(waarden).length > 0) ?? {})
+      : {},
+  );
   let codeWaarden = $derived(codeTool?.waarden ?? {});
   let codeRecords = $derived(codeTool?.records ?? []);
 
@@ -75,6 +82,9 @@
     records: readonly WidmRecord[];
   }> | null>(null);
   let PortofoonView = $state<Component<{
+    waarden: Record<string, unknown>;
+  }> | null>(null);
+  let HoofdkwartierView = $state<Component<{
     waarden: Record<string, unknown>;
   }> | null>(null);
   let CodeOverrideView = $state<Component<CodeOverrideProps> | null>(null);
@@ -101,6 +111,15 @@
     ) {
       void import("./PortofoonView.svelte").then((module) => {
         PortofoonView = module.default;
+      });
+    }
+    if (
+      __PQ_HOOFDKWARTIER__ &&
+      builtin?.id === "hoofdkwartier" &&
+      !HoofdkwartierView
+    ) {
+      void import("./HoofdkwartierView.svelte").then((module) => {
+        HoofdkwartierView = module.default;
       });
     }
     if (
@@ -146,6 +165,12 @@
 {:else if __PQ_PORTOFOON__ && builtin?.id === "portofoon"}
   {#if PortofoonView}
     <PortofoonView waarden={portofoonWaarden} />
+  {:else}
+    <p>{t("app.laden")}</p>
+  {/if}
+{:else if __PQ_HOOFDKWARTIER__ && builtin?.id === "hoofdkwartier"}
+  {#if HoofdkwartierView}
+    <HoofdkwartierView waarden={hoofdkwartierWaarden} />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}

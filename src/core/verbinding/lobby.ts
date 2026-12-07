@@ -4,6 +4,10 @@
  */
 import { isCodeProjectie, type CodeProjectie } from "../code";
 import {
+  isHoofdkwartierProjectie,
+  type HoofdkwartierProjectie,
+} from "../hoofdkwartier";
+import {
   isExecutieProjectie,
   type ExecutieProjectie,
 } from "../executie";
@@ -78,6 +82,8 @@ export interface KamerSnapshot {
   codeScherm?: ShowSnapshot;
   /** De portofoon van M11, met alleen wat deze kijker mag zien. */
   portofoon?: PortofoonProjectie;
+  /** De controlekamers van M12, met alleen wat deze kijker mag zien. */
+  hoofdkwartier?: HoofdkwartierProjectie[];
 }
 
 /**
@@ -88,9 +94,19 @@ export interface KamerSnapshot {
 export interface PeerKandidaat {
   peerId: string;
   apparaat: string;
+  rol?: KamerRol;
   transport: Transport;
   sinds: number;
   laatste: number;
+}
+
+function nieuwstePeer(
+  kandidaten: readonly PeerKandidaat[],
+): PeerKandidaat | undefined {
+  const hoogsteSinds = Math.max(...kandidaten.map((item) => item.sinds));
+  return [...kandidaten]
+    .filter((item) => item.sinds === hoogsteSinds)
+    .sort((a, b) => b.laatste - a.laatste)[0];
 }
 
 export function kiesPeer(
@@ -103,7 +119,20 @@ export function kiesPeer(
   const huidig = kandidaten.find(
     (item) => huidigePeerId !== "" && item.peerId === huidigePeerId,
   );
-  if (huidig) return huidig;
+  if (huidig) {
+    // Een scherm dat herlaadt, krijgt een nieuwe peer. Die pagina is later
+    // begonnen en moet meteen de stand overnemen. Anders blijft de oude peer
+    // nog seconden de zwarte stand ontvangen terwijl het scherm al weg is.
+    const nieuwste = nieuwstePeer(kandidaten);
+    if (
+      huidig.rol === "scherm" &&
+      nieuwste &&
+      nieuwste.sinds > huidig.sinds
+    ) {
+      return nieuwste;
+    }
+    return huidig;
+  }
   const gesorteerd = [...kandidaten].sort(
     (a, b) => b.laatste - a.laatste || b.sinds - a.sinds,
   );
@@ -126,7 +155,17 @@ export function koppelPeer(
       (item) =>
         item.apparaat === apparaat && item.peerId === voorkeurPeerId,
     );
-    return voorkeur ?? null;
+    if (!voorkeur) return null;
+    if (voorkeur.rol === "scherm") {
+      const nieuwer = nieuwstePeer(
+        lijst.filter(
+          (item) =>
+            item.apparaat === apparaat && item.sinds > voorkeur.sinds,
+        ),
+      );
+      if (nieuwer) return nieuwer;
+    }
+    return voorkeur;
   }
   return kiesPeer(lijst, apparaat, huidigePeerId) ?? null;
 }
@@ -213,6 +252,7 @@ export interface KamerSnapshotDelen {
   code?: CodeProjectie;
   codeScherm?: ShowSnapshot;
   portofoon?: PortofoonProjectie;
+  hoofdkwartier?: HoofdkwartierProjectie[];
 }
 
 /**
@@ -243,6 +283,9 @@ export function kamerSnapshot(
     ...(delen.code ? { code: delen.code } : {}),
     ...(delen.codeScherm ? { codeScherm: delen.codeScherm } : {}),
     ...(delen.portofoon ? { portofoon: delen.portofoon } : {}),
+    ...(delen.hoofdkwartier && delen.hoofdkwartier.length > 0
+      ? { hoofdkwartier: delen.hoofdkwartier }
+      : {}),
   };
 }
 
@@ -274,6 +317,9 @@ export function isKamerSnapshot(
       isShowSnapshot(object.codeScherm)) &&
     (object.portofoon === undefined ||
       isPortofoonProjectie(object.portofoon)) &&
+    (object.hoofdkwartier === undefined ||
+      (Array.isArray(object.hoofdkwartier) &&
+        object.hoofdkwartier.every(isHoofdkwartierProjectie))) &&
     (sessieId === undefined || object.sessieId === sessieId)
   );
 }

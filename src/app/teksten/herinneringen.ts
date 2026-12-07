@@ -15,6 +15,7 @@ export const herinneringenTeksten = {
   "herinneringen.log": "Logboek",
   "herinneringen.resultaat": "Resultaat",
   "herinneringen.test": "Test",
+  "herinneringen.opname": "Opname",
   "herinneringen.afterparty.titel": "Afterparty",
   "herinneringen.afterparty.hint":
     "Pijlen wisselen, spatie pauzeert, Escape sluit.",

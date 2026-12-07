@@ -337,12 +337,69 @@ const portofoon: ToolSchema = {
 
 const hoofdkwartier: ToolSchema = {
   sleutels: {
-    kamers: lijst("Kamers"),
+    naam: tekst("Naam"),
     video: jaNee("Video", true),
     audio: jaNee("Audio", true),
-    opnemen: jaNee("Opnemen", false),
+    opnemen: jaNee("Opnemen", true),
+    maxduur: duur("MaxDuur", {
+      help: "0s betekent onbeperkt.",
+    }),
+    indicator: jaNee("Indicator", false),
+    kwaliteit: keuze(
+      "Kwaliteit",
+      ["360p", "480p", "720p", "1080p", "eigen"],
+      "480p",
+    ),
+    breedte: getal("Breedte", { default: 640, min: 1 }),
+    hoogte: getal("Hoogte", { default: 480, min: 1 }),
+    fps: getal("Fps", { default: 15, min: 1 }),
+    kolommen: getal("Kolommen", {
+      default: 0,
+      min: 0,
+      help: "0 betekent automatisch passend maken.",
+    }),
+    tegel: keuze("Tegel", ["klein", "normaal", "groot", "vol"], "normaal"),
+    toonlabels: jaNee("ToonLabels", true),
+    toonklok: jaNee("ToonKlok", true),
+    toonstatus: jaNee("ToonStatus", true),
+    chat: jaNee("Chat", true),
+    notities: jaNee("Notities", true),
+    zelfkiezen: jaNee("ZelfKiezen", true),
+    opslag: jaNee("Opslag", true),
+    raster: jaNee("Raster", true),
+    kanalen: getal("Kanalen", {
+      default: 4,
+      min: 0,
+      help: "Aantal lege camerakanalen zonder Kanaal-records. Er is geen bovengrens.",
+    }),
+    maxtekens: getal("MaxTekens", { default: 500, min: 0 }),
+    geschiedenis: getal("Geschiedenis", {
+      default: 0,
+      min: 0,
+      help: "0 betekent alle berichten tonen.",
+    }),
+    maxopnames: getal("MaxOpnames", { default: 0, min: 0 }),
+    welkom: blok("Welkom"),
+    volgorde: lijst("Volgorde"),
   },
-  records: {},
+  records: {
+    kanaal: record("Kanaal", "Kanaal", {
+      bron: keuze("Bron", ["Camera", "Scherm", "Beide"], "Camera"),
+      camera: jaNee("Camera", true),
+      audio: jaNee("Audio", true),
+      chat: jaNee("Chat", true),
+      notitie: blok("Notitie"),
+      status: lijst("Status"),
+      spelers: lijst("Spelers"),
+      opnemen: jaNee("Opnemen", true),
+      kleur: kleur("Kleur"),
+      apparaten: getal("Apparaten", {
+        default: 0,
+        min: 0,
+        help: "0 betekent onbeperkt.",
+      }),
+    }),
+  },
 };
 
 const mol: ToolSchema = {

@@ -351,8 +351,6 @@ export function portofoonTranscript(
     `Kanaal: ${definitie.kanaal || "de kamercode van deze sessie"}`,
     `Status: ${state.status}`,
     "",
-    "LET OP: dit transcript bevat namen en berichten van spelers. Deel het niet breder dan nodig.",
-    "",
   ];
   for (const bericht of state.berichten) {
     const datum = new Date(bericht.tijd);

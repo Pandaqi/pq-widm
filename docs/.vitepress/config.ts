@@ -130,6 +130,7 @@ export default defineConfig({
             { text: "Executie", link: "/tools/executie" },
             { text: "Code", link: "/tools/code" },
             { text: "Portofoon", link: "/tools/portofoon" },
+            { text: "Hoofdkwartier", link: "/tools/hoofdkwartier" },
             { text: "Herinneringen", link: "/tools/herinneringen" },
             { text: "Timer", link: "/handleiding/timer" },
           ],
@@ -164,6 +165,7 @@ export default defineConfig({
           items: [
             { text: "Code", link: "/tools/code" },
             { text: "Portofoon", link: "/tools/portofoon" },
+            { text: "Hoofdkwartier", link: "/tools/hoofdkwartier" },
             { text: "Herinneringen", link: "/tools/herinneringen" },
             { text: "Timer", link: "/tools/timer" },
             { text: "Schermen", link: "/tools/schermen" },

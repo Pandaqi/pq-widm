@@ -135,6 +135,7 @@ describe("peerkeuze na een herlaad", () => {
     return {
       peerId: "peer-1",
       apparaat: "apparaat-1",
+      rol: "scherm",
       transport: "broadcast",
       sinds: 1000,
       laatste: 1000,
@@ -150,6 +151,14 @@ describe("peerkeuze na een herlaad", () => {
     expect(kiesPeer(lijst, "apparaat-1", "nieuw")?.peerId).toBe("nieuw");
   });
 
+  test("een herlaadde pagina wint meteen van de oude peer", () => {
+    const lijst = [
+      peer({ peerId: "oud", sinds: 1000, laatste: 9000 }),
+      peer({ peerId: "nieuw", sinds: 2000, laatste: 2000 }),
+    ];
+    expect(kiesPeer(lijst, "apparaat-1", "oud")?.peerId).toBe("nieuw");
+  });
+
   test("zonder levende huidige peer wint het laatste bericht", () => {
     const lijst = [
       peer({ peerId: "oud", laatste: 2000 }),
@@ -157,6 +166,14 @@ describe("peerkeuze na een herlaad", () => {
     ];
     expect(kiesPeer(lijst, "apparaat-1", "dood")?.peerId).toBe("nieuw");
     expect(kiesPeer(lijst, "apparaat-1", "")?.peerId).toBe("nieuw");
+  });
+
+  test("een speler peer wisselt niet zomaar naar een nieuwe pagina", () => {
+    const lijst = [
+      peer({ peerId: "oud", rol: "speler", sinds: 1000, laatste: 9000 }),
+      peer({ peerId: "nieuw", rol: "speler", sinds: 2000, laatste: 2000 }),
+    ];
+    expect(kiesPeer(lijst, "apparaat-1", "oud")?.peerId).toBe("oud");
   });
 
   test("een ander apparaat doet niet mee", () => {
@@ -177,6 +194,16 @@ describe("peerkeuze na een herlaad", () => {
     ];
     expect(
       koppelPeer(lijst, "apparaat-1", "oud", "nieuw")?.peerId,
+    ).toBe("nieuw");
+  });
+
+  test("een nieuwe pagina neemt de voorkeur van de oude peer over", () => {
+    const lijst = [
+      peer({ peerId: "oud", sinds: 1000, laatste: 9000 }),
+      peer({ peerId: "nieuw", sinds: 2000, laatste: 2000 }),
+    ];
+    expect(
+      koppelPeer(lijst, "apparaat-1", "oud", "oud")?.peerId,
     ).toBe("nieuw");
   });
 

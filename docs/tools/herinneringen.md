@@ -1,9 +1,10 @@
 # Herinneringen en afterparty
 
-Een avond is meer dan de uitslag. De grappen in de portofoon, het logboek, de
-resultaten en de test zijn samen het verhaal van de avond. Het paneel
-**Herinneringen** in de spelleider zet alles op één tijdlijn. Met **Start
-afterparty** toon je die tijdlijn schermvullend op de projector.
+Een avond is meer dan de uitslag. De grappen in de portofoon, de opnames van
+het hoofdkwartier, het logboek, de resultaten en de test zijn samen het verhaal
+van de avond. Het paneel **Herinneringen** in de spelleider zet alles op één
+tijdlijn. Met **Start afterparty** toon je die tijdlijn schermvullend op de
+projector.
 
 Je hoeft niets aan te zetten. De tijdlijn wordt opgebouwd uit wat er al in de
 sessie staat.
@@ -30,19 +31,22 @@ behapbaar.
 | **Logboek** | De belangrijke regels uit de sessie, zoals starten, pauzeren en resultaten |
 | **Resultaat** | Elk ingeleverd resultaat met score, pot en aantal antwoorden |
 | **Test** | De test van de avond met het aantal spelers dat klaar is |
+| **Opname** | De opnames van het [hoofdkwartier](/tools/hoofdkwartier), met kanaal, bestandsnaam en duur |
 
 De volgorde is chronologisch. De tijdlijn blijft in de sessie bewaard, ook als
 je de app sluit en later opent.
 
-## Privacy
+## Waar het blijft
 
 De tijdlijn wordt lokaal op het apparaat van de spelleider opgebouwd. Er gaat
-geen bericht naar een server. Een export bevat namen en chatberichten. Deel het
-bestand alleen met de mensen die erbij waren.
+geen bericht naar een server. De opnamebestanden downloaden meteen naar de
+computer. In de tijdlijn staat de naam, het kanaal en de duur.
 
 ## Wat nog niet kan
 
-- Foto's en video's toevoegen aan een herinnering. Die horen bij
+- Een opname opnieuw downloaden vanuit de tijdlijn. Het bestand staat al op de
+  computer zodra de opname stopt.
+- Foto's en video's bewerken in een herinnering. Die horen bij
   [M22](/roadmap/22-presentatie-en-media).
 - Een herinnering bewerken of verwijderen. De tijdlijn is een weergave van wat
   er is gebeurd.

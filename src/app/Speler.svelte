@@ -26,6 +26,7 @@
   import TestSpeler from "./TestSpeler.svelte";
   import CodeSpeler from "./CodeSpeler.svelte";
   import PortofoonSpeler from "./PortofoonSpeler.svelte";
+  import HoofdkwartierSpeler from "./HoofdkwartierSpeler.svelte";
   import "./teksten/sessie";
   import { klokTekst, type TimerProjectie } from "../core/timer";
   import "./teksten/timer";
@@ -74,6 +75,8 @@
   let portofoonTimer: ReturnType<typeof setTimeout> | null = null;
   let klokNu = $state(Date.now());
   let halloTimer: ReturnType<typeof setInterval> | null = null;
+  const eigenApparaat = apparaatId();
+  let hostPeer = $state("");
 
   const timerBeeld = $derived<TimerProjectie | null>(sessie?.timer ?? null);
   const timerRest = $derived.by(() => {
@@ -226,6 +229,12 @@
 
   function verwerk(bericht: Bericht): void {
     const data = berichtData(bericht);
+    if (
+      (bericht.soort === "welkom" || bericht.soort === "stand") &&
+      typeof bericht.van === "string"
+    ) {
+      hostPeer = bericht.van;
+    }
 
     if (bericht.soort === "welkom") {
       if (data.vraag === "naam") {
@@ -550,6 +559,15 @@
         <p class="privacy">{t("executie.speler.uitleg")}</p>
       </section>
     {/if}
+    {#if sessie?.hoofdkwartier && sessie.hoofdkwartier.length > 0}
+      <HoofdkwartierSpeler
+        projecties={sessie.hoofdkwartier}
+        kamer={verbinding}
+        naam={gekozen}
+        apparaatId={eigenApparaat}
+        {hostPeer}
+      />
+    {/if}
     {#if sessie?.portofoon}
       <PortofoonSpeler
         projectie={sessie.portofoon}
@@ -683,7 +701,6 @@
     </section>
   {/if}
 
-  <p class="privacy">{t("verbinding.privacy")}</p>
   <p class="privacy">{t("verbinding.fallback.speler")}</p>
 </section>
 

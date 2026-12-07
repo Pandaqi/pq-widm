@@ -76,18 +76,18 @@ ook in de app, zodat niemand denkt dat de tool het werk doet.
 Met `Moderatie => Nee` verberg je de demp- en verwijderknoppen. De kamer sluiten
 kan altijd.
 
-## Offline en eerlijk zijn
+## Offline en onderweg
 
 Op hetzelfde apparaat werkt de chat via twee vensters, zonder internet. Tussen
 andere apparaten is een netwerkverbinding nodig. Lukt die niet, dan zegt de app
-dat en blijft je concept staan. De opdracht moet nooit van de chat afhangen.
+dat en blijft je concept staan.
 
 Valt de wifi weg, dan zie je **Geen verbinding**. Je bericht gaat naar de
 wachtrij en wordt verstuurd zodra de verbinding terug is. Een bericht dat al bij
 de host was, komt niet dubbel aan. Bij elk eigen bericht zie je **Verzonden**,
 **Ontvangen door de host** of **Bij X van Y**. Wil je een melding krijgen als de
 tab op de achtergrond staat, zet dan **Meldingen aan**. De browser vraagt dan om
-toestemming.
+meldingen toe te staan.
 
 ## Herinneringen en afterparty
 
@@ -97,17 +97,14 @@ logboek, resultaten en de test op één tijdlijn. Met **Start afterparty** toon 
 schermvullend op de projector. Met de pijltjes ga je heen en weer, met spatie
 pauzeer je en met Escape sluit je. **Exporteer tijdlijn** bewaart alles als
 tekstbestand. De afterparty toont de echte namen, ook als de chat anoniem was.
-Start hem dus pas als de namen geen geheim meer zijn.
 
-## Privacy
+## Waar de chat blijft
 
 Berichten gaan rechtstreeks tussen de apparaten. Er is geen server die ze
-opslaat. De spelleider bewaart de chat lokaal in de sessie. Na **Stop de
+opslaat. Deelnemers kunnen elkaars IP-adres zien. De spelleider bewaart de chat
+lokaal in de sessie. Na **Stop de
 portofoon** blijft de chat in het archief van de sessie staan, zodat je hem
 later kunt terugkijken.
-
-Een transcript of tijdlijn bevat namen en berichten. Deel het niet breder dan
-nodig. De app waarschuwt daarvoor bij het exporteren.
 
 ## Alle sleutels
 

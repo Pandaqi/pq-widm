@@ -415,12 +415,12 @@ describe("moderatie", () => {
 });
 
 describe("transcript", () => {
-  test("het transcript waarschuwt over namen en bevat de berichten", () => {
+  test("het transcript is een schoon verslag met de berichten", () => {
     const def = definitie({ anoniem: true, kanaal: "Kanaal Noord" });
     let state = staat({}, ["Tiamo", "Noor"]);
     state = stuurPortofoonBericht(def, state, "Tiamo", "Hallo allemaal", 1000).state;
     const tekst = portofoonTranscript(def, state);
-    expect(tekst.toLowerCase()).toContain("namen");
+    expect(tekst.toLowerCase()).not.toContain("let op");
     expect(tekst).toContain("Tiamo");
     expect(tekst).toContain("Hallo allemaal");
     expect(tekst).toContain("Kanaal Noord");

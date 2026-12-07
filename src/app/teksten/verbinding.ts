@@ -56,8 +56,6 @@ export const verbindingTeksten = {
   "verbinding.diagnose.kopieer": "Kopieer diagnostiek",
   "verbinding.diagnose.gekopieerd": "Diagnostiek gekopieerd.",
   "verbinding.opnieuw": "Opnieuw verbinden",
-  "verbinding.privacy":
-    "De verbinding gaat direct tussen apparaten. Andere deelnemers kunnen je IP-adres zien. De spelleider keurt elke deelnemer goed.",
   "verbinding.fallback.titel": "Geen verbinding?",
   "verbinding.fallback.tekst":
     "Laat spelers hun resultaat als bestand inleveren. Dat werkt ook zonder wifi.",

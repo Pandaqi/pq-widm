@@ -4,10 +4,16 @@
  * gaat niets naar een server.
  */
 import type { WidmSessieBestand } from "../formaten/sessie";
+import type { HoofdkwartierBericht, HoofdkwartierOpname } from "../hoofdkwartier";
 import { isTestSessie } from "../test";
 import { portofoonStijl, type PortofoonSessie } from "../portofoon";
 
-export type HerinneringSoort = "chat" | "log" | "resultaat" | "test";
+export type HerinneringSoort =
+  | "chat"
+  | "log"
+  | "resultaat"
+  | "test"
+  | "opname";
 
 export interface HerinneringItem {
   id: string;
@@ -23,9 +29,27 @@ export interface HerinneringItem {
   belangrijk: boolean;
 }
 
+export interface HoofdkwartierOpnameHerinnering {
+  toolId: string;
+  toolNaam: string;
+  kanaalNaam: string | null;
+  opname: HoofdkwartierOpname;
+}
+
+export interface HoofdkwartierChatHerinnering {
+  toolId: string;
+  toolNaam: string;
+  kanaalNaam: string | null;
+  bericht: HoofdkwartierBericht;
+}
+
 export interface TijdlijnOpties {
   /** De actieve chat en alle bewaarde chats. */
   portofoons?: readonly PortofoonSessie[];
+  /** De opnames van het hoofdkwartier, ook na het stoppen. */
+  opnames?: readonly HoofdkwartierOpnameHerinnering[];
+  /** De chat van het hoofdkwartier, ook na het stoppen. */
+  hoofdkwartierChats?: readonly HoofdkwartierChatHerinnering[];
 }
 
 function datumNaarMs(waarde: string | undefined): number {
@@ -48,6 +72,37 @@ function samenvattingResultaat(
   }
   if (resultaat.onderdeel) delen.push(resultaat.onderdeel);
   return delen.join(" · ") || "Resultaat ingeleverd.";
+}
+
+function opnameItems(
+  opnames: readonly HoofdkwartierOpnameHerinnering[],
+): HerinneringItem[] {
+  return opnames.map(({ toolId, toolNaam, kanaalNaam, opname }) => {
+    const tijd = opname.gestoptOp ?? opname.gestartOp;
+    const duur = (opname.duurMs / 1000).toFixed(1);
+    const plek = kanaalNaam ?? "het hele raster";
+    return {
+      id: `opname-${toolId}-${opname.id}`,
+      soort: "opname" as const,
+      tijd,
+      titel: `Opname · ${toolNaam}`,
+      tekst: `${plek} · ${opname.bestandsnaam || "opname"} · ${duur} seconden`,
+      belangrijk: true,
+    };
+  });
+}
+
+function hqChatItems(
+  chats: readonly HoofdkwartierChatHerinnering[],
+): HerinneringItem[] {
+  return chats.map(({ toolId, toolNaam, kanaalNaam, bericht }) => ({
+    id: `hq-chat-${toolId}-${bericht.id}`,
+    soort: "chat" as const,
+    tijd: bericht.tijd,
+    titel: `Chat · ${toolNaam}`,
+    tekst: `${kanaalNaam ? `${kanaalNaam} · ` : ""}${bericht.van ?? "Systeem"}: ${bericht.tekst}`,
+    belangrijk: false,
+  }));
 }
 
 function chatItems(chat: PortofoonSessie): HerinneringItem[] {
@@ -99,6 +154,9 @@ export function bouwTijdlijn(
   for (const chat of opties.portofoons ?? []) {
     items.push(...chatItems(chat));
   }
+
+  items.push(...hqChatItems(opties.hoofdkwartierChats ?? []));
+  items.push(...opnameItems(opties.opnames ?? []));
 
   for (const [index, regel] of sessie.log.entries()) {
     if (/^Portofoon\b/i.test(regel.regel) && /gestart/i.test(regel.regel)) {

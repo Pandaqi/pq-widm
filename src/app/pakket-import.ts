@@ -25,6 +25,16 @@ export function bouwPakketOpties(geladen?: GeladenPakket): WidmOpties {
 }
 
 /** Downloadt bytes als bestand. */
+/** Downloadt een blob, bijvoorbeeld een opname of een snapshot. */
+export function downloadBlob(blob: Blob, bestandsnaam: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = bestandsnaam;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function downloadBytes(
   bytes: Uint8Array,
   bestandsnaam: string,

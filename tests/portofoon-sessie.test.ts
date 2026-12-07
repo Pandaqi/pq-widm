@@ -231,11 +231,11 @@ describe("de portofoon in de sessie", () => {
     expect(beeld.berichten[0]?.afgeleverd).toBe(1);
   });
 
-  test("het transcript van de sessie bevat een waarschuwing", () => {
+  test("het transcript van de sessie is een schoon verslag", () => {
     const sessie = portofoonBerichtSessie(gestart(), "Tiamo", "Hallo", 2000).sessie;
     const tekst = portofoonTranscriptSessie(sessie);
     expect(tekst).toBeDefined();
-    expect(tekst!.toLowerCase()).toContain("namen");
-    expect(tekst).toContain("Hallo");
+    expect(tekst).toContain("Tiamo: Hallo");
+    expect(tekst!.toLowerCase()).not.toContain("let op");
   });
 });

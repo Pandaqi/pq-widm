@@ -51,8 +51,6 @@ export const portofoonTeksten = {
   "portofoon.paneel.sluitVraag":
     "Sluit het kanaal? Niemand kan daarna nog een bericht sturen. De berichten blijven staan tot je stopt.",
   "portofoon.paneel.export": "Exporteer transcript",
-  "portofoon.paneel.exportVraag":
-    "Het transcript bevat namen en berichten van spelers. Iedereen die het bestand krijgt, kan ze lezen. Toch exporteren?",
   "portofoon.paneel.exportKlaar": "Het transcript is gedownload.",
   "portofoon.paneel.uitlegAnoniem":
     "Spelers zien alleen een kleur en een symbool. Jij ziet hier de namen.",

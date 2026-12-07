@@ -450,7 +450,6 @@
           {/if}
         </div>
       {/if}
-      <p class="scherm-voet">{t("verbinding.privacy")}</p>
     {/if}
   {:else if fase === "code"}
     <div class="scherm-start">
@@ -476,7 +475,6 @@
           <p class="scherm-waarschuwing" role="status">{codeFout}</p>
         {/if}
       </form>
-      <p class="scherm-voet">{t("verbinding.privacy")}</p>
     </div>
   {:else if fase === "fout"}
     <div class="scherm-start">
@@ -660,13 +658,6 @@
   .scherm-waarschuwing {
     margin: 0;
     color: var(--thema-waarschuwing);
-  }
-
-  .scherm-voet {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-    font-size: 0.78rem;
-    line-height: 1.5;
   }
 
   @media (max-width: 30rem) {

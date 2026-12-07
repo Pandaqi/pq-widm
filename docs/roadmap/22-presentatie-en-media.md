@@ -96,19 +96,14 @@ mijn-avond.widm-pakket
 - Een ontbrekend bestand is een waarschuwing, geen crash: de scène toont een
   placeholderscherm met de bestandsnaam.
 
-## Rechten en privacy
+## Rechten en herkomst
 
-Dit is geen detail dat je later kunt repareren. M22 legt daarom vast:
+M22 legt daarom vast:
 
-- **Muziek:** alleen muziek die de maker mag gebruiken. De app levert geen
+- **Muziek:** de maker kiest zelf welke muziek hij gebruikt. De app levert geen
   muziek mee en verwijst naar gratis/licentievrije bronnen.
-- **Video en foto's:** een maker is verantwoordelijk voor toestemming van
-  deelnemers. De app toont bij een pakket met media een korte
-  privacywaarschuwing.
-- **Portretrecht:** een foto of video van een deelnemer mag niet zonder
-  toestemming worden gepubliceerd. De app publiceert niets; het blijft lokaal.
-- **Leeftijd:** bij minderjarigen vraagt de organisator toestemming aan
-  ouders/verzorgers.
+- **Video en foto's:** de maker kiest wat hij toont. De app publiceert niets.
+  Alles blijft lokaal.
 - **Licentie:** elk mediabestand in een pakket krijgt een bron en een licentie
   in `media/LEESMIJ.txt`; de linter waarschuwt als die ontbreekt.
 

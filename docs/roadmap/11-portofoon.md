@@ -154,8 +154,6 @@ chat anoniem was. Start hem dus pas als de namen geen geheim meer zijn.
   gebouwd.
 - Na stoppen blijft de chat in het archief van de sessie staan. Een transcript
   is een extra kopie die jij zelf maakt.
-- Bij minderjarigen is de organisator verantwoordelijk. De tool vraagt geen
-  leeftijd.
 
 ## UI en toegankelijkheid
 

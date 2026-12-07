@@ -9,23 +9,42 @@
     type HerinneringSoort,
   } from "../core/herinneringen";
   import type { PortofoonSessie } from "../core/portofoon";
+  import type {
+    HoofdkwartierChatHerinnering,
+    HoofdkwartierOpnameHerinnering,
+  } from "../core/herinneringen";
   import "./teksten/herinneringen";
 
   interface Props {
     sessie: WidmSessieBestand | null;
     chats: PortofoonSessie[];
+    opnames?: HoofdkwartierOpnameHerinnering[];
+    hoofdkwartierChats?: HoofdkwartierChatHerinnering[];
     onExport: (tekst: string) => void;
   }
 
-  let { sessie, chats, onExport }: Props = $props();
+  let {
+    sessie,
+    chats,
+    opnames = [],
+    hoofdkwartierChats = [],
+    onExport,
+  }: Props = $props();
 
-  const items = $derived(bouwTijdlijn(sessie, { portofoons: chats }));
+  const items = $derived(
+    bouwTijdlijn(sessie, {
+      portofoons: chats,
+      opnames,
+      hoofdkwartierChats,
+    }),
+  );
   const afterpartyItems = $derived(kiesAfterparty(items));
   const soortLabel: Record<HerinneringSoort, string> = {
     chat: t("herinneringen.chat"),
     log: t("herinneringen.log"),
     resultaat: t("herinneringen.resultaat"),
     test: t("herinneringen.test"),
+    opname: t("herinneringen.opname"),
   };
 
   let open = $state(false);

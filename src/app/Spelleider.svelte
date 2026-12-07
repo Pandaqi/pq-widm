@@ -66,6 +66,18 @@
   import CodePaneel from "./CodePaneel.svelte";
   import PortofoonPaneel from "./PortofoonPaneel.svelte";
   import HerinneringenPaneel from "./HerinneringenPaneel.svelte";
+  import HoofdkwartierPaneel from "./HoofdkwartierPaneel.svelte";
+  import {
+    hoofdkwartierProjectiesVoorSessie,
+    type HoofdkwartierOpnameHerinnering,
+  } from "./hoofdkwartier-sessie";
+  import type {
+    HoofdkwartierDefinitie,
+    HoofdkwartierInstellingen,
+    HoofdkwartierKanaalStand,
+    HoofdkwartierKanaalToevoer,
+    HoofdkwartierSessie,
+  } from "../core/hoofdkwartier";
   import { codeSchermVan } from "./code-scherm";
   import {
     codeProjectie,
@@ -172,6 +184,91 @@
     onPortofoonExport: () => void;
     portofoonHerinneringen: PortofoonSessie[];
     onHerinneringenExport: (tekst: string) => void;
+    hoofdkwartieren: HoofdkwartierDefinitie[];
+    hoofdkwartierSessies: HoofdkwartierSessie[];
+    hoofdkwartierOpnames: HoofdkwartierOpnameHerinnering[];
+    hoofdkwartierChats: import("../core/herinneringen").HoofdkwartierChatHerinnering[];
+    onHoofdkwartierStart: (toolId: string) => void;
+    onHoofdkwartierStop: (toolId: string) => void;
+    onHoofdkwartierSluit: (toolId: string) => void;
+    onHoofdkwartierOpen: (toolId: string) => void;
+    onHoofdkwartierWis: (toolId: string) => void;
+    onHoofdkwartierExport: (toolId: string) => void;
+    onHoofdkwartierBericht: (
+      toolId: string,
+      kanaalId: string,
+      tekst: string,
+      van?: string,
+      soort?: "host" | "speler",
+    ) => void;
+    onHoofdkwartierVerwijderBericht: (toolId: string, berichtId: string) => void;
+    onHoofdkwartierKanaalStatus: (
+      toolId: string,
+      kanaalId: string,
+      status: string,
+    ) => void;
+    onHoofdkwartierKanaalNotitie: (
+      toolId: string,
+      kanaalId: string,
+      notitie: string,
+    ) => void;
+    onHoofdkwartierApparaatStatus: (
+      toolId: string,
+      apparaatId: string,
+      status: string,
+    ) => void;
+    onHoofdkwartierApparaatKanaal: (
+      toolId: string,
+      apparaatId: string,
+      kanaalId: string,
+    ) => void;
+    onHoofdkwartierKanaalToevoegen: (
+      toolId: string,
+      invoer: HoofdkwartierKanaalToevoer,
+    ) => void;
+    onHoofdkwartierKanaalWijzigen: (
+      toolId: string,
+      kanaalId: string,
+      wijziging: Partial<Omit<HoofdkwartierKanaalStand, "id">>,
+    ) => void;
+    onHoofdkwartierKanaalVerwijderen: (
+      toolId: string,
+      kanaalId: string,
+    ) => void;
+    onHoofdkwartierKanalenHerschikken: (
+      toolId: string,
+      volgorde: string[],
+    ) => void;
+    onHoofdkwartierInstellingen: (
+      toolId: string,
+      wijziging: Partial<HoofdkwartierInstellingen>,
+    ) => void;
+    onHoofdkwartierApparaat: (
+      toolId: string,
+      apparaatId: string,
+      peerId: string,
+      naam: string,
+      kanaalId: string,
+      bron: "camera" | "scherm",
+      video: boolean,
+      audio: boolean,
+    ) => void;
+    onHoofdkwartierHartslag: (toolId: string, apparaatId: string) => void;
+    onHoofdkwartierWeg: (toolId: string, apparaatId: string) => void;
+    onHoofdkwartierOpnameStart: (
+      toolId: string,
+      kanaalId: string | null,
+    ) => string | undefined;
+    onHoofdkwartierOpnameStop: (
+      toolId: string,
+      opnameId: string,
+      bytes: number,
+      bestandsnaam: string,
+    ) => void;
+    onHoofdkwartierOpnameVerwijderen: (
+      toolId: string,
+      opnameId: string,
+    ) => void;
   }
 
   let {
@@ -237,11 +334,38 @@
     onPortofoonExport,
     portofoonHerinneringen,
     onHerinneringenExport,
+    hoofdkwartieren,
+    hoofdkwartierSessies,
+    hoofdkwartierOpnames,
+    hoofdkwartierChats,
+    onHoofdkwartierStart,
+    onHoofdkwartierStop,
+    onHoofdkwartierSluit,
+    onHoofdkwartierOpen,
+    onHoofdkwartierWis,
+    onHoofdkwartierExport,
+    onHoofdkwartierBericht,
+    onHoofdkwartierVerwijderBericht,
+    onHoofdkwartierKanaalStatus,
+    onHoofdkwartierKanaalNotitie,
+    onHoofdkwartierApparaatStatus,
+    onHoofdkwartierApparaatKanaal,
+    onHoofdkwartierKanaalToevoegen,
+    onHoofdkwartierKanaalWijzigen,
+    onHoofdkwartierKanaalVerwijderen,
+    onHoofdkwartierKanalenHerschikken,
+    onHoofdkwartierInstellingen,
+    onHoofdkwartierApparaat,
+    onHoofdkwartierHartslag,
+    onHoofdkwartierWeg,
+    onHoofdkwartierOpnameStart,
+    onHoofdkwartierOpnameStop,
+    onHoofdkwartierOpnameVerwijderen,
   }: Props = $props();
 
   let kamerId = $state("");
   let actieveId = "";
-  let verbinding: Kamer | null = null;
+  let verbinding = $state.raw<Kamer | null>(null);
   let opschonen: Array<() => void> = [];
   let status = $state<Verbindingsstatus>("offline");
   let coreDeelnemers = $state<Deelnemer[]>([]);
@@ -349,6 +473,9 @@
       codes,
       portofoon,
       portofoons,
+      hoofdkwartierSessies
+        .map((item) => `${item.toolId}:${item.state.revisie}`)
+        .join("|"),
     ];
     stuurStand();
   });
@@ -430,6 +557,21 @@
         deelnemer.peerId,
       );
     }
+  });
+
+  onMount(() => {
+    // Een telefoon die in slaap valt of wegvalt, verdwijnt na 30 seconden.
+    const id = setInterval(() => {
+      const nu = Date.now();
+      for (const item of hoofdkwartierSessies) {
+        for (const apparaat of Object.values(item.state.apparaten)) {
+          if (nu - apparaat.laatste > 30000) {
+            onHoofdkwartierWeg(item.toolId, apparaat.apparaatId);
+          }
+        }
+      }
+    }, 10000);
+    return () => clearInterval(id);
   });
 
   onMount(() => () => stopKamer());
@@ -611,6 +753,57 @@
       }
       if (deelnemer.rol === "speler" && data.actie === "code:verder") {
         onCodeVolgende();
+        return;
+      }
+      if (data.actie === "hoofdkwartier:apparaat") {
+        const toolId = typeof data.toolId === "string" ? data.toolId : "";
+        const kanaalId = typeof data.kanaalId === "string" ? data.kanaalId : "";
+        if (!toolId || !kanaalId) return;
+        const apparaat = deelnemer.apparaat;
+        onHoofdkwartierApparaat(
+          toolId,
+          apparaat,
+          bericht.van,
+          deelnemer.naam ?? "",
+          kanaalId,
+          data.bron === "scherm" ? "scherm" : "camera",
+          data.video !== false,
+          data.audio === true,
+        );
+        return;
+      }
+      if (data.actie === "hoofdkwartier:hartslag") {
+        const toolId = typeof data.toolId === "string" ? data.toolId : "";
+        const apparaat = deelnemer.apparaat;
+        if (toolId) onHoofdkwartierHartslag(toolId, apparaat);
+        return;
+      }
+      if (data.actie === "hoofdkwartier:weg") {
+        const toolId = typeof data.toolId === "string" ? data.toolId : "";
+        const apparaat = deelnemer.apparaat;
+        if (toolId) onHoofdkwartierWeg(toolId, apparaat);
+        return;
+      }
+      if (data.actie === "hoofdkwartier:bericht" && deelnemer.naam) {
+        const toolId = typeof data.toolId === "string" ? data.toolId : "";
+        const kanaalId = typeof data.kanaalId === "string" ? data.kanaalId : "";
+        const tekst = typeof data.tekst === "string" ? data.tekst.slice(0, 4000) : "";
+        if (toolId && kanaalId) {
+          onHoofdkwartierBericht(
+            toolId,
+            kanaalId,
+            tekst,
+            deelnemer.naam ?? "",
+            "speler",
+          );
+        }
+        return;
+      }
+      if (data.actie === "hoofdkwartier:status") {
+        const toolId = typeof data.toolId === "string" ? data.toolId : "";
+        const apparaat = deelnemer.apparaat;
+        const status = typeof data.status === "string" ? data.status.slice(0, 80) : "";
+        if (toolId) onHoofdkwartierApparaatStatus(toolId, apparaat, status);
         return;
       }
       if (deelnemer.rol === "speler" && data.actie === "portofoon:bericht") {
@@ -796,6 +989,9 @@
         deelnemer.peerId,
         voorkeurPeers.get(deelnemer.apparaat) ?? "",
       );
+      if (match && match.peerId !== deelnemer.peerId) {
+        voorkeurPeers.set(deelnemer.apparaat, match.peerId);
+      }
       return match ? { ...deelnemer, ...match } : deelnemer;
     });
     wachtrij = wachtrij.map((verzoek) => {
@@ -808,6 +1004,7 @@
     huidig: WidmSessieBestand,
     voorSpeler = false,
     kijker = "",
+    apparaat = "",
   ): KamerSnapshot {
     const test = testSessie
       ? testen.find((item) => item.toolId === testSessie.toolId)
@@ -874,6 +1071,10 @@
             volume: geluidVolume,
           }
         : undefined;
+    const hqProjecties =
+      voorSpeler && apparaat
+        ? hoofdkwartierProjectiesVoorSessie(huidig, apparaat)
+        : [];
     return kamerSnapshot(huidig, {
       test: projectie,
       uitslag,
@@ -885,6 +1086,7 @@
       code: codeBeeld,
       codeScherm,
       portofoon: portofoonBeeld,
+      hoofdkwartier: hqProjecties,
     });
   }
 
@@ -896,6 +1098,7 @@
         sessie,
         deelnemer.rol === "speler",
         deelnemer.naam ?? "",
+        deelnemer.apparaat,
       );
       verbinding.stuur("stand", snapshot, deelnemer.peerId);
     }
@@ -960,6 +1163,33 @@
       <span class="chip">{sessie.naam}</span>
     </div>
 
+    <HoofdkwartierPaneel
+      definities={hoofdkwartieren}
+      sessies={hoofdkwartierSessies}
+      {verbinding}
+      verbonden={verbinding !== null}
+      onStart={onHoofdkwartierStart}
+      onStop={onHoofdkwartierStop}
+      onSluit={onHoofdkwartierSluit}
+      onOpen={onHoofdkwartierOpen}
+      onWis={onHoofdkwartierWis}
+      onExport={onHoofdkwartierExport}
+      onBericht={onHoofdkwartierBericht}
+      onVerwijderBericht={onHoofdkwartierVerwijderBericht}
+      onKanaalStatus={onHoofdkwartierKanaalStatus}
+      onKanaalNotitie={onHoofdkwartierKanaalNotitie}
+      onApparaatStatus={onHoofdkwartierApparaatStatus}
+      onApparaatKanaal={onHoofdkwartierApparaatKanaal}
+      onKanaalToevoegen={onHoofdkwartierKanaalToevoegen}
+      onKanaalWijzigen={onHoofdkwartierKanaalWijzigen}
+      onKanaalVerwijderen={onHoofdkwartierKanaalVerwijderen}
+      onKanalenHerschikken={onHoofdkwartierKanalenHerschikken}
+      onInstellingen={onHoofdkwartierInstellingen}
+      onOpnameStart={onHoofdkwartierOpnameStart}
+      onOpnameStop={onHoofdkwartierOpnameStop}
+      onOpnameVerwijderen={onHoofdkwartierOpnameVerwijderen}
+    />
+
     <SchermenPaneel
       {schermen}
       show={schermenSessie}
@@ -1022,6 +1252,8 @@
     <HerinneringenPaneel
       {sessie}
       chats={portofoonHerinneringen}
+      opnames={hoofdkwartierOpnames}
+      hoofdkwartierChats={hoofdkwartierChats}
       onExport={onHerinneringenExport}
     />
 
@@ -1207,7 +1439,6 @@
       {:else}
         <p>{t("verbinding.status.offline")}</p>
       {/if}
-      <p class="meta">{t("verbinding.privacy")}</p>
     </details>
   {/if}
 </section>

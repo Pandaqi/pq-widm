@@ -99,7 +99,7 @@ Dit is geen juridisch advies, maar een lijst die vóór de eerste publieke relea
 | **Programmaformaat** | Spelmechanieken zijn geen auteursrecht; gebruik geen programmateksten, kandidatennamen of officiële beelden |
 | **Thema-assets** | Alleen assets met een bevestigde herkomst komen in de build. Onbevestigde bronbestanden blijven buiten de publicatie; noteer de herkomst in `LICENTIES.md` en gebruik bij twijfel een OFL-fallback voor een font |
 | **Foto's en texturen** | Eigen werk of werk met toestemming; herkomst vastleggen in `LICENTIES.md` |
-| **Camera en opnames (v1.1)** | Zichtbare indicator, expliciete toestemming, alleen lokaal, geen upload, waarschuwing voor minderjarigen en Nederlandse/Belgische privacyregels |
+| **Camera en opnames (v1.1)** | Lokaal, direct tussen apparaten, met een instelbare indicator en een opnameknop |
 | **Spelersnamen in exports** | Exports bevatten persoonsgegevens; de UI waarschuwt en de docs leggen uit hoe je ze verwijdert |
 
 ### De Trol Ontwaakt

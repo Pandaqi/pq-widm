@@ -10,8 +10,8 @@ export const PROTOCOL_VERSIE = 1 as const;
 export const KAMER_ALFABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 export const KAMER_LENGTE = 6;
 export const MAX_BERICHT_BYTES = 64 * 1024;
-export const MAX_BERICHTEN_PER_SECONDE = 10;
-export const MAX_DEELNEMERS = 20;
+export const MAX_BERICHTEN_PER_SECONDE = 500;
+export const MAX_DEELNEMERS = 250;
 export const APP_ID = "pq-widm.pandaqi.com";
 
 export type KamerRol = "spelleider" | "speler" | "scherm";

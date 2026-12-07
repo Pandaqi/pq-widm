@@ -41,6 +41,8 @@ export {
   type Deelnemer,
   type Kamer,
   type KamerDiagnose,
+  type KamerMedia,
   type KamerOpties,
+  type MediaStreamInfo,
   type Verbindingsstatus,
 } from "./kamer";

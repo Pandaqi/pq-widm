@@ -363,18 +363,56 @@ Camera's en audio tussen apparaten.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Kamers` | lijst | nee | geen | geen |
+| `Naam` | tekst | nee | geen | geen |
 | `Video` | jaNee | nee | Ja | geen |
 | `Audio` | jaNee | nee | Ja | geen |
-| `Opnemen` | jaNee | nee | Nee | geen |
+| `Opnemen` | jaNee | nee | Ja | geen |
+| `MaxDuur` | duur | nee | geen | geen |
+| `Indicator` | jaNee | nee | Nee | geen |
+| `Kwaliteit` | keuze | nee | 480p | 360p, 480p, 720p, 1080p, eigen |
+| `Breedte` | getal | nee | 640 | geen |
+| `Hoogte` | getal | nee | 480 | geen |
+| `Fps` | getal | nee | 15 | geen |
+| `Kolommen` | getal | nee | 0 | geen |
+| `Tegel` | keuze | nee | normaal | klein, normaal, groot, vol |
+| `ToonLabels` | jaNee | nee | Ja | geen |
+| `ToonKlok` | jaNee | nee | Ja | geen |
+| `ToonStatus` | jaNee | nee | Ja | geen |
+| `Chat` | jaNee | nee | Ja | geen |
+| `Notities` | jaNee | nee | Ja | geen |
+| `ZelfKiezen` | jaNee | nee | Ja | geen |
+| `Opslag` | jaNee | nee | Ja | geen |
+| `Raster` | jaNee | nee | Ja | geen |
+| `Kanalen` | getal | nee | 4 | geen |
+| `MaxTekens` | getal | nee | 500 | geen |
+| `Geschiedenis` | getal | nee | 0 | geen |
+| `MaxOpnames` | getal | nee | 0 | geen |
+| `Welkom` | tekstblok | nee | geen | geen |
+| `Volgorde` | lijst | nee | geen | geen |
+
+#### Record: Kanaal
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Bron` | keuze | nee | Camera | Camera, Scherm, Beide |
+| `Camera` | jaNee | nee | Ja | geen |
+| `Audio` | jaNee | nee | Ja | geen |
+| `Chat` | jaNee | nee | Ja | geen |
+| `Notitie` | tekstblok | nee | geen | geen |
+| `Status` | lijst | nee | geen | geen |
+| `Spelers` | lijst | nee | geen | geen |
+| `Opnemen` | jaNee | nee | Ja | geen |
+| `Kleur` | kleur | nee | geen | geen |
+| `Apparaten` | getal | nee | 0 | geen |
 
 Voorbeeld:
 
 ```text
 ### Hoofdkwartier
-Kamers => hal | keuken
+Kanalen => 4
 Video => Ja
 Audio => Nee
+Opnemen => Ja
 ```
 
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de

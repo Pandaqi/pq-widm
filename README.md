@@ -119,7 +119,7 @@ De app zelf bouwt met Bun. VitePress is alleen voor de documentsite.
 
 ## Status
 
-M00 tot en met M11 zijn klaar. De app heeft een hub, een pad-router op de
+M00 tot en met M12 zijn klaar. De app heeft een hub, een pad-router op de
 statische site (hash op de SPA, het losse bestand en de offline tools), een
 timer, een trustdialoog en import voor `.widm` en `.widm-pakket`. De parser
 leest en controleert het tekstformaat. De editor heeft vier standen: tekst,
@@ -162,6 +162,13 @@ sessie bewaard en stoppen archiveert hem als herinnering. Het
 herinneringenpaneel maakt van de chat, het logboek, de resultaten en de test een
 tijdlijn met een schermvullende afterparty. De netwerk- en schermlezercontrole
 op echte apparaten staat in M24, na de release.
+
+M12 voegt het hoofdkwartier toe: een controlekamer met camera's, gedeelde
+schermen, chat, notities, status en opnames. De spelleider beheert kanalen in
+een instelbaar raster en kan alles tijdens de avond aanpassen. Meerdere
+controlekamers kunnen tegelijk open zijn. Een opname downloadt meteen en komt
+op de tijdlijn van de herinneringen. Er is geen vaste bovengrens op kanalen of
+camera's.
 
 Ook de vijf uitwisselingsformaten zijn klaar: `.widm-thema`,
 `.widm-sessie`, `.widm-resultaat`, `.widm-rol` en de JSON-export van een

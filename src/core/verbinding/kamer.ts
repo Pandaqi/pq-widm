@@ -43,6 +43,23 @@ export interface KamerDiagnose {
   fouten: string[];
 }
 
+export interface MediaStreamInfo {
+  peerId: string;
+  metadata?: unknown;
+}
+
+export interface KamerMedia {
+  voegStreamToe(
+    stream: MediaStream,
+    opties?: { target?: string | null; metadata?: unknown },
+  ): Promise<void>;
+  verwijderStream(
+    stream: MediaStream,
+    opties?: { target?: string | null },
+  ): void;
+  opStream(cb: (stream: MediaStream, info: MediaStreamInfo) => void): () => void;
+}
+
 export interface Kamer {
   readonly id: string;
   readonly rol: KamerRol;
@@ -54,6 +71,8 @@ export interface Kamer {
   opStatus(cb: (status: Verbindingsstatus) => void): () => void;
   status(): Verbindingsstatus;
   diagnose(): KamerDiagnose;
+  /** Alleen het netwerktransport kan beeld en geluid dragen. */
+  media(): KamerMedia | null;
   sluit(): void;
 }
 
@@ -80,6 +99,17 @@ interface TrysteroRoom {
   makeAction: (naam: string) => TrysteroActie;
   onPeerJoin: (cb: (context: { peerId: string }) => void) => () => void;
   onPeerLeave: (cb: (context: { peerId: string }) => void) => () => void;
+  onPeerStream: (
+    cb: (stream: MediaStream, context: { peerId: string; metadata?: unknown }) => void,
+  ) => () => void;
+  addStream: (
+    stream: MediaStream,
+    opties?: { target?: string | null; metadata?: unknown },
+  ) => Promise<void>;
+  removeStream: (
+    stream: MediaStream,
+    opties?: { target?: string | null },
+  ) => void;
   getSelf: () => Promise<{ peerId: string }>;
   leave: () => Promise<void>;
 }
@@ -141,6 +171,13 @@ class TrysteroKanaal implements Kanaal {
   private room: TrysteroRoom | null = null;
   private actie: TrysteroActie | null = null;
   private eigen = "";
+  private readonly wachtendeStreams: Array<{
+    stream: MediaStream;
+    opties?: { target?: string | null; metadata?: unknown };
+  }> = [];
+  private readonly streamListeners = new Set<
+    (stream: MediaStream, info: MediaStreamInfo) => void
+  >();
 
   constructor(
     private readonly kamerId: string,
@@ -173,9 +210,40 @@ class TrysteroKanaal implements Kanaal {
     });
     room.onPeerJoin(({ peerId }) => this.peerBij(peerId));
     room.onPeerLeave(({ peerId }) => this.peerWeg(peerId));
+    room.onPeerStream((stream, context) => {
+      for (const listener of [...this.streamListeners]) {
+        listener(stream, {
+          peerId: context.peerId,
+          metadata: context.metadata,
+        });
+      }
+    });
     await room.ready;
     const zelf = await room.getSelf();
     this.eigen = zelf.peerId;
+    for (const wacht of this.wachtendeStreams.splice(0)) {
+      await room.addStream(wacht.stream, wacht.opties).catch(() => undefined);
+    }
+  }
+
+  media(): KamerMedia {
+    return {
+      voegStreamToe: async (stream, opties) => {
+        if (!this.room) {
+          this.wachtendeStreams.push({ stream, opties });
+          return;
+        }
+        await this.room.ready;
+        await this.room.addStream(stream, opties);
+      },
+      verwijderStream: (stream, opties) => {
+        this.room?.removeStream(stream, opties);
+      },
+      opStream: (cb) => {
+        this.streamListeners.add(cb);
+        return () => this.streamListeners.delete(cb);
+      },
+    };
   }
 
   stuur(bericht: Bericht, naar?: string): void {
@@ -234,6 +302,7 @@ class Verbinding implements Kamer {
   private geweigerd = 0;
   private gesloten = false;
   private gestartAl = false;
+  private netwerk: TrysteroKanaal | null = null;
 
   constructor(opties: KamerOpties) {
     this.id = opties.id;
@@ -257,6 +326,7 @@ class Verbinding implements Kamer {
         (peerId) => this.peerWeg(netwerk, peerId),
         (fout) => this.meldFout(fout),
       );
+      this.netwerk = netwerk;
       this.kanalen.push(netwerk);
     }
   }
@@ -293,6 +363,10 @@ class Verbinding implements Kamer {
 
   deelnemers(): Deelnemer[] {
     return [...this.deelnemersMap.values()].sort((a, b) => a.sinds - b.sinds);
+  }
+
+  media(): KamerMedia | null {
+    return this.netwerk?.media() ?? null;
   }
 
   stuur(soort: BerichtSoort, data: unknown, naar?: string): boolean {

@@ -64,7 +64,7 @@
   }
 
   function exporteer(): void {
-    bevestig(t("portofoon.paneel.exportVraag"), onExport);
+    onExport();
   }
 </script>
 

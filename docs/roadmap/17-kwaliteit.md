@@ -166,7 +166,7 @@ Meten met de browserprofiler en een echte mid-range telefoon, niet alleen op een
 - De host bewaart de sessie; spelers bewaren alleen wat ze nodig hebben.
 - WebRTC is versleuteld, maar peers zien elkaars IP; dat staat in de uitleg.
 - Een codepakket kan meer zien dan de core. De vertrouwensvraag zegt dat expliciet.
-- Camera en microfoon alleen na toestemming en met een zichtbare indicator (v1.1).
+- Camera en microfoon werken via een beveiligde context (`https` of `localhost`) (v1.1).
 
 ## Betrouwbaarheid en chaos
 

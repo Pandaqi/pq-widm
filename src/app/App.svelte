@@ -114,6 +114,40 @@
   } from "./portofoon-sessie";
   import type { PortofoonUitslag } from "../core/portofoon";
   import {
+    hoofdkwartierApparaatKanaalSessie,
+    hoofdkwartierApparaatSessie,
+    hoofdkwartierApparaatStatusSessie,
+    hoofdkwartierBerichtSessie,
+    hoofdkwartierChatsVanSessie,
+    hoofdkwartierHartslagSessie,
+    hoofdkwartierInstellingenSessie,
+    hoofdkwartierKanaalNotitieSessie,
+    hoofdkwartierKanaalStatusSessie,
+    hoofdkwartierKanaalToevoegenSessie,
+    hoofdkwartierKanaalVerwijderenSessie,
+    hoofdkwartierKanaalWijzigenSessie,
+    hoofdkwartierKanalenHerschikkenSessie,
+    hoofdkwartierOpnameStartSessie,
+    hoofdkwartierOpnameStopSessie,
+    hoofdkwartierOpnameVerwijderenSessie,
+    hoofdkwartierOpnamesVanSessie,
+    hoofdkwartierSessiesVanSessie,
+    hoofdkwartierTranscriptSessie,
+    hoofdkwartierVerwijderBerichtSessie,
+    hoofdkwartierWegSessie,
+    hoofdkwartierWisSessie,
+    hoofdkwartierenVanSessie,
+    openHoofdkwartierSessie,
+    sluitHoofdkwartierSessie,
+    startHoofdkwartierSessie,
+    stopHoofdkwartierSessie,
+  } from "./hoofdkwartier-sessie";
+  import type {
+    HoofdkwartierInstellingen,
+    HoofdkwartierKanaalStand,
+    HoofdkwartierKanaalToevoer,
+  } from "../core/hoofdkwartier";
+  import {
     bewaarTestAntwoord,
     importeerTestResultaat,
     kiesTestAfvaller,
@@ -217,6 +251,10 @@
   let hostPortofoons = $derived(portofoonsVanSessie(hostSessie));
   let hostPortofoon = $derived(portofoonSessieVanSessie(hostSessie));
   let hostPortofoonHerinneringen = $derived(portofoonHerinneringen(hostSessie));
+  let hostHoofdkwartieren = $derived(hoofdkwartierenVanSessie(hostSessie));
+  let hostHoofdkwartierSessies = $derived(hoofdkwartierSessiesVanSessie(hostSessie));
+  let hostHoofdkwartierOpnames = $derived(hoofdkwartierOpnamesVanSessie(hostSessie));
+  let hostHoofdkwartierChats = $derived(hoofdkwartierChatsVanSessie(hostSessie));
   let schermLink = $state("");
   let toonOnboarding = $derived(!onboardingGezien && sessies.length === 0);
   let toegang = $derived(rolHeeftToegang(rol, route));
@@ -734,6 +772,200 @@
     if (!huidig) return;
     downloadTekst(tekst, `herinneringen-${huidig.naam}`, "tekst");
     toonMelding(t("herinneringen.export.klaar"));
+  }
+
+  function hqStart(toolId: string): void {
+    wijzigHostSessie((sessie) => startHoofdkwartierSessie(sessie, toolId));
+  }
+
+  function hqStop(toolId: string): void {
+    wijzigHostSessie((sessie) => stopHoofdkwartierSessie(sessie, toolId));
+  }
+
+  function hqSluit(toolId: string): void {
+    wijzigHostSessie((sessie) => sluitHoofdkwartierSessie(sessie, toolId));
+  }
+
+  function hqOpen(toolId: string): void {
+    wijzigHostSessie((sessie) => openHoofdkwartierSessie(sessie, toolId));
+  }
+
+  function hqWis(toolId: string): void {
+    wijzigHostSessie((sessie) => hoofdkwartierWisSessie(sessie, toolId));
+  }
+
+  function hqBericht(
+    toolId: string,
+    kanaalId: string,
+    tekst: string,
+    van = "Spelleider",
+    soort: "host" | "speler" = "host",
+  ): void {
+    const huidig = hostSessie;
+    if (!huidig) return;
+    const uitkomst = hoofdkwartierBerichtSessie(
+      huidig,
+      toolId,
+      kanaalId,
+      tekst,
+      Date.now(),
+      van,
+      soort,
+    );
+    if (uitkomst.uitslag === "ok") wijzigHostSessie(() => uitkomst.sessie);
+  }
+
+  function hqVerwijderBericht(toolId: string, berichtId: string): void {
+    const huidig = hostSessie;
+    if (!huidig) return;
+    const uitkomst = hoofdkwartierVerwijderBerichtSessie(
+      huidig,
+      toolId,
+      berichtId,
+      "Spelleider",
+      true,
+    );
+    if (uitkomst.uitslag === "ok") wijzigHostSessie(() => uitkomst.sessie);
+  }
+
+  function hqKanaalStatus(toolId: string, kanaalId: string, status: string): void {
+    wijzigHostSessie((sessie) =>
+      hoofdkwartierKanaalStatusSessie(sessie, toolId, kanaalId, status));
+  }
+
+  function hqKanaalNotitie(toolId: string, kanaalId: string, notitie: string): void {
+    wijzigHostSessie((sessie) =>
+      hoofdkwartierKanaalNotitieSessie(sessie, toolId, kanaalId, notitie));
+  }
+
+  function hqApparaatKanaal(
+    toolId: string,
+    apparaatId: string,
+    kanaalId: string,
+  ): void {
+    wijzigHostSessie((sessie) =>
+      hoofdkwartierApparaatKanaalSessie(sessie, toolId, apparaatId, kanaalId));
+  }
+
+  function hqApparaatStatus(toolId: string, apparaatId: string, status: string): void {
+    wijzigHostSessie((sessie) =>
+      hoofdkwartierApparaatStatusSessie(sessie, toolId, apparaatId, status));
+  }
+
+  function hqKanaalToevoegen(toolId: string, invoer: HoofdkwartierKanaalToevoer): void {
+    const huidig = hostSessie;
+    if (!huidig) return;
+    const uitkomst = hoofdkwartierKanaalToevoegenSessie(huidig, toolId, invoer);
+    if (uitkomst.kanaalId) wijzigHostSessie(() => uitkomst.sessie);
+  }
+
+  function hqKanaalWijzigen(
+    toolId: string,
+    kanaalId: string,
+    wijziging: Partial<Omit<HoofdkwartierKanaalStand, "id">>,
+  ): void {
+    wijzigHostSessie((sessie) =>
+      hoofdkwartierKanaalWijzigenSessie(sessie, toolId, kanaalId, wijziging));
+  }
+
+  function hqKanaalVerwijderen(toolId: string, kanaalId: string): void {
+    wijzigHostSessie((sessie) =>
+      hoofdkwartierKanaalVerwijderenSessie(sessie, toolId, kanaalId));
+  }
+
+  function hqKanalenHerschikken(toolId: string, volgorde: string[]): void {
+    wijzigHostSessie((sessie) =>
+      hoofdkwartierKanalenHerschikkenSessie(sessie, toolId, volgorde));
+  }
+
+  function hqInstellingen(
+    toolId: string,
+    wijziging: Partial<HoofdkwartierInstellingen>,
+  ): void {
+    wijzigHostSessie((sessie) =>
+      hoofdkwartierInstellingenSessie(sessie, toolId, wijziging));
+  }
+
+  function hqApparaat(
+    toolId: string,
+    apparaatId: string,
+    peerId: string,
+    naam: string,
+    kanaalId: string,
+    bron: "camera" | "scherm",
+    video: boolean,
+    audio: boolean,
+  ): void {
+    const huidig = hostSessie;
+    if (!huidig) return;
+    const uitkomst = hoofdkwartierApparaatSessie(huidig, toolId, {
+      apparaatId,
+      peerId,
+      naam,
+      kanaalId,
+      bron,
+      video,
+      audio,
+    });
+    if (uitkomst.uitslag === "ok") wijzigHostSessie(() => uitkomst.sessie);
+  }
+
+  function hqHartslag(toolId: string, apparaatId: string): void {
+    wijzigHostSessie((sessie) =>
+      hoofdkwartierHartslagSessie(sessie, toolId, apparaatId));
+  }
+
+  function hqWeg(toolId: string, apparaatId: string): void {
+    wijzigHostSessie((sessie) => hoofdkwartierWegSessie(sessie, toolId, apparaatId));
+  }
+
+  function hqOpnameStart(
+    toolId: string,
+    kanaalId: string | null,
+  ): string | undefined {
+    const huidig = hostSessie;
+    if (!huidig) return undefined;
+    const uitkomst = hoofdkwartierOpnameStartSessie(
+      huidig,
+      toolId,
+      kanaalId,
+      "Spelleider",
+    );
+    if (!uitkomst.opnameId) return undefined;
+    wijzigHostSessie(() => uitkomst.sessie);
+    return uitkomst.opnameId;
+  }
+
+  function hqOpnameStop(
+    toolId: string,
+    opnameId: string,
+    bytes: number,
+    bestandsnaam: string,
+  ): void {
+    const huidig = hostSessie;
+    if (!huidig) return;
+    const uitkomst = hoofdkwartierOpnameStopSessie(
+      huidig,
+      toolId,
+      opnameId,
+      bytes,
+      bestandsnaam,
+    );
+    if (uitkomst.uitslag === "ok") wijzigHostSessie(() => uitkomst.sessie);
+  }
+
+  function hqOpnameVerwijderen(toolId: string, opnameId: string): void {
+    wijzigHostSessie((sessie) =>
+      hoofdkwartierOpnameVerwijderenSessie(sessie, toolId, opnameId));
+  }
+
+  function hqExport(toolId: string): void {
+    const huidig = hostSessie;
+    if (!huidig) return;
+    const tekst = hoofdkwartierTranscriptSessie(huidig, toolId);
+    if (!tekst) return;
+    downloadTekst(tekst, `hoofdkwartier-${huidig.naam}`, "tekst");
+    toonMelding(t("hoofdkwartier.paneel.exportKlaar"));
   }
 
   function codeMaster(waarde: string): boolean {
@@ -1513,6 +1745,33 @@
         onPortofoonExport={portofoonExport}
         portofoonHerinneringen={hostPortofoonHerinneringen}
         onHerinneringenExport={herinneringenExport}
+        hoofdkwartieren={hostHoofdkwartieren}
+        hoofdkwartierSessies={hostHoofdkwartierSessies}
+        hoofdkwartierOpnames={hostHoofdkwartierOpnames}
+        hoofdkwartierChats={hostHoofdkwartierChats}
+        onHoofdkwartierStart={hqStart}
+        onHoofdkwartierStop={hqStop}
+        onHoofdkwartierSluit={hqSluit}
+        onHoofdkwartierOpen={hqOpen}
+        onHoofdkwartierWis={hqWis}
+        onHoofdkwartierExport={hqExport}
+        onHoofdkwartierBericht={hqBericht}
+        onHoofdkwartierVerwijderBericht={hqVerwijderBericht}
+        onHoofdkwartierKanaalStatus={hqKanaalStatus}
+        onHoofdkwartierKanaalNotitie={hqKanaalNotitie}
+        onHoofdkwartierApparaatStatus={hqApparaatStatus}
+        onHoofdkwartierApparaatKanaal={hqApparaatKanaal}
+        onHoofdkwartierKanaalToevoegen={hqKanaalToevoegen}
+        onHoofdkwartierKanaalWijzigen={hqKanaalWijzigen}
+        onHoofdkwartierKanaalVerwijderen={hqKanaalVerwijderen}
+        onHoofdkwartierKanalenHerschikken={hqKanalenHerschikken}
+        onHoofdkwartierInstellingen={hqInstellingen}
+        onHoofdkwartierApparaat={hqApparaat}
+        onHoofdkwartierHartslag={hqHartslag}
+        onHoofdkwartierWeg={hqWeg}
+        onHoofdkwartierOpnameStart={hqOpnameStart}
+        onHoofdkwartierOpnameStop={hqOpnameStop}
+        onHoofdkwartierOpnameVerwijderen={hqOpnameVerwijderen}
       />
     {:else if route.naam === "speler"}
       {#if new URLSearchParams(window.location.search).has("los")}

@@ -415,3 +415,90 @@ export async function seedTestSessie(
   }, sessie);
   await seedAlleenLokaal(page);
 }
+
+/** Een controlekamer met drie kanalen: camera, scherm en een bord. */
+export const HOOFDKWARTIER_WIDM = `# Pakket
+Naam => Controleavond
+Thema => basis
+
+# Spelers
+## Tiamo
+## Noor
+## Bram
+
+# Mol
+## Noor
+
+# Opdrachten
+## De avond
+### Hoofdkwartier
+Naam => Controlekamer
+Video => Ja
+Audio => Ja
+Opnemen => Ja
+Kwaliteit => 480p
+Fps => 15
+Kanalen => 4
+Chat => Ja
+Notities => Ja
+ZelfKiezen => Ja
+Opslag => Ja
+Raster => Ja
+MaxTekens => 500
+Geschiedenis => 0
+MaxOpnames => 0
+Welkom => Zet je telefoon neer.
+Volgorde => Laserparcours | Keuken | Organisatie
+
+#### Kanaal: Laserparcours
+Bron => Camera
+Camera => Ja
+Audio => Ja
+Chat => Ja
+Notitie => Blijf achter de lijn.
+Status => Bezig | Klaar | Hulp nodig
+Spelers => Tiamo | Noor
+Opnemen => Ja
+Kleur => #e4572e
+Apparaten => 0
+
+#### Kanaal: Keuken
+Bron => Scherm
+Camera => Ja
+Audio => Nee
+Chat => Ja
+Notitie => De sleutel ligt in de lade.
+Status => Bezig | Klaar
+Opnemen => Ja
+Apparaten => 2
+
+#### Kanaal: Organisatie
+Bron => Camera
+Camera => Nee
+Audio => Nee
+Chat => Ja
+Notitie => Planning staat op tafel.
+Status => Loopt | Klaar
+Opnemen => Nee
+`;
+
+/** Een sessie met het hoofdkwartier en drie proefspelers. */
+export async function seedHoofdkwartierSessie(page: Page): Promise<void> {
+  const sessie = proefSessie();
+  sessie.naam = "Controleavond";
+  sessie.spelers = [{ naam: "Tiamo" }, { naam: "Noor" }, { naam: "Bram" }];
+  sessie.mol = "Noor";
+  sessie.pakket = {
+    naam: "Controleavond",
+    tekst: HOOFDKWARTIER_WIDM,
+    thema: "basis",
+  };
+  await page.addInitScript((data) => {
+    if (localStorage.getItem("pqwidm:v1:sessies")) return;
+    localStorage.setItem(
+      "pqwidm:v1:sessies",
+      JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
+    );
+  }, sessie);
+  await seedAlleenLokaal(page);
+}
