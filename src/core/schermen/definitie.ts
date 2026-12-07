@@ -148,6 +148,19 @@ function leesScène(
   return scène;
 }
 
+/** Vindt een scène op naam of id, zonder verschil in spaties of streepjes. */
+export function vindScène(
+  definitie: SchermenDefinitie,
+  verwijzing: string,
+): SchermScène | undefined {
+  const doel = normaliseer(verwijzing);
+  if (!doel) return undefined;
+  return definitie.scenes.find(
+    (scène) =>
+      normaliseer(scène.naam) === doel || normaliseer(scène.id) === doel,
+  );
+}
+
 export function schermenDefinitieVanTool(tool: WidmTool): SchermenDefinitie {
   const problemen: string[] = [];
   const basis: Pick<

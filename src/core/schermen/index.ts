@@ -1,6 +1,7 @@
 export {
   schermenDefinitieVanTool,
   schermenUitPakket,
+  vindScène,
   vindSchermen,
 } from "./definitie";
 export {
@@ -17,6 +18,7 @@ export {
   isWachtScène,
   kiesScherm,
   schakelPauze,
+  scèneProjectie,
   schakelZwart,
   showSnapshot,
   tik,

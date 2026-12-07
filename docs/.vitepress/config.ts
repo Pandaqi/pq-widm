@@ -127,6 +127,7 @@ export default defineConfig({
             { text: "De test", link: "/handleiding/test" },
             { text: "Schermen", link: "/tools/schermen" },
             { text: "Executie", link: "/tools/executie" },
+            { text: "Code", link: "/tools/code" },
             { text: "Timer", link: "/handleiding/timer" },
           ],
         },
@@ -158,6 +159,7 @@ export default defineConfig({
         {
           text: "Naslag",
           items: [
+            { text: "Code", link: "/tools/code" },
             { text: "Timer", link: "/tools/timer" },
             { text: "Schermen", link: "/tools/schermen" },
             { text: "Executie", link: "/tools/executie" },

@@ -10,6 +10,7 @@ export const ONDERDELEN = [
   "thema",
   "wizard",
   "help",
+  "code",
   "timer",
   "executie",
 ] as const;
@@ -21,6 +22,7 @@ export const ALLE_ONDERDELEN: Readonly<Record<Onderdeel, boolean>> = {
   thema: true,
   wizard: true,
   help: true,
+  code: true,
   timer: true,
   executie: true,
 };

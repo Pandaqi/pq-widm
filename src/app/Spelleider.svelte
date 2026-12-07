@@ -6,7 +6,7 @@
   import {
     beoordeelJoin,
     kamerSnapshot,
-    kiesPeer,
+    koppelPeer,
     maakKamer,
     type Bericht,
     type Deelnemer,
@@ -31,6 +31,7 @@
     showSnapshot,
     type SchermenDefinitie,
     type SchermenSessie,
+    type ShowSnapshot,
     type ShowState,
   } from "../core/schermen";
   import {
@@ -62,6 +63,14 @@
   import SchermenPaneel from "./SchermenPaneel.svelte";
   import ExecutiePaneel from "./ExecutiePaneel.svelte";
   import TimerPaneel from "./TimerPaneel.svelte";
+  import CodePaneel from "./CodePaneel.svelte";
+  import { codeSchermVan } from "./code-scherm";
+  import {
+    codeProjectie,
+    type CodeDefinitie,
+    type CodeProjectie,
+    type CodeSessie,
+  } from "../core/code";
   import {
     bedienTimer,
     isTimerActie,
@@ -126,6 +135,16 @@
     onTimerStart: (toolId: string) => void;
     onTimerState: (state: TimerState) => void;
     onTimerStop: () => void;
+    codes: CodeDefinitie[];
+    code: CodeSessie | null;
+    onCodeStart: (toolId: string) => void;
+    onCodeAntwoord: (speler: string, invoer: string[]) => void;
+    onCodeVolgende: () => void;
+    onCodeOntgrendel: () => void;
+    onCodeResetSlot: () => void;
+    onCodeReset: () => void;
+    onCodeStop: () => void;
+    onCodeMaster: (waarde: string) => boolean;
   }
 
   let {
@@ -166,6 +185,16 @@
     onTimerStart,
     onTimerState,
     onTimerStop,
+    codes,
+    code,
+    onCodeStart,
+    onCodeAntwoord,
+    onCodeVolgende,
+    onCodeOntgrendel,
+    onCodeResetSlot,
+    onCodeReset,
+    onCodeStop,
+    onCodeMaster,
   }: Props = $props();
 
   let kamerId = $state("");
@@ -176,6 +205,7 @@
   let coreDeelnemers = $state<Deelnemer[]>([]);
   let toegelaten = $state<LobbyDeelnemer[]>([]);
   let wachtrij = $state<JoinVerzoek[]>([]);
+  const voorkeurPeers = new Map<string, string>();
   let diagnose = $state<KamerDiagnose | null>(null);
   let qr = $state("");
   const testUitslag = $derived.by((): TestUitslag | undefined => {
@@ -273,6 +303,8 @@
       schermenSessie,
       schermen,
       geluidVolume,
+      code,
+      codes,
     ];
     stuurStand();
   });
@@ -397,6 +429,7 @@
     coreDeelnemers = [];
     toegelaten = [];
     wachtrij = [];
+    voorkeurPeers.clear();
     status = "offline";
     diagnose = null;
     qr = "";
@@ -523,6 +556,19 @@
         (item) => item.peerId === bericht.van,
       );
       if (!deelnemer) return;
+      if (deelnemer.rol === "speler" && data.actie === "code:antwoord") {
+        const invoer = Array.isArray(data.invoer)
+          ? data.invoer
+              .filter((waarde): waarde is string => typeof waarde === "string")
+              .slice(0, 20)
+          : [];
+        onCodeAntwoord(deelnemer.naam ?? "", invoer);
+        return;
+      }
+      if (deelnemer.rol === "speler" && data.actie === "code:verder") {
+        onCodeVolgende();
+        return;
+      }
       if (data.actie === "test:antwoord" && deelnemer.naam) {
         const antwoorden =
           data.antwoorden &&
@@ -630,6 +676,7 @@
     wachtrij = wachtrij.filter(
       (item) => item.apparaat !== verzoek.apparaat,
     );
+    voorkeurPeers.set(verzoek.apparaat, verzoek.peerId);
     if (sessie) bewaarToegelaten(sessie.id, toegelaten);
     verbinding?.stuur(
       "welkom",
@@ -659,25 +706,25 @@
     toegelaten = toegelaten.filter(
       (item) => item.apparaat !== deelnemer.apparaat,
     );
+    voorkeurPeers.delete(deelnemer.apparaat);
     if (sessie) bewaarToegelaten(sessie.id, toegelaten);
   }
 
   function koppelPeers(lijst: Deelnemer[]): void {
-    // Een herlaad laat de oude peer nog even staan. De huidige peer houdt
-    // voorrang en anders wint de peer met het laatste bericht. Zo gaat een
-    // stand nooit naar een dode peer.
-    const koppel = (apparaat: string, huidigePeerId: string) => {
-      const match = kiesPeer(lijst, apparaat, huidigePeerId);
-      return match
-        ? { peerId: match.peerId, transport: match.transport }
-        : null;
-    };
+    // Een herlaad laat de oude peer nog even staan. De goedgekeurde peer
+    // houdt voorrang, ook als hij nog niet in de lijst staat. Zo kaapt de
+    // oude peer de stand niet en gaat hij nooit naar een dode verbinding.
     toegelaten = toegelaten.map((deelnemer) => {
-      const match = koppel(deelnemer.apparaat, deelnemer.peerId);
+      const match = koppelPeer(
+        lijst,
+        deelnemer.apparaat,
+        deelnemer.peerId,
+        voorkeurPeers.get(deelnemer.apparaat) ?? "",
+      );
       return match ? { ...deelnemer, ...match } : deelnemer;
     });
     wachtrij = wachtrij.map((verzoek) => {
-      const match = koppel(verzoek.apparaat, verzoek.peerId);
+      const match = koppelPeer(lijst, verzoek.apparaat, verzoek.peerId);
       return match ? { ...verzoek, ...match } : verzoek;
     });
   }
@@ -718,6 +765,32 @@
             voorSpeler,
           })
         : undefined;
+    const codeDefinitie = code
+      ? codes.find((item) => item.toolId === code.toolId)
+      : undefined;
+    const codeBeeld: CodeProjectie | undefined =
+      code && codeDefinitie ? codeProjectie(codeDefinitie, code.state) : undefined;
+    const codeScène = voorSpeler
+      ? undefined
+      : codeSchermVan(codes, code, schermen);
+    const codeScherm: ShowSnapshot | undefined =
+      code && codeScène
+        ? {
+            versie: 1,
+            id: `code:${code.toolId}`,
+            naam: codeScène.scène.naam,
+            scene: codeScène.scène,
+            volgende: null,
+            zwart: false,
+            pauze: false,
+            automatisch: false,
+            sinds: 0,
+            wachtTot: null,
+            revisie: codeScène.nummer,
+            geluidAan: true,
+            volume: geluidVolume,
+          }
+        : undefined;
     return kamerSnapshot(
       huidig,
       projectie,
@@ -727,6 +800,8 @@
       show,
       executieBeeld,
       timerBeeld,
+      codeBeeld,
+      codeScherm,
     );
   }
 
@@ -826,6 +901,22 @@
       onOpenSpeler={(gedeeld) => (gedeeld ? onSpelerGedeeld() : onSpeler())}
       onOpenScherm={onScherm}
       {losLink}
+    />
+
+    <CodePaneel
+      {codes}
+      {code}
+      log={sessie.log}
+      verbonden={schermOpen}
+      {geluidVolume}
+      onStart={onCodeStart}
+      onVolgende={onCodeVolgende}
+      onOntgrendel={onCodeOntgrendel}
+      onResetSlot={onCodeResetSlot}
+      onReset={onCodeReset}
+      onStop={onCodeStop}
+      onMaster={onCodeMaster}
+      onOpenScherm={onScherm}
     />
 
     <TimerPaneel

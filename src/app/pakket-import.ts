@@ -1,6 +1,6 @@
 import { bestandsnaamVoor, type Bestandssoort } from "../core/bestandsnamen";
 import type { ToolSchema } from "../core/types";
-import type { WidmOpties, WidmPakket } from "../core/widm";
+import type { WidmOpties, WidmPakket, WidmTool } from "../core/widm";
 import type { GeladenPakket } from "../core/package-runtime";
 import type { PakketRecord } from "./types";
 
@@ -58,6 +58,19 @@ export function downloadTekst(
   return bestandsnaam;
 }
 
+/** Zoekt het blok van een pakkettool in het geparseerde pakket. */
+export function vindTool(
+  record: PakketRecord,
+  toolId: string,
+): WidmTool | undefined {
+  for (const opdracht of record.pakket.opdrachten) {
+    for (const tool of opdracht.tools) {
+      if (tool.type === toolId) return tool;
+    }
+  }
+  return undefined;
+}
+
 /**
  * Zoekt de waarden van een pakkettool in het geparseerde pakket. De registry
  * kent de tool op zijn id; het pakket noemt hem in de kop.
@@ -66,12 +79,7 @@ export function vindToolWaarden(
   record: PakketRecord,
   toolId: string,
 ): Record<string, unknown> {
-  for (const opdracht of record.pakket.opdrachten) {
-    for (const tool of opdracht.tools) {
-      if (tool.type === toolId) return tool.waarden;
-    }
-  }
-  return {};
+  return vindTool(record, toolId)?.waarden ?? {};
 }
 
 export function telTools(pakket: WidmPakket): number {

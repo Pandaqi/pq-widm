@@ -206,10 +206,12 @@ export class ToolRegistry {
     bridge: PakketToolBridge,
     sessie: Sessie | null,
     waarden: Record<string, unknown> = {},
+    root?: HTMLElement,
   ): void {
     this.vereisPakket(packageId).startOverride(overrideId, bridge, {
       sessie,
       waarden,
+      ...(root ? { root } : {}),
     });
   }
 

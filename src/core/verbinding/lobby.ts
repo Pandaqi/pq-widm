@@ -2,6 +2,7 @@
  * De regels voor joins en de veilige momentopname die een speler of scherm
  * mag zien. Geen mol, geen antwoorden en geen volledige sessie.
  */
+import { isCodeProjectie, type CodeProjectie } from "../code";
 import {
   isExecutieProjectie,
   type ExecutieProjectie,
@@ -67,6 +68,10 @@ export interface KamerSnapshot {
   executie?: ExecutieProjectie;
   /** De timer van M09, met een verborgen tijd waar dat nodig is. */
   timer?: TimerProjectie;
+  /** De code van M10, zonder het juiste antwoord. */
+  code?: CodeProjectie;
+  /** De scène die bij het actieve codeslot hoort, zonder notities. */
+  codeScherm?: ShowSnapshot;
 }
 
 /**
@@ -97,6 +102,27 @@ export function kiesPeer(
     (a, b) => b.laatste - a.laatste || b.sinds - a.sinds,
   );
   return gesorteerd[0];
+}
+
+/**
+ * Kiest de peer voor een deelnemer. Een goedgekeurde voorkeurpeer houdt
+ * voorrang, ook als hij nog niet in de deelnemerslijst staat. Dan blijft de
+ * bestaande koppeling staan en kaapt een oude peer de stand niet.
+ */
+export function koppelPeer(
+  lijst: readonly PeerKandidaat[],
+  apparaat: string,
+  huidigePeerId = "",
+  voorkeurPeerId = "",
+): PeerKandidaat | null {
+  if (voorkeurPeerId) {
+    const voorkeur = lijst.find(
+      (item) =>
+        item.apparaat === apparaat && item.peerId === voorkeurPeerId,
+    );
+    return voorkeur ?? null;
+  }
+  return kiesPeer(lijst, apparaat, huidigePeerId) ?? null;
 }
 
 /** De canonieke spelersnaam uit de sessie, of `undefined`. */
@@ -182,6 +208,8 @@ export function kamerSnapshot(
   show?: ShowSnapshot,
   executie?: ExecutieProjectie,
   timer?: TimerProjectie,
+  code?: CodeProjectie,
+  codeScherm?: ShowSnapshot,
 ): KamerSnapshot {
   return {
     sessieId: sessie.id,
@@ -198,6 +226,8 @@ export function kamerSnapshot(
     ...(show ? { show } : {}),
     ...(executie ? { executie } : {}),
     ...(timer ? { timer } : {}),
+    ...(code ? { code } : {}),
+    ...(codeScherm ? { codeScherm } : {}),
   };
 }
 
@@ -224,6 +254,9 @@ export function isKamerSnapshot(
     (object.executie === undefined ||
       isExecutieProjectie(object.executie)) &&
     (object.timer === undefined || isTimerProjectie(object.timer)) &&
+    (object.code === undefined || isCodeProjectie(object.code)) &&
+    (object.codeScherm === undefined ||
+      isShowSnapshot(object.codeScherm)) &&
     (sessieId === undefined || object.sessieId === sessieId)
   );
 }

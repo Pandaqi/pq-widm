@@ -276,17 +276,42 @@ Sloten, codes en pogingen.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
 | `Volgorde` | lijst | nee | geen | geen |
+| `Mastercode` | tekst | nee | geen | geen |
+| `Geluid` | jaNee | nee | Ja | geen |
+| `Thema` | tekst | nee | geen | geen |
+| `Afsluiten` | keuze | nee | Automatisch | Automatisch, Handmatig |
 
 #### Record: Slot
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
+| `Kop` | tekst | nee | Code | geen |
 | `Tekst` | tekstblok | nee | geen | geen |
-| `Code` | tekst | ja | geen | geen |
-| `Pogingen` | getal | nee | geen | geen |
-| `Hint` | tekst | nee | geen | geen |
 | `Type` | keuze | nee | Tekst | Tekst, Getal |
+| `Code` | tekst | ja | geen | geen |
+| `Velden` | getal | nee | 1 | geen |
+| `Labels` | lijst | nee | geen | geen |
+| `Placeholders` | lijst | nee | geen | geen |
+| `Opmerkingen` | lijst | nee | geen | geen |
+| `Samenvoegen` | jaNee | nee | Nee | geen |
+| `Scheidingsteken` | tekst | nee | geen | geen |
+| `Pogingen` | getal | nee | 0 | geen |
+| `Hint` | tekst | nee | geen | geen |
+| `HintNa` | getal | nee | 1 | geen |
+| `ToonLengte` | jaNee | nee | Nee | geen |
+| `FeedbackGoed` | tekst | nee | Goed! | geen |
+| `FeedbackFout` | tekst | nee | Niet juist. Probeer opnieuw. | geen |
+| `Vrijgave` | tekst | nee | Gefeliciteerd! | geen |
+| `Volgende` | tekst | nee | geen | geen |
+| `Geluid` | keuze | nee | geen | Goed, Fout, Alarm, Geen |
+| `StopTimer` | tekst | nee | geen | geen |
+| `Scherm` | tekst | nee | geen | geen |
+| `Knop` | tekst | nee | Verstuur | geen |
+| `Einde` | tekst | nee | Gefaald. Je pogingen zijn op. | geen |
+| `Leestekens` | jaNee | nee | Nee | geen |
+| `Spaties` | keuze | nee | Negeren | Negeren, Behouden |
 
 Voorbeeld:
 

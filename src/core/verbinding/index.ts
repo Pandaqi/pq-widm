@@ -26,6 +26,7 @@ export {
   isKamerSnapshot,
   kamerSnapshot,
   kiesPeer,
+  koppelPeer,
   spelerVoorNaam,
   type DeelnameStatus,
   type JoinBesluit,

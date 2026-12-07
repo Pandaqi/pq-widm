@@ -1,7 +1,9 @@
 import type { ToolModule } from "../core/types";
+import { codeModule } from "./code";
 import { executieModule } from "./executie";
 import { timerModule } from "./timer";
 
+declare const __PQ_CODE__: boolean;
 declare const __PQ_TIMER__: boolean;
 declare const __PQ_EXECUTIE__: boolean;
 
@@ -12,6 +14,7 @@ declare const __PQ_EXECUTIE__: boolean;
  */
 export function ingebouwdeTools(): ToolModule[] {
   return [
+    ...(__PQ_CODE__ ? [codeModule] : []),
     ...(__PQ_TIMER__ ? [timerModule] : []),
     ...(__PQ_EXECUTIE__ ? [executieModule] : []),
   ];

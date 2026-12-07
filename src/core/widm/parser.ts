@@ -1,5 +1,6 @@
 import { t } from "../i18n";
 import type { RecordSchema, ToolSchema, VeldDef } from "../types";
+import { codeRecordProblemen } from "./code-controle";
 import {
   maakId,
   normaliseer,
@@ -1321,6 +1322,44 @@ export function parseWidm(tekst: string, opties: WidmOpties = {}): WidmResultaat
             }),
             { voorbeeld: `${veld.label} => …` },
           );
+        }
+      }
+
+      // Een code heeft eigen regels tussen Code, Velden en Samenvoegen. Die
+      // horen bij het formaat, niet pas bij de tool, zodat een tikfout al in
+      // de editor een fout met regelnummer geeft.
+      if (tool.type === "code") {
+        const slotNamen = tool.records
+          .filter((record) => record.soort === "slot")
+          .map((record) => record.naam);
+        for (const record of tool.records) {
+          if (record.soort !== "slot") continue;
+          const volgende = record.waarden.volgende;
+          if (
+            typeof volgende === "string" &&
+            volgende.trim() &&
+            !slotNamen.some((naam) => zelfde(naam, volgende))
+          ) {
+            meld(
+              "fout",
+              regelVan.get(record) ?? 1,
+              "VERWIJZING_NIET_GEVONDEN",
+              `Het volgende slot "${volgende}" bestaat niet in deze code.`,
+              {
+                hint: `Kies een van: ${slotNamen.join(", ") || "(geen)"}.`,
+                voorbeeld: `Volgende => ${slotNamen[0] ?? "…"}`,
+              },
+            );
+          }
+          for (const probleem of codeRecordProblemen(record.waarden)) {
+            meld(
+              "fout",
+              regelVan.get(record) ?? 1,
+              "CODE_COMBINATIE",
+              probleem,
+              { voorbeeld: "Velden => 2\nCode => eerste | tweede" },
+            );
+          }
         }
       }
     }

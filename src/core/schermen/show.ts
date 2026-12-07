@@ -168,7 +168,7 @@ export function tik(
   return kiesScherm(definitie, state, volgende.id, nu);
 }
 
-function projectieVan(scène: SchermScène): SchermProjectie {
+export function scèneProjectie(scène: SchermScène): SchermProjectie {
   return {
     id: scène.id,
     naam: scène.naam,
@@ -194,7 +194,7 @@ export function showSnapshot(
     versie: 1,
     id: definitie.toolId,
     naam: definitie.naam,
-    scene: scène ? projectieVan(scène) : null,
+    scene: scène ? scèneProjectie(scène) : null,
     volgende: volgende?.naam ?? null,
     zwart: state.zwart,
     pauze: state.pauze,

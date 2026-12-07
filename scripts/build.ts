@@ -32,8 +32,10 @@ import { t, type BerichtSleutel } from "../src/core/i18n";
 import { controleerStandaardThemas } from "../src/core/thema/controle";
 import { STANDAARD_THEMAS as ALLE_THEMAS } from "../src/core/thema/standaard/alles";
 import { STANDAARD_THEMAS as MINIMALE_THEMAS } from "../src/core/thema/standaard/minimaal";
+import { codeModule } from "../src/tools/code";
 import { timerModule } from "../src/tools/timer";
-// De titel van de offline timerpagina komt uit de tekstmodule van de tool.
+// De titel van een offline toolpagina komt uit de tekstmodule van de tool.
+import "../src/tools/code/teksten";
 import "../src/tools/timer/teksten";
 import type { BunPlugin } from "bun";
 import { svelteCompile } from "./svelte-compile";
@@ -167,6 +169,7 @@ function definities(
     __PQ_THEMA__: String(aan.thema),
     __PQ_WIZARD__: String(aan.wizard),
     __PQ_HELP__: String(aan.help),
+    __PQ_CODE__: String(aan.code),
     __PQ_TIMER__: String(aan.timer),
     __PQ_EXECUTIE__: String(aan.executie),
     __PQ_PAD_ROUTER__: String(padRouter),
@@ -247,7 +250,7 @@ function titelVoor(pad: string): string {
   if (route.naam === "hub") return BRAND.name;
   const label =
     route.naam === "tool"
-      ? t("timer.titel")
+      ? t(route.id === "code" ? "code.titel" : "timer.titel")
       : t(`route.${route.naam}` as BerichtSleutel);
   return `${BRAND.name} · ${label}`;
 }
@@ -409,13 +412,14 @@ async function buildSingle(bouwProfiel: Profiel): Promise<void> {
 }
 
 async function buildTool(id: string, bouwProfiel: Profiel): Promise<void> {
-  if (id !== timerModule.meta.id) {
+  const beschikbaar = [codeModule.meta.id, timerModule.meta.id];
+  if (!beschikbaar.includes(id)) {
     throw new Error(
-      `Tool "${id}" heeft nog geen offline variant. Beschikbaar: ${timerModule.meta.id}.`,
+      `Tool "${id}" heeft nog geen offline variant. Beschikbaar: ${beschikbaar.join(", ")}.`,
     );
   }
-  if (!aan.timer) {
-    throw new Error(`De timer is in deze build uitgezet (--zonder=timer).`);
+  if (!aan[id as Onderdeel]) {
+    throw new Error(`De tool "${id}" is in deze build uitgezet.`);
   }
   const single = await bouwSingleHtml(`/tool/${id}`, bouwProfiel, false);
   const doel = join(dist, "offline", id);
@@ -461,8 +465,15 @@ try {
     if (!toolArgument) throw new Error("Geef een tool-id op: timer.");
     await buildTool(toolArgument, profiel);
   } else if (modus === "tools") {
-    if (aan.timer) await buildTool(timerModule.meta.id, profiel);
-    else console.log("Geen ingebouwde tools met een offline variant in deze build.");
+    let gebouwd = 0;
+    for (const module of [codeModule, timerModule]) {
+      if (!aan[module.meta.id as Onderdeel]) continue;
+      await buildTool(module.meta.id, profiel);
+      gebouwd += 1;
+    }
+    if (gebouwd === 0) {
+      console.log("Geen ingebouwde tools met een offline variant in deze build.");
+    }
   } else {
     throw new Error(`Onbekende buildmodus "${modus}".`);
   }

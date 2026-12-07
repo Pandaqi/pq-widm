@@ -24,6 +24,7 @@
     verbindingsStatusLabel,
   } from "./verbinding-weergave";
   import TestSpeler from "./TestSpeler.svelte";
+  import CodeSpeler from "./CodeSpeler.svelte";
   import "./teksten/sessie";
   import { klokTekst, type TimerProjectie } from "../core/timer";
   import "./teksten/timer";
@@ -485,6 +486,9 @@
         {/if}
         <p class="privacy">{t("executie.speler.uitleg")}</p>
       </section>
+    {/if}
+    {#if sessie?.code}
+      <CodeSpeler projectie={sessie.code} kamer={verbinding} />
     {/if}
     {#if timerBeeld && timerBeeld.status !== "klaar"}
       <section

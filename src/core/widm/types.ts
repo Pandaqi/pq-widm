@@ -7,6 +7,7 @@ export type DiagnoseCode =
   | "ANTWOORD_NIET_IN_LIJST"
   | "BLOK_NOTATIE"
   | "BUITEN_BEREIK"
+  | "CODE_COMBINATIE"
   | "DUBBELE_MOL"
   | "DUBBELE_NAAM"
   | "DUBBELE_SECTIE"

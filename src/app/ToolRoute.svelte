@@ -1,9 +1,11 @@
 <script lang="ts">
   import type { Component } from "svelte";
   import { t } from "../core/i18n";
+  import type { GeladenPakket } from "../core/package-runtime";
   import type { ToolMeta } from "../core/types";
   import type { ToolRegistry } from "../core/tool-registry";
-  import { vindToolWaarden } from "./pakket-import";
+  import type { WidmRecord } from "../core/widm";
+  import { vindTool, vindToolWaarden } from "./pakket-import";
   import PackageToolView from "./PackageToolView.svelte";
   import Placeholder from "./Placeholder.svelte";
   import type { PakketRecord } from "./types";
@@ -15,12 +17,37 @@
     registry: ToolRegistry;
   }
 
+  interface CodeOverrideProps {
+    pakket: GeladenPakket;
+    tool: ToolMeta;
+    waarden: Record<string, unknown>;
+    records: readonly WidmRecord[];
+    registry: ToolRegistry;
+  }
+
   let { id, pakketten, builtins, registry }: Props = $props();
 
   let builtin = $derived(builtins.find((tool) => tool.id === id));
   let eigenaar = $derived(
     pakketten.find((pakket) => pakket.geladen?.heeftTool(id)),
   );
+  let codeOverrideEigenaar = $derived(
+    id === "code"
+      ? pakketten.find((pakket) =>
+          pakket.geladen?.overrideIds.includes("code"),
+        )
+      : undefined,
+  );
+  let codeEigenaar = $derived(
+    codeOverrideEigenaar ??
+      (id === "code"
+        ? pakketten.find((pakket) => Boolean(vindTool(pakket, "code")))
+        : undefined),
+  );
+  let codeTool = $derived(
+    codeEigenaar ? vindTool(codeEigenaar, "code") : undefined,
+  );
+  let codeOverridePakket = $derived(codeOverrideEigenaar?.geladen ?? null);
   let timerWaarden = $derived(
     id === "timer"
       ? (pakketten
@@ -28,22 +55,70 @@
           .find((waarden) => Object.keys(waarden).length > 0) ?? {})
       : {},
   );
+  let codeWaarden = $derived(codeTool?.waarden ?? {});
+  let codeRecords = $derived(codeTool?.records ?? []);
 
   // De timerweergave hoort bij de timer-tool. Staat die uit, dan wordt dit
   // bestand nooit geladen en blijven zijn code en teksten uit de bundel.
   let TimerView = $state<Component<{ waarden: Record<string, unknown> }> | null>(
     null,
   );
+  let CodeView = $state<Component<{
+    waarden: Record<string, unknown>;
+    records: readonly WidmRecord[];
+  }> | null>(null);
+  let CodeOverrideView = $state<Component<CodeOverrideProps> | null>(null);
   $effect(() => {
     if (__PQ_TIMER__ && builtin?.id === "timer" && !TimerView) {
       void import("./TimerView.svelte").then((module) => {
         TimerView = module.default;
       });
     }
+    if (
+      __PQ_CODE__ &&
+      builtin?.id === "code" &&
+      !codeOverridePakket &&
+      !CodeView
+    ) {
+      void import("./CodeView.svelte").then((module) => {
+        CodeView = module.default;
+      });
+    }
+    if (
+      __PQ_CODE__ &&
+      builtin?.id === "code" &&
+      codeOverridePakket &&
+      !CodeOverrideView
+    ) {
+      void import("./CodeOverrideView.svelte").then((module) => {
+        CodeOverrideView = module.default;
+      });
+    }
   });
 </script>
 
-{#if __PQ_TIMER__ && builtin?.id === "timer"}
+{#if __PQ_CODE__ && builtin?.id === "code" && codeOverridePakket}
+  {@const pakket = codeOverridePakket}
+  {#if CodeOverrideView}
+    {#key pakket.packageId}
+      <CodeOverrideView
+        {pakket}
+        tool={builtin}
+        waarden={codeWaarden}
+        records={codeRecords}
+        {registry}
+      />
+    {/key}
+  {:else}
+    <p>{t("app.laden")}</p>
+  {/if}
+{:else if __PQ_CODE__ && builtin?.id === "code"}
+  {#if CodeView}
+    <CodeView waarden={codeWaarden} records={codeRecords} />
+  {:else}
+    <p>{t("app.laden")}</p>
+  {/if}
+{:else if __PQ_TIMER__ && builtin?.id === "timer"}
   {#if TimerView}
     <TimerView waarden={timerWaarden} />
   {:else}

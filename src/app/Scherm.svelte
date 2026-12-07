@@ -21,6 +21,7 @@
   import SchermWeergave from "./SchermWeergave.svelte";
   import ExecutieWeergave from "./ExecutieWeergave.svelte";
   import TimerWeergave from "./TimerWeergave.svelte";
+  import CodeWeergave from "./CodeWeergave.svelte";
   import { ontgrendelGeluid, stopGeluid } from "./geluid";
   import "./teksten/sessie";
   import "./teksten/verbinding";
@@ -56,7 +57,7 @@
   let statusLabel = $derived(verbindingsStatusLabel(status));
   let sessieStatus = $derived(sessie ? sessieStatusLabel(sessie.status) : "");
   let inShow = $derived(
-    Boolean(sessie?.show || sessie?.executie || sessie?.timer),
+    Boolean(sessie?.show || sessie?.executie || sessie?.timer || sessie?.code),
   );
 
   onMount(() => {
@@ -296,6 +297,62 @@
         }}
       >
         <ExecutieWeergave projectie={sessie.executie} />
+        {#if status === "verbroken" || status === "verzwakt" || status === "offline"}
+          <p class="projectie-wacht" role="status">{t("schermen.wacht")}</p>
+        {/if}
+      </div>
+      {#if !volledig}
+        <div class="projectie-hint">
+          <span>{t("schermen.volledig.hint")}</span>
+          <button class="knop knop--primair" type="button" onclick={startProjectie}>
+            {t("schermen.volledig")}
+          </button>
+        </div>
+      {/if}
+    {:else if sessie.codeScherm}
+      <div
+        class="projectie"
+        class:is-volledig={volledig}
+        role="button"
+        tabindex="0"
+        aria-label={t("schermen.volledig")}
+        onclick={projectieKlik}
+        onkeydown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            projectieKlik();
+          }
+        }}
+      >
+        <SchermWeergave show={sessie.codeScherm} timer={sessie.timer} />
+        {#if status === "verbroken" || status === "verzwakt" || status === "offline"}
+          <p class="projectie-wacht" role="status">{t("schermen.wacht")}</p>
+        {/if}
+      </div>
+      {#if !volledig}
+        <div class="projectie-hint">
+          <span>{t("schermen.volledig.hint")}</span>
+          <button class="knop knop--primair" type="button" onclick={startProjectie}>
+            {t("schermen.volledig")}
+          </button>
+        </div>
+      {/if}
+    {:else if sessie.code}
+      <div
+        class="projectie"
+        class:is-volledig={volledig}
+        role="button"
+        tabindex="0"
+        aria-label={t("schermen.volledig")}
+        onclick={projectieKlik}
+        onkeydown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            projectieKlik();
+          }
+        }}
+      >
+        <CodeWeergave projectie={sessie.code} />
         {#if status === "verbroken" || status === "verzwakt" || status === "offline"}
           <p class="projectie-wacht" role="status">{t("schermen.wacht")}</p>
         {/if}

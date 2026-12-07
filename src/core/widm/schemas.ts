@@ -253,15 +253,57 @@ const executie: ToolSchema = {
 
 const code: ToolSchema = {
   sleutels: {
-    volgorde: lijst("Volgorde"),
+    naam: tekst("Naam"),
+    volgorde: lijst("Volgorde", {
+      help: "De sloten achter elkaar, gescheiden door een pijp. Leeg betekent de bestandsvolgorde.",
+    }),
+    mastercode: tekst("Mastercode", {
+      help: "Noodcode voor de spelleider. Opent elk slot en staat in het log.",
+    }),
+    geluid: jaNee("Geluid", true),
+    thema: tekst("Thema", {
+      help: "Aanbeveling voor de hele app, geen lokaal thema.",
+    }),
+    afsluiten: keuze(
+      "Afsluiten",
+      ["Automatisch", "Handmatig"],
+      "Automatisch",
+    ),
   },
   records: {
     slot: record("Slot", "Slot", {
+      kop: tekst("Kop", { default: "Code" }),
       tekst: blok("Tekst"),
-      code: tekst("Code", { verplicht: true }),
-      pogingen: getal("Pogingen", { min: 0 }),
-      hint: tekst("Hint"),
       type: keuze("Type", ["Tekst", "Getal"], "Tekst"),
+      code: tekst("Code", {
+        verplicht: true,
+        help: "Het juiste antwoord. Meerdere velden scheid je met een pijp.",
+      }),
+      velden: getal("Velden", { default: 1, min: 1 }),
+      labels: lijst("Labels"),
+      placeholders: lijst("Placeholders"),
+      opmerkingen: lijst("Opmerkingen"),
+      samenvoegen: jaNee("Samenvoegen", false),
+      scheidingsteken: tekst("Scheidingsteken"),
+      pogingen: getal("Pogingen", { default: 0, min: 0 }),
+      hint: tekst("Hint"),
+      hintna: getal("HintNa", { default: 1, min: 1 }),
+      toonlengte: jaNee("ToonLengte", false),
+      feedbackgoed: tekst("FeedbackGoed", { default: "Goed!" }),
+      feedbackfout: tekst("FeedbackFout", {
+        default: "Niet juist. Probeer opnieuw.",
+      }),
+      vrijgave: tekst("Vrijgave", { default: "Gefeliciteerd!" }),
+      volgende: tekst("Volgende"),
+      geluid: keuze("Geluid", ["Goed", "Fout", "Alarm", "Geen"]),
+      stoptimer: tekst("StopTimer"),
+      scherm: tekst("Scherm"),
+      knop: tekst("Knop", { default: "Verstuur" }),
+      einde: tekst("Einde", {
+        default: "Gefaald. Je pogingen zijn op.",
+      }),
+      leestekens: jaNee("Leestekens", false),
+      spaties: keuze("Spaties", ["Negeren", "Behouden"], "Negeren"),
     }),
   },
 };

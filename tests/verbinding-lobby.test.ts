@@ -5,6 +5,7 @@ import {
   isKamerSnapshot,
   kamerSnapshot,
   kiesPeer,
+  koppelPeer,
   spelerVoorNaam,
   type JoinVerzoek,
   type LobbyDeelnemer,
@@ -157,6 +158,30 @@ describe("peerkeuze na een herlaad", () => {
     expect(
       kiesPeer([peer({ apparaat: "apparaat-2" })], "apparaat-1", "peer-1"),
     ).toBeUndefined();
+  });
+
+  test("een voorkeurpeer die nog niet in de lijst staat laat de koppeling staan", () => {
+    const lijst = [peer({ peerId: "oud", laatste: 9000 })];
+    expect(koppelPeer(lijst, "apparaat-1", "nieuw", "nieuw")).toBeNull();
+  });
+
+  test("de voorkeurpeer wint zodra hij in de lijst staat", () => {
+    const lijst = [
+      peer({ peerId: "oud", laatste: 9000 }),
+      peer({ peerId: "nieuw", laatste: 2000 }),
+    ];
+    expect(
+      koppelPeer(lijst, "apparaat-1", "oud", "nieuw")?.peerId,
+    ).toBe("nieuw");
+  });
+
+  test("zonder voorkeur wint de huidige of anders de nieuwste peer", () => {
+    const lijst = [
+      peer({ peerId: "oud", laatste: 2000 }),
+      peer({ peerId: "nieuw", laatste: 3000 }),
+    ];
+    expect(koppelPeer(lijst, "apparaat-1", "oud")?.peerId).toBe("oud");
+    expect(koppelPeer(lijst, "apparaat-1", "dood")?.peerId).toBe("nieuw");
   });
 });
 

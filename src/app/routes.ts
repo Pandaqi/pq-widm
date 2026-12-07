@@ -26,6 +26,7 @@ export const STATISCHE_ROUTES = [
   "/speler",
   "/scherm",
   "/rol",
+  "/tool/code",
   "/tool/timer",
 ] as const;
 
@@ -64,6 +65,8 @@ export function routeVereist(pad: string): Onderdeel | null {
       return "help";
     case "/thema":
       return "thema";
+    case "/tool/code":
+      return "code";
     case "/tool/timer":
       return "timer";
     default:

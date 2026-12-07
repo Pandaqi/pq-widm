@@ -2,7 +2,7 @@
 
 [← Timer](./09-timer.md) · [Roadmap](./index.md) · [Volgende: portofoon →](./11-portofoon.md)
 
-> **Status:** Te doen · **Fase:** C — Tools · **Release:** v1.0
+> **Status:** Klaar · **Fase:** C — Tools · **Release:** v1.0
 > **Afhankelijk van:** [M02](./02-pakketformaat.md), [M04](./04-app-en-sessies.md), [M07](./07-schermen.md) · **Kan starten:** na M07
 
 ## Doel
@@ -18,7 +18,7 @@ Spelers voeren een code of antwoord in en krijgen direct feedback. Dat lijkt sim
 - Een ontsluitingsbericht en een reeks sloten.
 - Normalisatie: trimmen, lowercase, spaties negeren of behouden.
 - Een waarschuwing bij het verlaten van de pagina als er een poging loopt.
-- Een optionele eigen weergave via pakketcode, als een maker verder wil dan de standaardvelden.
+- Een optionele eigen weergave via pakketcode (`app.override('code', …)`), als een maker verder wil dan de standaardvelden.
 
 ## Configuratie
 
@@ -41,7 +41,7 @@ Geluid => Ja
 
 ### Slotrecords
 
-Elke `Slot => naam` opent een record.
+Elke `#### Slot: naam` opent een record.
 
 | Sleutel | Type | Default | Betekenis |
 |---------|------|---------|-----------|
@@ -66,7 +66,7 @@ Elke `Slot => naam` opent een record.
 | `Volgende` | tekst | leeg | Naam van het volgende slot |
 | `Geluid` | keuze | algemeen | `goed`, `fout`, `alarm`, `geen` |
 | `StopTimer` | tekst | leeg | Naam van de timer die stopt bij succes |
-| `Scherm` | tekst | leeg | Scène die bij dit slot hoort |
+| `Scherm` | tekst | leeg | Scène die de projector toont zolang dit slot actief is |
 | `Knop` | tekst | `Verstuur` | Tekst op de knop |
 | `Einde` | tekst | `Gefaald. Je pogingen zijn op.` | Bericht na de laatste poging |
 | `Leestekens` | ja/nee | `Nee` | Leestekens in het midden van een antwoord negeren |
@@ -138,7 +138,7 @@ Dezelfde functie als bij de test (M06), met een eigen testtabel:
 - diakritische tekens negeren;
 - leestekens aan het begin/eind negeren; in het midden alleen als `Leestekens => Ja`;
 - bij `Type => Getal`: komma/punt als decimaalteken, duizendtallen negeren;
-- `Samenvoegen`: de delen worden met `Scheidingsteken` verbonden; de speler mag zonder scheidingsteken typen als dat eenduidig is.
+- `Samenvoegen`: de delen worden met `Scheidingsteken` verbonden; de speler mag zonder of met een half scheidingsteken typen.
 
 Waarom zo ruim? Omdat een speler die " 4711 " typt niet gestraft moet worden voor een spatie. Dat is goed gedrag.
 
@@ -148,14 +148,14 @@ Waarom zo ruim? Omdat een speler die " 4711 " typt niet gestraft moet worden voo
 - Na een fout: velden leegmaken, focus naar het eerste veld, feedback tonen, poging tellen.
 - `HintNa` toont de hint vanaf poging N; daarvoor blijft hij verborgen.
 - Bij de laatste poging waarschuwt de UI: "Dit is je laatste poging."
-- Bij overschrijding: `Einde => …` (standaard "Gefaald. Je pogingen zijn op.") en een knop "Opnieuw" voor de spelleider.
+- Bij overschrijding: `Einde => …` (standaard "Gefaald. Je pogingen zijn op.") en een knop **Reset slot** voor de spelleider.
 - De spelleider kan altijd "Ontgrendel" kiezen; dat komt in het logboek.
 - Een goed antwoord na een fout reset de pogingenteller niet; het slot is gewoon open.
 
 ## Reeksen
 
 - `Volgorde => hek | kluis | deur` speelt de sloten achter elkaar.
-- Na succes gaat de tool automatisch naar `Volgende` of het volgende item in de volgorde.
+- Na succes gaat de tool naar `Volgende` of het volgende item in de volgorde. Met `Afsluiten => Automatisch` doet de host dat zelf na een korte pauze. Met `Handmatig` kies je **Volgende slot** of **Afronden**. De speler kan ook **Verder** kiezen.
 - De voortgang is zichtbaar: "Slot 2 van 3".
 - `Mastercode` opent elk slot en logt "spelleider heeft ontgrendeld".
 - Een reeks kan per slot een andere achtergrond/scène tonen via `Scherm => …`.
@@ -167,7 +167,7 @@ Een code in een statisch bestand is nooit echt geheim. Dat is prima voor een esc
 
 ## Koppeling met andere tools
 
-- **Schermen (M07):** een `Code`-scène toont een slot op de projector; de speler typt op de telefoon.
+- **Schermen (M07):** `Scherm => …` toont de gekoppelde scène op de projector; de speler typt op de telefoon.
 - **Timer (M09):** `StopTimer` stopt de klok bij succes; een slot kan ook een timer starten.
 - **Executie (M08):** een code kan een scène of een reeks starten.
 - **Draaiboek (M14):** "Ontgrendel" en "Reset" zijn commando's.
@@ -199,15 +199,36 @@ Een code in een statisch bestand is nooit echt geheim. Dat is prima voor een esc
 
 ## Acceptatiecriteria
 
-- [ ] Een slot met één veld werkt: code, pogingen, hint en vrijgave.
-- [ ] Meerdere velden en `Samenvoegen`/`Scheidingsteken` werken zoals gespecificeerd.
-- [ ] Meerdere sloten in een reeks werken met voortgang en een mastercode.
-- [ ] Pogingen, hints, feedback en reset werken zoals gespecificeerd.
-- [ ] Normalisatie is getest met spaties, hoofdletters, accenten en getallen.
-- [ ] De tool is volledig met toetsenbord en op 320 px te bedienen.
-- [ ] Een fout antwoord geeft een live-region-melding en verliest de focus niet.
-- [ ] De spelleider kan altijd ontgrendelen en resetten; dat staat in het log.
-- [ ] `docs/tools/code.md` bevat alle sleutels en voorbeelden.
+- [x] Een slot met één veld werkt: code, pogingen, hint en vrijgave.
+- [x] Meerdere velden en `Samenvoegen`/`Scheidingsteken` werken zoals gespecificeerd.
+- [x] Meerdere sloten in een reeks werken met voortgang en een mastercode.
+- [x] Pogingen, hints, feedback en reset werken zoals gespecificeerd.
+- [x] Normalisatie is getest met spaties, hoofdletters, accenten en getallen.
+- [x] De tool is volledig met toetsenbord en op 320 px te bedienen.
+- [x] Een fout antwoord geeft een live-region-melding en verliest de focus niet.
+- [x] De spelleider kan altijd ontgrendelen en resetten; dat staat in het log.
+- [x] Een slot met `Scherm => …` toont die scène op de projector; zonder match blijft de codeweergave.
+- [x] Een pakket kan de losse codepagina met `app.override('code', …)` vervangen.
+- [x] `docs/tools/code.md` bevat alle sleutels en voorbeelden.
+
+## Bewijs
+
+De code is gebouwd en getest met:
+
+- `bun test tests`: 410 tests groen, waaronder de codekern, de sessie, de scènematch, de pakketoverride, de docs en de timerkoppeling.
+- `bun run typecheck` en `bunx svelte-check`: geen fouten.
+- `bunx playwright test e2e/m10-code.spec.ts`: twee volledige flows groen, inclusief 320 px, twee foute pogingen en de laatste-pogingwaarschuwing.
+- `bunx playwright test e2e/code-override.spec.ts`: een pakketoverride vervangt de losse codepagina en leest de slotrecords.
+- `bunx playwright test`: 36 tests groen in één run, inclusief M07, M10 en de override.
+- `bun run build:site`, `bun run build:site:minimaal` en `bun run build:tools`: de site, de minimale site en de offline codepagina bouwen.
+- `bun run docs:build`: de documentatie bouwt.
+
+## Grenzen
+
+- De scène is een achtergrond op de projector. De telefoon van de speler houdt de code-invoer.
+- Een eigen pakketweergave vervangt de losse codepagina, niet het spelleiderpaneel.
+- De mastercode is een afspraak, geen geheim. Wie het pakket opent, ziet de code.
+- Geluid speelt pas na de eerste tik in de app, zoals bij de andere tools.
 
 ## Risico's
 

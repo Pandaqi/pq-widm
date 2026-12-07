@@ -84,6 +84,19 @@
     timerSessieVanSessie,
   } from "./timer-sessie";
   import {
+    codeAntwoordSessie,
+    codeMasterSessie,
+    codeOntgrendelSessie,
+    codeResetSessie,
+    codeResetSlotSessie,
+    codesVanSessie,
+    codeSessieVanSessie,
+    codeVolgendeSessie,
+    startCodeSessie,
+    stopCodeSessie,
+  } from "./code-sessie";
+  import { stopTimerNaCode } from "./code-timer";
+  import {
     bewaarTestAntwoord,
     importeerTestResultaat,
     kiesTestAfvaller,
@@ -182,6 +195,8 @@
   let hostExecutie = $derived(executieSessieVanSessie(hostSessie));
   let hostTimers = $derived(timersVanSessie(hostSessie));
   let hostTimer = $derived(timerSessieVanSessie(hostSessie));
+  let hostCodes = $derived(codesVanSessie(hostSessie));
+  let hostCode = $derived(codeSessieVanSessie(hostSessie));
   let schermLink = $state("");
   let toonOnboarding = $derived(!onboardingGezien && sessies.length === 0);
   let toegang = $derived(rolHeeftToegang(rol, route));
@@ -564,6 +579,51 @@
 
   function stopTimer(): void {
     wijzigHostSessie(stopTimerSessie);
+  }
+
+  function startCode(toolId: string): void {
+    wijzigHostSessie((sessie) => startCodeSessie(sessie, toolId));
+  }
+
+  function codeAntwoord(speler: string, invoer: string[]): void {
+    wijzigHostSessie((sessie) =>
+      stopTimerNaCode(codeAntwoordSessie(sessie, speler, invoer)),
+    );
+  }
+
+  function codeVolgende(): void {
+    wijzigHostSessie(codeVolgendeSessie);
+  }
+
+  function codeOntgrendel(): void {
+    wijzigHostSessie((sessie) => stopTimerNaCode(codeOntgrendelSessie(sessie)));
+  }
+
+  function codeResetSlot(): void {
+    wijzigHostSessie(codeResetSlotSessie);
+  }
+
+  function codeReset(): void {
+    wijzigHostSessie(codeResetSessie);
+  }
+
+  function codeStop(): void {
+    wijzigHostSessie(stopCodeSessie);
+  }
+
+  function codeMaster(waarde: string): boolean {
+    const huidig = hostSessie;
+    if (!huidig) return false;
+    const uitkomst = codeMasterSessie(huidig, waarde);
+    if (!uitkomst.gelukt) return false;
+    const volgende = stopTimerNaCode(uitkomst.sessie);
+    bewaarSessies(
+      sessies.map((sessie) =>
+        sessie.id === huidig.id ? volgende : sessie,
+      ),
+      huidig.id,
+    );
+    return true;
   }
 
   function openScherm(): boolean {
@@ -1303,6 +1363,16 @@
         onTimerStart={startTimer}
         onTimerState={timerState}
         onTimerStop={stopTimer}
+        codes={hostCodes}
+        code={hostCode ?? null}
+        onCodeStart={startCode}
+        onCodeAntwoord={codeAntwoord}
+        onCodeVolgende={codeVolgende}
+        onCodeOntgrendel={codeOntgrendel}
+        onCodeResetSlot={codeResetSlot}
+        onCodeReset={codeReset}
+        onCodeStop={codeStop}
+        onCodeMaster={codeMaster}
       />
     {:else if route.naam === "speler"}
       {#if new URLSearchParams(window.location.search).has("los")}

@@ -137,6 +137,71 @@ TijdAlsGeld => Nee
 Straf => 10s
 `;
 
+/** Een pakket met twee codesloten, een hint en een mastercode. */
+export const CODE_WIDM = `# Pakket
+Naam => Codeavond
+Thema => basis
+
+# Spelers
+## Tiamo
+## Noor
+
+# Mol
+## Noor
+
+# Opdrachten
+## De avond
+### Code
+Naam => De kluis
+Volgorde => hek | kluis
+Mastercode => 0000
+Geluid => Nee
+Afsluiten => Handmatig
+
+#### Slot: hek
+Kop => Het hek
+Tekst => Voer de code van het hek in.
+Type => Getal
+Code => 4711
+Pogingen => 3
+Hint => Kijk op het bord.
+HintNa => 2
+ToonLengte => Ja
+Vrijgave => Het hek zwaait open.
+Volgende => kluis
+
+#### Slot: kluis
+Kop => De kluis
+Velden => 3
+Labels => Jaartal | Naam | Stad
+Code => 1932 | Noor | Amsterdam
+Pogingen => 0
+`;
+
+/** Een sessie met de code en twee proefspelers. */
+export async function seedCodeSessie(
+  page: Page,
+  tekst: string = CODE_WIDM,
+): Promise<void> {
+  const sessie = proefSessie();
+  sessie.naam = "Codeavond";
+  sessie.spelers = [{ naam: "Tiamo" }, { naam: "Noor" }, { naam: "Bram" }];
+  sessie.mol = "Noor";
+  sessie.pakket = {
+    naam: "Codeavond",
+    tekst,
+    thema: "basis",
+  };
+  await page.addInitScript((data) => {
+    if (localStorage.getItem("pqwidm:v1:sessies")) return;
+    localStorage.setItem(
+      "pqwidm:v1:sessies",
+      JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
+    );
+  }, sessie);
+  await seedAlleenLokaal(page);
+}
+
 /** Een sessie met de timer en drie proefspelers. */
 export async function seedTimerSessie(
   page: Page,
