@@ -75,6 +75,14 @@
     stopExecutieSessie,
   } from "./executie-sessie";
   import type { ExecutiePlan, ExecutieState } from "../core/executie";
+  import type { TimerState } from "../core/timer";
+  import {
+    bewaarTimerState,
+    startTimerSessieDirect,
+    stopTimerSessie,
+    timersVanSessie,
+    timerSessieVanSessie,
+  } from "./timer-sessie";
   import {
     bewaarTestAntwoord,
     importeerTestResultaat,
@@ -172,6 +180,8 @@
   let hostSchermenSessie = $derived(schermenSessieVanSessie(hostSessie));
   let hostExecuties = $derived(executiesVanSessie(hostSessie));
   let hostExecutie = $derived(executieSessieVanSessie(hostSessie));
+  let hostTimers = $derived(timersVanSessie(hostSessie));
+  let hostTimer = $derived(timerSessieVanSessie(hostSessie));
   let schermLink = $state("");
   let toonOnboarding = $derived(!onboardingGezien && sessies.length === 0);
   let toegang = $derived(rolHeeftToegang(rol, route));
@@ -542,6 +552,18 @@
 
   function stopExecutieCeremonie(): void {
     wijzigHostSessie(stopExecutieSessie);
+  }
+
+  function startTimer(toolId: string): void {
+    wijzigHostSessie((sessie) => startTimerSessieDirect(sessie, toolId));
+  }
+
+  function timerState(state: TimerState): void {
+    wijzigHostSessie((sessie) => bewaarTimerState(sessie, state));
+  }
+
+  function stopTimer(): void {
+    wijzigHostSessie(stopTimerSessie);
   }
 
   function openScherm(): boolean {
@@ -1276,6 +1298,11 @@
         onExecutieState={executieState}
         onExecutieAfronden={afrondenExecutie}
         onExecutieStop={stopExecutieCeremonie}
+        timers={hostTimers}
+        timer={hostTimer ?? null}
+        onTimerStart={startTimer}
+        onTimerState={timerState}
+        onTimerStop={stopTimer}
       />
     {:else if route.naam === "speler"}
       {#if new URLSearchParams(window.location.search).has("los")}

@@ -110,12 +110,6 @@ export function executieDefinitieVanWaarden(
     waarden.tijdonthulling,
     STANDAARD_TIJD_ONTHULLING,
   );
-  const problemen: string[] = [];
-  if (tijdOnthulling === 0) {
-    problemen.push(
-      "TijdOnthulling staat op 0s. Het rode scherm verdwijnt dan meteen.",
-    );
-  }
 
   return {
     toolId: basis.toolId,
@@ -137,7 +131,6 @@ export function executieDefinitieVanWaarden(
     finale: jaNee(waarden.finale, false),
     jury: keuze(JURY, waarden.jury, "nee"),
     molbrief: jaNee(waarden.molbrief, false),
-    problemen,
   };
 }
 

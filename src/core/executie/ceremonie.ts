@@ -22,6 +22,8 @@ function maakUndo(state: ExecutieState): ExecutieUndo {
     kleuren: { ...state.kleuren },
     onthuld: state.onthuld,
     afvallers: [...state.afvallers],
+    terugkomers: [...state.terugkomers],
+    molOnthuld: state.molOnthuld,
     onthuldSinds: state.onthuldSinds,
   };
 }
@@ -102,21 +104,6 @@ export function onthulKandidaat(
   });
 }
 
-function naAfvaller(
-  definitie: ExecutieDefinitie,
-  state: ExecutieState,
-  nu: number,
-): ExecutieState {
-  if (
-    definitie.jury !== "nee" &&
-    state.afvallers.length > 0 &&
-    state.stap !== "jury"
-  ) {
-    return nieuw(state, { stap: "jury", sinds: nu });
-  }
-  return nieuw(state, { stap: "terugblik", sinds: nu });
-}
-
 function volgendeKandidaat(
   definitie: ExecutieDefinitie,
   state: ExecutieState,
@@ -163,8 +150,12 @@ export function volgendeStap(
       if (!state.onthuld) return onthulKandidaat(definitie, state, nu);
       return volgendeKandidaat(definitie, state, nu);
     case "afvaller":
+      if (definitie.jury !== "nee" && state.afvallers.length > 0) {
+        return nieuw(state, { stap: "jury", sinds: nu });
+      }
+      return nieuw(state, { stap: "terugblik", sinds: nu });
     case "jury":
-      return naAfvaller(definitie, state, nu);
+      return nieuw(state, { stap: "terugblik", sinds: nu });
     case "mol":
       return nieuw(state, { stap: "terugblik", sinds: nu });
     default:
@@ -209,6 +200,8 @@ export function ongedaan(
     kleuren: { ...undo.kleuren },
     onthuld: undo.onthuld,
     afvallers: [...undo.afvallers],
+    terugkomers: [...undo.terugkomers],
+    molOnthuld: undo.molOnthuld,
     onthuldSinds: undo.onthuldSinds,
     undo: null,
     revisie: state.revisie + 1,

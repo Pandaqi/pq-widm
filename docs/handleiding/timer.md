@@ -22,40 +22,62 @@ opdracht als beginwaarde. Voorbeeld:
 # Opdrachten
 ## Het gemeentehuis
 ### Timer
+Naam => hoofdklok
 Duur => 20m
+Waarschuwing => 2m
 ```
 
 De timer opent dan op 20 minuten. Een preset of **Reset** gebruikt daarna de
-gekozen duur. De timer onthoudt zijn stand niet na een herlaad.
+gekozen duur.
+
+Je kunt ook fasen, een waarschuwing, een alarm en een spelvorm meekrijgen. Een
+timer met drie fasen ziet er zo uit:
+
+```text
+### Timer
+Fases => 5m | 10m | 5m
+FaseNamen => Verkenning | Uitvoering | Eindspurt
+```
+
+De volledige lijst met sleutels staat in de [timerreferentie](/tools/timer).
 
 ## Op een tweede scherm
 
-Open de timer in een eigen venster en zet dat venster op het grote scherm. De
-bediening en de klok staan in dezelfde pagina; je kunt vanaf dezelfde computer
-starten en pauzeren.
+Open de spelleider en zoek het blok **De timer**. Met **Projectie openen** zet
+je de klok op het grote scherm. De bediening blijft op je eigen apparaat.
 
-Er is nog geen aparte speler- of schermroute die alleen de timer toont. Dat
-komt in een latere versie.
+Spelers zien dezelfde klok op hun telefoon. Met `Interactief` bepaal je of ze
+mogen stoppen of meer. Met `Verborgen` houd je de cijfers bij hen weg.
+
+Kies je voor `Modus => Knop`, dan krijgt elke speler een knop om als eerste te
+drukken. Kies je voor `Modus => Veiling`, dan kan elke speler bieden en groeit
+de klok met elk bod. Met **Vergrendel** zet je die knoppen stil.
+
+## De stand blijft bewaard
+
+De timer hoort bij de sessie. Je mag de pagina herladen of even naar een ander
+tabblad gaan. Als je terugkomt, staat de klok meteen weer goed. Na een stop
+blijft de start en de stop in het sessielog staan.
 
 ## Wat later komt
 
 - Meerdere timers tegelijk naast elkaar.
-- Een aftelwaarschuwing of alarm dat uit het pakket komt.
-- Een timer die de sessie overleeft of tussen apparaten synchroniseert.
-- Een aparte presentatiemodus zonder navigatie.
+- Een gesproken tijdwaarschuwing.
+- Seconden als bezit, met de spelsystemen van M20.
 
 ## Technische details
 
-- De timer gebruikt een timestamp-ticker, zodat de klok niet achterloopt als de
-  browser even traag is.
+- De timer bewaart tijdstempels, geen opgetelde seconden. Daardoor klopt de
+  klok na een slapende tab en na een herlaad.
 - De klok heeft `aria-live="polite"`, zodat een schermlezer wijzigingen kan
   aankondigen.
-- De timer is sessiegebonden. Na een herlaad begint hij opnieuw.
-- De route is `#/tool/timer`.
-- De timer hoort bij M09; de presentatiemodus bij M07 en de synchronisatie bij
-  M05.
+- De projectie telt zelf verder vanaf `klokOp`, dus er gaat geen bericht per
+  seconde over de verbinding.
+- De losse toolpagina is `#/tool/timer`. De sessietimer staat in de spelleider
+  en op de schermroute.
+- De timer hoort bij M09. De presentatie hoort bij M07 en de synchronisatie bij M05.
 
 ## Verder lezen
 
 - [Snelstart](/handleiding/snelstart)
-- [Roadmap M09 — Timer](/roadmap/09-timer)
+- [Roadmap M09: Timer](/roadmap/09-timer)

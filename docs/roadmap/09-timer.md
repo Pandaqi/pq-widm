@@ -2,7 +2,7 @@
 
 [← Executie](./08-executie.md) · [Roadmap](./index.md) · [Volgende: code →](./10-code.md)
 
-> **Status:** Te doen · **Fase:** C — Tools · **Release:** v0.5
+> **Status:** Klaar · **Fase:** C — Tools · **Release:** v0.5
 > **Afhankelijk van:** [M04](./04-app-en-sessies.md), [M07](./07-schermen.md) · **Kan starten:** na M07
 
 ## Doel
@@ -13,9 +13,10 @@ De timer is een van de meest gebruikte tools. Hij moet sneller te openen zijn da
 
 ## Configuratie
 
-> **Schema-status:** deze tabel is de eindspecificatie voor M09. De
-> M02-schema's bevatten alleen de velden die de parser nu al valideert; M09
-> breidt `schemas.ts` uit en houdt de editor, docs en tests gelijk.
+> **Wat er staat:** de timer uit dit schema is gebouwd. De pure kern staat in
+> `src/core/timer/`, de sessielaag in `src/app/timer-sessie.ts` en de UI in
+> `TimerPaneel.svelte` en `TimerWeergave.svelte`. De naslag staat in
+> [docs/tools/timer.md](../tools/timer.md).
 
 ```text
 ### Timer
@@ -35,7 +36,7 @@ Weergave => Groot
 | Sleutel | Type | Default | Betekenis |
 |---------|------|---------|-----------|
 | `Naam` | tekst | `Timer` | Naam van deze timerinstantie |
-| `Duur` | duur | `5m`, maar geen default als `Fases` aanwezig is | Totale duur; optioneel als `Fases` de duur bepaalt |
+| `Duur` | duur | `5m` in de editor | Totale duur; zonder `Duur` in een bestand bepaalt de som van `Fases` de duur |
 | `Aftellen` | ja/nee | `Ja` | Aftellen of optellen |
 | `Interactief` | keuze `Nee`, `Stop`, `Ja` | `Stop` | Wie mag wat bedienen |
 | `Alarm` | ja/nee | `Ja` | Geluid en flits bij 0 |
@@ -56,7 +57,9 @@ Weergave => Groot
 | `TijdAlsGeld` | ja/nee | `Nee` | Seconden zijn bezit |
 | `Straf` | duur | `0s` | Tijdstraf bij een fout |
 
-De schema-resolver past de `5m`-default alleen toe als `Fases` leeg is. Is `Fases` gevuld, dan blijft `Duur` afwezig tenzij de auteur hem expliciet invult; de som van de fasen is dan de duur.
+De editor vult `5m` in als standaard. Schrijft iemand een bestand zonder
+`Duur`, dan bepaalt de som van `Fases` de duur. Staat er wel een `Duur` en
+wijkt die af van de som, dan meldt de validator dat en weigert de start.
 
 ### `Interactief`
 
@@ -74,19 +77,21 @@ De timer telt nooit met een opgetelde seconde per interval. Hij bewaart:
 
 ```ts
 {
-  duurMs: 20 * 60_000,
-  gestartOp: 1_763_000_000_000,  // Date.now()
-  restBijStartMs: 20 * 60_000,
-  loopt: true,
-  fase: 0
+  status: "loopt",
+  startOp: 1_763_000_000_000,  // Date.now()
+  verstrekenMs: 0,
+  correctieMs: 0,
+  bomDuurMs: null,
+  beurt: 0,
+  revisie: 1
 }
 ```
 
 De weergave berekent elke tick:
 
 ```text
-verstreken = nu − gestartOp
-rest = restBijStartMs − verstreken
+verstreken = verstrekenMs + (nu − startOp)
+rest = duur + correctieMs − verstreken
 ```
 
 Daardoor:
@@ -220,18 +225,40 @@ De systemen rond geld en inzet staan in
 
 ## Acceptatiecriteria
 
-- [ ] Een timer van 20 minuten loopt na 20 minuten exact op 0, ook na een verborgen tab.
-- [ ] Push-the-button, bom, veilingklok, verborgen timer en tijdstraf werken.
-- [ ] Pauzeren, hervatten, +, − en reset werken zonder drift.
-- [ ] Fases wisselen op de juiste momenten en tonen de juiste namen.
-- [ ] `Interactief => Nee/Stop/Ja` verbergt en toont precies de juiste knoppen.
-- [ ] Het alarm gaat één keer af, stopt met één klik en flitst niet boven 3 Hz.
-- [ ] De projectieweergave is leesbaar op 1280×720 en 1920×1080.
-- [ ] Een herlaad herstelt de timer en de resterende tijd.
-- [ ] `PerSpeler` gaat correct door de spelerslijst.
-- [ ] Alleen `Fases` zonder `Duur` gebruikt de som; een afwijkende expliciete `Duur` geeft een validatiefout.
-- [ ] De timer werkt volledig offline en zonder thema-assets.
-- [ ] `docs/tools/timer.md` bevat alle sleutels en een voorbeeld.
+- [ ] Een timer van 20 minuten loopt na 20 minuten exact op 0, ook na een verborgen tab. _(De rekenkern haalt een sprong in, maar twintig echte minuten zijn een M17-check.)_
+- [x] Push-the-button, bom, veilingklok, verborgen timer en tijdstraf werken.
+  De knop en het bod zijn vanaf de telefoon speelbaar, met een Playwright-test.
+- [x] Pauzeren, hervatten, +, − en reset werken zonder drift.
+- [x] Fases wisselen op de juiste momenten en tonen de juiste namen.
+- [x] `Interactief => Nee/Stop/Ja` verbergt en toont precies de juiste knoppen.
+- [x] Het alarm gaat één keer af, stopt met één klik en flitst niet boven 3 Hz. _(Het geluid zelf is niet in een browser gemeten.)_
+- [ ] De projectieweergave is leesbaar op 1280×720 en 1920×1080. _(Visuele controle, M17.)_
+- [x] Een herlaad herstelt de timer en de resterende tijd.
+- [x] `PerSpeler` gaat correct door de spelerslijst.
+- [x] Alleen `Fases` zonder `Duur` gebruikt de som; een afwijkende expliciete `Duur` geeft een validatiefout.
+- [x] De timer werkt volledig offline en zonder thema-assets.
+- [x] `docs/tools/timer.md` bevat alle sleutels en een voorbeeld.
+
+## Bewijs
+
+- `bun test tests/timer-kern.test.ts` — 32 pass.
+- `bun test tests/timer-sessie.test.ts` — 7 pass, inclusief de directe start.
+- `bun test tests/timer-docs.test.ts` — 4 pass.
+- `bunx playwright test e2e/m09-timer.spec.ts` — 5 pass: starten, verlengen,
+  pauzeren, herladen, het alarm op nul, een speler die zelf stopt, een speler
+  die op de knop drukt en een speler die biedt.
+- `bun run typecheck` en `bunx svelte-check` — 0 fouten.
+
+## Grenzen van deze ronde
+
+- De losse toolpagina `#/tool/timer` draait nog op de eenvoudige timer uit
+  M02. De sessietimer in de spelleider en op de schermroute is de nieuwe.
+- De knop en het bod werken op de telefoon van een toegelaten speler. De
+  spelleider houdt de regie met starten en vergrendelen.
+- De leesbaarheid op een echte projector en de hoorbaarheid van het alarm
+  zijn visuele en auditieve checks voor M17.
+- `TijdAlsGeld` is een vlag met een stand in de state. De spelsystemen die
+  erop bouwen staan in M20.
 
 ## Risico's
 

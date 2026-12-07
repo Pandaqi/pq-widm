@@ -76,6 +76,8 @@ De app stuurt berichten rechtstreeks tussen de browsers. De spelleider is de baa
 - Een speler die herlaadt, komt met dezelfde naam terug.
 - Een scherm op hetzelfde apparaat gaat automatisch mee.
 - Een scherm op een ander apparaat moet na een hostherlaad opnieuw worden toegelaten als de opslag is gewist.
+- Een join is een herhaalde handdruk. Zolang een speler of scherm wacht, stuurt het elke 1,5 seconde opnieuw een hallo. Een verloren welkom of een host die net herlaadt haalt zichzelf daarmee in. De spelleider hoeft niet nog eens te klikken.
+- Na een herlaad kan de oude verbinding nog even in de deelnemerslijst staan. De host kiest de peer die nu leeft en anders de peer met het laatste bericht. Een stand gaat daardoor nooit naar een dode verbinding.
 
 ### Wat er niet is
 

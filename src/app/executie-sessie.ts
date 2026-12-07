@@ -103,7 +103,7 @@ export function rondExecutieAf(
   const state: ExecutieState =
     huidig.state.stap === "terugblik"
       ? huidig.state
-      : { ...huidig.state, stap: "terugblik" as ExecutieStap };
+      : { ...huidig.state, stap: "terugblik" };
   return logRegel(
     metExecutie(sessie, { ...huidig, state }),
     `Executie "${naam}" afgerond. Afvaller: ${afvallerTekst(state.afvallers)}.`,

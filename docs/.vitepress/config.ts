@@ -158,6 +158,7 @@ export default defineConfig({
         {
           text: "Naslag",
           items: [
+            { text: "Timer", link: "/tools/timer" },
             { text: "Schermen", link: "/tools/schermen" },
             { text: "Executie", link: "/tools/executie" },
             { text: "Toolreferentie", link: "/tools/referentie" },

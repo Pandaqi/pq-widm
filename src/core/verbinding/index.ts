@@ -25,6 +25,7 @@ export {
   beoordeelJoin,
   isKamerSnapshot,
   kamerSnapshot,
+  kiesPeer,
   spelerVoorNaam,
   type DeelnameStatus,
   type JoinBesluit,
@@ -32,6 +33,7 @@ export {
   type JoinVerzoek,
   type KamerSnapshot,
   type LobbyDeelnemer,
+  type PeerKandidaat,
 } from "./lobby";
 export {
   maakKamer,

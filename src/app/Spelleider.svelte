@@ -1,11 +1,12 @@
 ﻿<script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { IMPORT_ACCEPT } from "../core/bestandsnamen";
   import type { WidmSessieBestand } from "../core/formaten/sessie";
   import { t } from "../core/i18n";
   import {
     beoordeelJoin,
     kamerSnapshot,
+    kiesPeer,
     maakKamer,
     type Bericht,
     type Deelnemer,
@@ -60,6 +61,18 @@
   import TestPaneel from "./TestPaneel.svelte";
   import SchermenPaneel from "./SchermenPaneel.svelte";
   import ExecutiePaneel from "./ExecutiePaneel.svelte";
+  import TimerPaneel from "./TimerPaneel.svelte";
+  import {
+    bedienTimer,
+    isTimerActie,
+    magBedienen,
+    timerProjectie,
+    type TimerActie,
+    type TimerDefinitie,
+    type TimerProjectie,
+    type TimerSessie,
+    type TimerState,
+  } from "../core/timer";
   import {
     berichtData,
     kamerRolLabel,
@@ -108,6 +121,11 @@
     onExecutieState: (state: ExecutieState) => void;
     onExecutieAfronden: () => void;
     onExecutieStop: () => void;
+    timers: TimerDefinitie[];
+    timer: TimerSessie | null;
+    onTimerStart: (toolId: string) => void;
+    onTimerState: (state: TimerState) => void;
+    onTimerStop: () => void;
   }
 
   let {
@@ -143,6 +161,11 @@
     onExecutieState,
     onExecutieAfronden,
     onExecutieStop,
+    timers,
+    timer,
+    onTimerStart,
+    onTimerState,
+    onTimerStop,
   }: Props = $props();
 
   let kamerId = $state("");
@@ -176,7 +199,8 @@
     if (!definitie) return undefined;
     return executieProjectie(definitie, executie.state);
   });
-  let executieVerstuurd = "";
+  const eigenVerstuurd = new Map<string, string>();
+  let timerVerstuurd = -1;
   const testModus = $derived(
     testSessie
       ? testen.find((test) => test.toolId === testSessie.toolId)?.modus
@@ -249,37 +273,49 @@
       schermenSessie,
       schermen,
       geluidVolume,
-      executie,
-      executies,
     ];
     stuurStand();
   });
 
   // Bij EigenScherm krijgt elke speler alleen zijn eigen uitslag. De kleur van
-  // iemand anders gaat nooit naar dat apparaat.
+  // iemand anders gaat nooit naar dat apparaat. Een scherm houdt de projectie
+  // bij via een momentopname. Een speler krijgt pas een bericht als zijn eigen
+  // uitslag echt verandert, anders vult elk stapje de berichtlimiet.
   $effect(() => {
     const stand = executie;
+    stuurStand(true);
     if (!stand) {
-      executieVerstuurd = "";
+      eigenVerstuurd.clear();
       return;
     }
     const definitie = executies.find((item) => item.toolId === stand.toolId);
     if (!definitie || definitie.weergave !== "eigenScherm") return;
-    const sleutel = `${stand.state.revisie}`;
-    if (sleutel === executieVerstuurd) return;
-    executieVerstuurd = sleutel;
     for (const deelnemer of toegelaten) {
       if (deelnemer.rol !== "speler" || !deelnemer.naam) continue;
-      verbinding?.stuur(
+      const uitslag = eigenUitslag(definitie, stand.state, deelnemer.naam);
+      const sleutel = `${stand.toolId}:${uitslag}`;
+      if (eigenVerstuurd.get(deelnemer.peerId) === sleutel) continue;
+      const gelukt = verbinding?.stuur(
         "gebeurtenis",
         {
           actie: "executie:uitslag",
           speler: deelnemer.naam,
-          uitslag: eigenUitslag(definitie, stand.state, deelnemer.naam),
+          uitslag,
         },
         deelnemer.peerId,
       );
+      if (gelukt) eigenVerstuurd.set(deelnemer.peerId, sleutel);
     }
+  });
+
+  // De timer verandert alleen bij een start, pauze of noodgreep. Bij elke
+  // wijziging krijgen schermen en spelers meteen de nieuwe stand.
+  $effect(() => {
+    const stand = timer;
+    const sleutel = stand ? stand.state.revisie : -1;
+    if (sleutel === timerVerstuurd) return;
+    timerVerstuurd = sleutel;
+    untrack(() => stuurStand());
   });
 
   $effect(() => {
@@ -417,7 +453,7 @@
             ok: true,
             vraag: "naam",
             namen: huidig.spelers.map((speler) => speler.naam),
-            sessie: maakSnapshot(huidig),
+            sessie: maakSnapshot(huidig, verzoek.rol === "speler"),
           },
           verzoek.peerId,
         );
@@ -441,7 +477,11 @@
         }
         verbinding?.stuur(
           "welkom",
-          { ok: true, wacht: true, sessie: maakSnapshot(huidig) },
+          {
+            ok: true,
+            wacht: true,
+            sessie: maakSnapshot(huidig, verzoek.rol === "speler"),
+          },
           verzoek.peerId,
         );
         return;
@@ -450,6 +490,30 @@
         "welkom",
         { ok: false, reden: besluit.reden ?? "onbekend" },
         verzoek.peerId,
+      );
+      return;
+    }
+
+    if (bericht.soort === "gebeurtenis" && data.actie === "timer:bedien") {
+      const deelnemer = toegelaten.find(
+        (item) => item.peerId === bericht.van,
+      );
+      const huidig = timer;
+      if (!deelnemer || deelnemer.rol !== "speler" || !huidig) return;
+      const definitie = timers.find(
+        (item) => item.toolId === huidig.toolId,
+      );
+      const actie = data.bedien;
+      if (!definitie || !isTimerActie(actie)) return;
+      if (!magBedienen(definitie, "speler", actie, huidig.state)) return;
+      onTimerState(
+        bedienTimer(
+          definitie,
+          huidig.state,
+          actie,
+          Date.now(),
+          deelnemer.naam ?? "",
+        ),
       );
       return;
     }
@@ -572,7 +636,7 @@
       {
         ok: true,
         speler: speler ?? null,
-        sessie: sessie ? maakSnapshot(sessie) : null,
+        sessie: sessie ? maakSnapshot(sessie, deelnemer.rol === "speler") : null,
       },
       verzoek.peerId,
     );
@@ -599,33 +663,29 @@
   }
 
   function koppelPeers(lijst: Deelnemer[]): void {
-    toegelaten = toegelaten.map((deelnemer) => {
-      const match = lijst.find(
-        (item) => item.apparaat === deelnemer.apparaat,
-      );
+    // Een herlaad laat de oude peer nog even staan. De huidige peer houdt
+    // voorrang en anders wint de peer met het laatste bericht. Zo gaat een
+    // stand nooit naar een dode peer.
+    const koppel = (apparaat: string, huidigePeerId: string) => {
+      const match = kiesPeer(lijst, apparaat, huidigePeerId);
       return match
-        ? {
-            ...deelnemer,
-            peerId: match.peerId,
-            transport: match.transport,
-          }
-        : deelnemer;
+        ? { peerId: match.peerId, transport: match.transport }
+        : null;
+    };
+    toegelaten = toegelaten.map((deelnemer) => {
+      const match = koppel(deelnemer.apparaat, deelnemer.peerId);
+      return match ? { ...deelnemer, ...match } : deelnemer;
     });
     wachtrij = wachtrij.map((verzoek) => {
-      const match = lijst.find(
-        (item) => item.apparaat === verzoek.apparaat,
-      );
-      return match
-        ? {
-            ...verzoek,
-            peerId: match.peerId,
-            transport: match.transport,
-          }
-        : verzoek;
+      const match = koppel(verzoek.apparaat, verzoek.peerId);
+      return match ? { ...verzoek, ...match } : verzoek;
     });
   }
 
-  function maakSnapshot(huidig: WidmSessieBestand): KamerSnapshot {
+  function maakSnapshot(
+    huidig: WidmSessieBestand,
+    voorSpeler = false,
+  ): KamerSnapshot {
     const test = testSessie
       ? testen.find((item) => item.toolId === testSessie.toolId)
       : undefined;
@@ -649,6 +709,15 @@
             geluidVolume,
           )
         : undefined;
+    const timerDefinitie = timer
+      ? timers.find((item) => item.toolId === timer.toolId)
+      : undefined;
+    const timerBeeld: TimerProjectie | undefined =
+      timer && timerDefinitie
+        ? timerProjectie(timerDefinitie, timer.state, Date.now(), {
+            voorSpeler,
+          })
+        : undefined;
     return kamerSnapshot(
       huidig,
       projectie,
@@ -657,13 +726,15 @@
       Boolean(testSessie?.executie),
       show,
       executieBeeld,
+      timerBeeld,
     );
   }
 
-  function stuurStand(): void {
+  function stuurStand(alleenScherm = false): void {
     if (!sessie || !verbinding) return;
-    const snapshot = maakSnapshot(sessie);
     for (const deelnemer of toegelaten) {
+      if (alleenScherm && deelnemer.rol !== "scherm") continue;
+      const snapshot = maakSnapshot(sessie, deelnemer.rol === "speler");
       verbinding.stuur("stand", snapshot, deelnemer.peerId);
     }
   }
@@ -755,6 +826,18 @@
       onOpenSpeler={(gedeeld) => (gedeeld ? onSpelerGedeeld() : onSpeler())}
       onOpenScherm={onScherm}
       {losLink}
+    />
+
+    <TimerPaneel
+      {timers}
+      {timer}
+      projectieLink={schermLink}
+      verbonden={schermOpen}
+      {geluidVolume}
+      onStart={onTimerStart}
+      onState={onTimerState}
+      onStop={onTimerStop}
+      onOpenScherm={onScherm}
     />
 
     <ExecutiePaneel

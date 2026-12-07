@@ -98,6 +98,69 @@ Jury => Nee
 Molbrief => Nee
 `;
 
+/** Een pakket met een timer van twee minuten en twee fasen. */
+export const TIMER_WIDM = `# Pakket
+Naam => Timeravond
+Thema => basis
+
+# Spelers
+## Tiamo
+## Noor
+## Bram
+
+# Mol
+## Noor
+
+# Opdrachten
+## De avond
+### Timer
+Naam => hoofdklok
+Duur => 2m
+Aftellen => Ja
+Interactief => Stop
+Alarm => Ja
+Waarschuwing => 30s
+Fases => 1m | 1m
+FaseNamen => Start | Slot
+Start => Handmatig
+Geluid => Nee
+Weergave => Groot
+Verlengen => 1m
+PerSpeler => Nee
+Modus => Aftellen
+BomMin => 30s
+BomMax => 2m
+BodStap => 50
+Synchroniseer => Nee
+Verborgen => Nee
+TijdAlsGeld => Nee
+Straf => 10s
+`;
+
+/** Een sessie met de timer en drie proefspelers. */
+export async function seedTimerSessie(
+  page: Page,
+  tekst: string = TIMER_WIDM,
+): Promise<void> {
+  const sessie = proefSessie();
+  sessie.naam = "Timeravond";
+  sessie.spelers = [{ naam: "Tiamo" }, { naam: "Noor" }, { naam: "Bram" }];
+  sessie.mol = "Noor";
+  sessie.pakket = {
+    naam: "Timeravond",
+    tekst,
+    thema: "basis",
+  };
+  await page.addInitScript((data) => {
+    if (localStorage.getItem("pqwidm:v1:sessies")) return;
+    localStorage.setItem(
+      "pqwidm:v1:sessies",
+      JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
+    );
+  }, sessie);
+  await seedAlleenLokaal(page);
+}
+
 /** Een sessie met de executie en de vier proefspelers. */
 export async function seedExecutieSessie(
   page: Page,

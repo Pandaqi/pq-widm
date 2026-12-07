@@ -4,9 +4,11 @@ import {
   beoordeelJoin,
   isKamerSnapshot,
   kamerSnapshot,
+  kiesPeer,
   spelerVoorNaam,
   type JoinVerzoek,
   type LobbyDeelnemer,
+  type PeerKandidaat,
 } from "../src/core/verbinding";
 import { maakSessie } from "../src/core/sessie/cyclus";
 
@@ -119,6 +121,42 @@ describe("lobbyregels", () => {
         maakSessieVoorTest(),
       ),
     ).toEqual({ status: "wacht", reden: "naam" });
+  });
+});
+
+describe("peerkeuze na een herlaad", () => {
+  function peer(wijziging: Partial<PeerKandidaat> = {}): PeerKandidaat {
+    return {
+      peerId: "peer-1",
+      apparaat: "apparaat-1",
+      transport: "broadcast",
+      sinds: 1000,
+      laatste: 1000,
+      ...wijziging,
+    };
+  }
+
+  test("de huidige peer wint, ook als een oudere peer later leek", () => {
+    const lijst = [
+      peer({ peerId: "oud", laatste: 9000 }),
+      peer({ peerId: "nieuw", laatste: 2000 }),
+    ];
+    expect(kiesPeer(lijst, "apparaat-1", "nieuw")?.peerId).toBe("nieuw");
+  });
+
+  test("zonder levende huidige peer wint het laatste bericht", () => {
+    const lijst = [
+      peer({ peerId: "oud", laatste: 2000 }),
+      peer({ peerId: "nieuw", laatste: 3000 }),
+    ];
+    expect(kiesPeer(lijst, "apparaat-1", "dood")?.peerId).toBe("nieuw");
+    expect(kiesPeer(lijst, "apparaat-1", "")?.peerId).toBe("nieuw");
+  });
+
+  test("een ander apparaat doet niet mee", () => {
+    expect(
+      kiesPeer([peer({ apparaat: "apparaat-2" })], "apparaat-1", "peer-1"),
+    ).toBeUndefined();
   });
 });
 

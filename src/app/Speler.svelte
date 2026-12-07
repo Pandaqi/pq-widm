@@ -25,6 +25,8 @@
   } from "./verbinding-weergave";
   import TestSpeler from "./TestSpeler.svelte";
   import "./teksten/sessie";
+  import { klokTekst, type TimerProjectie } from "../core/timer";
+  import "./teksten/timer";
   import "./teksten/verbinding";
   import "./teksten/executie";
 
@@ -66,6 +68,48 @@
   let vorigeTestId = "";
   /** Het eigen beeld van de executie. Alleen dit apparaat ziet het. */
   let executieUitslag = $state<"wacht" | "blijft" | "eruit" | "">("");
+  let klokNu = $state(Date.now());
+  let halloTimer: ReturnType<typeof setInterval> | null = null;
+
+  const timerBeeld = $derived<TimerProjectie | null>(sessie?.timer ?? null);
+  const timerRest = $derived.by(() => {
+    const beeld = timerBeeld;
+    if (!beeld || beeld.restMs === null) return null;
+    if (!beeld.loopt) return beeld.restMs;
+    return Math.max(0, beeld.restMs - (klokNu - beeld.klokOp));
+  });
+  const timerMagStoppen = $derived(
+    Boolean(
+      timerBeeld &&
+        timerBeeld.modus !== "knop" &&
+        timerBeeld.modus !== "veiling" &&
+        !timerBeeld.vergrendeld &&
+        (timerBeeld.interactief === "stop" || timerBeeld.interactief === "ja"),
+    ),
+  );
+  const timerKanDrukken = $derived(
+    Boolean(
+      timerBeeld?.modus === "knop" &&
+        !timerBeeld.vergrendeld &&
+        timerBeeld.status === "loopt" &&
+        !timerBeeld.winnaar,
+    ),
+  );
+  const timerKanBieden = $derived(
+    Boolean(
+      timerBeeld?.modus === "veiling" &&
+        !timerBeeld.vergrendeld &&
+        timerBeeld.status === "loopt",
+    ),
+  );
+
+  $effect(() => {
+    if (!timerBeeld) return;
+    const id = window.setInterval(() => {
+      klokNu = Date.now();
+    }, 250);
+    return () => window.clearInterval(id);
+  });
 
   let statusLabel = $derived(verbindingsStatusLabel(status));
   let sessieStatus = $derived(sessie ? sessieStatusLabel(sessie.status) : "");
@@ -95,6 +139,7 @@
   });
 
   function stop(): void {
+    stopHalloHerhaling();
     if (timer) clearTimeout(timer);
     timer = null;
     if (proefTimer) clearTimeout(proefTimer);
@@ -140,12 +185,37 @@
       }),
     );
     opschonen.push(kamer.opBericht(verwerk));
+    startHalloHerhaling(naam);
     timer = setTimeout(() => {
       if (fase === "verbinden") {
         fase = "fout";
         fout = t("verbinding.speler.geenHost");
       }
     }, 8000);
+  }
+
+  function stopHalloHerhaling(): void {
+    if (halloTimer) clearInterval(halloTimer);
+    halloTimer = null;
+  }
+
+  /**
+   * Een join is geen eenmalig schot. Zolang de speler wacht, herhaalt hij zijn
+   * hallo. Zo overleeft hij een verloren bericht en een host die net herlaadt.
+   */
+  function startHalloHerhaling(naam?: string): void {
+    stopHalloHerhaling();
+    halloTimer = setInterval(() => {
+      if (!verbinding) {
+        stopHalloHerhaling();
+        return;
+      }
+      if (fase !== "verbinden" && fase !== "wacht") {
+        stopHalloHerhaling();
+        return;
+      }
+      verbinding.stuur("hallo", naam ? { naam } : {});
+    }, 1500);
   }
 
   function verwerk(bericht: Bericht): void {
@@ -156,6 +226,7 @@
         const lijst = Array.isArray(data.namen)
           ? data.namen.filter((naam): naam is string => typeof naam === "string")
           : [];
+        stopHalloHerhaling();
         if (timer) clearTimeout(timer);
         timer = null;
         namen = lijst;
@@ -170,6 +241,7 @@
       }
 
       if (data.ok === false) {
+        stopHalloHerhaling();
         if (timer) clearTimeout(timer);
         timer = null;
         fase = "fout";
@@ -186,6 +258,7 @@
       }
 
       if (data.ok === true) {
+        stopHalloHerhaling();
         if (isKamerSnapshot(data.sessie)) sessie = data.sessie;
         if (typeof data.speler === "string" && data.speler) {
           gekozen = data.speler;
@@ -208,6 +281,21 @@
 
     if (bericht.soort === "stand" && isKamerSnapshot(bericht.data)) {
       sessie = bericht.data;
+      // Een stand komt alleen bij toegelaten deelnemers. Viel het welkom weg,
+      // dan is dit alsnog het bewijs dat de spelleider je heeft toegelaten.
+      if (fase === "wacht") {
+        stopHalloHerhaling();
+        if (timer) clearTimeout(timer);
+        timer = null;
+        fase = "binnen";
+        if (gekozen) {
+          bewaarDeelname({
+            kamer: code,
+            speler: gekozen,
+            sessieId: bericht.data.sessieId,
+          });
+        }
+      }
       return;
     }
 
@@ -240,6 +328,7 @@
     fase = "wacht";
     proefKlaar = false;
     verbinding?.stuur("hallo", { naam });
+    startHalloHerhaling(naam);
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
       if (fase === "wacht") {
@@ -249,7 +338,20 @@
     }, 10000);
   }
 
+  function stopTimer(): void {
+    verbinding?.stuur("gebeurtenis", { actie: "timer:bedien", bedien: "stop" });
+  }
+
+  function drukTimer(): void {
+    verbinding?.stuur("gebeurtenis", { actie: "timer:bedien", bedien: "druk" });
+  }
+
+  function biedTimer(): void {
+    verbinding?.stuur("gebeurtenis", { actie: "timer:bedien", bedien: "bied" });
+  }
+
   function wissel(): void {
+    stopHalloHerhaling();
     wisDeelname();
     if (proefTimer) clearTimeout(proefTimer);
     proefTimer = null;
@@ -382,6 +484,59 @@
           </h2>
         {/if}
         <p class="privacy">{t("executie.speler.uitleg")}</p>
+      </section>
+    {/if}
+    {#if timerBeeld && timerBeeld.status !== "klaar"}
+      <section
+        class="kaart speler-timer"
+        aria-live="polite"
+        aria-labelledby="timer-speler-kop"
+      >
+        <span class="meta">{t("timerpaneel.meta")}</span>
+        <h2 id="timer-speler-kop">{timerBeeld.naam}</h2>
+        {#if timerBeeld.tijd}
+          <p class="klok">{t("timerbeeld.tijd")}</p>
+        {:else if timerRest !== null}
+          <p class="klok">{klokTekst(timerRest)}</p>
+        {:else}
+          <p class="klok">•</p>
+          <p>{t("timerbeeld.verborgen")}</p>
+        {/if}
+        {#if timerBeeld.speler}
+          <p>{t("timerbeeld.aanDeBeurt")}: {timerBeeld.speler}</p>
+        {/if}
+        {#if timerBeeld.status === "gepauzeerd"}
+          <p class="meta">{t("timerbeeld.pauze")}</p>
+        {/if}
+        {#if timerBeeld.winnaar}
+          <p class="goed">{t("timerbeeld.winnaar", { naam: timerBeeld.winnaar })}</p>
+        {/if}
+        {#if timerBeeld.modus === "veiling" && timerBeeld.bod !== null}
+          <p class="bod">{t("timerbeeld.bod", { aantal: timerBeeld.bod })}</p>
+        {/if}
+        {#if timerKanDrukken}
+          <button
+            class="knop knop--primair groot"
+            type="button"
+            onclick={drukTimer}
+          >
+            {t("timerbeeld.druk")}
+          </button>
+        {/if}
+        {#if timerKanBieden}
+          <button
+            class="knop knop--primair groot"
+            type="button"
+            onclick={biedTimer}
+          >
+            {t("timerbeeld.bied", { aantal: timerBeeld.bodStap })}
+          </button>
+        {/if}
+        {#if timerMagStoppen}
+          <button class="knop" type="button" onclick={stopTimer}>
+            {t("timerpaneel.knop.stop")}
+          </button>
+        {/if}
       </section>
     {/if}
     {#if sessie?.test && !testGesloten}
@@ -563,6 +718,27 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
+  }
+
+  .speler-timer {
+    display: grid;
+    gap: 0.75rem;
+    border-left: 4px solid var(--thema-accent);
+  }
+
+  .speler-timer .klok {
+    margin: 0;
+    font-family: var(--thema-font-cijfers);
+    font-size: clamp(2.4rem, 12vw, 4rem);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .speler-timer .bod {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 700;
   }
 
   .goed {

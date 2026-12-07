@@ -56,8 +56,6 @@ export interface ExecutieDefinitie {
   finale: boolean;
   jury: ExecutieJury;
   molbrief: boolean;
-  /** Leesbare problemen die de spelleider vóór de start ziet. */
-  problemen: string[];
 }
 
 /** Eén regel uit een ranglijst, bijvoorbeeld uit de test van M06. */
@@ -92,6 +90,8 @@ export interface ExecutieUndo {
   kleuren: Record<string, ExecutieKleur>;
   onthuld: boolean;
   afvallers: string[];
+  terugkomers: string[];
+  molOnthuld: boolean;
   onthuldSinds: number | null;
 }
 
@@ -205,6 +205,8 @@ function isUndo(waarde: unknown): waarde is ExecutieUndo {
     typeof waarde.onthuld === "boolean" &&
     isKleurenkaart(waarde.kleuren) &&
     isNaamlijst(waarde.afvallers) &&
+    isNaamlijst(waarde.terugkomers) &&
+    typeof waarde.molOnthuld === "boolean" &&
     (waarde.onthuldSinds === null || typeof waarde.onthuldSinds === "number")
   );
 }

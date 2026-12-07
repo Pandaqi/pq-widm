@@ -62,23 +62,23 @@
   let veilig = $state<string[]>([]);
   let melding = $state("");
 
+  /** Een lege definitie houdt de template vrij van null-controles. */
+  const LEGE: ExecutieDefinitie = executieDefinitieVanWaarden(
+    {},
+    { toolId: "executie", toolNaam: "Executie", naam: "Executie" },
+  );
   const actief = $derived(
     executie && executies.some((item) => item.toolId === executie.toolId)
       ? executie
       : null,
   );
   const gekozenDefinitie = $derived(
-    executies.find((item) => item.toolId === gekozen) ?? executies[0] ?? null,
-  );
-  /** Een lege definitie houdt de template vrij van null-controles. */
-  const LEGE: ExecutieDefinitie = executieDefinitieVanWaarden(
-    {},
-    { toolId: "executie", toolNaam: "Executie", naam: "Executie" },
+    executies.find((item) => item.toolId === gekozen) ?? executies[0] ?? LEGE,
   );
   const definitie = $derived(
     actief
       ? (executies.find((item) => item.toolId === actief.toolId) ?? LEGE)
-      : (gekozenDefinitie ?? LEGE),
+      : gekozenDefinitie,
   );
   const ceremonie = $derived(actief?.state ?? null);
   const loopt = $derived(Boolean(ceremonie && ceremonie.stap !== "terugblik" && ceremonie.stap !== "gestopt"));
@@ -88,28 +88,23 @@
       : spelers.map((naam, index) => ({ speler: naam, rang: index + 1 })),
   );
   const plan = $derived(
-    definitie
-      ? bepaalExecutiePlan(definitie, rijen, {
-          mol,
-          veilig,
-          gekozen: gekozenAfvaller,
-        })
-      : null,
+    bepaalExecutiePlan(definitie, rijen, {
+      mol,
+      veilig,
+      gekozen: gekozenAfvaller,
+    }),
   );
   const projectie = $derived(
-    actief && definitie ? executieProjectie(definitie, actief.state) : null,
+    actief ? executieProjectie(definitie, actief.state) : null,
   );
-  const startMogelijk = $derived(Boolean(plan && !plan.gedeeld));
+  const startMogelijk = $derived(!plan.gedeeld);
   const heeftTeams = false;
   const groepZonderTeams = $derived(
-    Boolean(
-      definitie &&
-        definitie.vrijstelling === "groep" &&
-        !vrijstellingMogelijk(definitie, heeftTeams),
-    ),
+    definitie.vrijstelling === "groep" &&
+      !vrijstellingMogelijk(definitie, heeftTeams),
   );
   const mededeling = $derived.by(() => {
-    if (!ceremonie || !definitie) return "";
+    if (!ceremonie) return "";
     if (ceremonie.stap === "kandidaat") {
       const naam = ceremonie.volgorde[ceremonie.index] ?? "";
       const kleur = ceremonie.onthuld ? (ceremonie.kleuren[naam] ?? "open") : "open";
@@ -180,46 +175,46 @@
   });
 
   function start(): void {
-    if (!definitie || !plan || plan.gedeeld) return;
+    if (plan.gedeeld) return;
     onStart(definitie.toolId, plan);
   }
 
   function volgendeActie(): void {
-    if (!definitie || !ceremonie) return;
+    if (!ceremonie) return;
     const nieuw = volgendeStap(definitie, ceremonie, Date.now());
     if (nieuw !== ceremonie) onState(nieuw);
   }
 
   function onthulActie(): void {
-    if (!definitie || !ceremonie) return;
+    if (!ceremonie) return;
     const nieuw = onthulKandidaat(definitie, ceremonie, Date.now());
     if (nieuw !== ceremonie) onState(nieuw);
   }
 
   function overslaanActie(): void {
-    if (!definitie || !ceremonie) return;
+    if (!ceremonie) return;
     const nieuw = slaOver(definitie, ceremonie, Date.now());
     if (nieuw !== ceremonie) onState(nieuw);
   }
 
   function undoActie(): void {
-    if (!definitie || !ceremonie) return;
+    if (!ceremonie) return;
     const nieuw = ongedaan(definitie, ceremonie, Date.now());
     if (nieuw !== ceremonie) onState(nieuw);
   }
 
   function pauzeActie(): void {
-    if (!definitie || !ceremonie) return;
+    if (!ceremonie) return;
     onState(schakelPauze(definitie, ceremonie, Date.now()));
   }
 
   function zwartActie(): void {
-    if (!definitie || !ceremonie) return;
+    if (!ceremonie) return;
     onState(schakelZwart(definitie, ceremonie, Date.now()));
   }
 
   function molActie(): void {
-    if (!definitie || !ceremonie) return;
+    if (!ceremonie) return;
     if (!window.confirm(t("executie.knop.mol.bevestig"))) return;
     const nieuw = onthulMol(definitie, ceremonie, Date.now());
     if (nieuw !== ceremonie) onState(nieuw);
@@ -231,13 +226,12 @@
   }
 
   function komenTerug(naam: string): void {
-    if (!definitie || !ceremonie) return;
+    if (!ceremonie) return;
     const nieuw = laatTerugkomen(definitie, ceremonie, naam, Date.now());
     if (nieuw !== ceremonie) onState(nieuw);
   }
 
   function kiesAfvaller(naam: string): void {
-    if (!definitie) return;
     if (gekozenAfvaller.includes(naam)) {
       gekozenAfvaller = gekozenAfvaller.filter((item) => item !== naam);
       return;
@@ -264,7 +258,7 @@
   }
 
   function eigenSchermVoor(naam: string): string {
-    if (!definitie || !ceremonie) return "";
+    if (!ceremonie) return "";
     return eigenUitslag(definitie, ceremonie, naam);
   }
 </script>
@@ -332,7 +326,7 @@
       {#if definitie.bron === "test" && !testUitslag}
         <p class="waarschuwing">{t("executie.waarschuwing.bron")}</p>
       {/if}
-      {#if plan?.waarschuwing}
+      {#if plan.waarschuwing}
         <p class="waarschuwing">{plan.waarschuwing}</p>
       {/if}
       {#if groepZonderTeams}
@@ -343,11 +337,11 @@
         <h3>{t("executie.kandidaten.titel")}</h3>
         <p class="zacht">{t("executie.kandidaten.uitleg")}</p>
         <ol class="lijst">
-          {#each plan?.volgorde ?? spelers as naam, index (naam)}
+          {#each plan.volgorde as naam, index (naam)}
             <li>
               <span class="nummer">{index + 1}</span>
               <span class="naam">{naam}</span>
-              {#if plan?.afvallers.includes(naam)}
+              {#if plan.afvallers.includes(naam)}
                 <span class="markeer fout">{t("executie.kandidaten.afvaller")}</span>
               {:else if veilig.includes(naam)}
                 <span class="markeer goed">{t("executie.kandidaten.veilig")}</span>
@@ -357,7 +351,7 @@
         </ol>
       </div>
 
-      {#if plan?.gedeeld}
+      {#if plan.gedeeld}
         <div class="kies-blok">
           <h3>{t("executie.gedeeld.titel")}</h3>
           <p class="zacht">{t("executie.gedeeld.uitleg")}</p>

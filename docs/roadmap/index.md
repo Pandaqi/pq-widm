@@ -4,7 +4,7 @@ PQ WIDM groeit in kleine, afgeronde milestones. Elke milestone heeft een eigen
 pagina met het doel, de acceptatiecriteria en het bewijs. Deze pagina is de
 inhoudsopgave.
 
-**Status:** M00 tot en met M08 zijn klaar. M09 is de volgende. Een milestone is
+**Status:** M00 tot en met M09 zijn klaar. M10 is de volgende. Een milestone is
 pas klaar als de acceptatiecriteria op zijn eigen pagina zijn afgevinkt en
 `bun run check` groen is. De visuele controle op een echte projector, telefoon
 en papier is bewust doorgeschoven naar M17.
@@ -22,7 +22,7 @@ en papier is bewust doorgeschoven naar M17.
 | [M06](/roadmap/06-test) | Test | Klaar (basis) |
 | [M07](/roadmap/07-schermen) | Schermen | Klaar |
 | [M08](/roadmap/08-executie) | Executie | Klaar |
-| [M09](/roadmap/09-timer) | Timer | Gepland |
+| [M09](/roadmap/09-timer) | Timer | Klaar |
 | [M10](/roadmap/10-code) | Code | Gepland |
 | [M11](/roadmap/11-portofoon) | Portofoon | Gepland |
 | [M12](/roadmap/12-hoofdkwartier) | Hoofdkwartier | Gepland |
@@ -50,7 +50,7 @@ en papier is bewust doorgeschoven naar M17.
   terugverdienen. De documentatiesite is een aparte build en hoort niet in de
   appbundel.
 
-## Stand na M05
+## Stand
 
 M02 leverde de grammar, parser, validatie, serialisatie, de tekst-, vorm-,
 code- en naslagstand, import/export, de wizard, de toolreferentie en de tests.
@@ -85,6 +85,14 @@ gaat met één knop naar de executie. Antwoorden blijven lokaal bewaard, zodat
 een speler zonder wifi kan doorgaan en zijn `.widm-resultaat` kan inleveren.
 De mol, de sleutel en de uitleg gaan nooit mee naar een speler of scherm. De
 grote spelsystemen uit M20 en de netwerkmatrix uit M17 staan nog open.
+
+M07 tot en met M09 maken de avond zelf af. Schermen krijgen scènes, een
+presentator, een tweede venster en een veilige projectie. De executie sluit aan
+op de ranglijst met een pure ceremoniekern, undo, pauze en een mol die pas na
+een klik in beeld komt. De timer bewaart tijdstempels in de sessie, telt op elk
+apparaat zelf verder en kent fasen, beurten, een bom, een veilingklok en een
+verborgen tijd. Spelers drukken de knop of bieden vanaf hun telefoon. De eigen
+schermen per speler, de timer en de projectie zijn met Playwright getest. De visuele releasecontrole op echte apparaten blijft M17.
 
 ## Verder lezen
 

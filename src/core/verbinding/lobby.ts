@@ -13,6 +13,7 @@ import {
   type TestProjectie,
   type TestUitslagProjectie,
 } from "../test";
+import { isTimerProjectie, type TimerProjectie } from "../timer";
 import { normaliseer } from "../widm/normaliseer";
 import { isKamerRol, type KamerRol, type Transport } from "./protocol";
 
@@ -64,6 +65,38 @@ export interface KamerSnapshot {
   show?: ShowSnapshot;
   /** De ceremonie van M08. De mol pas na de onthulknop. */
   executie?: ExecutieProjectie;
+  /** De timer van M09, met een verborgen tijd waar dat nodig is. */
+  timer?: TimerProjectie;
+}
+
+/**
+ * Welke peer hoort bij een apparaat? Een herlaad maakt een nieuwe peer en de
+ * oude kan nog even in de deelnemerslijst staan. De huidige peer wint als hij
+ * er nog is. Anders wint de peer met het laatste bericht.
+ */
+export interface PeerKandidaat {
+  peerId: string;
+  apparaat: string;
+  transport: Transport;
+  sinds: number;
+  laatste: number;
+}
+
+export function kiesPeer(
+  lijst: readonly PeerKandidaat[],
+  apparaat: string,
+  huidigePeerId = "",
+): PeerKandidaat | undefined {
+  const kandidaten = lijst.filter((item) => item.apparaat === apparaat);
+  if (kandidaten.length === 0) return undefined;
+  const huidig = kandidaten.find(
+    (item) => huidigePeerId !== "" && item.peerId === huidigePeerId,
+  );
+  if (huidig) return huidig;
+  const gesorteerd = [...kandidaten].sort(
+    (a, b) => b.laatste - a.laatste || b.sinds - a.sinds,
+  );
+  return gesorteerd[0];
 }
 
 /** De canonieke spelersnaam uit de sessie, of `undefined`. */
@@ -148,6 +181,7 @@ export function kamerSnapshot(
   testExecutie?: boolean,
   show?: ShowSnapshot,
   executie?: ExecutieProjectie,
+  timer?: TimerProjectie,
 ): KamerSnapshot {
   return {
     sessieId: sessie.id,
@@ -163,6 +197,7 @@ export function kamerSnapshot(
     ...(testExecutie ? { testExecutie: true } : {}),
     ...(show ? { show } : {}),
     ...(executie ? { executie } : {}),
+    ...(timer ? { timer } : {}),
   };
 }
 
@@ -188,6 +223,7 @@ export function isKamerSnapshot(
     (object.show === undefined || isShowSnapshot(object.show)) &&
     (object.executie === undefined ||
       isExecutieProjectie(object.executie)) &&
+    (object.timer === undefined || isTimerProjectie(object.timer)) &&
     (sessieId === undefined || object.sessieId === sessieId)
   );
 }

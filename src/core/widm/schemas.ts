@@ -80,11 +80,37 @@ export interface FormaatTool {
 
 const timer: ToolSchema = {
   sleutels: {
+    naam: tekst("Naam"),
+    // De standaard geldt voor de editor. Een handmatig bestand zonder Duur
+    // gebruikt de som van de fasen, zoals de specificatie van M09 vraagt.
     duur: duur("Duur", { default: 300000 }),
     aftellen: jaNee("Aftellen", true),
     interactief: keuze("Interactief", ["Nee", "Stop", "Ja"], "Stop"),
     alarm: jaNee("Alarm", true),
     waarschuwing: duur("Waarschuwing"),
+    fases: lijst("Fases", {
+      help: "Duur per fase, gescheiden door een pijp. De som is de totale duur.",
+    }),
+    fasenamen: lijst("FaseNamen", {
+      help: "Naam per fase, in dezelfde volgorde als Fases.",
+    }),
+    start: keuze("Start", ["Handmatig", "Automatisch"], "Handmatig"),
+    geluid: jaNee("Geluid", true),
+    weergave: keuze("Weergave", ["Groot", "Compact"], "Groot"),
+    verlengen: duur("Verlengen", { default: 60000 }),
+    perspeler: jaNee("PerSpeler", false),
+    modus: keuze(
+      "Modus",
+      ["Aftellen", "Opbouwen", "Knop", "Bom", "Veiling"],
+      "Aftellen",
+    ),
+    bommin: duur("BomMin", { default: 30000 }),
+    bommax: duur("BomMax", { default: 120000 }),
+    bodstap: getal("BodStap", { default: 50, min: 0 }),
+    synchroniseer: jaNee("Synchroniseer", false),
+    verborgen: jaNee("Verborgen", false),
+    tijdalsgeld: jaNee("TijdAlsGeld", false),
+    straf: duur("Straf", { default: 0 }),
   },
   records: {},
 };

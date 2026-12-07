@@ -20,6 +20,7 @@
   import TestScherm from "./TestScherm.svelte";
   import SchermWeergave from "./SchermWeergave.svelte";
   import ExecutieWeergave from "./ExecutieWeergave.svelte";
+  import TimerWeergave from "./TimerWeergave.svelte";
   import { ontgrendelGeluid, stopGeluid } from "./geluid";
   import "./teksten/sessie";
   import "./teksten/verbinding";
@@ -45,6 +46,7 @@
   let opschonen: Array<() => void> = [];
   let timer: ReturnType<typeof setTimeout> | null = null;
   let herverbindTimer: ReturnType<typeof setTimeout> | null = null;
+  let halloTimer: ReturnType<typeof setInterval> | null = null;
   let vernietigd = false;
   let volledig = $state(false);
   let executieQuery = $state(false);
@@ -53,7 +55,9 @@
 
   let statusLabel = $derived(verbindingsStatusLabel(status));
   let sessieStatus = $derived(sessie ? sessieStatusLabel(sessie.status) : "");
-  let inShow = $derived(Boolean(sessie?.show || sessie?.executie));
+  let inShow = $derived(
+    Boolean(sessie?.show || sessie?.executie || sessie?.timer),
+  );
 
   onMount(() => {
     executieQuery =
@@ -84,6 +88,7 @@
   });
 
   function stop(): void {
+    stopHalloHerhaling();
     if (timer) clearTimeout(timer);
     timer = null;
     if (herverbindTimer) clearTimeout(herverbindTimer);
@@ -135,12 +140,37 @@
       }),
     );
     opschonen.push(kamer.opBericht(verwerk));
+    startHalloHerhaling();
     timer = setTimeout(() => {
       if (fase === "verbinden") {
         fase = "fout";
         fout = t("verbinding.scherm.wacht");
       }
     }, 8000);
+  }
+
+  function stopHalloHerhaling(): void {
+    if (halloTimer) clearInterval(halloTimer);
+    halloTimer = null;
+  }
+
+  /**
+   * Het scherm herhaalt zijn hallo zolang het wacht. Een verloren welkom of
+   * een host die net herlaadt mag het scherm niet laten hangen.
+   */
+  function startHalloHerhaling(): void {
+    stopHalloHerhaling();
+    halloTimer = setInterval(() => {
+      if (!verbinding) {
+        stopHalloHerhaling();
+        return;
+      }
+      if (fase !== "verbinden" && fase !== "wacht") {
+        stopHalloHerhaling();
+        return;
+      }
+      verbinding.stuur("hallo", {});
+    }, 1500);
   }
 
   /**
@@ -160,6 +190,7 @@
 
     if (bericht.soort === "welkom") {
       if (data.ok === false) {
+        stopHalloHerhaling();
         if (timer) clearTimeout(timer);
         timer = null;
         fase = "fout";
@@ -173,6 +204,7 @@
         return;
       }
       if (data.ok === true) {
+        stopHalloHerhaling();
         if (isKamerSnapshot(data.sessie)) sessie = data.sessie;
         if (timer) clearTimeout(timer);
         timer = null;
@@ -183,6 +215,7 @@
     }
 
     if (bericht.soort === "stand" && isKamerSnapshot(bericht.data)) {
+      stopHalloHerhaling();
       sessie = bericht.data;
       if (fase !== "binnen") {
         fase = "binnen";
@@ -275,6 +308,34 @@
           </button>
         </div>
       {/if}
+    {:else if sessie.timer}
+      <div
+        class="projectie"
+        class:is-volledig={volledig}
+        role="button"
+        tabindex="0"
+        aria-label={t("schermen.volledig")}
+        onclick={projectieKlik}
+        onkeydown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            projectieKlik();
+          }
+        }}
+      >
+        <TimerWeergave projectie={sessie.timer} />
+        {#if status === "verbroken" || status === "verzwakt" || status === "offline"}
+          <p class="projectie-wacht" role="status">{t("schermen.wacht")}</p>
+        {/if}
+      </div>
+      {#if !volledig}
+        <div class="projectie-hint">
+          <span>{t("schermen.volledig.hint")}</span>
+          <button class="knop knop--primair" type="button" onclick={startProjectie}>
+            {t("schermen.volledig")}
+          </button>
+        </div>
+      {/if}
     {:else if sessie.show}
       <div
         class="projectie"
@@ -290,7 +351,7 @@
           }
         }}
       >
-        <SchermWeergave show={sessie.show} uitslag={sessie.uitslag} />
+        <SchermWeergave show={sessie.show} uitslag={sessie.uitslag} timer={sessie.timer} />
         {#if status === "verbroken" || status === "verzwakt" || status === "offline"}
           <p class="projectie-wacht" role="status">{t("schermen.wacht")}</p>
         {/if}

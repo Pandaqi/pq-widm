@@ -388,9 +388,14 @@ export const TOOL_BESCHRIJVINGEN: Record<string, string> = {
 
 export const TOOL_VOORBEELDEN: Record<string, string> = {
   timer: `### Timer
+Naam => hoofdklok
 Duur => 20m
 Aftellen => Ja
-Waarschuwing => 2m`,
+Interactief => Stop
+Waarschuwing => 2m
+Fases => 5m | 10m | 5m
+FaseNamen => Verkenning | Uitvoering | Eindspurt
+Modus => Aftellen`,
   test: `### Test
 Naam => De test van aflevering 1
 Modus => Live

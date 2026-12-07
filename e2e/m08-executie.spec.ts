@@ -1,5 +1,10 @@
-import { expect, test, type Page } from "@playwright/test";
-import { EXECUTIE_WIDM, seedExecutieSessie } from "./helpers";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+  EXECUTIE_WIDM,
+  KAMER,
+  seedAlleenLokaal,
+  seedExecutieSessie,
+} from "./helpers";
 
 async function geenOverloop(page: Page, waar: string): Promise<void> {
   const overloop = await page.evaluate(
@@ -110,6 +115,85 @@ test("de executie speelt de hele ceremonie, met undo en herlaad", async ({
   expect(log.some((regel) => regel.includes("Raf"))).toBe(true);
 
   await scherm.close();
+  await context.close();
+});
+
+test("bij EigenScherm ziet elke speler alleen de eigen uitslag", async ({
+  browser,
+}) => {
+  const context = await browser.newContext();
+  const host = await context.newPage();
+  await seedExecutieSessie(
+    host,
+    EXECUTIE_WIDM.replace("Weergave => Projector", "Weergave => EigenScherm"),
+  );
+  await host.goto("/spelleider/?als=spelleider");
+
+  async function laatToe(naam: string): Promise<Page> {
+    const speler = await context.newPage();
+    await seedAlleenLokaal(speler);
+    await speler.goto(`/speler/?als=speler&kamer=${KAMER}`);
+    await speler.getByRole("button", { name: naam, exact: true }).click();
+    await expect(
+      speler.getByRole("heading", {
+        name: "Je bent verbonden. Wacht tot de spelleider je toelaat.",
+      }),
+    ).toBeVisible();
+    const wachtrij = host.locator("li.is-wacht", { hasText: naam });
+    await expect(wachtrij).toBeVisible();
+    await wachtrij.getByRole("button", { name: "Toelaten" }).click();
+    await expect(
+      speler.getByRole("heading", { name: "Je bent er." }),
+    ).toBeVisible();
+    return speler;
+  }
+
+  const raf = await laatToe("Raf");
+  const tiamo = await laatToe("Tiamo");
+
+  const paneel = host.locator(".executie-paneel");
+  await paneel.getByRole("button", { name: "Raf", exact: true }).click();
+  await paneel.getByRole("button", { name: "Begin de executie" }).click();
+  const volgende = paneel.getByRole("button", { name: "Volgende", exact: true });
+  await volgende.click();
+  await volgende.click();
+  await expect(paneel.locator(".status .mededeling")).toContainText(
+    "Kandidaat 1 van 4: Raf",
+  );
+
+  const rafUitslag: Locator = raf.locator(".speler-uitslag");
+  // Zolang Raf niet onthuld is, wachten beide spelers nog.
+  await expect(rafUitslag.getByRole("heading")).toContainText(
+    "Wacht op de spelleider",
+  );
+
+  await paneel.getByRole("button", { name: "Onthul", exact: true }).click();
+  await expect(
+    rafUitslag.getByRole("heading", { name: "Je ligt eruit." }),
+  ).toBeVisible({ timeout: 15_000 });
+  // Tiamo is nog niet geweest en ziet dus nog niets van Raf.
+  await expect(
+    tiamo.locator(".speler-uitslag").getByRole("heading"),
+  ).toContainText("Wacht op de spelleider");
+  await expect(tiamo.locator(".speler-uitslag")).not.toContainText(
+    "Je ligt eruit.",
+  );
+
+  // Bram, Noor en Tiamo komen daarna langs. Iedereen wordt onthuld.
+  for (let stap = 0; stap < 3; stap += 1) {
+    await volgende.click();
+    await paneel.getByRole("button", { name: "Onthul", exact: true }).click();
+  }
+  await expect(
+    tiamo.locator(".speler-uitslag").getByRole("heading", { name: "Je blijft." }),
+  ).toBeVisible({ timeout: 15_000 });
+  await expect(
+    rafUitslag.getByRole("heading", { name: "Je ligt eruit." }),
+  ).toBeVisible();
+  await expect(tiamo.locator(".speler-uitslag")).not.toContainText(
+    "Je ligt eruit.",
+  );
+
   await context.close();
 });
 

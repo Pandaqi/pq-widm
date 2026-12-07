@@ -1,0 +1,92 @@
+/**
+ * De timer op het spelleiderscherm en de projectie. Geen puntkomma's en geen
+ * em dashes in de teksten.
+ */
+import { registreerTeksten } from "../../core/i18n";
+import type { Bericht } from "../../core/i18n/types";
+
+export const timerPaneelTeksten = {
+  "timerpaneel.meta": "Timer · tijd",
+  "timerpaneel.titel": "De timer",
+  "timerpaneel.intro":
+    "Start de klok, verleng of verkort hem en houd de tijd in de gaten. De klok telt op tijdstempels, dus een herlaad verliest geen tijd.",
+  "timerpaneel.geen.titel": "Geen timer in dit pakket",
+  "timerpaneel.geen.tekst":
+    "Voeg een Timer-blok toe aan een opdracht in je pakket. Daarna staat de klok hier klaar.",
+  "timerpaneel.kies.titel": "Kies je timer",
+  "timerpaneel.kies.uitleg":
+    "Dit pakket heeft meer dan één timer. Kies welke je nu draait.",
+  "timerpaneel.config.titel": "Zo staat de timer",
+  "timerpaneel.config.duur": "Duur: {waarde}",
+  "timerpaneel.config.modus": "Vorm: {waarde}",
+  "timerpaneel.config.interactief": "Spelers mogen: {waarde}",
+  "timerpaneel.config.fases": "Fasen: {waarde}",
+  "timerpaneel.config.verlengen": "Erbij of eraf: {waarde}",
+  "timerpaneel.config.waarschuwing": "Waarschuwing: {waarde}",
+  "timerpaneel.config.alarm": "Alarm bij nul",
+  "timerpaneel.config.alarm.uit": "Geen alarm bij nul",
+  "timerpaneel.probleem.titel": "Los dit eerst op",
+  "timerpaneel.start": "Start de timer",
+  "timerpaneel.klaar": "De timer staat klaar.",
+  "timerpaneel.loopt": "De timer loopt.",
+  "timerpaneel.gepauzeerd": "De timer staat stil.",
+  "timerpaneel.afgelopen": "De tijd is om.",
+  "timerpaneel.knop.start": "Start",
+  "timerpaneel.knop.pauze": "Pauzeer",
+  "timerpaneel.knop.hervat": "Hervat",
+  "timerpaneel.knop.stop": "Stop de timer",
+  "timerpaneel.knop.reset": "Reset",
+  "timerpaneel.knop.verleng": "Erbij",
+  "timerpaneel.knop.verkort": "Eraf",
+  "timerpaneel.knop.fase": "Volgende fase",
+  "timerpaneel.knop.beurt": "Volgende speler",
+  "timerpaneel.knop.vergrendel": "Vergrendel",
+  "timerpaneel.knop.ontgrendel": "Ontgrendel",
+  "timerpaneel.knop.bied": "Bod",
+  "timerpaneel.knop.straf": "Tijdstraf",
+  "timerpaneel.knop.projectie": "Projectie openen",
+  "timerpaneel.knop.opnieuw": "Nieuwe timer",
+  "timerpaneel.beurt": "Aan de beurt: {naam}",
+  "timerpaneel.spelersOver": "Nog {aantal} spelers",
+  "timerpaneel.rondeKlaar": "Ronde klaar.",
+  "timerpaneel.bod": "Hoogste bod: {aantal}",
+  "timerpaneel.knop.titel": "Wie drukt eerst?",
+  "timerpaneel.knop.uitleg":
+    "Iedereen heeft een knop. De eerste indrukker wint en de timer stopt.",
+  "timerpaneel.winnaar": "Eerste indrukker: {naam}",
+  "timerpaneel.vergrendeld": "De knoppen van spelers zijn verborgen.",
+  "timerpaneel.projectie.geen": "Projectie niet gevonden",
+  "timerpaneel.projectie.verbonden": "Projectie verbonden",
+  "timerpaneel.toetsen":
+    "Spatie start of pauzeert, R reset, plus en min verlengen of verkorten.",
+  "timerpaneel.fase": "Fase {nummer} van {totaal}: {naam}",
+  "timerpaneel.modus.aftellen": "aftellen",
+  "timerpaneel.modus.opbouwen": "opbouwen",
+  "timerpaneel.modus.knop": "push-the-button",
+  "timerpaneel.modus.bom": "bom",
+  "timerpaneel.modus.veiling": "veilingklok",
+  "timerpaneel.interactief.nee": "niets",
+  "timerpaneel.interactief.stop": "alleen stoppen",
+  "timerpaneel.interactief.ja": "alles",
+  "timerpaneel.fasen": "{aantal} fasen",
+  "timerpaneel.geenFasen": "geen",
+
+  "timerbeeld.tijd": "TIJD",
+  "timerbeeld.klaar": "Klaar om te starten.",
+  "timerbeeld.pauze": "Even pauze.",
+  "timerbeeld.stil": "De klok staat stil.",
+  "timerbeeld.fase": "Fase {nummer} van {totaal}",
+  "timerbeeld.aanDeBeurt": "Aan de beurt",
+  "timerbeeld.nogSpelers": "Nog {aantal} spelers",
+  "timerbeeld.rondeKlaar": "Ronde klaar",
+  "timerbeeld.druk": "Druk op de knop",
+  "timerbeeld.winnaar": "{naam} was het eerst",
+  "timerbeeld.verborgen": "De tijd is verborgen.",
+  "timerbeeld.waarschuwing": "Nog {waarde}",
+  "timerbeeld.bod": "Bod {aantal}",
+  "timerbeeld.bied": "Bod +{aantal}",
+  "timerbeeld.opbouwen": "Opbouwen",
+  "timerbeeld.wacht": "Even geduld.",
+} as const satisfies Record<string, Bericht>;
+
+registreerTeksten(timerPaneelTeksten);

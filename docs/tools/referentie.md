@@ -54,19 +54,40 @@ Een klok voor een opdracht, met aftellen en waarschuwing.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
 | `Duur` | duur | nee | 5m | geen |
 | `Aftellen` | jaNee | nee | Ja | geen |
 | `Interactief` | keuze | nee | Stop | Nee, Stop, Ja |
 | `Alarm` | jaNee | nee | Ja | geen |
 | `Waarschuwing` | duur | nee | geen | geen |
+| `Fases` | lijst | nee | geen | geen |
+| `FaseNamen` | lijst | nee | geen | geen |
+| `Start` | keuze | nee | Handmatig | Handmatig, Automatisch |
+| `Geluid` | jaNee | nee | Ja | geen |
+| `Weergave` | keuze | nee | Groot | Groot, Compact |
+| `Verlengen` | duur | nee | 1m | geen |
+| `PerSpeler` | jaNee | nee | Nee | geen |
+| `Modus` | keuze | nee | Aftellen | Aftellen, Opbouwen, Knop, Bom, Veiling |
+| `BomMin` | duur | nee | 30s | geen |
+| `BomMax` | duur | nee | 2m | geen |
+| `BodStap` | getal | nee | 50 | geen |
+| `Synchroniseer` | jaNee | nee | Nee | geen |
+| `Verborgen` | jaNee | nee | Nee | geen |
+| `TijdAlsGeld` | jaNee | nee | Nee | geen |
+| `Straf` | duur | nee | 0s | geen |
 
 Voorbeeld:
 
 ```text
 ### Timer
+Naam => hoofdklok
 Duur => 20m
 Aftellen => Ja
+Interactief => Stop
 Waarschuwing => 2m
+Fases => 5m | 10m | 5m
+FaseNamen => Verkenning | Uitvoering | Eindspurt
+Modus => Aftellen
 ```
 
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de

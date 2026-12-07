@@ -3,16 +3,19 @@
   import { t } from "../core/i18n";
   import type { SchermProjectie, ShowSnapshot } from "../core/schermen";
   import type { TestUitslagProjectie } from "../core/test";
+  import type { TimerProjectie } from "../core/timer";
   import { speelCue } from "./geluid";
+  import TimerWeergave from "./TimerWeergave.svelte";
   import "./teksten/schermen";
 
   interface Props {
     show: ShowSnapshot;
     uitslag?: TestUitslagProjectie;
+    timer?: TimerProjectie;
     compact?: boolean;
   }
 
-  let { show, uitslag, compact = false }: Props = $props();
+  let { show, uitslag, timer, compact = false }: Props = $props();
 
   let nu = $state(Date.now());
   let beeldFout = $state(false);
@@ -126,9 +129,13 @@
         {:else if scène.soort === "timer"}
           <div class="tekst">
             <p class="boven">{t("schermen.scene.timer")}</p>
-            <p class="boodschap">
-              {scène.boodschap || t("schermen.scene.timer.uitleg")}
-            </p>
+            {#if timer}
+              <TimerWeergave projectie={timer} compact />
+            {:else}
+              <p class="boodschap">
+                {scène.boodschap || t("schermen.scene.timer.uitleg")}
+              </p>
+            {/if}
           </div>
         {:else if scène.soort === "kleur" || scène.soort === "vrij"}
           {#if toonBoodschap(scène)}

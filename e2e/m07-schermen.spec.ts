@@ -71,6 +71,60 @@ test("de show volgt in een tweede venster en zwart is direct te herstellen", asy
   await context.close();
 });
 
+test("een oude peer na een herlaad kaapt de zwarte stand niet", async ({
+  context,
+}) => {
+  // Laat het afscheid van de oude pagina vallen. De host houdt die peer dan
+  // naast de nieuwe peer. Zonder een juiste keuze gaat de zwarte stand naar
+  // de dode peer en blijft het scherm op de oude scène staan.
+  await context.addInitScript(() => {
+    const origineel = BroadcastChannel.prototype.postMessage;
+    let wegGedropt = false;
+    BroadcastChannel.prototype.postMessage = function (
+      this: BroadcastChannel,
+      bericht: unknown,
+    ) {
+      const envelop = bericht as { soort?: string } | null;
+      if (!wegGedropt && envelop?.soort === "weg") {
+        wegGedropt = true;
+        return;
+      }
+      return origineel.call(this, bericht);
+    };
+  });
+
+  const host = await context.newPage();
+  await seedSchermenSessie(host);
+  await host.goto("/spelleider/?als=spelleider");
+
+  const paneel = host.locator(".schermen-paneel");
+  await paneel.getByRole("button", { name: "Start de show" }).click();
+  await expect(paneel.getByText("Welkom bij de avond.")).toBeVisible();
+
+  const popupPromise = host.waitForEvent("popup");
+  await paneel.getByRole("button", { name: "Projectie openen" }).click();
+  const scherm = await popupPromise;
+  await scherm.waitForLoadState("domcontentloaded");
+  await expect(scherm.locator(".projectie")).toBeVisible({ timeout: 15_000 });
+  await expect(scherm.getByText("Welkom bij de avond.")).toBeVisible();
+
+  await scherm.reload();
+  await expect(scherm.getByText("Welkom bij de avond.")).toBeVisible({
+    timeout: 15_000,
+  });
+  // De nieuwe pagina stuurt elke 5 seconden een ping. Laat die ronde komen,
+  // zodat de host beide peers ziet voordat de zwarte stand vertrekt.
+  await scherm.waitForTimeout(6000);
+
+  await paneel.getByRole("button", { name: "Zwart", exact: true }).click();
+  await expect(scherm.locator(".weergave.zwart")).toBeVisible({
+    timeout: 10_000,
+  });
+  await expect(paneel.locator(".status .markeer")).toHaveText("Zwart beeld");
+
+  await context.close();
+});
+
 test("een geblokkeerd venster geeft een werkende tweede route", async ({
   page,
 }) => {

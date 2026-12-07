@@ -4,12 +4,7 @@
  * gedeelde stand vraagt om een keuze en een tiebreak is altijd expliciet.
  */
 import type { TestUitslag } from "../test";
-import type {
-  ExecutieDefinitie,
-  ExecutiePlan,
-  ExecutieRij,
-  ExecutieVrijstelling,
-} from "./types";
+import type { ExecutieDefinitie, ExecutiePlan, ExecutieRij } from "./types";
 
 export interface ExecutiePlanOpties {
   mol?: string;
@@ -237,7 +232,7 @@ export function bepaalExecutiePlan(
     afvallers: uitkomst.afvallers,
     kandidaten: uitkomst.kandidaten,
     gedeeld: uitkomst.gedeeld,
-    vrijstelling: definitie.vrijstelling as ExecutieVrijstelling,
+    vrijstelling: definitie.vrijstelling,
     ...(opties.mol ? { mol: opties.mol } : {}),
     ...(uitkomst.waarschuwing ? { waarschuwing: uitkomst.waarschuwing } : {}),
   };
