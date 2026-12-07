@@ -3,6 +3,7 @@
  * mag zien. Geen mol, geen antwoorden en geen volledige sessie.
  */
 import type { WidmSessieBestand } from "../formaten/sessie";
+import { isShowSnapshot, type ShowSnapshot } from "../schermen";
 import {
   isTestProjectie,
   type TestProjectie,
@@ -55,6 +56,8 @@ export interface KamerSnapshot {
   uitslag?: TestUitslagProjectie;
   testKlaar?: number;
   testExecutie?: boolean;
+  /** De show van M07. Alleen scènes, nooit notities of de mol. */
+  show?: ShowSnapshot;
 }
 
 /** De canonieke spelersnaam uit de sessie, of `undefined`. */
@@ -137,6 +140,7 @@ export function kamerSnapshot(
   uitslag?: TestUitslagProjectie,
   testKlaar?: number,
   testExecutie?: boolean,
+  show?: ShowSnapshot,
 ): KamerSnapshot {
   return {
     sessieId: sessie.id,
@@ -150,6 +154,7 @@ export function kamerSnapshot(
     ...(uitslag ? { uitslag } : {}),
     ...(typeof testKlaar === "number" ? { testKlaar } : {}),
     ...(testExecutie ? { testExecutie: true } : {}),
+    ...(show ? { show } : {}),
   };
 }
 
@@ -172,6 +177,7 @@ export function isKamerSnapshot(
     object.spelers.every((naam) => typeof naam === "string") &&
     typeof object.resultaten === "number" &&
     (object.test === undefined || isTestProjectie(object.test)) &&
+    (object.show === undefined || isShowSnapshot(object.show)) &&
     (sessieId === undefined || object.sessieId === sessieId)
   );
 }

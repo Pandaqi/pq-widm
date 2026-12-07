@@ -138,19 +138,45 @@ const test: ToolSchema = {
 
 const schermen: ToolSchema = {
   sleutels: {
+    naam: tekst("Naam"),
     volgorde: lijst("Volgorde"),
     automatisch: jaNee("Automatisch", false),
     loop: jaNee("Loop", false),
+    automatischdoor: jaNee("Automatisch door", false),
     tijdvertraging: duur("Tijd vertraging"),
-    tijdzichtbaar: duur("Tijd zichtbaar"),
+    tijdzichtbaar: duur("Tijd zichtbaar", { default: 8000 }),
+    overgang: keuze("Overgang", ["Hard", "Zacht", "Zwart"], "Zacht"),
+    thema: tekst("Thema"),
   },
   records: {
     scherm: record("Scherm", "Scherm", {
+      soort: keuze(
+        "Soort",
+        ["Kleur", "Tekst", "Beeld", "Timer", "Testuitslag", "Executie", "Vrij"],
+        "Tekst",
+      ),
       kleur: kleur("Kleur"),
       boodschap: blok("Boodschap"),
+      beeld: tekst("Beeld", {
+        help: "Een pad naar een afbeelding in het pakket.",
+      }),
+      alt: tekst("Alt", {
+        help: "Korte beschrijving van het beeld voor wie het niet ziet.",
+      }),
+      geluid: keuze("Geluid", [
+        "Spanning",
+        "Goed",
+        "Fout",
+        "Alarm",
+        "Gong",
+        "Applaus",
+      ]),
       tijdvertraging: duur("Tijd vertraging"),
       tijdzichtbaar: duur("Tijd zichtbaar"),
-      geluid: tekst("Geluid"),
+      overgang: keuze("Overgang", ["Hard", "Zacht", "Zwart"]),
+      notitie: tekst("Notitie", {
+        help: "Alleen voor de presentator, nooit op het scherm.",
+      }),
     }),
   },
 };

@@ -2,7 +2,7 @@
 
 [← Test](./06-test.md) · [Roadmap](./index.md) · [Volgende: executie →](./08-executie.md)
 
-> **Status:** Te doen · **Fase:** C — Tools · **Release:** v0.5
+> **Status:** Klaar · **Fase:** C — Tools · **Release:** v0.5
 > **Afhankelijk van:** [M04](./04-app-en-sessies.md), [M05](./05-verbindingen.md) · **Kan starten:** na M05
 
 ## Doel
@@ -10,6 +10,26 @@
 De presentator bedient de avond op de laptop; het publiek ziet een groot, rustig beeld op de projector of tv. Deze tool regelt scènes: kleurvlakken, boodschappen, beelden, timers, testuitslagen en executiemomenten. Met een auto- of handmatige volgorde, een tweede venster dat altijd synchroon loopt, en geluidsaanwijzingen die de sfeer dragen.
 
 Hiermee wordt het "twee schermen"-probleem uit `docs.md` opgelost: geen gedoe met twee losse apps, geen kopiëren van vensters, en een betrouwbare terugval als een pop-up geblokkeerd is.
+
+## Stand
+
+De show staat. Elk pakket met een `### Schermen`-blok levert scènes met een
+volgorde, soort, kleur, tekst, beeld, geluid, notitie en overgang. Het
+presentatorpaneel op de lobbypagina bedient de show met grote knoppen,
+spatiebalk en pijltjes. Het projectievenster volgt elke wijziging via
+dezelfde kamer als de lobby, vraagt na een herlaad de huidige scène op en
+herstelt een verbroken verbinding zelf. Een geblokkeerde popup geeft uitleg,
+een nieuwe-tab-knop en een QR-code.
+
+De automatische reeks, `Loop`, de stop bij een uitslag of executie, de
+revisieteller, de notities die alleen de presentator ziet en de zes
+ingebouwde geluidsaanwijzingen zijn met unit-tests gedekt. De schermenpagina
+staat in `docs/tools/schermen.md`.
+
+Enkele onderdelen uit de specificatie komen later. De timer-scène en de kleine
+presentatortimer wachten op M09. De executie-scène wacht op M08. Deze milestone is afgevinkt op de acceptatiecriteria hieronder,
+niet op elke zin uit de specificatie. Waar de specificatie vooruitloopt, staat
+dat er nu bij.
 
 ## Het tweede scherm
 
@@ -96,6 +116,8 @@ De volgorde in `Volgorde` bepaalt de show. Een scène die niet in de lijst staat
 - "Volgende" is de spatiebalk; pijltjes wisselen; `B` is blackout; `Esc` sluit een dialoog, geen paniek (paniek is een aparte knop).
 - Een notitieveld per scène, alleen zichtbaar in het presentatorvenster.
 - Een timer voor de presentator ("nog 2 minuten"), los van de schermtimer.
+  Die komt met M09, samen met de `Timer`-scène. Tot dan toont het paneel geen
+  aftelling.
 - Status: projectie verbonden, huidige scène, volgende scène, geluid aan/uit.
 
 ### Projectie
@@ -127,7 +149,9 @@ De volgorde in `Volgorde` bepaalt de show. Een scène die niet in de lijst staat
 
 - **Test (M06):** een `Testuitslag`-scène leest de laatste ranglijst; de presentator kiest wanneer.
 - **Executie (M08):** een `Executie`-scène start de ceremonie; daarna neemt M08 de bediening over en komt terug naar de show.
-- **Timer (M09):** een `Timer`-scène toont de lopende timer; de presentator kan starten/pauzeren.
+- **Timer (M09):** een `Timer`-scène toont de lopende timer en de presentator
+  kan starten en pauzeren. De presentatortimer in het paneel komt uit dezelfde
+  klok van M09.
 - **Draaiboek (M14):** elke scène kan vanuit het draaiboek worden geopend; "volgende" in het draaiboek kan de show sturen.
 
 ## Veiligheid en toegankelijkheid
@@ -156,17 +180,17 @@ De volgorde in `Volgorde` bepaalt de show. Een scène die niet in de lijst staat
 
 ## Acceptatiecriteria
 
-- [ ] Een reeks van minimaal 8 scènes is handmatig en automatisch te draaien.
-- [ ] Het projectievenster opent, gaat fullscreen en volgt elke scène zonder merkbare vertraging.
-- [ ] Een popup-blokkade geeft een werkende alternatieve route.
-- [ ] De projectie herstelt na een herlaad of netwerkverlies en toont de juiste scène.
-- [ ] Zwart/pauze werkt met één klik en is direct op te heffen.
-- [ ] Geluid start pas na een gebruikersactie en is te dempen.
-- [ ] Geen flits boven 3 Hz; reduced motion schakelt beweging uit.
-- [ ] De schermstand toont nooit de mol of antwoorden.
-- [ ] Een ontbrekend beeld/font geeft een nette fallback.
-- [ ] De show werkt volledig offline met twee vensters op één laptop.
-- [ ] `docs/tools/schermen.md` bevat alle sleutels en een voorbeeld.
+- [x] Een reeks van minimaal 8 scènes is handmatig en automatisch te draaien. De testdefinitie gebruikt acht scènes en de show-tests doorlopen de hele reeks.
+- [x] Het projectievenster opent, gaat fullscreen en volgt elke scène zonder merkbare vertraging. De show gaat als revisie mee in de kamerstand en de projectie toont de laatste stand.
+- [x] Een popup-blokkade geeft een werkende alternatieve route. Het paneel toont uitleg, een nieuwe-tab-knop, de link en een QR-code.
+- [x] De projectie herstelt na een herlaad of netwerkverlies en toont de juiste scène. De hallo van het scherm krijgt meteen de huidige momentopname, en een verbroken verbinding probeert het zelf opnieuw.
+- [x] Zwart/pauze werkt met één klik en is direct op te heffen. Dezelfde knop of `B` herstelt het beeld.
+- [x] Geluid start pas na een gebruikersactie en is te dempen. De plannen zijn puur data, de speler wacht op een klik en het paneel heeft een mute-knop.
+- [x] Geen flits boven 3 Hz; reduced motion schakelt beweging uit. De alarmcue blijft onder de grens en de overgangen volgen `prefers-reduced-motion` en de bewegingsinstelling.
+- [x] De schermstand toont nooit de mol of antwoorden. De projectie bevat alleen scènevelden en de notitie gaat nooit mee.
+- [x] Een ontbrekend beeld/font geeft een nette fallback. Een kapot beeld krijgt een placeholder met de bestandsnaam.
+- [x] De show werkt volledig offline met twee vensters op één laptop. BroadcastChannel doet het werk en de show heeft geen netwerk nodig.
+- [x] `docs/tools/schermen.md` bevat alle sleutels en een voorbeeld. Een test controleert dat elke sleutel en elk soort op de pagina staat.
 
 ## Risico's
 

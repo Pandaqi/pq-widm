@@ -96,6 +96,25 @@ a:hover {
   padding: 0.65rem 0 3rem;
 }
 
+/* De projectie is het hele venster: geen siteheader, voet of marge. */
+.app-shell.is-projectie {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-shell.is-projectie .site-header,
+.app-shell.is-projectie .site-footer,
+.app-shell.is-projectie > main > .melding {
+  display: none;
+}
+
+.app-shell.is-projectie #main {
+  padding: 0;
+  margin: 0;
+}
+
 .site-header {
   display: flex;
   align-items: center;

@@ -103,7 +103,7 @@ De app zelf bouwt met Bun. VitePress is alleen voor de documentsite.
 
 ## Status
 
-M00 tot en met M06 zijn klaar. De app heeft een hub, een pad-router op de
+M00 tot en met M07 zijn klaar. De app heeft een hub, een pad-router op de
 statische site (hash op de SPA, het losse bestand en de offline tools), een
 timer, een trustdialoog en import voor `.widm` en `.widm-pakket`. De parser
 leest en controleert het tekstformaat. De editor heeft vier standen: tekst,
@@ -128,6 +128,13 @@ onthullen en de eigen uitslag op de telefoon. Antwoorden blijven lokaal bewaard
 en kunnen als `.widm-resultaat` worden ingeleverd als de wifi wegvalt. De
 test-UI, de host-import en de projectie-privacy hebben unit-tests; de volledige
 netwerkmatrix met twee telefoons staat in M17.
+
+M07 voegt de show toe: scènes met een eigen kleur, tekst, beeld, geluid en
+notitie, een presentatorpaneel met grote knoppen en sneltoetsen, een
+tweede venster dat elke scène volgt, een popup-fallback met QR en zes
+ingebouwde geluidsaanwijzingen. De show werkt offline via BroadcastChannel,
+herstelt na een herlaad en stuurt nooit de mol, antwoorden of notities naar de
+projectie. De timer-scène wacht op M09 en de executie-scène op M08.
 
 Ook de vijf uitwisselingsformaten zijn klaar: `.widm-thema`,
 `.widm-sessie`, `.widm-resultaat`, `.widm-rol` en de JSON-export van een

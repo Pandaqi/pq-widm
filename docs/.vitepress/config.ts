@@ -125,6 +125,7 @@ export default defineConfig({
           items: [
             { text: "Samen spelen", link: "/verbindingen" },
             { text: "De test", link: "/handleiding/test" },
+            { text: "Schermen", link: "/tools/schermen" },
             { text: "Timer", link: "/handleiding/timer" },
           ],
         },
@@ -155,7 +156,10 @@ export default defineConfig({
       "/tools/": [
         {
           text: "Naslag",
-          items: [{ text: "Toolreferentie", link: "/tools/referentie" }],
+          items: [
+            { text: "Schermen", link: "/tools/schermen" },
+            { text: "Toolreferentie", link: "/tools/referentie" },
+          ],
         },
       ],
       "/roadmap/": [

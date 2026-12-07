@@ -5,6 +5,81 @@ import { VOORBEELD_WIDM } from "../src/core/widm/voorbeeld";
 export const KAMER = "4F7K2M";
 export const SESSIE_ID = "e2e-sessie";
 
+/** Een pakket met acht scènes, zoals de acceptatie van M07 vraagt. */
+export const SCHERMEN_WIDM = `# Pakket
+Naam => Schermavond
+Thema => basis
+
+# Spelers
+## Tiamo
+## Noor
+
+# Mol
+## Noor
+
+# Opdrachten
+## De avond
+### Schermen
+Naam => Avondscherm
+Volgorde => welkom | opdracht | tussen | timer | uitslag | executie | einde | pauze
+Automatisch => Nee
+Loop => Nee
+TijdVertraging => 0s
+TijdZichtbaar => 8s
+Overgang => Zacht
+
+#### welkom
+Soort => Tekst
+Boodschap => Welkom bij de avond.
+Geluid => Gong
+Notitie => Groeten doen en de deur dicht.
+
+#### opdracht
+Soort => Tekst
+Boodschap => De opdracht begint bij het bord.
+
+#### tussen
+Soort => Tekst
+Boodschap => Even ademhalen.
+
+#### timer
+Soort => Timer
+Boodschap => Nog tien minuten.
+
+#### uitslag
+Soort => Testuitslag
+
+#### executie
+Soort => Executie
+
+#### einde
+Soort => Vrij
+Boodschap => Tot de volgende keer.
+
+#### pauze
+Soort => Kleur
+Kleur => #000000
+Boodschap => Even pauze.
+`;
+
+/** Een sessie met het schermenpakket en een vaste kamercode. */
+export async function seedSchermenSessie(page: Page): Promise<void> {
+  const sessie = proefSessie();
+  sessie.naam = "Schermavond";
+  sessie.pakket = {
+    naam: "Schermavond",
+    tekst: SCHERMEN_WIDM,
+    thema: "basis",
+  };
+  await page.addInitScript((data) => {
+    localStorage.setItem(
+      "pqwidm:v1:sessies",
+      JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
+    );
+  }, sessie);
+  await seedAlleenLokaal(page);
+}
+
 /** Een kleine, geldige sessie met vier namen en een vaste kamercode. */
 export function proefSessie(): WidmSessieBestand {
   const nu = "2026-12-06T19:00:00.000Z";

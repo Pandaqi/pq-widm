@@ -417,15 +417,29 @@ Antwoorden => Niets | Saboteerde de klok | Hielp mee
 Correct => Saboteerde de klok
 Uitleg => De mol draaide de klok terug.`,
   schermen: `### Schermen
-Volgorde => welkom | opdracht
+Naam => Avondscherm
+Volgorde => welkom | opdracht | uitslag
+Automatisch => Nee
+Loop => Nee
+AutomatischDoor => Nee
+TijdVertraging => 0s
+TijdZichtbaar => 8s
+Overgang => Zacht
 
 #### Scherm: welkom
+Soort => Tekst
 Boodschap => >
   Welkom bij de avond.
-Tijdzichtbaar => 10s
+Geluid => Gong
+Notitie => Groeten doen en de deur dicht.
 
 #### Scherm: opdracht
-Boodschap => De eerste opdracht begint nu.`,
+Soort => Beeld
+Beeld => beelden/opdracht.webp
+Alt => Een groot bord met de opdracht
+
+#### Scherm: uitslag
+Soort => Testuitslag`,
   code: `### Code
 Volgorde => hek
 

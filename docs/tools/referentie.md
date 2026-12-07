@@ -144,35 +144,58 @@ Berichten en scènes op het grote scherm.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
 | `Volgorde` | lijst | nee | geen | geen |
 | `Automatisch` | jaNee | nee | Nee | geen |
 | `Loop` | jaNee | nee | Nee | geen |
+| `AutomatischDoor` | jaNee | nee | Nee | geen |
 | `TijdVertraging` | duur | nee | geen | geen |
-| `TijdZichtbaar` | duur | nee | geen | geen |
+| `TijdZichtbaar` | duur | nee | 8s | geen |
+| `Overgang` | keuze | nee | Zacht | Hard, Zacht, Zwart |
+| `Thema` | tekst | nee | geen | geen |
 
 #### Record: Scherm
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
+| `Soort` | keuze | nee | Tekst | Kleur, Tekst, Beeld, Timer, Testuitslag, Executie, Vrij |
 | `Kleur` | kleur | nee | geen | geen |
 | `Boodschap` | tekstblok | nee | geen | geen |
+| `Beeld` | tekst | nee | geen | geen |
+| `Alt` | tekst | nee | geen | geen |
+| `Geluid` | keuze | nee | geen | Spanning, Goed, Fout, Alarm, Gong, Applaus |
 | `TijdVertraging` | duur | nee | geen | geen |
 | `TijdZichtbaar` | duur | nee | geen | geen |
-| `Geluid` | tekst | nee | geen | geen |
+| `Overgang` | keuze | nee | geen | Hard, Zacht, Zwart |
+| `Notitie` | tekst | nee | geen | geen |
 
 Voorbeeld:
 
 ```text
 ### Schermen
-Volgorde => welkom | opdracht
+Naam => Avondscherm
+Volgorde => welkom | opdracht | uitslag
+Automatisch => Nee
+Loop => Nee
+AutomatischDoor => Nee
+TijdVertraging => 0s
+TijdZichtbaar => 8s
+Overgang => Zacht
 
 #### Scherm: welkom
+Soort => Tekst
 Boodschap => >
   Welkom bij de avond.
-Tijdzichtbaar => 10s
+Geluid => Gong
+Notitie => Groeten doen en de deur dicht.
 
 #### Scherm: opdracht
-Boodschap => De eerste opdracht begint nu.
+Soort => Beeld
+Beeld => beelden/opdracht.webp
+Alt => Een groot bord met de opdracht
+
+#### Scherm: uitslag
+Soort => Testuitslag
 ```
 
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de

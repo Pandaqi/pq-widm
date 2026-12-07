@@ -27,6 +27,13 @@
   import { linkVoor, volgLink } from "./router";
   import type { SessieActie } from "./sessie-acties";
   import {
+    showSnapshot,
+    type SchermenDefinitie,
+    type SchermenSessie,
+    type ShowState,
+  } from "../core/schermen";
+  import { schermenSessieVanSessie } from "./schermen-sessie";
+  import {
     berekenUitslag,
     codeerLosTest,
     isTestAntwoordGoed,
@@ -42,6 +49,7 @@
   import { normaliseer } from "../core/widm/normaliseer";
   import { rolUrl } from "./rol";
   import TestPaneel from "./TestPaneel.svelte";
+  import SchermenPaneel from "./SchermenPaneel.svelte";
   import {
     berichtData,
     kamerRolLabel,
@@ -56,7 +64,7 @@
     sessie: WidmSessieBestand | null;
     alleenLokaal: boolean;
     onActie: (actie: SessieActie) => void;
-    onScherm: () => void;
+    onScherm: () => boolean;
     onSpeler: () => void;
     onSpelerGedeeld: () => void;
     onImport: (file: File) => void;
@@ -77,6 +85,13 @@
       tijd: number,
       klaar: boolean,
     ) => void;
+    schermen: SchermenDefinitie[];
+    schermenSessie: SchermenSessie | null;
+    schermLink: string;
+    geluidVolume: number;
+    onSchermenStart: (toolId: string) => void;
+    onSchermenState: (state: ShowState) => void;
+    onSchermenStop: () => void;
   }
 
   let {
@@ -99,6 +114,13 @@
     onTestNieuwe,
     onTestImport,
     onTestAntwoord,
+    schermen,
+    schermenSessie,
+    schermLink,
+    geluidVolume,
+    onSchermenStart,
+    onSchermenState,
+    onSchermenStop,
   }: Props = $props();
 
   let kamerId = $state("");
@@ -111,6 +133,18 @@
   let wachtrij = $state<JoinVerzoek[]>([]);
   let diagnose = $state<KamerDiagnose | null>(null);
   let qr = $state("");
+  const uitslagProjectie = $derived.by(() => {
+    if (!sessie || !testSessie || testSessie.status !== "onthuld") {
+      return undefined;
+    }
+    const definitie = testen.find(
+      (test) => test.toolId === testSessie.toolId,
+    );
+    if (!definitie) return undefined;
+    return maakUitslagProjectie(
+      berekenUitslag(definitie, testSessie, sessie.spelers, sessie.mol),
+    );
+  });
   const testModus = $derived(
     testSessie
       ? testen.find((test) => test.toolId === testSessie.toolId)?.modus
@@ -180,6 +214,9 @@
       sessie.resultaten.length,
       testSessie,
       testen,
+      schermenSessie,
+      schermen,
+      geluidVolume,
     ];
     stuurStand();
   });
@@ -538,10 +575,17 @@
           (speler) => testSessie.antwoorden[speler.naam]?.klaar,
         ).length
       : undefined;
-    const uitslag =
-      testSessie && test && testSessie.status === "onthuld"
-        ? maakUitslagProjectie(
-            berekenUitslag(test, testSessie, huidig.spelers, huidig.mol),
+    const uitslag = uitslagProjectie;
+    const schermenStand = schermenSessieVanSessie(huidig);
+    const schermenDefinitie = schermenStand
+      ? schermen.find((item) => item.toolId === schermenStand.toolId)
+      : undefined;
+    const show =
+      schermenStand && schermenDefinitie
+        ? showSnapshot(
+            schermenDefinitie,
+            schermenStand.state,
+            geluidVolume,
           )
         : undefined;
     return kamerSnapshot(
@@ -550,6 +594,7 @@
       uitslag,
       klaar,
       Boolean(testSessie?.executie),
+      show,
     );
   }
 
@@ -619,6 +664,19 @@
       </span>
       <span class="chip">{sessie.naam}</span>
     </div>
+
+    <SchermenPaneel
+      {schermen}
+      show={schermenSessie}
+      {schermLink}
+      {geluidVolume}
+      verbonden={schermOpen}
+      uitslag={uitslagProjectie}
+      onStart={onSchermenStart}
+      onState={onSchermenState}
+      onStop={onSchermenStop}
+      onOpenScherm={onScherm}
+    />
 
     <TestPaneel
       {testen}

@@ -18,8 +18,11 @@
     verbindingsStatusLabel,
   } from "./verbinding-weergave";
   import TestScherm from "./TestScherm.svelte";
+  import SchermWeergave from "./SchermWeergave.svelte";
+  import { ontgrendelGeluid, stopGeluid } from "./geluid";
   import "./teksten/sessie";
   import "./teksten/verbinding";
+  import "./teksten/schermen";
 
   interface Props {
     alleenLokaal: boolean;
@@ -39,11 +42,16 @@
   let verbinding = $state<Kamer | null>(null);
   let opschonen: Array<() => void> = [];
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let herverbindTimer: ReturnType<typeof setTimeout> | null = null;
+  let vernietigd = false;
+  let volledig = $state(false);
   let executieQuery = $state(false);
   const toonExecutie = $derived(executieQuery || sessie?.testExecutie === true);
+  let wakker: { release(): Promise<void> } | null = null;
 
   let statusLabel = $derived(verbindingsStatusLabel(status));
   let sessieStatus = $derived(sessie ? sessieStatusLabel(sessie.status) : "");
+  let inShow = $derived(Boolean(sessie?.show));
 
   onMount(() => {
     executieQuery =
@@ -55,17 +63,36 @@
       code = uitUrl;
       verbind(uitUrl);
     }
-    return stop;
+    const opVolledig = () => {
+      volledig = Boolean(document.fullscreenElement);
+    };
+    const opZichtbaar = () => {
+      if (document.visibilityState === "visible" && fase === "binnen") {
+        void houdWakker();
+      }
+    };
+    document.addEventListener("fullscreenchange", opVolledig);
+    document.addEventListener("visibilitychange", opZichtbaar);
+    return () => {
+      vernietigd = true;
+      document.removeEventListener("fullscreenchange", opVolledig);
+      document.removeEventListener("visibilitychange", opZichtbaar);
+      stop();
+    };
   });
 
   function stop(): void {
     if (timer) clearTimeout(timer);
     timer = null;
+    if (herverbindTimer) clearTimeout(herverbindTimer);
+    herverbindTimer = null;
     for (const fn of opschonen) fn();
     opschonen = [];
     verbinding?.sluit();
     verbinding = null;
     status = "offline";
+    stopGeluid();
+    void laatWakker();
   }
 
   function verbind(kamerCode: string): void {
@@ -97,6 +124,12 @@
           halloKlaar = true;
           kamer.stuur("hallo", {});
         }
+        if (nieuw === "verbroken") {
+          planHerverbinden();
+        } else if (herverbindTimer) {
+          clearTimeout(herverbindTimer);
+          herverbindTimer = null;
+        }
       }),
     );
     opschonen.push(kamer.opBericht(verwerk));
@@ -106,6 +139,18 @@
         fout = t("verbinding.scherm.wacht");
       }
     }, 8000);
+  }
+
+  /**
+   * Een verloren verbinding herstelt zichzelf. De kamer hergebruikt dezelfde
+   * code en de spelleider stuurt meteen de huidige scène weer mee.
+   */
+  function planHerverbinden(): void {
+    if (vernietigd || herverbindTimer || fase !== "binnen") return;
+    herverbindTimer = setTimeout(() => {
+      herverbindTimer = null;
+      if (!vernietigd && fase === "binnen") verbind(code);
+    }, 4000);
   }
 
   function verwerk(bericht: Bericht): void {
@@ -130,19 +175,44 @@
         if (timer) clearTimeout(timer);
         timer = null;
         fase = "binnen";
+        void houdWakker();
         return;
       }
     }
 
     if (bericht.soort === "stand" && isKamerSnapshot(bericht.data)) {
       sessie = bericht.data;
-      if (fase !== "binnen") fase = "binnen";
+      if (fase !== "binnen") {
+        fase = "binnen";
+        void houdWakker();
+      }
     }
   }
 
   function kiesCode(event: SubmitEvent): void {
     event.preventDefault();
     verbind(codeInvoer);
+  }
+
+  async function houdWakker(): Promise<void> {
+    if (typeof navigator === "undefined") return;
+    const wakeLock = (
+      navigator as unknown as {
+        wakeLock?: { request(type: "screen"): Promise<{ release(): Promise<void> }> };
+      }
+    ).wakeLock;
+    if (!wakeLock || wakker) return;
+    try {
+      wakker = await wakeLock.request("screen");
+    } catch {
+      // De browser mag de aanvraag weigeren; het scherm blijft gewoon staan.
+    }
+  }
+
+  async function laatWakker(): Promise<void> {
+    const oud = wakker;
+    wakker = null;
+    await oud?.release().catch(() => {});
   }
 
   async function volledigScherm(): Promise<void> {
@@ -156,39 +226,84 @@
       // De browser mag fullscreen weigeren; het scherm blijft gewoon staan.
     }
   }
+
+  function projectieKlik(): void {
+    // De eerste klik ontgrendelt geluid en zet het scherm in volledig beeld.
+    void ontgrendelGeluid();
+    if (!document.fullscreenElement) void volledigScherm();
+  }
+
+  function startProjectie(): void {
+    void ontgrendelGeluid();
+    void volledigScherm();
+  }
 </script>
 
-<section class="scherm-pagina" aria-labelledby="scherm-kop">
+<section
+  class="scherm-pagina"
+  class:in-show={inShow}
+  aria-labelledby={inShow ? undefined : "scherm-kop"}
+>
   {#if fase === "binnen" && sessie}
-    <div class="scherm-balk">
-      <span class="meta">{statusLabel}</span>
-      <button class="knop knop--klein" type="button" onclick={volledigScherm}>
-        {t("verbinding.scherm.volledig")}
-      </button>
-    </div>
-    {#if sessie.test}
-      <TestScherm
-        test={sessie.test}
-        uitslag={sessie.uitslag}
-        klaar={sessie.testKlaar ?? 0}
-        aantal={sessie.spelers.length}
-        executie={toonExecutie}
-      />
-    {:else}
-    <div class="scherm-vlak">
-      <h1 id="scherm-kop">{sessie.naam}</h1>
-      <p class="scherm-status">{sessieStatus}</p>
-      <p class="scherm-telling">
-        {t("verbinding.scherm.spelers", { aantal: sessie.spelers.length })}
-        <span aria-hidden="true">·</span>
-        {t("verbinding.scherm.resultaten", { aantal: sessie.resultaten })}
-      </p>
-      {#if status === "verbroken" || status === "verzwakt"}
-        <p class="scherm-waarschuwing" role="status">{statusLabel}</p>
+    {#if sessie.show}
+      <div
+        class="projectie"
+        class:is-volledig={volledig}
+        role="button"
+        tabindex="0"
+        aria-label={t("schermen.volledig")}
+        onclick={projectieKlik}
+        onkeydown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            projectieKlik();
+          }
+        }}
+      >
+        <SchermWeergave show={sessie.show} uitslag={sessie.uitslag} />
+        {#if status === "verbroken" || status === "verzwakt" || status === "offline"}
+          <p class="projectie-wacht" role="status">{t("schermen.wacht")}</p>
+        {/if}
+      </div>
+      {#if !volledig}
+        <div class="projectie-hint">
+          <span>{t("schermen.volledig.hint")}</span>
+          <button class="knop knop--primair" type="button" onclick={startProjectie}>
+            {t("schermen.volledig")}
+          </button>
+        </div>
       {/if}
-    </div>
+    {:else}
+      <div class="scherm-balk">
+        <span class="meta">{statusLabel}</span>
+        <button class="knop knop--klein" type="button" onclick={volledigScherm}>
+          {t("verbinding.scherm.volledig")}
+        </button>
+      </div>
+      {#if sessie.test}
+        <TestScherm
+          test={sessie.test}
+          uitslag={sessie.uitslag}
+          klaar={sessie.testKlaar ?? 0}
+          aantal={sessie.spelers.length}
+          executie={toonExecutie}
+        />
+      {:else}
+        <div class="scherm-vlak">
+          <h1 id="scherm-kop">{sessie.naam}</h1>
+          <p class="scherm-status">{sessieStatus}</p>
+          <p class="scherm-telling">
+            {t("verbinding.scherm.spelers", { aantal: sessie.spelers.length })}
+            <span aria-hidden="true">·</span>
+            {t("verbinding.scherm.resultaten", { aantal: sessie.resultaten })}
+          </p>
+          {#if status === "verbroken" || status === "verzwakt"}
+            <p class="scherm-waarschuwing" role="status">{statusLabel}</p>
+          {/if}
+        </div>
+      {/if}
+      <p class="scherm-voet">{t("verbinding.privacy")}</p>
     {/if}
-    <p class="scherm-voet">{t("verbinding.privacy")}</p>
   {:else if fase === "code"}
     <div class="scherm-start">
       <span class="meta">{t("verbinding.scherm.meta")}</span>
@@ -253,6 +368,58 @@
     gap: 1rem;
     min-height: 72vh;
     min-width: 0;
+  }
+
+  .scherm-pagina.in-show {
+    min-height: 100vh;
+    gap: 0;
+  }
+
+  .projectie {
+    position: relative;
+    display: flex;
+    inline-size: 100%;
+    min-block-size: 100vh;
+    background: var(--thema-scherm-achtergrond);
+    cursor: pointer;
+  }
+
+  .projectie.is-volledig {
+    cursor: none;
+  }
+
+  .projectie-wacht {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 1.5rem;
+    margin: 0 auto;
+    inline-size: fit-content;
+    padding: 0.5rem 1.1rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--thema-scherm-achtergrond) 80%, #ffffff);
+    color: var(--thema-scherm-tekst);
+    font-size: 0.95rem;
+    text-align: center;
+  }
+
+  .projectie-hint {
+    position: fixed;
+    inset-block-end: 1rem;
+    inset-inline: 1rem;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--thema-scherm-achtergrond) 88%, #ffffff);
+    color: var(--thema-scherm-tekst);
+  }
+
+  .projectie-hint span {
+    font-size: 0.9rem;
   }
 
   .scherm-balk {
@@ -352,5 +519,12 @@
     color: var(--thema-tekst-zwak);
     font-size: 0.78rem;
     line-height: 1.5;
+  }
+
+  @media (max-width: 30rem) {
+    .projectie-hint {
+      inset-inline: 0.5rem;
+      inset-block-end: 0.5rem;
+    }
   }
 </style>

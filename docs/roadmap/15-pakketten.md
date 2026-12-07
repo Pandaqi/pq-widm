@@ -59,6 +59,41 @@ Regels:
 - `LICENTIE.txt` is aanbevolen, niet verplicht. Een pakket delen mag; de maker blijft verantwoordelijk voor de rechten van zijn eigen assets.
 - Alles gebeurt lokaal. De zip wordt niet naar een server geüpload.
 
+## Beelden in een pakket
+
+Een scène met `Soort => Beeld` wijst naar een bestand in het pakket:
+
+```text
+Scherm => opdracht1
+Soort => Beeld
+Beeld => beelden/opdracht.webp
+Alt => De plattegrond van het huis
+```
+
+Dat beeld hoort bij de zip. Na het openen van het pakket toont de scène het,
+ook zonder internet en ook in het projectievenster. De app bewaart de beelden
+lokaal, zodat een herlaad hetzelfde beeld geeft. Zonder pakket blijven een
+webadres en een bestand dat de app zelf kan openen werken, zoals in M07.
+
+Wat er moet gebeuren:
+
+- De import leest alle bestanden uit de zip. Dat gebeurt al: de bytes staan in
+  `WidmpakketInhoud.bestanden`.
+- Per afbeelding maakt de app een lokaal adres en bewaart dat met het pakket in
+  IndexedDB, naast de thema-assets.
+- Bij het renderen lost de app een pad als `beelden/opdracht.webp` op naar dat
+  adres. Een pad met `..` of buiten het pakket wordt geweigerd.
+- Na een herlaad maakt de app de adressen opnieuw aan. Een lopende sessie houdt
+  zijn beeld, ook als het pakket intussen is bijgewerkt.
+- De export schrijft de beelden terug in de zip. De editor toont ze in de
+  bestandenlijst en in de preview.
+- Grenzen: png, jpeg, webp, gif en svg, maximaal 10 MB per beeld en 40 MB per
+  pakket. Te groot of onbekend geeft een melding bij de import, geen crash.
+- Een ontbrekend beeld houdt de placeholder met de bestandsnaam uit M07.
+
+De projectie krijgt alleen het opgeloste adres, nooit het hele pakket. Zo
+blijft de kamerstand klein.
+
 ## Code in een pakket
 
 Dit is het belangrijkste nieuwe onderdeel. Een pakket is **niet** beperkt tot data. Met `code/main.js` kan een maker:
@@ -281,6 +316,7 @@ en een voorbeeld, uit dezelfde schema's als parser en serializer.
 - [x] De wizard maakt een geldig `.widm` en kan het downloaden/openen.
 - [ ] De editor kan een pakket openen, bewerken, testlopen en exporteren.
 - [ ] Een `.widm-pakket` met thema importeert, valideert en speelt.
+- [ ] Een scène met een beeld uit het pakket toont dat beeld offline, ook na een herlaad en in het projectievenster.
 - [ ] Een `.widm-pakket` met `code/main.js` toont de vertrouwensvraag; annuleren voert niets uit.
 - [ ] Na "Laad pakket" verschijnt de eigen tool in de hub en werkt hij in een sessie.
 - [ ] Een kapot codepakket toont een foutkaart en laat de hub werken.

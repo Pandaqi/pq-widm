@@ -57,7 +57,15 @@
     type AppInstellingen,
   } from "./instellingen";
   import { leesRol, rolHeeftToegang, rolUrl, type Rol } from "./rol";
-  import { zorgKamerId } from "./kamer-opslag";
+  import { bouwDeelLink, zorgKamerId } from "./kamer-opslag";
+  import {
+    bewaarShowState,
+    schermenSessieVanSessie,
+    schermenVanSessie,
+    startSchermenSessie,
+    stopSchermenSessie,
+  } from "./schermen-sessie";
+  import type { ShowState } from "../core/schermen";
   import {
     bewaarTestAntwoord,
     importeerTestResultaat,
@@ -151,6 +159,9 @@
   });
   let hostTesten = $derived(testenVanSessie(hostSessie));
   let hostTestSessie = $derived(testSessieVanSessie(hostSessie));
+  let hostSchermen = $derived(schermenVanSessie(hostSessie));
+  let hostSchermenSessie = $derived(schermenSessieVanSessie(hostSessie));
+  let schermLink = $state("");
   let toonOnboarding = $derived(!onboardingGezien && sessies.length === 0);
   let toegang = $derived(rolHeeftToegang(rol, route));
 
@@ -195,6 +206,16 @@
 
   $effect(() => {
     document.title = titelVoorRoute(route);
+  });
+
+  $effect(() => {
+    const sessie = hostSessie;
+    if (!sessie) {
+      schermLink = "";
+      return;
+    }
+    const kamer = zorgKamerId(sessie.id, sessie.kamer);
+    schermLink = bouwDeelLink({ naam: "scherm" }, "scherm", kamer);
   });
 
   let vorigeRoute = $state("");
@@ -396,7 +417,7 @@
     soort: "speler" | "scherm",
     gedeeld = false,
     executie = false,
-  ): void {
+  ): boolean {
     const doel: Route = { naam: soort };
     let url = rolUrl(doel, soort);
     const sessie = hostSessie;
@@ -417,9 +438,10 @@
     if (venster) {
       // De nieuwe tab hoeft geen lijntje naar dit venster.
       venster.opener = null;
-    } else {
-      toonMelding(t("rol.popup"));
+      return true;
     }
+    toonMelding(t("rol.popup"));
+    return false;
   }
 
   function zetKamer(sessieId: string, kamer: string): void {
@@ -448,6 +470,18 @@
 
   function startTest(definitie: import("../core/test").TestDefinitie): void {
     wijzigHostSessie((sessie) => startTestSessie(sessie, definitie));
+  }
+
+  function startSchermen(toolId: string): void {
+    wijzigHostSessie((sessie) => startSchermenSessie(sessie, toolId));
+  }
+
+  function schermenState(state: ShowState): void {
+    wijzigHostSessie((sessie) => bewaarShowState(sessie, state));
+  }
+
+  function stopSchermen(): void {
+    wijzigHostSessie(stopSchermenSessie);
   }
 
   function sluitTest(): void {
@@ -481,6 +515,10 @@
   function startExecutie(schermOpen: boolean): void {
     wijzigHostSessie(startTestExecutie);
     if (!schermOpen) openRol("scherm");
+  }
+
+  function openScherm(): boolean {
+    return openRol("scherm");
   }
 
   function nieuweTest(): void {
@@ -952,7 +990,10 @@
 
 <a class="skip-link" href="#main">{t("app.skip")}</a>
 
-<div class="app-shell">
+<div
+  class="app-shell"
+  class:is-projectie={rol === "scherm" && route.naam === "scherm"}
+>
   <header class="site-header">
     <a
       class="merk"
@@ -1180,8 +1221,15 @@
         alleenLokaal={instellingen.alleenLokaal}
         testen={hostTesten}
         testSessie={hostTestSessie ?? null}
+        schermen={hostSchermen}
+        schermenSessie={hostSchermenSessie ?? null}
+        schermLink={schermLink}
+        geluidVolume={instellingen.volume}
+        onSchermenStart={startSchermen}
+        onSchermenState={schermenState}
+        onSchermenStop={stopSchermen}
         onActie={(actie) => hostSessie && sessieActie(actie, hostSessie.id)}
-        onScherm={() => openRol("scherm")}
+        onScherm={openScherm}
         onSpeler={() => openRol("speler")}
         onSpelerGedeeld={() => openRol("speler", true)}
         onImport={importeer}

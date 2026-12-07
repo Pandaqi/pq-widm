@@ -4,7 +4,7 @@ PQ WIDM groeit in kleine, afgeronde milestones. Elke milestone heeft een eigen
 pagina met het doel, de acceptatiecriteria en het bewijs. Deze pagina is de
 inhoudsopgave.
 
-**Status:** M00 tot en met M06 zijn klaar. M07 is de volgende. Een milestone is
+**Status:** M00 tot en met M07 zijn klaar. M08 is de volgende. Een milestone is
 pas klaar als de acceptatiecriteria op zijn eigen pagina zijn afgevinkt en
 `bun run check` groen is. De visuele controle op een echte projector, telefoon
 en papier is bewust doorgeschoven naar M17.
@@ -20,7 +20,7 @@ en papier is bewust doorgeschoven naar M17.
 | [M04](/roadmap/04-app-en-sessies) | App, hub en sessies | Klaar |
 | [M05](/roadmap/05-verbindingen) | Verbindingen en multi-device | Klaar |
 | [M06](/roadmap/06-test) | Test | Klaar (basis) |
-| [M07](/roadmap/07-schermen) | Schermen | Gepland |
+| [M07](/roadmap/07-schermen) | Schermen | Klaar |
 | [M08](/roadmap/08-executie) | Executie | Gepland |
 | [M09](/roadmap/09-timer) | Timer | Gepland |
 | [M10](/roadmap/10-code) | Code | Gepland |
