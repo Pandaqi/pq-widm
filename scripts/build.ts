@@ -168,6 +168,7 @@ function definities(
     __PQ_WIZARD__: String(aan.wizard),
     __PQ_HELP__: String(aan.help),
     __PQ_TIMER__: String(aan.timer),
+    __PQ_EXECUTIE__: String(aan.executie),
     __PQ_PAD_ROUTER__: String(padRouter),
   };
 }

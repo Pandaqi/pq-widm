@@ -62,6 +62,72 @@ Kleur => #000000
 Boodschap => Even pauze.
 `;
 
+/** Een pakket met een executie zonder test, zodat de spelleider kiest. */
+export const EXECUTIE_WIDM = `# Pakket
+Naam => Executieavond
+Thema => basis
+
+# Spelers
+## Tiamo
+## Noor
+## Bram
+## Raf
+
+# Mol
+## Noor
+
+# Opdrachten
+## De avond
+### Executie
+Naam => De executie
+Weergave => Projector
+Timing => Handmatig
+Afvallers => 1
+MolRegel => Ja
+Volgorde => Ranglijst
+OnthulMol => AanHetEind
+TijdPerSpeler => 2s
+TijdOnthulling => 1s
+Geluid => Ja
+Bron => Handmatig
+TieBreak => Spelleider
+Vrijstelling => Geen
+Comeback => Nee
+Finale => Nee
+Jury => Nee
+Molbrief => Nee
+`;
+
+/** Een sessie met de executie en de vier proefspelers. */
+export async function seedExecutieSessie(
+  page: Page,
+  tekst: string = EXECUTIE_WIDM,
+): Promise<void> {
+  const sessie = proefSessie();
+  sessie.naam = "Executieavond";
+  sessie.spelers = [
+    { naam: "Tiamo" },
+    { naam: "Noor" },
+    { naam: "Bram" },
+    { naam: "Raf" },
+  ];
+  sessie.mol = "Noor";
+  sessie.pakket = {
+    naam: "Executieavond",
+    tekst,
+    thema: "basis",
+  };
+  // Alleen de eerste keer zaaien, zodat een herlaad de bewaarde stand houdt.
+  await page.addInitScript((data) => {
+    if (localStorage.getItem("pqwidm:v1:sessies")) return;
+    localStorage.setItem(
+      "pqwidm:v1:sessies",
+      JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
+    );
+  }, sessie);
+  await seedAlleenLokaal(page);
+}
+
 /** Een sessie met het schermenpakket en een vaste kamercode. */
 export async function seedSchermenSessie(page: Page): Promise<void> {
   const sessie = proefSessie();

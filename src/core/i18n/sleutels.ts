@@ -8,6 +8,7 @@ import type { sessieTeksten } from "../../app/teksten/sessie";
 import type { verbindingTeksten } from "../../app/teksten/verbinding";
 import type { testTeksten } from "../../app/teksten/test";
 import type { schermenTeksten } from "../../app/teksten/schermen";
+import type { executieTeksten } from "../../app/teksten/executie";
 
 /**
  * Alle sleutels die in de app kunnen voorkomen. Dit is een type-only lijst:
@@ -23,4 +24,5 @@ export type BerichtSleutel =
   | keyof typeof verbindingTeksten
   | keyof typeof testTeksten
   | keyof typeof schermenTeksten
+  | keyof typeof executieTeksten
   | keyof typeof timerTeksten;

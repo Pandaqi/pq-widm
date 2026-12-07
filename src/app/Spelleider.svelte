@@ -32,6 +32,14 @@
     type SchermenSessie,
     type ShowState,
   } from "../core/schermen";
+  import {
+    eigenUitslag,
+    executieProjectie,
+    type ExecutieDefinitie,
+    type ExecutiePlan,
+    type ExecutieSessie,
+    type ExecutieState,
+  } from "../core/executie";
   import { schermenSessieVanSessie } from "./schermen-sessie";
   import {
     berekenUitslag,
@@ -45,11 +53,13 @@
     type TestDefinitie,
     type TestImportUitkomst,
     type TestSessie,
+    type TestUitslag,
   } from "../core/test";
   import { normaliseer } from "../core/widm/normaliseer";
   import { rolUrl } from "./rol";
   import TestPaneel from "./TestPaneel.svelte";
   import SchermenPaneel from "./SchermenPaneel.svelte";
+  import ExecutiePaneel from "./ExecutiePaneel.svelte";
   import {
     berichtData,
     kamerRolLabel,
@@ -92,6 +102,12 @@
     onSchermenStart: (toolId: string) => void;
     onSchermenState: (state: ShowState) => void;
     onSchermenStop: () => void;
+    executies: ExecutieDefinitie[];
+    executie: ExecutieSessie | null;
+    onExecutieStart: (toolId: string, plan: ExecutiePlan) => void;
+    onExecutieState: (state: ExecutieState) => void;
+    onExecutieAfronden: () => void;
+    onExecutieStop: () => void;
   }
 
   let {
@@ -121,6 +137,12 @@
     onSchermenStart,
     onSchermenState,
     onSchermenStop,
+    executies,
+    executie,
+    onExecutieStart,
+    onExecutieState,
+    onExecutieAfronden,
+    onExecutieStop,
   }: Props = $props();
 
   let kamerId = $state("");
@@ -133,7 +155,7 @@
   let wachtrij = $state<JoinVerzoek[]>([]);
   let diagnose = $state<KamerDiagnose | null>(null);
   let qr = $state("");
-  const uitslagProjectie = $derived.by(() => {
+  const testUitslag = $derived.by((): TestUitslag | undefined => {
     if (!sessie || !testSessie || testSessie.status !== "onthuld") {
       return undefined;
     }
@@ -141,10 +163,20 @@
       (test) => test.toolId === testSessie.toolId,
     );
     if (!definitie) return undefined;
-    return maakUitslagProjectie(
-      berekenUitslag(definitie, testSessie, sessie.spelers, sessie.mol),
-    );
+    return berekenUitslag(definitie, testSessie, sessie.spelers, sessie.mol);
   });
+  const uitslagProjectie = $derived(
+    testUitslag ? maakUitslagProjectie(testUitslag) : undefined,
+  );
+  const executieBeeld = $derived.by(() => {
+    if (!executie) return undefined;
+    const definitie = executies.find(
+      (item) => item.toolId === executie.toolId,
+    );
+    if (!definitie) return undefined;
+    return executieProjectie(definitie, executie.state);
+  });
+  let executieVerstuurd = "";
   const testModus = $derived(
     testSessie
       ? testen.find((test) => test.toolId === testSessie.toolId)?.modus
@@ -217,8 +249,37 @@
       schermenSessie,
       schermen,
       geluidVolume,
+      executie,
+      executies,
     ];
     stuurStand();
+  });
+
+  // Bij EigenScherm krijgt elke speler alleen zijn eigen uitslag. De kleur van
+  // iemand anders gaat nooit naar dat apparaat.
+  $effect(() => {
+    const stand = executie;
+    if (!stand) {
+      executieVerstuurd = "";
+      return;
+    }
+    const definitie = executies.find((item) => item.toolId === stand.toolId);
+    if (!definitie || definitie.weergave !== "eigenScherm") return;
+    const sleutel = `${stand.state.revisie}`;
+    if (sleutel === executieVerstuurd) return;
+    executieVerstuurd = sleutel;
+    for (const deelnemer of toegelaten) {
+      if (deelnemer.rol !== "speler" || !deelnemer.naam) continue;
+      verbinding?.stuur(
+        "gebeurtenis",
+        {
+          actie: "executie:uitslag",
+          speler: deelnemer.naam,
+          uitslag: eigenUitslag(definitie, stand.state, deelnemer.naam),
+        },
+        deelnemer.peerId,
+      );
+    }
   });
 
   $effect(() => {
@@ -595,6 +656,7 @@
       klaar,
       Boolean(testSessie?.executie),
       show,
+      executieBeeld,
     );
   }
 
@@ -693,6 +755,21 @@
       onOpenSpeler={(gedeeld) => (gedeeld ? onSpelerGedeeld() : onSpeler())}
       onOpenScherm={onScherm}
       {losLink}
+    />
+
+    <ExecutiePaneel
+      {executies}
+      {executie}
+      spelers={sessie.spelers.map((speler) => speler.naam)}
+      mol={sessie.mol}
+      {testUitslag}
+      projectieLink={schermLink}
+      verbonden={schermOpen}
+      onStart={onExecutieStart}
+      onState={onExecutieState}
+      onAfronden={onExecutieAfronden}
+      onStop={onExecutieStop}
+      onOpenScherm={onScherm}
     />
 
     {#if testModus !== "los"}

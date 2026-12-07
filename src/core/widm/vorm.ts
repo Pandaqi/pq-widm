@@ -440,6 +440,24 @@ Alt => Een groot bord met de opdracht
 
 #### Scherm: uitslag
 Soort => Testuitslag`,
+  executie: `### Executie
+Naam => De executie
+Weergave => Projector
+Timing => Handmatig
+Afvallers => 1
+MolRegel => Ja
+Volgorde => Ranglijst
+OnthulMol => AanHetEind
+TijdPerSpeler => 3s
+TijdOnthulling => 2s
+Geluid => Ja
+Bron => Test
+TieBreak => Spelleider
+Vrijstelling => Geen
+Comeback => Nee
+Finale => Nee
+Jury => Nee
+Molbrief => Nee`,
   code: `### Code
 Volgorde => hek
 

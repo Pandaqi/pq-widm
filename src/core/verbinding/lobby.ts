@@ -2,6 +2,10 @@
  * De regels voor joins en de veilige momentopname die een speler of scherm
  * mag zien. Geen mol, geen antwoorden en geen volledige sessie.
  */
+import {
+  isExecutieProjectie,
+  type ExecutieProjectie,
+} from "../executie";
 import type { WidmSessieBestand } from "../formaten/sessie";
 import { isShowSnapshot, type ShowSnapshot } from "../schermen";
 import {
@@ -58,6 +62,8 @@ export interface KamerSnapshot {
   testExecutie?: boolean;
   /** De show van M07. Alleen scènes, nooit notities of de mol. */
   show?: ShowSnapshot;
+  /** De ceremonie van M08. De mol pas na de onthulknop. */
+  executie?: ExecutieProjectie;
 }
 
 /** De canonieke spelersnaam uit de sessie, of `undefined`. */
@@ -141,6 +147,7 @@ export function kamerSnapshot(
   testKlaar?: number,
   testExecutie?: boolean,
   show?: ShowSnapshot,
+  executie?: ExecutieProjectie,
 ): KamerSnapshot {
   return {
     sessieId: sessie.id,
@@ -155,6 +162,7 @@ export function kamerSnapshot(
     ...(typeof testKlaar === "number" ? { testKlaar } : {}),
     ...(testExecutie ? { testExecutie: true } : {}),
     ...(show ? { show } : {}),
+    ...(executie ? { executie } : {}),
   };
 }
 
@@ -178,6 +186,8 @@ export function isKamerSnapshot(
     typeof object.resultaten === "number" &&
     (object.test === undefined || isTestProjectie(object.test)) &&
     (object.show === undefined || isShowSnapshot(object.show)) &&
+    (object.executie === undefined ||
+      isExecutieProjectie(object.executie)) &&
     (sessieId === undefined || object.sessieId === sessieId)
   );
 }

@@ -201,6 +201,54 @@ Soort => Testuitslag
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de
 melding staat in de [formaatreferentie](/formaten/widm).
 
+### Executie
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Weergave` | keuze | nee | Projector | Projector, EigenScherm, Handmatig |
+| `Timing` | keuze | nee | Handmatig | Handmatig, Automatisch |
+| `Afvallers` | getal | nee | 1 | geen |
+| `Molregel` | jaNee | nee | Ja | geen |
+| `Volgorde` | keuze | nee | Ranglijst | Ranglijst, Willekeurig, Handmatig |
+| `OnthulMol` | keuze | nee | AanHetEind | AanHetEind, Nooit, Direct |
+| `TijdPerSpeler` | duur | nee | 3s | geen |
+| `TijdOnthulling` | duur | nee | 2s | geen |
+| `Geluid` | jaNee | nee | Ja | geen |
+| `Bron` | keuze | nee | Test | Test, Handmatig |
+| `TieBreak` | keuze | nee | Spelleider | Spelleider, Snelste, MinsteFouten |
+| `Vrijstelling` | keuze | nee | Geen | Geen, Groen, Zwart, Groep |
+| `Comeback` | jaNee | nee | Nee | geen |
+| `Finale` | jaNee | nee | Nee | geen |
+| `Jury` | keuze | nee | Nee | Nee, Afgevallen, TienMollen |
+| `Molbrief` | jaNee | nee | Nee | geen |
+
+Voorbeeld:
+
+```text
+### Executie
+Naam => De executie
+Weergave => Projector
+Timing => Handmatig
+Afvallers => 1
+MolRegel => Ja
+Volgorde => Ranglijst
+OnthulMol => AanHetEind
+TijdPerSpeler => 3s
+TijdOnthulling => 2s
+Geluid => Ja
+Bron => Test
+TieBreak => Spelleider
+Vrijstelling => Geen
+Comeback => Nee
+Finale => Nee
+Jury => Nee
+Molbrief => Nee
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
 ### Code
 
 Sloten, codes en pogingen.

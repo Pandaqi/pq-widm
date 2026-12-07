@@ -65,6 +65,7 @@ export type FormaatToolId =
   | "timer"
   | "test"
   | "schermen"
+  | "executie"
   | "code"
   | "portofoon"
   | "hoofdkwartier"
@@ -181,6 +182,49 @@ const schermen: ToolSchema = {
   },
 };
 
+const executie: ToolSchema = {
+  sleutels: {
+    naam: tekst("Naam"),
+    weergave: keuze(
+      "Weergave",
+      ["Projector", "EigenScherm", "Handmatig"],
+      "Projector",
+    ),
+    timing: keuze("Timing", ["Handmatig", "Automatisch"], "Handmatig"),
+    afvallers: getal("Afvallers", { default: 1, min: 0 }),
+    molregel: jaNee("Molregel", true),
+    volgorde: keuze(
+      "Volgorde",
+      ["Ranglijst", "Willekeurig", "Handmatig"],
+      "Ranglijst",
+    ),
+    onthulmol: keuze(
+      "Onthul mol",
+      ["AanHetEind", "Nooit", "Direct"],
+      "AanHetEind",
+    ),
+    tijdperspeler: duur("Tijd per speler", { default: 3000 }),
+    tijdonthulling: duur("Tijd onthulling", { default: 2000 }),
+    geluid: jaNee("Geluid", true),
+    bron: keuze("Bron", ["Test", "Handmatig"], "Test"),
+    tiebreak: keuze(
+      "TieBreak",
+      ["Spelleider", "Snelste", "MinsteFouten"],
+      "Spelleider",
+    ),
+    vrijstelling: keuze(
+      "Vrijstelling",
+      ["Geen", "Groen", "Zwart", "Groep"],
+      "Geen",
+    ),
+    comeback: jaNee("Comeback", false),
+    finale: jaNee("Finale", false),
+    jury: keuze("Jury", ["Nee", "Afgevallen", "TienMollen"], "Nee"),
+    molbrief: jaNee("Molbrief", false),
+  },
+  records: {},
+};
+
 const code: ToolSchema = {
   sleutels: {
     volgorde: lijst("Volgorde"),
@@ -246,6 +290,7 @@ export const FORMAAT_TOOLS: readonly FormaatTool[] = [
   { id: "timer", naam: "Timer", schema: timer },
   { id: "test", naam: "Test", schema: test },
   { id: "schermen", naam: "Schermen", schema: schermen },
+  { id: "executie", naam: "Executie", schema: executie },
   { id: "code", naam: "Code", schema: code },
   { id: "portofoon", naam: "Portofoon", schema: portofoon },
   { id: "hoofdkwartier", naam: "Hoofdkwartier", schema: hoofdkwartier },
@@ -257,6 +302,7 @@ export const FORMAAT_SCHEMAS: Record<FormaatToolId, ToolSchema> = {
   timer,
   test,
   schermen,
+  executie,
   code,
   portofoon,
   hoofdkwartier,
@@ -268,6 +314,7 @@ export const FORMAAT_NAMEN: Record<FormaatToolId, string> = {
   timer: "Timer",
   test: "Test",
   schermen: "Schermen",
+  executie: "Executie",
   code: "Code",
   portofoon: "Portofoon",
   hoofdkwartier: "Hoofdkwartier",

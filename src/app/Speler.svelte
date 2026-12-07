@@ -26,6 +26,7 @@
   import TestSpeler from "./TestSpeler.svelte";
   import "./teksten/sessie";
   import "./teksten/verbinding";
+  import "./teksten/executie";
 
   interface Props {
     alleenLokaal: boolean;
@@ -63,6 +64,8 @@
   let gedeeld = $state(false);
   let testGesloten = $state(false);
   let vorigeTestId = "";
+  /** Het eigen beeld van de executie. Alleen dit apparaat ziet het. */
+  let executieUitslag = $state<"wacht" | "blijft" | "eruit" | "">("");
 
   let statusLabel = $derived(verbindingsStatusLabel(status));
   let sessieStatus = $derived(sessie ? sessieStatusLabel(sessie.status) : "");
@@ -208,6 +211,13 @@
       return;
     }
 
+    if (bericht.soort === "gebeurtenis" && data.actie === "executie:uitslag") {
+      const uitslag = data.uitslag;
+      executieUitslag =
+        uitslag === "blijft" || uitslag === "eruit" ? uitslag : "wacht";
+      return;
+    }
+
     if (bericht.soort === "gebeurtenis" && data.actie === "proef") {
       proefKlaar = true;
       proefVerstuurd = false;
@@ -248,6 +258,7 @@
     proefKlaar = false;
     proefVerstuurd = false;
     testGesloten = false;
+    executieUitslag = "";
     fout = "";
     if (verbinding) {
       verbinding.stuur("hallo", {});
@@ -350,6 +361,29 @@
       </div>
     </section>
   {:else if fase === "binnen"}
+    {#if executieUitslag}
+      <section
+        class="kaart speler-uitslag is-{executieUitslag}"
+        aria-live="polite"
+        aria-labelledby="executie-uitslag-kop"
+      >
+        <span class="meta">{t("executie.speler.titel")}</span>
+        {#if executieUitslag === "wacht"}
+          <h2 id="executie-uitslag-kop">{t("executie.speler.wacht")}</h2>
+        {:else if executieUitslag === "blijft"}
+          <h2 id="executie-uitslag-kop">
+            <span aria-hidden="true">✓</span>
+            {t("executie.speler.blijft")}
+          </h2>
+        {:else}
+          <h2 id="executie-uitslag-kop">
+            <span aria-hidden="true">✕</span>
+            {t("executie.speler.eruit")}
+          </h2>
+        {/if}
+        <p class="privacy">{t("executie.speler.uitleg")}</p>
+      </section>
+    {/if}
     {#if sessie?.test && !testGesloten}
       <TestSpeler
         test={sessie.test}
@@ -508,6 +542,27 @@
     color: var(--thema-tekst-zwak);
     font-size: 0.82rem;
     line-height: 1.55;
+  }
+
+  .speler-uitslag {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .speler-uitslag.is-blijft {
+    border-left: 4px solid var(--thema-succes);
+    background: color-mix(in srgb, var(--thema-succes) 12%, var(--thema-paneel));
+  }
+
+  .speler-uitslag.is-eruit {
+    border-left: 4px solid var(--thema-gevaar);
+    background: color-mix(in srgb, var(--thema-gevaar) 12%, var(--thema-paneel));
+  }
+
+  .speler-uitslag h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   .goed {

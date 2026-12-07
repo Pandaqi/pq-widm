@@ -67,6 +67,15 @@
   } from "./schermen-sessie";
   import type { ShowState } from "../core/schermen";
   import {
+    bewaarExecutieState,
+    executiesVanSessie,
+    executieSessieVanSessie,
+    rondExecutieAf,
+    startExecutieSessie,
+    stopExecutieSessie,
+  } from "./executie-sessie";
+  import type { ExecutiePlan, ExecutieState } from "../core/executie";
+  import {
     bewaarTestAntwoord,
     importeerTestResultaat,
     kiesTestAfvaller,
@@ -161,6 +170,8 @@
   let hostTestSessie = $derived(testSessieVanSessie(hostSessie));
   let hostSchermen = $derived(schermenVanSessie(hostSessie));
   let hostSchermenSessie = $derived(schermenSessieVanSessie(hostSessie));
+  let hostExecuties = $derived(executiesVanSessie(hostSessie));
+  let hostExecutie = $derived(executieSessieVanSessie(hostSessie));
   let schermLink = $state("");
   let toonOnboarding = $derived(!onboardingGezien && sessies.length === 0);
   let toegang = $derived(rolHeeftToegang(rol, route));
@@ -515,6 +526,22 @@
   function startExecutie(schermOpen: boolean): void {
     wijzigHostSessie(startTestExecutie);
     if (!schermOpen) openRol("scherm");
+  }
+
+  function startExecutieCeremonie(toolId: string, plan: ExecutiePlan): void {
+    wijzigHostSessie((sessie) => startExecutieSessie(sessie, toolId, plan));
+  }
+
+  function executieState(state: ExecutieState): void {
+    wijzigHostSessie((sessie) => bewaarExecutieState(sessie, state));
+  }
+
+  function afrondenExecutie(): void {
+    wijzigHostSessie(rondExecutieAf);
+  }
+
+  function stopExecutieCeremonie(): void {
+    wijzigHostSessie(stopExecutieSessie);
   }
 
   function openScherm(): boolean {
@@ -1243,6 +1270,12 @@
         onTestNieuwe={nieuweTest}
         onTestImport={importeerTest}
         onTestAntwoord={testAntwoord}
+        executies={hostExecuties}
+        executie={hostExecutie ?? null}
+        onExecutieStart={startExecutieCeremonie}
+        onExecutieState={executieState}
+        onExecutieAfronden={afrondenExecutie}
+        onExecutieStop={stopExecutieCeremonie}
       />
     {:else if route.naam === "speler"}
       {#if new URLSearchParams(window.location.search).has("los")}

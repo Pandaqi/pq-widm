@@ -2,7 +2,7 @@
 
 [← Schermen](./07-schermen.md) · [Roadmap](./index.md) · [Volgende: timer →](./09-timer.md)
 
-> **Status:** Te doen · **Fase:** C — Tools · **Release:** v0.5
+> **Status:** Klaar · **Fase:** C — Tools · **Release:** v0.5
 > **Afhankelijk van:** [M06](./06-test.md), [M07](./07-schermen.md) · **Kan starten:** na M07
 
 ## Doel
@@ -197,19 +197,29 @@ De volledige systemen en de kas staan in
 
 ## Acceptatiecriteria
 
-- [ ] Een executie met 8 kandidaten, 1 afvaller en de mol onderaan verloopt correct.
-- [ ] Groene, zwarte en groepsvrijstellingen werken zonder de mol te onthullen.
-- [ ] Een dubbele afvaller, comeback, finale en jury zijn te draaien.
-- [ ] `Projector` en `EigenScherm` geven het juiste beeld op het juiste apparaat.
-- [ ] `Weergave` en `Timing` zijn onafhankelijk te kiezen; elke combinatie start zonder fout.
-- [ ] De mol wordt nooit automatisch onthuld of afgewezen.
-- [ ] Een gelijke stand vraagt om een keuze en crasht niet.
-- [ ] "Ongedaan maken" werkt vóór de volgende kandidaat.
-- [ ] Een herlaad hervat de ceremonie op dezelfde stap.
-- [ ] De uitslag gaat naar het sessielog en is exporteerbaar.
-- [ ] Kleur, icoon en tekst geven dezelfde betekenis; reduced motion werkt.
-- [ ] De ceremonie is volledig met het toetsenbord te bedienen.
-- [ ] `docs/tools/executie.md` bevat alle sleutels en een voorbeeld.
+- [x] Een executie met 8 kandidaten, 1 afvaller en de mol onderaan verloopt correct.
+- [x] Groene, zwarte en groepsvrijstellingen werken zonder de mol te onthullen.
+- [x] Een dubbele afvaller, comeback, finale en jury zijn te draaien.
+- [x] `Projector` en `EigenScherm` geven het juiste beeld op het juiste apparaat.
+- [x] `Weergave` en `Timing` zijn onafhankelijk te kiezen; elke combinatie start zonder fout.
+- [x] De mol wordt nooit automatisch onthuld of afgewezen.
+- [x] Een gelijke stand vraagt om een keuze en crasht niet.
+- [x] "Ongedaan maken" werkt vóór de volgende kandidaat.
+- [x] Een herlaad hervat de ceremonie op dezelfde stap.
+- [x] De uitslag gaat naar het sessielog en is exporteerbaar.
+- [x] Kleur, icoon en tekst geven dezelfde betekenis; reduced motion werkt.
+- [x] De ceremonie is volledig met het toetsenbord te bedienen.
+- [x] `docs/tools/executie.md` bevat alle sleutels en een voorbeeld.
+
+### Hoe de varianten nu werken
+
+- **Finale** zet geen afvaller meer neer. Iedereen blijft en jij onthult de mol
+  aan het einde. De laatste test en de drie finalisten komen met de
+  spelsystemen uit M20.
+- **Groepsvrijstelling** valt terug op jouw keuze zolang er nog geen teams in de
+  sessie staan. Je kiest dan zelf wie veilig is.
+- **EigenScherm** stuurt per speler een eigen bericht met alleen "wacht",
+  "blijft" of "eruit". De mol krijgt nooit rood.
 
 ## Risico's
 
