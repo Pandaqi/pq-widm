@@ -7,6 +7,41 @@
 - Eindig elke (grote) taak met het stoplichtsysteem: ROOD (wat niet lukte/niet gedaan is), GEEL (gedaan, maar anders, let op), GROEN (helemaal gelukt en afgemaakt). Een korte samenvatting waarmee de auteur veel meer kan
 
 
+## Snel controleren
+
+De volledige `bun run check` duurt lang. Gebruik die alleen na een milestone of
+na een grote wijziging die builds, documentatie en alle browserflows raakt.
+
+Standaard na elke wijziging:
+
+```bash
+bun run check:fast
+```
+
+Dat draait `svelte-check`, `tsc --noEmit` en de unit-tests. Het kost seconden,
+geen minuten.
+
+Gerichte tests:
+
+```bash
+bun run test:focus tests/portofoon-kern.test.ts tests/portofoon-sessie.test.ts tests/herinneringen.test.ts
+```
+
+Gerichte browserflow:
+
+```bash
+bunx playwright test e2e/m11-portofoon.spec.ts
+```
+
+Alleen als je documentatie hebt gewijzigd:
+
+```bash
+bun run docs:build
+```
+
+Doe geen volledige rebuilds, alle browserflows of zware audits "voor de
+zekerheid". Kies de kleinste controle die de wijziging echt dekt.
+
 ## Documentatie
 
 - Schrijf voor iemand die niets weet van computers, code of dit project.

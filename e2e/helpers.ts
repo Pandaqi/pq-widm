@@ -137,6 +137,52 @@ TijdAlsGeld => Nee
 Straf => 10s
 `;
 
+/** Een pakket met een tijdelijke chat en een maximum van drie berichten. */
+export const PORTOFOON_WIDM = `# Pakket
+Naam => Chatavond
+Thema => basis
+
+# Spelers
+## Tiamo
+## Noor
+## Bram
+
+# Mol
+## Noor
+
+# Opdrachten
+## De avond
+### Portofoon
+Naam => Kanaal Noord
+Kanaal => pq-widm-e2e-noord
+Anoniem => Nee
+MaximaleBerichten => 3
+Geschiedenis => 5
+Moderatie => Ja
+Snelheid => 20
+`;
+
+/** Een sessie met de portofoon en drie proefspelers. */
+export async function seedPortofoonSessie(page: Page): Promise<void> {
+  const sessie = proefSessie();
+  sessie.naam = "Chatavond";
+  sessie.spelers = [{ naam: "Tiamo" }, { naam: "Noor" }, { naam: "Bram" }];
+  sessie.mol = "Noor";
+  sessie.pakket = {
+    naam: "Chatavond",
+    tekst: PORTOFOON_WIDM,
+    thema: "basis",
+  };
+  await page.addInitScript((data) => {
+    if (localStorage.getItem("pqwidm:v1:sessies")) return;
+    localStorage.setItem(
+      "pqwidm:v1:sessies",
+      JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
+    );
+  }, sessie);
+  await seedAlleenLokaal(page);
+}
+
 /** Een pakket met twee codesloten, een hint en een mastercode. */
 export const CODE_WIDM = `# Pakket
 Naam => Codeavond

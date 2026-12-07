@@ -8,6 +8,10 @@ import {
   type ExecutieProjectie,
 } from "../executie";
 import type { WidmSessieBestand } from "../formaten/sessie";
+import {
+  isPortofoonProjectie,
+  type PortofoonProjectie,
+} from "../portofoon";
 import { isShowSnapshot, type ShowSnapshot } from "../schermen";
 import {
   isTestProjectie,
@@ -72,6 +76,8 @@ export interface KamerSnapshot {
   code?: CodeProjectie;
   /** De scène die bij het actieve codeslot hoort, zonder notities. */
   codeScherm?: ShowSnapshot;
+  /** De portofoon van M11, met alleen wat deze kijker mag zien. */
+  portofoon?: PortofoonProjectie;
 }
 
 /**
@@ -195,21 +201,27 @@ export function beoordeelJoin(
   return { status: "wacht", speler };
 }
 
+/** De onderdelen die per momentopname meegaan. Alles is optioneel. */
+export interface KamerSnapshotDelen {
+  test?: TestProjectie;
+  uitslag?: TestUitslagProjectie;
+  testKlaar?: number;
+  testExecutie?: boolean;
+  show?: ShowSnapshot;
+  executie?: ExecutieProjectie;
+  timer?: TimerProjectie;
+  code?: CodeProjectie;
+  codeScherm?: ShowSnapshot;
+  portofoon?: PortofoonProjectie;
+}
+
 /**
  * Alleen wat een speler of scherm nodig heeft. De mol, de pakkettekst en de
  * antwoorden blijven op het spelleiderapparaat.
  */
 export function kamerSnapshot(
   sessie: WidmSessieBestand,
-  test?: TestProjectie,
-  uitslag?: TestUitslagProjectie,
-  testKlaar?: number,
-  testExecutie?: boolean,
-  show?: ShowSnapshot,
-  executie?: ExecutieProjectie,
-  timer?: TimerProjectie,
-  code?: CodeProjectie,
-  codeScherm?: ShowSnapshot,
+  delen: KamerSnapshotDelen = {},
 ): KamerSnapshot {
   return {
     sessieId: sessie.id,
@@ -219,15 +231,18 @@ export function kamerSnapshot(
     thema: sessie.thema,
     spelers: sessie.spelers.map((speler) => speler.naam),
     resultaten: sessie.resultaten.length,
-    ...(test ? { test } : {}),
-    ...(uitslag ? { uitslag } : {}),
-    ...(typeof testKlaar === "number" ? { testKlaar } : {}),
-    ...(testExecutie ? { testExecutie: true } : {}),
-    ...(show ? { show } : {}),
-    ...(executie ? { executie } : {}),
-    ...(timer ? { timer } : {}),
-    ...(code ? { code } : {}),
-    ...(codeScherm ? { codeScherm } : {}),
+    ...(delen.test ? { test: delen.test } : {}),
+    ...(delen.uitslag ? { uitslag: delen.uitslag } : {}),
+    ...(typeof delen.testKlaar === "number"
+      ? { testKlaar: delen.testKlaar }
+      : {}),
+    ...(delen.testExecutie ? { testExecutie: true } : {}),
+    ...(delen.show ? { show: delen.show } : {}),
+    ...(delen.executie ? { executie: delen.executie } : {}),
+    ...(delen.timer ? { timer: delen.timer } : {}),
+    ...(delen.code ? { code: delen.code } : {}),
+    ...(delen.codeScherm ? { codeScherm: delen.codeScherm } : {}),
+    ...(delen.portofoon ? { portofoon: delen.portofoon } : {}),
   };
 }
 
@@ -257,6 +272,8 @@ export function isKamerSnapshot(
     (object.code === undefined || isCodeProjectie(object.code)) &&
     (object.codeScherm === undefined ||
       isShowSnapshot(object.codeScherm)) &&
+    (object.portofoon === undefined ||
+      isPortofoonProjectie(object.portofoon)) &&
     (sessieId === undefined || object.sessieId === sessieId)
   );
 }

@@ -23,13 +23,16 @@ De volledige uitleg, met de vragen die je onderweg tegenkomt, staat in de
 | Mijn tekst aanpassen | [De editor](/handleiding/editor) |
 | De timer op een scherm zetten | [Timer](/handleiding/timer) |
 | De test met de groep doen | [De test](/handleiding/test) |
+| Met meerdere apparaten spelen | [Samen spelen](/verbindingen) |
+| De schermen en executie draaien | [Schermen](/tools/schermen) en [Executie](/tools/executie) |
+| De code en de portofoon gebruiken | [Code](/tools/code) en [Portofoon](/tools/portofoon) |
 | De app een andere sfeer geven | [Thema's](/handleiding/themas) |
 | Een korte vraag stellen | [Veelgestelde vragen](/handleiding/veelgestelde-vragen) |
 
 ## De woorden die je tegenkomt
 
 - **De app.** De pagina die je in je browser opent. Daarin zit de hub, de
-  editor en de timer.
+  editor, de tools en de timer.
 - **Een pakket.** Eén bestand met je spelers, de mol en de opdrachten. Je kunt
   het van iemand krijgen of zelf maken.
 - **De hub.** Het beginscherm van de app. Daar open je pakketten en zie je wat

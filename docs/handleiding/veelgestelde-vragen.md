@@ -74,9 +74,9 @@ natuurlijk ook zelf een zip maken met een tekstprogramma.
 
 ## Welke tools werken al?
 
-De timer, de test en de schermen werken. `Code`, `Portofoon`, `Hoofdkwartier`,
-`Mol` en `Spelleider` worden door de app herkend en bewaard, maar hebben nog
-geen volledige weergave.
+De timer, de test, de schermen, de executie, de code en de portofoon werken.
+`Hoofdkwartier`, `Mol` en `Spelleider` worden door de app herkend en bewaard,
+maar hebben nog geen volledige weergave.
 
 ## Kan ik meerdere pakketten tegelijk openen?
 

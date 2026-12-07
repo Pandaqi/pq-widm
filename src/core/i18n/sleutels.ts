@@ -11,6 +11,8 @@ import type { schermenTeksten } from "../../app/teksten/schermen";
 import type { executieTeksten } from "../../app/teksten/executie";
 import type { timerPaneelTeksten } from "../../app/teksten/timer";
 import type { codeTeksten } from "../../tools/code/teksten";
+import type { portofoonTeksten } from "../../tools/portofoon/teksten";
+import type { herinneringenTeksten } from "../../app/teksten/herinneringen";
 
 /**
  * Alle sleutels die in de app kunnen voorkomen. Dit is een type-only lijst:
@@ -29,4 +31,6 @@ export type BerichtSleutel =
   | keyof typeof executieTeksten
   | keyof typeof timerPaneelTeksten
   | keyof typeof timerTeksten
-  | keyof typeof codeTeksten;
+  | keyof typeof codeTeksten
+  | keyof typeof portofoonTeksten
+  | keyof typeof herinneringenTeksten;

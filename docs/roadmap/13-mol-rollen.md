@@ -2,7 +2,7 @@
 
 [← Hoofdkwartier](./12-hoofdkwartier.md) · [Roadmap](./index.md) · [Volgende: spelleider →](./14-spelleider.md)
 
-> **Status:** Te doen · **Fase:** C — Tools · **Release:** v1.1
+> **Status:** Te doen · **Fase:** C — Tools · **Release:** v1.0
 > **Afhankelijk van:** [M04](./04-app-en-sessies.md), [M06](./06-test.md) · **Kan starten:** na M06
 
 ## Doel

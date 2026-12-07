@@ -23,12 +23,13 @@ const roadmap = [
   ["15-pakketten", "M15 · Pakketten"],
   ["16-documentatie", "M16 · Documentatie"],
   ["17-kwaliteit", "M17 · Kwaliteit"],
-  ["18-hosting", "M18 · Hosting"],
-  ["19-community-en-lancering", "M19 · Community"],
   ["20-spelsystemen-en-geld", "M20 · Spelsystemen"],
   ["21-opdrachtvormen", "M21 · Opdrachtvormen"],
   ["22-presentatie-en-media", "M22 · Presentatie"],
   ["23-productie-en-organisatie", "M23 · Productie"],
+  ["18-hosting", "M18 · Hosting"],
+  ["19-community-en-lancering", "M19 · Community"],
+  ["24-laatste-acceptatie", "M24 · Laatste acceptatie"],
 ] as const;
 
 const adrs = [
@@ -128,6 +129,8 @@ export default defineConfig({
             { text: "Schermen", link: "/tools/schermen" },
             { text: "Executie", link: "/tools/executie" },
             { text: "Code", link: "/tools/code" },
+            { text: "Portofoon", link: "/tools/portofoon" },
+            { text: "Herinneringen", link: "/tools/herinneringen" },
             { text: "Timer", link: "/handleiding/timer" },
           ],
         },
@@ -160,6 +163,8 @@ export default defineConfig({
           text: "Naslag",
           items: [
             { text: "Code", link: "/tools/code" },
+            { text: "Portofoon", link: "/tools/portofoon" },
+            { text: "Herinneringen", link: "/tools/herinneringen" },
             { text: "Timer", link: "/tools/timer" },
             { text: "Schermen", link: "/tools/schermen" },
             { text: "Executie", link: "/tools/executie" },

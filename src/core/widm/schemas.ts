@@ -310,12 +310,27 @@ const code: ToolSchema = {
 
 const portofoon: ToolSchema = {
   sleutels: {
-    kanaal: tekst("Kanaal"),
-    anoniem: jaNee("Anoniem", true),
-    maximaleberichten: getal("Maximale berichten", { min: 0 }),
+    naam: tekst("Naam"),
+    kanaal: tekst("Kanaal", {
+      help: "Een lange, specifieke naam. De kamercode van de sessie blijft de echte toegang.",
+    }),
+    anoniem: jaNee("Anoniem", false),
+    maximaleberichten: getal("Maximale berichten", { default: 0, min: 0 }),
+    geschiedenis: getal("Geschiedenis", {
+      default: 10,
+      min: 0,
+      max: 50,
+      help: "Aantal eerdere berichten dat een late joiner ziet.",
+    }),
     afbeeldingen: jaNee("Afbeeldingen", false),
     video: jaNee("Video", false),
     audio: jaNee("Audio", false),
+    moderatie: jaNee("Moderatie", true),
+    snelheid: getal("Snelheid", {
+      default: 10,
+      min: 1,
+      help: "Maximaal aantal berichten per minuut per speler.",
+    }),
   },
   records: {},
 };

@@ -64,6 +64,8 @@
   import ExecutiePaneel from "./ExecutiePaneel.svelte";
   import TimerPaneel from "./TimerPaneel.svelte";
   import CodePaneel from "./CodePaneel.svelte";
+  import PortofoonPaneel from "./PortofoonPaneel.svelte";
+  import HerinneringenPaneel from "./HerinneringenPaneel.svelte";
   import { codeSchermVan } from "./code-scherm";
   import {
     codeProjectie,
@@ -71,6 +73,13 @@
     type CodeProjectie,
     type CodeSessie,
   } from "../core/code";
+  import {
+    portofoonProjectie,
+    type PortofoonDefinitie,
+    type PortofoonProjectie,
+    type PortofoonSessie,
+    type PortofoonUitslag,
+  } from "../core/portofoon";
   import {
     bedienTimer,
     isTimerActie,
@@ -145,6 +154,24 @@
     onCodeReset: () => void;
     onCodeStop: () => void;
     onCodeMaster: (waarde: string) => boolean;
+    portofoons: PortofoonDefinitie[];
+    portofoon: PortofoonSessie | null;
+    onPortofoonStart: (toolId: string) => void;
+    onPortofoonStop: () => void;
+    onPortofoonBericht: (
+      speler: string,
+      tekst: string,
+    ) => { uitslag: PortofoonUitslag; wachtMs?: number };
+    onPortofoonVerwijderBericht: (speler: string, id: string) => void;
+    onPortofoonGezien: (speler: string, id: string) => void;
+    onPortofoonDemp: (naam: string, gedempt: boolean) => void;
+    onPortofoonVerwijderLid: (naam: string) => void;
+    onPortofoonLid: (naam: string) => void;
+    onPortofoonWis: () => void;
+    onPortofoonSluit: () => void;
+    onPortofoonExport: () => void;
+    portofoonHerinneringen: PortofoonSessie[];
+    onHerinneringenExport: (tekst: string) => void;
   }
 
   let {
@@ -195,6 +222,21 @@
     onCodeReset,
     onCodeStop,
     onCodeMaster,
+    portofoons,
+    portofoon,
+    onPortofoonStart,
+    onPortofoonStop,
+    onPortofoonBericht,
+    onPortofoonVerwijderBericht,
+    onPortofoonGezien,
+    onPortofoonDemp,
+    onPortofoonVerwijderLid,
+    onPortofoonLid,
+    onPortofoonWis,
+    onPortofoonSluit,
+    onPortofoonExport,
+    portofoonHerinneringen,
+    onHerinneringenExport,
   }: Props = $props();
 
   let kamerId = $state("");
@@ -305,6 +347,8 @@
       geluidVolume,
       code,
       codes,
+      portofoon,
+      portofoons,
     ];
     stuurStand();
   });
@@ -569,6 +613,35 @@
         onCodeVolgende();
         return;
       }
+      if (deelnemer.rol === "speler" && data.actie === "portofoon:bericht") {
+        const tekst =
+          typeof data.tekst === "string" ? data.tekst.slice(0, 600) : "";
+        const uitkomst = onPortofoonBericht(deelnemer.naam ?? "", tekst);
+        if (uitkomst.uitslag !== "ok") {
+          verbinding?.stuur(
+            "gebeurtenis",
+            {
+              actie: "portofoon:uitslag",
+              uitslag: uitkomst.uitslag,
+              ...(uitkomst.wachtMs !== undefined
+                ? { wachtMs: uitkomst.wachtMs }
+                : {}),
+            },
+            bericht.van,
+          );
+        }
+        return;
+      }
+      if (deelnemer.rol === "speler" && data.actie === "portofoon:verwijder") {
+        const id = typeof data.berichtId === "string" ? data.berichtId : "";
+        onPortofoonVerwijderBericht(deelnemer.naam ?? "", id);
+        return;
+      }
+      if (deelnemer.rol === "speler" && data.actie === "portofoon:gezien") {
+        const id = typeof data.berichtId === "string" ? data.berichtId : "";
+        onPortofoonGezien(deelnemer.naam ?? "", id);
+        return;
+      }
       if (data.actie === "test:antwoord" && deelnemer.naam) {
         const antwoorden =
           data.antwoorden &&
@@ -687,6 +760,7 @@
       },
       verzoek.peerId,
     );
+    if (speler) onPortofoonLid(speler);
     if (sessie) stuurStand();
   }
 
@@ -702,6 +776,7 @@
   }
 
   function verwijder(deelnemer: LobbyDeelnemer): void {
+    if (deelnemer.naam) onPortofoonVerwijderLid(deelnemer.naam);
     verbinding?.stuur("weg", {}, deelnemer.peerId);
     toegelaten = toegelaten.filter(
       (item) => item.apparaat !== deelnemer.apparaat,
@@ -732,6 +807,7 @@
   function maakSnapshot(
     huidig: WidmSessieBestand,
     voorSpeler = false,
+    kijker = "",
   ): KamerSnapshot {
     const test = testSessie
       ? testen.find((item) => item.toolId === testSessie.toolId)
@@ -770,6 +846,13 @@
       : undefined;
     const codeBeeld: CodeProjectie | undefined =
       code && codeDefinitie ? codeProjectie(codeDefinitie, code.state) : undefined;
+    const chatDefinitie = portofoon
+      ? portofoons.find((item) => item.toolId === portofoon.toolId)
+      : undefined;
+    const portofoonBeeld: PortofoonProjectie | undefined =
+      voorSpeler && kijker && portofoon && chatDefinitie
+        ? portofoonProjectie(chatDefinitie, portofoon.state, kijker)
+        : undefined;
     const codeScène = voorSpeler
       ? undefined
       : codeSchermVan(codes, code, schermen);
@@ -791,25 +874,29 @@
             volume: geluidVolume,
           }
         : undefined;
-    return kamerSnapshot(
-      huidig,
-      projectie,
+    return kamerSnapshot(huidig, {
+      test: projectie,
       uitslag,
-      klaar,
-      Boolean(testSessie?.executie),
+      testKlaar: klaar,
+      testExecutie: Boolean(testSessie?.executie),
       show,
-      executieBeeld,
-      timerBeeld,
-      codeBeeld,
+      executie: executieBeeld,
+      timer: timerBeeld,
+      code: codeBeeld,
       codeScherm,
-    );
+      portofoon: portofoonBeeld,
+    });
   }
 
   function stuurStand(alleenScherm = false): void {
     if (!sessie || !verbinding) return;
     for (const deelnemer of toegelaten) {
       if (alleenScherm && deelnemer.rol !== "scherm") continue;
-      const snapshot = maakSnapshot(sessie, deelnemer.rol === "speler");
+      const snapshot = maakSnapshot(
+        sessie,
+        deelnemer.rol === "speler",
+        deelnemer.naam ?? "",
+      );
       verbinding.stuur("stand", snapshot, deelnemer.peerId);
     }
   }
@@ -917,6 +1004,25 @@
       onStop={onCodeStop}
       onMaster={onCodeMaster}
       onOpenScherm={onScherm}
+    />
+
+    <PortofoonPaneel
+      {portofoons}
+      {portofoon}
+      verbonden={status === "verbonden" || status === "verzwakt"}
+      onStart={onPortofoonStart}
+      onStop={onPortofoonStop}
+      onDemp={onPortofoonDemp}
+      onVerwijderLid={onPortofoonVerwijderLid}
+      onWis={onPortofoonWis}
+      onSluit={onPortofoonSluit}
+      onExport={onPortofoonExport}
+    />
+
+    <HerinneringenPaneel
+      {sessie}
+      chats={portofoonHerinneringen}
+      onExport={onHerinneringenExport}
     />
 
     <TimerPaneel

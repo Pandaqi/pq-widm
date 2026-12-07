@@ -1,11 +1,13 @@
 import type { ToolModule } from "../core/types";
 import { codeModule } from "./code";
 import { executieModule } from "./executie";
+import { portofoonModule } from "./portofoon";
 import { timerModule } from "./timer";
 
 declare const __PQ_CODE__: boolean;
 declare const __PQ_TIMER__: boolean;
 declare const __PQ_EXECUTIE__: boolean;
+declare const __PQ_PORTOFOON__: boolean;
 
 /**
  * De ingebouwde tools van deze build. Elke tool heeft zijn eigen map met code,
@@ -17,5 +19,6 @@ export function ingebouwdeTools(): ToolModule[] {
     ...(__PQ_CODE__ ? [codeModule] : []),
     ...(__PQ_TIMER__ ? [timerModule] : []),
     ...(__PQ_EXECUTIE__ ? [executieModule] : []),
+    ...(__PQ_PORTOFOON__ ? [portofoonModule] : []),
   ];
 }

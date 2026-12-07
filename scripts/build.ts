@@ -36,6 +36,7 @@ import { codeModule } from "../src/tools/code";
 import { timerModule } from "../src/tools/timer";
 // De titel van een offline toolpagina komt uit de tekstmodule van de tool.
 import "../src/tools/code/teksten";
+import "../src/tools/portofoon/teksten";
 import "../src/tools/timer/teksten";
 import type { BunPlugin } from "bun";
 import { svelteCompile } from "./svelte-compile";
@@ -172,6 +173,7 @@ function definities(
     __PQ_CODE__: String(aan.code),
     __PQ_TIMER__: String(aan.timer),
     __PQ_EXECUTIE__: String(aan.executie),
+    __PQ_PORTOFOON__: String(aan.portofoon),
     __PQ_PAD_ROUTER__: String(padRouter),
   };
 }
@@ -248,10 +250,16 @@ function metBody(html: string, attribuut: string): string {
 function titelVoor(pad: string): string {
   const route = routeVanPad(pad);
   if (route.naam === "hub") return BRAND.name;
-  const label =
-    route.naam === "tool"
-      ? t(route.id === "code" ? "code.titel" : "timer.titel")
-      : t(`route.${route.naam}` as BerichtSleutel);
+      const label =
+      route.naam === "tool"
+        ? route.id === "code"
+          ? t("code.titel")
+          : route.id === "timer"
+            ? t("timer.titel")
+            : route.id === "portofoon"
+              ? t("portofoon.titel")
+              : route.id
+        : t(`route.${route.naam}` as BerichtSleutel);
   return `${BRAND.name} · ${label}`;
 }
 

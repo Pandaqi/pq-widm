@@ -25,6 +25,7 @@
   } from "./verbinding-weergave";
   import TestSpeler from "./TestSpeler.svelte";
   import CodeSpeler from "./CodeSpeler.svelte";
+  import PortofoonSpeler from "./PortofoonSpeler.svelte";
   import "./teksten/sessie";
   import { klokTekst, type TimerProjectie } from "../core/timer";
   import "./teksten/timer";
@@ -69,6 +70,8 @@
   let vorigeTestId = "";
   /** Het eigen beeld van de executie. Alleen dit apparaat ziet het. */
   let executieUitslag = $state<"wacht" | "blijft" | "eruit" | "">("");
+  let portofoonMelding = $state("");
+  let portofoonTimer: ReturnType<typeof setTimeout> | null = null;
   let klokNu = $state(Date.now());
   let halloTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -145,6 +148,8 @@
     timer = null;
     if (proefTimer) clearTimeout(proefTimer);
     proefTimer = null;
+    if (portofoonTimer) clearTimeout(portofoonTimer);
+    portofoonTimer = null;
     for (const fn of opschonen) fn();
     opschonen = [];
     verbinding?.sluit();
@@ -307,12 +312,69 @@
       return;
     }
 
+    if (bericht.soort === "gebeurtenis" && data.actie === "portofoon:uitslag") {
+      toonPortofoonMelding(data.uitslag, data.wachtMs);
+      return;
+    }
+
     if (bericht.soort === "gebeurtenis" && data.actie === "proef") {
       proefKlaar = true;
       proefVerstuurd = false;
       if (proefTimer) clearTimeout(proefTimer);
       proefTimer = null;
     }
+  }
+
+  function toonPortofoonMelding(uitslag: unknown, wachtMs: unknown): void {
+    const seconden =
+      typeof wachtMs === "number"
+        ? Math.max(1, Math.ceil(wachtMs / 1000))
+        : 5;
+    switch (uitslag) {
+      case "maximum":
+        portofoonMelding = t("portofoon.speler.op");
+        break;
+      case "snelheid":
+        portofoonMelding = t("portofoon.speler.snelheid", { seconden });
+        break;
+      case "gedempt":
+        portofoonMelding = t("portofoon.speler.gedempt");
+        break;
+      case "gesloten":
+        portofoonMelding = t("portofoon.speler.gesloten");
+        break;
+      case "onbekend":
+        portofoonMelding = t("portofoon.speler.gestopt");
+        break;
+      case "leeg":
+        portofoonMelding = t("portofoon.speler.leeg");
+        break;
+      case "teLang":
+        portofoonMelding = t("portofoon.speler.teLang");
+        break;
+      default:
+        portofoonMelding = t("portofoon.speler.verwijderFout");
+    }
+    if (portofoonTimer) clearTimeout(portofoonTimer);
+    portofoonTimer = setTimeout(() => {
+      portofoonMelding = "";
+      portofoonTimer = null;
+    }, 6000);
+  }
+
+  function stuurPortofoon(tekst: string): void {
+    verbinding?.stuur("intentie", { actie: "portofoon:bericht", tekst });
+  }
+
+  function meldPortofoonGezien(id: string): void {
+    verbinding?.stuur("intentie", { actie: "portofoon:gezien", berichtId: id });
+  }
+
+  function verwijderPortofoonBericht(id: string): void {
+    verbinding?.stuur("intentie", {
+      actie: "portofoon:verwijder",
+      berichtId: id,
+    });
   }
 
   function redenTekst(reden: unknown): string {
@@ -362,6 +424,7 @@
     proefVerstuurd = false;
     testGesloten = false;
     executieUitslag = "";
+    portofoonMelding = "";
     fout = "";
     if (verbinding) {
       verbinding.stuur("hallo", {});
@@ -486,6 +549,16 @@
         {/if}
         <p class="privacy">{t("executie.speler.uitleg")}</p>
       </section>
+    {/if}
+    {#if sessie?.portofoon}
+      <PortofoonSpeler
+        projectie={sessie.portofoon}
+        {status}
+        melding={portofoonMelding}
+        onStuur={stuurPortofoon}
+        onVerwijder={verwijderPortofoonBericht}
+        onGezien={meldPortofoonGezien}
+      />
     {/if}
     {#if sessie?.code}
       <CodeSpeler projectie={sessie.code} kamer={verbinding} />

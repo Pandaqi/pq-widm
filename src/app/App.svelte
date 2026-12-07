@@ -97,6 +97,23 @@
   } from "./code-sessie";
   import { stopTimerNaCode } from "./code-timer";
   import {
+    portofoonBerichtSessie,
+    portofoonDempSessie,
+    portofoonGezienSessie,
+    portofoonHerinneringen,
+    portofoonLidSessie,
+    portofoonSluitSessie,
+    portofoonSessieVanSessie,
+    portofoonTranscriptSessie,
+    portofoonVerwijderBerichtSessie,
+    portofoonVerwijderLidSessie,
+    portofoonWisSessie,
+    portofoonsVanSessie,
+    startPortofoonSessie,
+    stopPortofoonSessie,
+  } from "./portofoon-sessie";
+  import type { PortofoonUitslag } from "../core/portofoon";
+  import {
     bewaarTestAntwoord,
     importeerTestResultaat,
     kiesTestAfvaller,
@@ -197,6 +214,9 @@
   let hostTimer = $derived(timerSessieVanSessie(hostSessie));
   let hostCodes = $derived(codesVanSessie(hostSessie));
   let hostCode = $derived(codeSessieVanSessie(hostSessie));
+  let hostPortofoons = $derived(portofoonsVanSessie(hostSessie));
+  let hostPortofoon = $derived(portofoonSessieVanSessie(hostSessie));
+  let hostPortofoonHerinneringen = $derived(portofoonHerinneringen(hostSessie));
   let schermLink = $state("");
   let toonOnboarding = $derived(!onboardingGezien && sessies.length === 0);
   let toegang = $derived(rolHeeftToegang(rol, route));
@@ -609,6 +629,111 @@
 
   function codeStop(): void {
     wijzigHostSessie(stopCodeSessie);
+  }
+
+  function startPortofoon(toolId: string): void {
+    wijzigHostSessie((sessie) => startPortofoonSessie(sessie, toolId));
+  }
+
+  function stopPortofoon(): void {
+    wijzigHostSessie(stopPortofoonSessie);
+  }
+
+  function portofoonBericht(
+    speler: string,
+    tekst: string,
+  ): { uitslag: PortofoonUitslag; wachtMs?: number } {
+    const huidig = hostSessie;
+    if (!huidig) return { uitslag: "onbekend" };
+    const uitkomst = portofoonBerichtSessie(huidig, speler, tekst);
+    if (uitkomst.uitslag === "ok") {
+      bewaarSessies(
+        sessies.map((sessie) =>
+          sessie.id === huidig.id ? uitkomst.sessie : sessie,
+        ),
+        huidig.id,
+      );
+    }
+    return {
+      uitslag: uitkomst.uitslag,
+      ...(uitkomst.wachtMs !== undefined ? { wachtMs: uitkomst.wachtMs } : {}),
+    };
+  }
+
+  function portofoonVerwijderBericht(speler: string, id: string): void {
+    const huidig = hostSessie;
+    if (!huidig) return;
+    const uitkomst = portofoonVerwijderBerichtSessie(huidig, speler, id);
+    if (uitkomst.uitslag === "ok") {
+      bewaarSessies(
+        sessies.map((sessie) =>
+          sessie.id === huidig.id ? uitkomst.sessie : sessie,
+        ),
+        huidig.id,
+      );
+    }
+  }
+
+  function portofoonGezien(speler: string, id: string): void {
+    const huidig = hostSessie;
+    if (!huidig) return;
+    const volgende = portofoonGezienSessie(huidig, speler, id);
+    if (volgende !== huidig) {
+      bewaarSessies(
+        sessies.map((sessie) =>
+          sessie.id === huidig.id ? volgende : sessie,
+        ),
+        huidig.id,
+      );
+    }
+  }
+
+  function portofoonDemp(naam: string, gedempt: boolean): void {
+    wijzigHostSessie((sessie) =>
+      portofoonDempSessie(sessie, naam, gedempt),
+    );
+  }
+
+  function portofoonVerwijderLid(naam: string): void {
+    const huidig = hostSessie;
+    if (!huidig) return;
+    const uitkomst = portofoonVerwijderLidSessie(huidig, naam);
+    if (uitkomst.sessie !== huidig) {
+      bewaarSessies(
+        sessies.map((sessie) =>
+          sessie.id === huidig.id ? uitkomst.sessie : sessie,
+        ),
+        huidig.id,
+      );
+    }
+  }
+
+  function portofoonLid(naam: string): void {
+    wijzigHostSessie((sessie) => portofoonLidSessie(sessie, naam));
+  }
+
+  function portofoonWis(): void {
+    wijzigHostSessie((sessie) => portofoonWisSessie(sessie));
+  }
+
+  function portofoonSluit(): void {
+    wijzigHostSessie((sessie) => portofoonSluitSessie(sessie));
+  }
+
+  function portofoonExport(): void {
+    const huidig = hostSessie;
+    if (!huidig) return;
+    const tekst = portofoonTranscriptSessie(huidig);
+    if (!tekst) return;
+    downloadTekst(tekst, `portofoon-${huidig.naam}`, "tekst");
+    toonMelding(t("portofoon.paneel.exportKlaar"));
+  }
+
+  function herinneringenExport(tekst: string): void {
+    const huidig = hostSessie;
+    if (!huidig) return;
+    downloadTekst(tekst, `herinneringen-${huidig.naam}`, "tekst");
+    toonMelding(t("herinneringen.export.klaar"));
   }
 
   function codeMaster(waarde: string): boolean {
@@ -1373,6 +1498,21 @@
         onCodeReset={codeReset}
         onCodeStop={codeStop}
         onCodeMaster={codeMaster}
+        portofoons={hostPortofoons}
+        portofoon={hostPortofoon ?? null}
+        onPortofoonStart={startPortofoon}
+        onPortofoonStop={stopPortofoon}
+        onPortofoonBericht={portofoonBericht}
+        onPortofoonVerwijderBericht={portofoonVerwijderBericht}
+        onPortofoonGezien={portofoonGezien}
+        onPortofoonDemp={portofoonDemp}
+        onPortofoonVerwijderLid={portofoonVerwijderLid}
+        onPortofoonLid={portofoonLid}
+        onPortofoonWis={portofoonWis}
+        onPortofoonSluit={portofoonSluit}
+        onPortofoonExport={portofoonExport}
+        portofoonHerinneringen={hostPortofoonHerinneringen}
+        onHerinneringenExport={herinneringenExport}
       />
     {:else if route.naam === "speler"}
       {#if new URLSearchParams(window.location.search).has("los")}

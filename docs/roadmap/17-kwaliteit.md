@@ -1,9 +1,9 @@
 # M17 · Kwaliteit, toegankelijkheid en tests
 
-[← Documentatie](./16-documentatie.md) · [Roadmap](./index.md) · [Volgende: hosting →](./18-hosting.md)
+[← Documentatie](./16-documentatie.md) · [Roadmap](./index.md) · [Volgende: spelsystemen →](./20-spelsystemen-en-geld.md)
 
 > **Status:** Te doen · **Fase:** D — Inhoud en kwaliteit · **Release:** v1.0
-> **Afhankelijk van:** de v1.0-tools (M06–M11 en M14); M12/M13 zijn optioneel · **Kan starten:** na M04, groeit mee
+> **Afhankelijk van:** de v1.0-tools (M06–M11 en M13–M14). M12 is optioneel en experimenteel · **Kan starten:** na M04, groeit mee
 
 ## Doel
 
@@ -223,7 +223,7 @@ Een release mag pas als:
 ## Acceptatiecriteria
 
 - [ ] De quality gate is gedocumenteerd en draait in CI.
-- [ ] Elke v1.0-tool heeft unit-, integratie- en minimaal één E2E-pad; M12/M13 krijgen die in hun eigen release.
+- [ ] Elke v1.0-tool heeft unit-, integratie- en minimaal één E2E-pad. M12 krijgt die in zijn eigen release.
 - [ ] De demo-avond is volledig geautomatiseerd.
 - [ ] De browser- en apparaatmatrix is minstens één keer handmatig doorlopen.
 - [ ] WCAG AA is gehaald voor de kernflows; afwijkingen zijn gedocumenteerd.
@@ -256,8 +256,10 @@ Een release mag pas als:
 
 ## Relaties
 
+- [M24 — Laatste acceptatie](./24-laatste-acceptatie.md): de netwerk- en
+  schermlezercontrole op echte apparaten, als laatste stap na de release.
 - [M01 — Architectuur](./01-architectuur.md): de gate, de budgetten en de package-runtime.
 - [M02 — Pakketformaat](./02-pakketformaat.md): de bestandsvorm en de vertrouwensvraag; de code-API staat in [M01](./01-architectuur.md#pakketcode).
-- [M06 — Test](./06-test.md) t/m [M11 — Portofoon](./11-portofoon.md) en [M14 — Spelleider](./14-spelleider.md): de te testen v1.0-flows. M12/M13 krijgen hun tests bij hun eigen release.
+- [M06 — Test](./06-test.md) t/m [M11 — Portofoon](./11-portofoon.md), [M13 — Mol en rollen](./13-mol-rollen.md) en [M14 — Spelleider](./14-spelleider.md): de te testen v1.0-flows. M12 krijgt zijn tests bij zijn eigen release.
 - [M16 — Documentatie](./16-documentatie.md): link- en voorbeeldchecks.
 - [M18 — Hosting](./18-hosting.md): CI en deployment.

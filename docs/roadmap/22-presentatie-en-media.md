@@ -2,8 +2,8 @@
 
 [← Opdrachtvormen](./21-opdrachtvormen.md) · [Roadmap](./index.md) · [Volgende: productie →](./23-productie-en-organisatie.md)
 
-> **Status:** Te doen · **Fase:** F — Spelsystemen · **Release:** v1.2
-> **Afhankelijk van:** [M07](./07-schermen.md), [M15](./15-pakketten.md), [M19](./19-community-en-lancering.md) · **Kan starten:** na M15
+> **Status:** Te doen · **Fase:** E — Spelsystemen · **Release:** v1.0
+> **Afhankelijk van:** [M07](./07-schermen.md), [M15](./15-pakketten.md) · **Kan starten:** na M15
 
 ## Doel
 
@@ -60,6 +60,14 @@ Automatisch => Ja
 | `Automatisch` | ja/nee | `Nee` | Starten zodra de scène opent |
 | `Loop` | ja/nee | `Nee` | Herhalen |
 | `Doel` | keuze `Scherm`, `Spelleider`, `Beide` | `Scherm` | Waar het speelt |
+
+## Media uit M11
+
+De portofoon kent `Afbeeldingen`, `Video` en `Audio` al in zijn formaat. In
+[M11](./11-portofoon.md) zijn die bewust niet gebouwd: de chat is daar
+tekst-only. M22 bouwt ze met dezelfde mediapijplijn, inclusief limieten,
+plaatsaanduidingen en een tekstalternatief. Tot die tijd doen de sleutels niets
+en staat er in de handleiding dat ze nog niet werken.
 
 ## Media in een pakket
 
@@ -141,6 +149,8 @@ Dit is geen detail dat je later kunt repareren. M22 legt daarom vast:
 - [ ] De app waarschuwt bij media zonder bron/licentie.
 - [ ] Alles is te bedienen met het toetsenbord en heeft een tekstalternatief.
 - [ ] `docs/tools/media.md` beschrijft alle sleutels en formaten.
+- [ ] De portofoon accepteert afbeeldingen, video en audio via dezelfde
+  mediapijplijn, met dezelfde limieten en alternatieven.
 
 ## Bronnen
 

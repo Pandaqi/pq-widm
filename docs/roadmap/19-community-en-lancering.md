@@ -2,7 +2,7 @@
 
 [← Hosting](./18-hosting.md) · [Roadmap](./index.md)
 
-> **Status:** Te doen · **Fase:** E — Uitgave · **Release:** v1.0
+> **Status:** Te doen · **Fase:** F — Uitgave · **Release:** v1.0
 > **Afhankelijk van:** [M18](./18-hosting.md) · **Kan starten:** na M18
 
 ## Doel
@@ -94,6 +94,10 @@ Houd het laagdrempelig:
 
 ## Na v1.0
 
+De laatste twee acceptatiepunten uit [M11](./11-portofoon.md) staan in
+[M24](./24-laatste-acceptatie.md). Dat zijn de netwerktest met twee echte
+telefoons en de schermlezercontrole. Ze volgen pas als de library uitkomt.
+
 | Idee | Waarom | Wanneer |
 |------|--------|---------|
 | Lokale hotspot-server | Feestlocaties zonder internet | v1.1/v2 |
@@ -139,3 +143,5 @@ Niet op de lijst: accounts, cloudopslag, betalingen in de app, een native app, A
 - [M15 — Pakketten](./15-pakketten.md): pakketten, thema's en Trol-printmateriaal.
 - [M16 — Documentatie](./16-documentatie.md): de gebruikersdocs.
 - [M18 — Hosting](./18-hosting.md): de live site en releases.
+- [M24 — Laatste acceptatie](./24-laatste-acceptatie.md): de netwerk- en
+  schermlezercontrole na de release.

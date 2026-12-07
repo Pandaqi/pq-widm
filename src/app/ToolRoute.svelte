@@ -55,6 +55,13 @@
           .find((waarden) => Object.keys(waarden).length > 0) ?? {})
       : {},
   );
+  let portofoonWaarden = $derived(
+    id === "portofoon"
+      ? (pakketten
+          .map((pakket) => vindToolWaarden(pakket, "portofoon"))
+          .find((waarden) => Object.keys(waarden).length > 0) ?? {})
+      : {},
+  );
   let codeWaarden = $derived(codeTool?.waarden ?? {});
   let codeRecords = $derived(codeTool?.records ?? []);
 
@@ -66,6 +73,9 @@
   let CodeView = $state<Component<{
     waarden: Record<string, unknown>;
     records: readonly WidmRecord[];
+  }> | null>(null);
+  let PortofoonView = $state<Component<{
+    waarden: Record<string, unknown>;
   }> | null>(null);
   let CodeOverrideView = $state<Component<CodeOverrideProps> | null>(null);
   $effect(() => {
@@ -82,6 +92,15 @@
     ) {
       void import("./CodeView.svelte").then((module) => {
         CodeView = module.default;
+      });
+    }
+    if (
+      __PQ_PORTOFOON__ &&
+      builtin?.id === "portofoon" &&
+      !PortofoonView
+    ) {
+      void import("./PortofoonView.svelte").then((module) => {
+        PortofoonView = module.default;
       });
     }
     if (
@@ -121,6 +140,12 @@
 {:else if __PQ_TIMER__ && builtin?.id === "timer"}
   {#if TimerView}
     <TimerView waarden={timerWaarden} />
+  {:else}
+    <p>{t("app.laden")}</p>
+  {/if}
+{:else if __PQ_PORTOFOON__ && builtin?.id === "portofoon"}
+  {#if PortofoonView}
+    <PortofoonView waarden={portofoonWaarden} />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}

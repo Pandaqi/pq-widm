@@ -2,7 +2,7 @@
 
 [← Spelsystemen](./20-spelsystemen-en-geld.md) · [Roadmap](./index.md) · [Volgende: presentatie →](./22-presentatie-en-media.md)
 
-> **Status:** Te doen · **Fase:** F — Spelsystemen · **Release:** v1.2
+> **Status:** Te doen · **Fase:** E — Spelsystemen · **Release:** v1.0
 > **Afhankelijk van:** [M10](./10-code.md), [M11](./11-portofoon.md), [M13](./13-mol-rollen.md), [M15](./15-pakketten.md) · **Kan starten:** na M15
 
 ## Doel

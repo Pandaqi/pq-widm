@@ -74,6 +74,21 @@ bun run build:site:minimaal --met=help,thema
 
 Zie [Architectuur](docs/architectuur.md) voor de namen en de routegevolgen.
 
+De snelle controle na elke wijziging:
+
+```bash
+bun run check:fast
+```
+
+Dat draait `svelte-check`, `tsc --noEmit` en de unit-tests. Het duurt seconden.
+
+Een gerichte test of browserflow:
+
+```bash
+bun run test:focus tests/portofoon-kern.test.ts tests/portofoon-sessie.test.ts tests/herinneringen.test.ts
+bunx playwright test e2e/m11-portofoon.spec.ts
+```
+
 De volledige controle:
 
 ```bash
@@ -82,8 +97,9 @@ bun run check
 
 Dat draait `svelte-check`, `tsc --noEmit`, de unit-tests, het pakkettenlint, de
 sitebuilds met beide themaprofielen, de single-file- en toolbuilds, de
-VitePress-docs en daarna Playwright. De browsertest start zelf een Bun-dev-server
-op poort 5174.
+VitePress-docs en daarna alle Playwright-flows. De browsertest start zelf een
+Bun-dev-server op poort 5174. Gebruik deze alleen na een milestone of een grote
+wijziging die builds, docs en alle browserflows raakt.
 
 ## Documentatie
 
@@ -103,7 +119,7 @@ De app zelf bouwt met Bun. VitePress is alleen voor de documentsite.
 
 ## Status
 
-M00 tot en met M07 zijn klaar. De app heeft een hub, een pad-router op de
+M00 tot en met M11 zijn klaar. De app heeft een hub, een pad-router op de
 statische site (hash op de SPA, het losse bestand en de offline tools), een
 timer, een trustdialoog en import voor `.widm` en `.widm-pakket`. De parser
 leest en controleert het tekstformaat. De editor heeft vier standen: tekst,
@@ -135,6 +151,17 @@ tweede venster dat elke scène volgt, een popup-fallback met QR en zes
 ingebouwde geluidsaanwijzingen. De show werkt offline via BroadcastChannel,
 herstelt na een herlaad en stuurt nooit de mol, antwoorden of notities naar de
 projectie. De timer-scène wacht op M09 en de executie-scène op M08.
+
+M08 tot en met M11 maken de rest van de avond af. De executie sluit aan op de
+ranglijst met undo, pauze en een mol die pas na een klik in beeld komt. De
+timer bewaart tijdstempels en kent fasen, beurten, een bom, een veilingklok en
+een verborgen tijd. De code voegt sloten, hints, pogingen en een mastercode toe.
+De portofoon is een tijdelijke chat per sessie met een anonieme modus, grenzen
+per speler, geschiedenis voor late joiners en moderatie. De chat blijft in de
+sessie bewaard en stoppen archiveert hem als herinnering. Het
+herinneringenpaneel maakt van de chat, het logboek, de resultaten en de test een
+tijdlijn met een schermvullende afterparty. De netwerk- en schermlezercontrole
+op echte apparaten staat in M24, na de release.
 
 Ook de vijf uitwisselingsformaten zijn klaar: `.widm-thema`,
 `.widm-sessie`, `.widm-resultaat`, `.widm-rol` en de JSON-export van een

@@ -12,6 +12,11 @@ import {
   type PeerKandidaat,
 } from "../src/core/verbinding";
 import { maakSessie } from "../src/core/sessie/cyclus";
+import {
+  maakPortofoonState,
+  portofoonDefinitieVanWaarden,
+  portofoonProjectie,
+} from "../src/core/portofoon";
 
 function maakSessieVoorTest(): WidmSessieBestand {
   return maakSessie({
@@ -202,6 +207,23 @@ describe("veilige momentopname", () => {
     expect(isKamerSnapshot(snapshot, "sessie-2")).toBe(false);
     expect(isKamerSnapshot({ ...snapshot, spelers: "nee" })).toBe(false);
     expect(isKamerSnapshot(null)).toBe(false);
+  });
+
+  test("een chatprojectie past in de momentopname en een kapotte chat niet", () => {
+    const definitie = portofoonDefinitieVanWaarden(
+      {},
+      { toolId: "portofoon", toolNaam: "Portofoon", naam: "Kanaal" },
+    );
+    const state = maakPortofoonState(definitie, ["Tiamo"], 1000);
+    const projectie = portofoonProjectie(definitie, state, "Tiamo");
+    const snapshot = kamerSnapshot(maakSessieVoorTest(), {
+      portofoon: projectie,
+    });
+    expect(isKamerSnapshot(snapshot)).toBe(true);
+    expect(snapshot.portofoon?.jij?.naam).toBe("Tiamo");
+    expect(isKamerSnapshot({ ...snapshot, portofoon: { versie: 1 } })).toBe(
+      false,
+    );
   });
 
   test("vindt een spelersnaam zonder hoofdletters of spaties", () => {

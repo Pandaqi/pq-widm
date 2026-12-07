@@ -2,15 +2,15 @@
 
 **Naam:** PQ WIDM · **Doel:** een systeem waarmee je zelf een *Wie is de Mol?*-achtige avond kunt organiseren, offline in de browser of op je eigen (sub)domein.
 
-**Stand:** M00 tot en met M10 zijn klaar. M11 is de volgende. M02 levert de volledige `.widm`-grammar, parser, validatie, diagnostiek, serialisatie, de vier editorstanden (tekst, vorm, code, naslag), import/export met slepen en plakken, de wizard, de toolreferentie en de gestreepte extensies. Ook de vijf uitwisselingsformaten zijn gebouwd: `.widm-thema`, `.widm-sessie`, `.widm-resultaat`, `.widm-rol` en de JSON-export van resultaten, elk met model, parser, schrijver en tests. M03 bouwt daarop de themamotor: drie ingebouwde thema's (`basis`, `widm` met publieke naam Klassiek, `trol-ontwaakt`), tokens als CSS-variabelen, fonts als WOFF2, een themapagina met live preview, contrastmeter, import/export en opslag in IndexedDB, en een contrastgate in de build. De build kent twee profielen: volledig (drie thema's) en minimaal (alleen Klassiek, dat dan de standaard is, zonder thema-editor en ingebouwde hulp). Elk onderdeel kan daarnaast met `--zonder` en `--met` los aan of uit. De site gebruikt echte paden, de SPA en offline bestanden hash-routes, en teksten en data horen bij hun eigen onderdeel of tool. M04 is klaar: hub, startwizard, sessielevenscyclus in localStorage, rollen, onboarding, instellingen, PWA-manifest en serviceworker. M05 voegt de verbindingslaag toe: kamercode, QR, lobby, goedkeuring, BroadcastChannel voor hetzelfde apparaat en Trystero voor andere apparaten. De fysieke PWA-installatie, echte browserzoom, print op papier en de netwerkmatrix staan in M17. M07 maakt de schermen af: scènes, presentator, tweede venster, popup-fallback, geluidsaanwijzingen en een veilige projectie. Het draaiboek volgt in M14. M06 bouwt de basis van de test: live, los en gedeeld spelen, antwoorden op de telefoon, voortgang op de host, ranglijst, per-vraag-analyse, afvaller, onthulling, eigen resultaat en de stap naar de executie. De M20-systemen en de netwerkmatrix uit M17 staan nog open. M08 sluit de executie aan op de ranglijst: een pure ceremoniekern met afvallers, volgorde, undo, pauze en een mol die pas na jouw klik in beeld komt, de catalogustool `Executie` met zeventien sleutels, de spelleiderbediening met spatie, P en Ctrl+., de projector met een compacte hoststand, het eigen scherm per speler en het sessielog met export. M09 maakt de timer af: een pure kern in `src/core/timer/` met tijdstempels in plaats van opgetelde seconden, een sessielaag die de stand bewaart en het log vult, een hostpaneel met start, pauze, verlengen, fasen, beurten, bom, veiling en vergrendelen, een projectie die op elk apparaat zelf doortelt en een compacte kaart per speler, met de knop- en veilingmodus echt speelbaar vanaf de telefoon. De docs staan in `docs/tools/timer.md`. De losse toolpagina blijft voorlopig op de eenvoudige timer uit M02. M13 bouwt de rolcheck. De licentiecontrole van bestaande assets is een releasegate in M18/M19; dat geldt ook voor Xband Rough, OCR-A Extended en HVD Poster. M10 maakt de code af: een pure kern in `src/core/code/` met normalisatie, beoordeling, sloten, reeksen en een projectie zonder antwoorden, een sessielaag met log, een hostpaneel met mastercode, ontgrendelen en resetten, een spelerkaart met invoer, hints en feedback, een schermweergave, een scène per slot via `Scherm => …`, een eigen pakketweergave via `app.override('code', …)` en de koppeling met de timer via `StopTimer`. De docs staan in `docs/tools/code.md`.
+**Stand:** M00 tot en met M11 zijn klaar. M12 is de volgende. De twee netwerk- en schermlezercontroles uit M11 staan in M24, na de release. M02 levert de volledige `.widm`-grammar, parser, validatie, diagnostiek, serialisatie, de vier editorstanden (tekst, vorm, code, naslag), import/export met slepen en plakken, de wizard, de toolreferentie en de gestreepte extensies. Ook de vijf uitwisselingsformaten zijn gebouwd: `.widm-thema`, `.widm-sessie`, `.widm-resultaat`, `.widm-rol` en de JSON-export van resultaten, elk met model, parser, schrijver en tests. M03 bouwt daarop de themamotor: drie ingebouwde thema's (`basis`, `widm` met publieke naam Klassiek, `trol-ontwaakt`), tokens als CSS-variabelen, fonts als WOFF2, een themapagina met live preview, contrastmeter, import/export en opslag in IndexedDB, en een contrastgate in de build. De build kent twee profielen: volledig (drie thema's) en minimaal (alleen Klassiek, dat dan de standaard is, zonder thema-editor en ingebouwde hulp). Elk onderdeel kan daarnaast met `--zonder` en `--met` los aan of uit. De site gebruikt echte paden, de SPA en offline bestanden hash-routes, en teksten en data horen bij hun eigen onderdeel of tool. M04 is klaar: hub, startwizard, sessielevenscyclus in localStorage, rollen, onboarding, instellingen, PWA-manifest en serviceworker. M05 voegt de verbindingslaag toe: kamercode, QR, lobby, goedkeuring, BroadcastChannel voor hetzelfde apparaat en Trystero voor andere apparaten. De fysieke PWA-installatie, echte browserzoom, print op papier en de netwerkmatrix staan in M17. M07 maakt de schermen af: scènes, presentator, tweede venster, popup-fallback, geluidsaanwijzingen en een veilige projectie. Het draaiboek volgt in M14. M06 bouwt de basis van de test: live, los en gedeeld spelen, antwoorden op de telefoon, voortgang op de host, ranglijst, per-vraag-analyse, afvaller, onthulling, eigen resultaat en de stap naar de executie. De M20-systemen en de netwerkmatrix uit M17 staan nog open. M08 sluit de executie aan op de ranglijst: een pure ceremoniekern met afvallers, volgorde, undo, pauze en een mol die pas na jouw klik in beeld komt, de catalogustool `Executie` met zeventien sleutels, de spelleiderbediening met spatie, P en Ctrl+., de projector met een compacte hoststand, het eigen scherm per speler en het sessielog met export. M09 maakt de timer af: een pure kern in `src/core/timer/` met tijdstempels in plaats van opgetelde seconden, een sessielaag die de stand bewaart en het log vult, een hostpaneel met start, pauze, verlengen, fasen, beurten, bom, veiling en vergrendelen, een projectie die op elk apparaat zelf doortelt en een compacte kaart per speler, met de knop- en veilingmodus echt speelbaar vanaf de telefoon. De docs staan in `docs/tools/timer.md`. De losse toolpagina blijft voorlopig op de eenvoudige timer uit M02. M13 bouwt de rolcheck. De licentiecontrole van bestaande assets is een releasegate in M18/M19; dat geldt ook voor Xband Rough, OCR-A Extended en HVD Poster. M10 maakt de code af: een pure kern in `src/core/code/` met normalisatie, beoordeling, sloten, reeksen en een projectie zonder antwoorden, een sessielaag met log, een hostpaneel met mastercode, ontgrendelen en resetten, een spelerkaart met invoer, hints en feedback, een schermweergave, een scène per slot via `Scherm => …`, een eigen pakketweergave via `app.override('code', …)` en de koppeling met de timer via `StopTimer`. De docs staan in `docs/tools/code.md`.
 
-Dit bestand is de inhoudsopgave. Elk hoofdstuk staat in `docs/roadmap/` en is zelfstandig leesbaar: doel, aanpak, specificatie, acceptatiecriteria en risico's. Lees ze in nummervolgorde; ze bouwen op elkaar voort.
+Dit bestand is de inhoudsopgave. Elk hoofdstuk staat in `docs/roadmap/` en is zelfstandig leesbaar: doel, aanpak, specificatie, acceptatiecriteria en risico's. Lees de fasen in deze volgorde. De faseletters volgen de bouwvolgorde, dus E komt voor F.
 
 ## Zo lees je dit
 
-- **Status** — `Te doen` (nog niet begonnen), `Bezig` (actief) of `Klaar` (voldoet aan de acceptatiecriteria). Elke milestone begint op `Te doen`; de stand hierboven is de stand van nu.
+- **Status** — `Te doen` (nog niet begonnen), `Bezig` (actief), `Klaar (basis)` (de hoofdflow werkt en is getest, de genoemde randen volgen later) of `Klaar` (voldoet aan alle acceptatiecriteria). Elke milestone begint op `Te doen`. De stand hierboven is de stand van nu.
 - **Afhankelijk van** — de milestones die eerst af moeten zijn.
-- **Release** — het eerste releasepunt waarvoor dit onderdeel nodig is. De volgorde hieronder is de aanbevolen bouwvolgorde, niet een strikte deadline.
+- **Release** — het eerste releasepunt waarvoor dit onderdeel nodig is. Een milestone kan eerder gebouwd worden dan zijn release. M12 is daarvan het voorbeeld: het is experimenteel en staat achter een flag. De volgorde hieronder is de aanbevolen bouwvolgorde, niet een strikte deadline.
 - **Kwaliteitslat** — elke milestone eindigt met dezelfde basischecks: offline, 320 px, beide thema's, toetsenbord, geen netwerk, documentatie en een werkende export/import. De volledige lijst staat in [M00 — Definition of Done](./docs/roadmap/00-fundament.md#definition-of-done).
 
 ## Fase A — Fundament
@@ -44,9 +44,9 @@ De inhoud van de avond. Elke tool is een eigen milestone met eigen invoervelden,
 | 08 | [Executie](./docs/roadmap/08-executie.md) | De executieceremonie, individueel of op de projector | v0.5 |
 | 09 | [Timer](./docs/roadmap/09-timer.md) | Grote timer, fases, interactieve bediening en alarm | v0.5 |
 | 10 | [Code](./docs/roadmap/10-code.md) | Codes, sloten, hints en escape-roomreeksen | v1.0 |
-| 11 | [Portofoon](./docs/roadmap/11-portofoon.md) | Anonieme chat per kamer, met grenzen en moderatie | v1.0 |
-| 12 | [Hoofdkwartier](./docs/roadmap/12-hoofdkwartier.md) | Camera- en audiobewaking tussen apparaten (experimenteel) | v1.1 |
-| 13 | [Mol, rollen en geheimen](./docs/roadmap/13-mol-rollen.md) | Rolcheck, molpost, hints en geheime opdrachten | v1.1 |
+| 11 | [Portofoon](./docs/roadmap/11-portofoon.md) | Anonieme chat per kamer, met grenzen, moderatie en herinneringen | v1.0 |
+| 12 | [Hoofdkwartier](./docs/roadmap/12-hoofdkwartier.md) | Camera- en audiobewaking tussen apparaten (experimenteel, achter een flag) | v1.1 |
+| 13 | [Mol, rollen en geheimen](./docs/roadmap/13-mol-rollen.md) | Rolcheck, molpost, hints en geheime opdrachten | v1.0 |
 | 14 | [Spelleider en draaiboek](./docs/roadmap/14-spelleider.md) | Draaiboek, pot, scorebord, geluidsbord en noodknop | v1.0 |
 
 ## Fase D — Inhoud en kwaliteit
@@ -59,26 +59,38 @@ Van losse tools naar een avond die iemand zonder programmeerkennis kan draaien.
 | 16 | [Documentatie en onboarding](./docs/roadmap/16-documentatie.md) | Handleiding, toolreferentie, voorbeelden en probleemoplossing | v1.0 |
 | 17 | [Kwaliteit, toegankelijkheid en tests](./docs/roadmap/17-kwaliteit.md) | Testmatrix, WCAG AA, offline- en prestatietests, releasegate | v1.0 |
 
-## Fase E — Uitgave
+## Fase E — Spelsystemen, media en productie
 
-Publiceren, delen en onderhouden.
+De basis staat. Deze fase vult de avond aan met spelsystemen, opdrachtvormen, presentatie en productie. Dit is geen extraatje: zonder deze middelen is een echte avond niet te draaien. Daarom komt deze fase vóór de uitgave.
+
+| # | Milestone | Levert | Release |
+|---|-----------|--------|---------|
+| 20 | [Spelsystemen en geld](./docs/roadmap/20-spelsystemen-en-geld.md) | Jokers, vrijstellingen, pasvragen, veiling, koffers, bommen, dilemma's, kas en jury | v1.0 |
+| 21 | [Opdrachtvormen en bibliotheek](./docs/roadmap/21-opdrachtvormen.md) | Speurtocht, foto/video, push-the-button, biecht, molboekje, hints en 30+ voorbeelden | v1.0 |
+| 22 | [Presentatie, media en sfeer](./docs/roadmap/22-presentatie-en-media.md) | Leader, muziek, ondertitels, molbrief, fotomuur, sfeer en rechten | v1.0 |
+| 23 | [Productie en organisatie](./docs/roadmap/23-productie-en-organisatie.md) | Draaiboek, printcentrum, crew, grote groepen, leeftijd, locatie en noodplan | v1.0 |
+
+Deze fase is het resultaat van een onderzoek naar Wie is de Mol?, De Mol (Vlaams) en The Mole (internationaal), inclusief opdrachten, terugkerende systemen en forums. De bevindingen zijn per milestone uitgewerkt. De bestaande milestones M06, M08, M09 en M14 krijgen de systeemhaken die ze nodig hebben.
+
+## Fase F — Uitgave
+
+Publiceren, delen en onderhouden. Dit is de laatste stap, niet de eerste plek waar de avond compleet moet zijn.
 
 | # | Milestone | Levert | Release |
 |---|-----------|--------|---------|
 | 18 | [Hosting en releases](./docs/roadmap/18-hosting.md) | Cloudflare Pages, subdomein, CI/CD, versies en downloads | v1.0 |
 | 19 | [Community en lancering](./docs/roadmap/19-community-en-lancering.md) | Licenties, bijdragen, launchchecklist en onderhoud | v1.0 |
 
-## Fase F — Spelsystemen, media en productie
+v1.0 betekent de complete avond: de tools, de spelsystemen, de presentatie, de productie, de kwaliteit en pas daarna de uitgave. Dat is bewust een grote release. Een eerdere speelbare versie is een testrelease voor je eigen groep, geen publieke mijlpaal.
 
-De basis staat. Deze fase vult de avond aan met spelsystemen, opdrachtvormen, presentatie en productie. De milestones zijn onafhankelijk te bouwen en bouwen voort op Fase C en D.
+## Fase G — Laatste acceptatie
+
+Deze fase komt na de release. Twee controles vragen om echte telefoons, een
+echte wifi en een echte schermlezer. Ze stonden in M11, maar horen hier: pas
+als de library uitkomt, zijn ze zinvol.
 
 | # | Milestone | Levert | Release |
 |---|-----------|--------|---------|
-| 20 | [Spelsystemen en geld](./docs/roadmap/20-spelsystemen-en-geld.md) | Jokers, vrijstellingen, pasvragen, veiling, koffers, bommen, dilemma's, kas en jury | v1.2 |
-| 21 | [Opdrachtvormen en bibliotheek](./docs/roadmap/21-opdrachtvormen.md) | Speurtocht, foto/video, push-the-button, biecht, molboekje, hints en 30+ voorbeelden | v1.2 |
-| 22 | [Presentatie, media en sfeer](./docs/roadmap/22-presentatie-en-media.md) | Leader, muziek, ondertitels, molbrief, fotomuur, sfeer en rechten | v1.2 |
-| 23 | [Productie en organisatie](./docs/roadmap/23-productie-en-organisatie.md) | Draaiboek, printcentrum, crew, grote groepen, leeftijd, locatie en noodplan | v1.2 |
-
-Deze fase is het resultaat van een onderzoek naar Wie is de Mol?, De Mol (Vlaams) en The Mole (internationaal), inclusief opdrachten, terugkerende systemen en forums. De bevindingen zijn per milestone uitgewerkt; de bestaande milestones M06, M08, M09 en M14 krijgen de systeemhaken die ze nodig hebben.
+| 24 | [Laatste acceptatie](./docs/roadmap/24-laatste-acceptatie.md) | Netwerktest met twee telefoons en schermlezercontrole | na v1.0 |
 
 

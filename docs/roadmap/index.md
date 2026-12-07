@@ -4,10 +4,18 @@ PQ WIDM groeit in kleine, afgeronde milestones. Elke milestone heeft een eigen
 pagina met het doel, de acceptatiecriteria en het bewijs. Deze pagina is de
 inhoudsopgave.
 
-**Status:** M00 tot en met M10 zijn klaar. M11 is de volgende. Een milestone is
-pas klaar als de acceptatiecriteria op zijn eigen pagina zijn afgevinkt en
-`bun run check` groen is. De visuele controle op een echte projector, telefoon
-en papier is bewust doorgeschoven naar M17.
+**Status:** M00 tot en met M11 zijn klaar. M12 is de volgende. Een milestone is
+pas klaar als de acceptatiecriteria op zijn eigen pagina zijn afgevinkt en de
+checks groen zijn. De visuele controle op een echte projector, telefoon en
+papier is bewust doorgeschoven naar M17. De twee netwerk- en
+schermlezercontroles uit M11 staan in M24, helemaal aan het einde van de
+roadmap, als de library uitkomt.
+
+De volgorde is bewust veranderd. De spelsystemen, opdrachtvormen, presentatie
+en productie (M20 tot en met M23) komen vóór de uitgave (M18 en M19). Zonder
+die middelen is een echte avond niet te draaien. De faseletters volgen nu de
+bouwvolgorde: E komt voor F, en G is de laatste acceptatie na de release. v1.0
+betekent daardoor de complete avond, niet de eerste speelbare versie.
 
 ## Overzicht
 
@@ -24,19 +32,20 @@ en papier is bewust doorgeschoven naar M17.
 | [M08](/roadmap/08-executie) | Executie | Klaar |
 | [M09](/roadmap/09-timer) | Timer | Klaar |
 | [M10](/roadmap/10-code) | Code | Klaar |
-| [M11](/roadmap/11-portofoon) | Portofoon | Gepland |
+| [M11](/roadmap/11-portofoon) | Portofoon | Klaar |
 | [M12](/roadmap/12-hoofdkwartier) | Hoofdkwartier | Gepland |
 | [M13](/roadmap/13-mol-rollen) | Mol, rollen en geheimen | Gepland |
 | [M14](/roadmap/14-spelleider) | Spelleider en draaiboek | Gepland |
 | [M15](/roadmap/15-pakketten) | Pakketten en maatwerk | Gepland |
-| [M16](/roadmap/16-documentatie) | Documentatie en onboarding | Gepland |
+| [M16](/roadmap/16-documentatie) | Documentatie en onboarding | Bezig |
 | [M17](/roadmap/17-kwaliteit) | Kwaliteit, toegankelijkheid en tests | Gepland |
-| [M18](/roadmap/18-hosting) | Hosting en releases | Gepland |
-| [M19](/roadmap/19-community-en-lancering) | Community en lancering | Gepland |
 | [M20](/roadmap/20-spelsystemen-en-geld) | Spelsystemen en geld | Gepland |
 | [M21](/roadmap/21-opdrachtvormen) | Opdrachtvormen en bibliotheek | Gepland |
 | [M22](/roadmap/22-presentatie-en-media) | Presentatie, media en sfeer | Gepland |
 | [M23](/roadmap/23-productie-en-organisatie) | Productie en organisatie | Gepland |
+| [M18](/roadmap/18-hosting) | Hosting en releases | Gepland |
+| [M19](/roadmap/19-community-en-lancering) | Community en lancering | Gepland |
+| [M24](/roadmap/24-laatste-acceptatie) | Laatste acceptatie | Gepland |
 
 ## Hoe we werken
 
@@ -86,13 +95,24 @@ een speler zonder wifi kan doorgaan en zijn `.widm-resultaat` kan inleveren.
 De mol, de sleutel en de uitleg gaan nooit mee naar een speler of scherm. De
 grote spelsystemen uit M20 en de netwerkmatrix uit M17 staan nog open.
 
-M07 tot en met M09 maken de avond zelf af. Schermen krijgen scènes, een
+M07 tot en met M11 maken de avond zelf af. Schermen krijgen scènes, een
 presentator, een tweede venster en een veilige projectie. De executie sluit aan
 op de ranglijst met een pure ceremoniekern, undo, pauze en een mol die pas na
 een klik in beeld komt. De timer bewaart tijdstempels in de sessie, telt op elk
 apparaat zelf verder en kent fasen, beurten, een bom, een veilingklok en een
-verborgen tijd. Spelers drukken de knop of bieden vanaf hun telefoon. De eigen
-schermen per speler, de timer en de projectie zijn met Playwright getest. De visuele releasecontrole op echte apparaten blijft M17.
+verborgen tijd. Spelers drukken de knop of bieden vanaf hun telefoon.
+
+M10 voegt codes en sloten toe, met hints, pogingen, een mastercode en een
+reeks slots. M11 voegt de portofoon toe: een tijdelijke chat per sessie, met een
+optionele anonieme modus, een maximum per speler, een snelheidslimiet,
+geschiedenis voor late joiners, moderatie door de spelleider,
+ontvangstbevestigingen, een offline wachtrij en optionele meldingen. De chat
+blijft in de sessie bewaard en stoppen archiveert hem als herinnering. Het
+herinneringenpaneel maakt daar samen met het logboek, de resultaten en de test
+een tijdlijn van, met een schermvullende afterparty en een tekstexport. De eigen
+schermen per speler, de timer, de code, de portofoon en de projectie zijn met
+Playwright getest. De netwerk- en schermlezercontrole op echte apparaten staat
+in M24, na de release. De visuele releasecontrole op een projector blijft M17.
 
 ## Verder lezen
 

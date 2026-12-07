@@ -232,14 +232,7 @@ describe("veilige projectie", () => {
       kamer: "4F7K2M",
       nu: "2026-12-06T19:00:00.000Z",
     });
-    const snapshot = kamerSnapshot(
-      sessie,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      show,
-    );
+    const snapshot = kamerSnapshot(sessie, { show });
     expect(isKamerSnapshot(snapshot)).toBe(true);
     expect(snapshot.show?.scene?.naam).toBe("welkom");
     expect(JSON.stringify(snapshot)).not.toContain("\"mol\":\"Noor\"");

@@ -3,7 +3,7 @@
 [← Spelleider](./14-spelleider.md) · [Roadmap](./index.md) · [Volgende: documentatie →](./16-documentatie.md)
 
 > **Status:** Te doen · **Fase:** D — Inhoud en kwaliteit · **Release:** v1.0
-> **Afhankelijk van:** [M02](./02-pakketformaat.md), [M06](./06-test.md)–[M11](./11-portofoon.md) en [M14](./14-spelleider.md); [M12](./12-hoofdkwartier.md) en [M13](./13-mol-rollen.md) zijn optioneel · **Kan starten:** na M14
+> **Afhankelijk van:** [M02](./02-pakketformaat.md), [M06](./06-test.md)–[M11](./11-portofoon.md), [M13](./13-mol-rollen.md) en [M14](./14-spelleider.md). [M12](./12-hoofdkwartier.md) is optioneel · **Kan starten:** na M14
 
 ## Doel
 
@@ -350,6 +350,6 @@ en een voorbeeld, uit dezelfde schema's als parser en serializer.
 ## Relaties
 
 - [M02 — Pakketformaat](./02-pakketformaat.md): de grammar, de bestandsvorm en de validatie; de code-API staat in [M01](./01-architectuur.md#pakketcode).
-- [M06 — Test](./06-test.md) t/m [M11 — Portofoon](./11-portofoon.md) en [M14 — Spelleider](./14-spelleider.md): de v1.0-tools in het pakket; M12/M13 zijn optioneel.
+- [M06 — Test](./06-test.md) t/m [M11 — Portofoon](./11-portofoon.md), [M13 — Mol en rollen](./13-mol-rollen.md) en [M14 — Spelleider](./14-spelleider.md): de v1.0-tools in het pakket. M12 is optioneel en experimenteel.
 - [M16 — Documentatie](./16-documentatie.md): de leesmij, de codehandleiding en de handleiding.
 - [M19 — Community](./19-community-en-lancering.md): gedeelde pakketten en voorbeelden.

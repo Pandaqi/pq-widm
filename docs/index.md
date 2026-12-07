@@ -58,8 +58,11 @@ draaien of de docs bouwen? Kijk op [Architectuur](/architectuur) en in de
 in `pakketten/demo/demo.widm-pakket`.
 
 Deze documentatie beschrijft de app zoals hij nu is. Het pakketformaat, de vier
-editorstanden, import/export, de wizard en de toolreferentie zijn klaar;
-thema's, sessies, spelerstools en rollen zijn gepland. Zie de
+editorstanden, import/export, de wizard, de thema's, de sessies, de lobby, de
+spelerstools, de timer, de schermen, de executie, de code en de portofoon zijn
+klaar. De portofoon bewaart de chat als herinnering en het
+[herinneringenpaneel](/tools/herinneringen) maakt daar een tijdlijn en
+afterparty van. De rolcheck, het draaiboek en de spelsystemen volgen. Zie de
 [roadmap](/roadmap/).
 
 PQ WIDM is niet verbonden aan AVROTROS, NPO, Woestijnvis of het

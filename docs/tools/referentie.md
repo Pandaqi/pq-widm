@@ -334,12 +334,16 @@ Chat binnen de sessie.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
 | `Kanaal` | tekst | nee | geen | geen |
-| `Anoniem` | jaNee | nee | Ja | geen |
-| `MaximaleBerichten` | getal | nee | geen | geen |
+| `Anoniem` | jaNee | nee | Nee | geen |
+| `MaximaleBerichten` | getal | nee | 0 | geen |
+| `Geschiedenis` | getal | nee | 10 | geen |
 | `Afbeeldingen` | jaNee | nee | Nee | geen |
 | `Video` | jaNee | nee | Nee | geen |
 | `Audio` | jaNee | nee | Nee | geen |
+| `Moderatie` | jaNee | nee | Ja | geen |
+| `Snelheid` | getal | nee | 10 | geen |
 
 Voorbeeld:
 

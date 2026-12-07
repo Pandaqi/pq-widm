@@ -1,9 +1,9 @@
 # M23 · Productie en organisatie
 
-[← Presentatie](./22-presentatie-en-media.md) · [Roadmap](./index.md)
+[← Presentatie](./22-presentatie-en-media.md) · [Roadmap](./index.md) · [Volgende: hosting →](./18-hosting.md)
 
-> **Status:** Te doen · **Fase:** F — Spelsystemen · **Release:** v1.2
-> **Afhankelijk van:** [M14](./14-spelleider.md), [M15](./15-pakketten.md), [M18](./18-hosting.md) · **Kan starten:** na M15
+> **Status:** Te doen · **Fase:** E — Spelsystemen · **Release:** v1.0
+> **Afhankelijk van:** [M14](./14-spelleider.md), [M15](./15-pakketten.md) · **Kan starten:** na M15
 
 ## Doel
 

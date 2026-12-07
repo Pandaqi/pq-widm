@@ -1,8 +1,8 @@
 # M20 · Spelsystemen en geld
 
-[← Community en lancering](./19-community-en-lancering.md) · [Roadmap](./index.md) · [Volgende: opdrachtvormen →](./21-opdrachtvormen.md)
+[← Kwaliteit](./17-kwaliteit.md) · [Roadmap](./index.md) · [Volgende: opdrachtvormen →](./21-opdrachtvormen.md)
 
-> **Status:** Te doen · **Fase:** F — Spelsystemen · **Release:** v1.2
+> **Status:** Te doen · **Fase:** E — Spelsystemen · **Release:** v1.0
 > **Afhankelijk van:** [M06](./06-test.md), [M08](./08-executie.md), [M14](./14-spelleider.md), [M15](./15-pakketten.md) · **Kan starten:** na M15
 
 ## Doel

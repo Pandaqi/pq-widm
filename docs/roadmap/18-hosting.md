@@ -1,9 +1,9 @@
 # M18 · Hosting en releases
 
-[← Kwaliteit](./17-kwaliteit.md) · [Roadmap](./index.md) · [Volgende: community en lancering →](./19-community-en-lancering.md)
+[← Productie](./23-productie-en-organisatie.md) · [Roadmap](./index.md) · [Volgende: community en lancering →](./19-community-en-lancering.md)
 
-> **Status:** Te doen · **Fase:** E — Uitgave · **Release:** v1.0
-> **Afhankelijk van:** [M17](./17-kwaliteit.md), [M00](./00-fundament.md) · **Kan starten:** na M01 (CI), afronden na M17
+> **Status:** Te doen · **Fase:** F — Uitgave · **Release:** v1.0
+> **Afhankelijk van:** [M17](./17-kwaliteit.md), [M00](./00-fundament.md) · **Kan starten:** na M01 (CI), afronden na M23
 
 ## Doel
 
