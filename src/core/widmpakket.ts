@@ -105,7 +105,7 @@ function leesCentraleMap(data: Uint8Array): ZipBestand[] {
       lokaleOffset === 0xffffffff
     ) {
       throw new PakketZipError(
-        "Dit pakket gebruikt ZIP64; dat leest de app niet.",
+        "Dit pakket gebruikt ZIP64. Dat leest de app niet.",
       );
     }
 

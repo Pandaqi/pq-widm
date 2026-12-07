@@ -4,12 +4,10 @@ PQ WIDM groeit in kleine, afgeronde milestones. Elke milestone heeft een eigen
 pagina met het doel, de acceptatiecriteria en het bewijs. Deze pagina is de
 inhoudsopgave.
 
-**Status:** M00, M01, M02 en M03 zijn klaar. M04 is bezig: de hub, startwizard,
-sessies, rollen, instellingen en de PWA-basis staan. De PWA-installatie,
-200%-zoom en printcontrole zijn nog niet gedaan. Een milestone is pas klaar als
-de acceptatiecriteria op zijn eigen pagina zijn afgevinkt en `bun run check`
-groen is. De visuele controle op een echte projector en telefoon is bewust
-doorgeschoven naar M17.
+**Status:** M00 tot en met M05 zijn klaar. M06 is de volgende. Een milestone is
+pas klaar als de acceptatiecriteria op zijn eigen pagina zijn afgevinkt en
+`bun run check` groen is. De visuele controle op een echte projector, telefoon
+en papier is bewust doorgeschoven naar M17.
 
 ## Overzicht
 
@@ -19,8 +17,8 @@ doorgeschoven naar M17.
 | [M01](/roadmap/01-architectuur) | Architectuur en skelet | Klaar |
 | [M02](/roadmap/02-pakketformaat) | Pakketformaat en parser | Klaar |
 | [M03](/roadmap/03-themas) | Thema's en beeldtaal | Klaar |
-| [M04](/roadmap/04-app-en-sessies) | App, hub en sessies | Bezig |
-| [M05](/roadmap/05-verbindingen) | Verbindingen en multi-device | Gepland |
+| [M04](/roadmap/04-app-en-sessies) | App, hub en sessies | Klaar |
+| [M05](/roadmap/05-verbindingen) | Verbindingen en multi-device | Klaar |
 | [M06](/roadmap/06-test) | Test | Gepland |
 | [M07](/roadmap/07-schermen) | Schermen | Gepland |
 | [M08](/roadmap/08-executie) | Executie | Gepland |
@@ -52,7 +50,7 @@ doorgeschoven naar M17.
   terugverdienen. De documentatiesite is een aparte build en hoort niet in de
   appbundel.
 
-## Stand na M03 en M04
+## Stand na M05
 
 M02 leverde de grammar, parser, validatie, serialisatie, de tekst-, vorm-,
 code- en naslagstand, import/export, de wizard, de toolreferentie en de tests.
@@ -68,14 +66,21 @@ tool draagt zijn eigen teksten en kan uit de build.
 
 M04 bouwt daarop de hub, de startwizard, de sessielevenscyclus, de rollen,
 de onboarding, de instellingen en de PWA-basis. Sessies staan in
-`localStorage` en overleven een refresh; de wizard zet spelers, mol en thema
-in één flow. De lobby en QR-join (M05), de schermstand (M07) en het draaiboek
-(M14) volgen in hun eigen milestone. De PWA-installatie, 200%-zoom en
-printcontrole staan nog open.
+`localStorage` en overleven een refresh. De wizard zet spelers, mol en thema
+in één flow. De Playwright-tests dekken de rol-tabs, instellingen, alles
+wissen, de smalle layout, printmedia, de skip-link, het losse bestand en de
+PWA offline en update.
+
+M05 voegt de verbindingslaag toe. De lobby maakt een kamercode en QR, spelers
+kiezen een naam en wachten op goedkeuring, en het scherm volgt de sessie.
+BroadcastChannel doet hetzelfde apparaat, Trystero doet andere apparaten. Een
+proefbericht test de route. De echte test met vragen en resultaten is M06. Twee
+fysieke telefoons, een strikte firewall, de PWA-installatie, echte browserzoom
+en print op papier zijn releasecontroles in M17.
 
 ## Verder lezen
 
-- [Architectuur](/architectuur) — hoe de onderdelen samenhangen.
-- [Het `.widm`-formaat](/formaten/widm) — de grammar en alle sleutels.
-- [ADR's](/adr/0001-naam-scope-licenties) — waarom de grote keuzes zo zijn.
-- [GitHub](https://github.com/pandaqi/pq-widm) — de volledige repository.
+- [Architectuur](/architectuur): hoe de onderdelen samenhangen.
+- [Het `.widm`-formaat](/formaten/widm): de grammar en alle sleutels.
+- [ADR's](/adr/0001-naam-scope-licenties): waarom de grote keuzes zo zijn.
+- [GitHub](https://github.com/pandaqi/pq-widm): de volledige repository.

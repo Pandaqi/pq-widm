@@ -4,6 +4,7 @@ import {
   type SessieStatus,
   type WidmSessieBestand,
 } from "../formaten/sessie";
+import { maakKamerId } from "../verbinding/protocol";
 import { normaliseer } from "../widm/normaliseer";
 
 /**
@@ -20,6 +21,7 @@ export interface NieuweSessie {
   thema?: string;
   installatieId?: string;
   codeHash?: string;
+  kamer?: string;
   naam?: string;
   id?: string;
   nu?: string;
@@ -49,6 +51,7 @@ export function maakSessie(invoer: NieuweSessie): WidmSessieBestand {
     thema: invoer.thema,
     installatieId: invoer.installatieId,
     codeHash: invoer.codeHash,
+    ...(invoer.kamer ? { kamer: invoer.kamer } : {}),
     nu,
   });
   sessie.status = "actief";
@@ -135,6 +138,7 @@ export function dupliceerSessie(
     id: id ?? maakSessieId(),
     naam: `${sessie.naam} (kopie)`,
     status: "nieuw",
+    kamer: maakKamerId(),
     aangemaakt: tijd,
     bijgewerkt: tijd,
     pot: 0,
@@ -158,6 +162,7 @@ export function opnieuwSpelen(
     id: id ?? maakSessieId(),
     naam: `${sessie.naam} (opnieuw)`,
     status: "actief",
+    kamer: maakKamerId(),
     aangemaakt: tijd,
     bijgewerkt: tijd,
     pot: 0,

@@ -18,6 +18,7 @@ function maakSessie(): WidmSessieBestand {
     thema: "widm",
     installatieId: "demo-1",
     codeHash: "abc123",
+    kamer: "4F7K2M",
     nu: "2026-12-06T19:00:00.000Z",
   });
 }
@@ -34,7 +35,20 @@ describe("sessieformaat", () => {
     expect(JSON.parse(tekst)).toMatchObject({
       formaat: "widm-sessie",
       versie: 1,
+      kamer: "4F7K2M",
     });
+  });
+
+  test("een ongeldige kamercode wordt niet overgenomen", () => {
+    const object = JSON.parse(serialiseerSessieBestand(maakSessie())) as Record<
+      string,
+      unknown
+    >;
+    object.kamer = "0O1I23";
+    const { sessie, diagnoses } = parseSessieBestand(JSON.stringify(object));
+
+    expect(sessie.kamer).toBeUndefined();
+    expect(diagnoses.some((item) => item.code === "SESSIE_KAMER")).toBe(true);
   });
 
   test("een onbekende status en een mol buiten de spelers waarschuwen", () => {

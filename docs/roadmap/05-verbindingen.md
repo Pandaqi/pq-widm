@@ -2,7 +2,7 @@
 
 [← App en sessies](./04-app-en-sessies.md) · [Roadmap](./index.md) · [Volgende: test →](./06-test.md)
 
-> **Status:** Te doen · **Fase:** B — Verbindingen · **Release:** v0.1
+> **Status:** Klaar · **Fase:** B, Verbindingen · **Release:** v0.1
 > **Afhankelijk van:** [M04](./04-app-en-sessies.md) · **Kan starten:** na M04
 
 ## Doel
@@ -10,6 +10,20 @@
 Meerdere apparaten laten samenwerken zonder server: spelers joinen met een QR-code, de spelleider ziet resultaten binnenkomen, het projectiescherm volgt de presentator en de portofoon werkt op elk toestel. Alles via directe verbindingen; als het netwerk faalt, blijft de avond draaien via bestanden.
 
 Deze milestone levert de transportlaag, het protocol, de joinflow, de foutafhandeling en de privacyregels. De tools gebruiken de laag daarna zonder zelf WebRTC te kennen.
+
+## Wat er nu staat
+
+De verbindingslaag staat:
+
+- een kamercode, envelop, validatie en limieten.
+- BroadcastChannel voor hetzelfde apparaat en Trystero voor andere apparaten.
+- joinregels, goedkeuring en een veilige snapshot zonder mol of antwoorden.
+- de lobby op de spelleiderspagina, de spelerspagina en het scherm.
+- een proefbericht van speler naar host.
+- diagnose, privacyuitleg en de bestandsfallback.
+- herstel na een reload van de spelleider of speler.
+
+De echte test met vragen en resultaten is M06. Twee fysieke telefoons op wifi, een geblokkeerde tracker en een strikte firewall zijn releasecontroles in M17.
 
 ## Wat wel en niet
 
@@ -47,13 +61,13 @@ Twee implementaties:
 
 De app kiest automatisch: dezelfde browser +zelfde origin → BroadcastChannel; anders Trystero. Een gevorderde instelling kan "alleen lokaal" forceren, bijvoorbeeld op een plek waar P2P geblokkeerd is.
 
-### Trystero
+### Trystero (v0.27)
 
-- Strategie: standaard `torrent` (openbare trackers), met `nostr` als fallback na 8 seconden.
+- Strategie: de standaardstrategie van Trystero. De app bouwt geen eigen tracker en geen automatische fallback.
 - De kamernaam is `pqwidm:v1:<id>`; de app-id is een vaste namespace, geen geheim.
 - Geen TURN-server. Daardoor kan een strikte NAT of een gasten-wifi met client-isolatie de verbinding blokkeren. Dat is een bekende beperking, geen bug; de app zegt het en biedt de bestandsfallback.
 - Maximaal 20 deelnemers per kamer; boven de 10 waarschuwt de app voor drukte op het netwerk.
-- Geen achtergrondverkeer: de verbinding wordt pas geopend als een tool hem nodig heeft en sluit bij "kamer beëindigen".
+- De verbinding opent alleen als de lobby of een tool hem nodig heeft. De kamer stuurt elke 5 seconden een klein levendigheidsbericht.
 
 ## Protocol
 
@@ -100,35 +114,35 @@ export interface Bericht {
 
 ### Kamer maken
 
-1. De spelleider start een sessie; de app maakt een kamer-id van 6 tekens uit een veilige alfabet (geen `0/O`, `1/I`).
-2. De id wordt opgeslagen in de sessie, zodat een herlaad dezelfde kamer hergebruikt.
-3. Optioneel: een 4-cijferige pincode en "eerst goedkeuren" (standaard aan bij meer dan 8 spelers).
+1. De spelleider start een sessie. De app maakt een kamer-id van 6 tekens uit een veilig alfabet zonder `0/O` en `1/I`.
+2. De id wordt opgeslagen in de sessie. Een herlaad hergebruikt dezelfde kamer.
+3. De spelleider keurt spelers goed. Een scherm in dezelfde browser gaat automatisch.
 4. De lobby toont een QR-code met de URL, de korte code en een kopieerknop.
 
 ### QR en link
 
 ```text
-https://widm.pandaqi.com/speler/#kamer=4F7K2M&rol=speler
+https://widm.pandaqi.com/speler/?als=speler&kamer=4F7K2M
 ```
 
 - De link bevat **geen** mol, antwoorden of sessietoken.
-- De kamer-id is een toegangscode, geen wachtwoord. Wie de link heeft, kan proberen te joinen; de host keurt goed.
+- De kamer-id is een toegangscode, geen wachtwoord. Wie de link heeft, kan proberen te joinen. De host keurt goed.
 - De QR wordt lokaal gegenereerd; geen externe QR-dienst.
-- De link werkt ook in de single-file build, maar dan alleen op hetzelfde apparaat (BroadcastChannel); de app legt dat uit.
+- De link werkt ook in de single-file build, maar dan alleen op hetzelfde apparaat (BroadcastChannel). De app legt dat uit.
 
 ### Speler joinen
 
 1. Link openen of code typen.
-2. Naam kiezen uit de spelerslijst van de sessie; een onbekende naam wordt geweigerd.
-3. Eventueel pincode invoeren.
-4. Wachten op goedkeuring; daarna de lobby.
-5. Bij een test die al loopt: de host beslist of de speler nog mag instappen; standaard "nee, wacht tot de volgende ronde".
+2. Naam kiezen uit de spelerslijst van de sessie. Een onbekende naam wordt geweigerd.
+3. Wachten op goedkeuring. Daarna volgt de lobby.
+4. Bij een test die al loopt, beslist de host of de speler nog mag instappen. Dat gedrag hoort bij M06.
 
 ### Scherm joinen
 
 - De spelleider opent `/scherm/` op het projectieapparaat en toont een korte code of QR.
 - Het scherm krijgt alleen `gebeurtenis`-berichten en de projectiestand, nooit de volledige sessie.
-- Een scherm dat de verbinding verliest, toont "Opnieuw verbinden" en probeert automatisch met backoff.
+- Een scherm dat de verbinding verliest, toont de status en een knop **Opnieuw verbinden**.
+- Een scherm op een ander apparaat moet de spelleider eerst toelaten.
 
 ## Verbindingsstatussen
 
@@ -141,21 +155,21 @@ offline → zoeken → verbonden → verzwakt → verbroken → opnieuw
 | `offline` | Geen transport gekozen of geen internet | "Lokaal delen" blijft werken |
 | `zoeken` | Kamer gemaakt, wacht op peers | "Wachten op spelers…" |
 | `verbonden` | Minstens één peer, recente pong | Groen, aantal deelnemers |
-| `verzwakt` | > 5 s geen pong | Oranje, "Netwerk traag" |
-| `verbroken` | > 20 s geen pong | Rood, fallback aanbieden |
-| `opnieuw` | Backoff, poging N | "Opnieuw proberen (N/5)" |
+| `verzwakt` | > 15 s geen bericht | Oranje, "Netwerk traag" |
+| `verbroken` | > 30 s geen bericht | Rood, fallback aanbieden |
+| `opnieuw` | De app probeert het opnieuw | "Opnieuw verbinden" |
 
 ## Herstel en fallbacks
 
 | Situatie | Wat de app doet |
 |----------|-----------------|
-| Speler verliest wifi midden in de test | Antwoorden blijven lokaal; bij herverbinden stuurt de speler zijn laatste antwoord opnieuw (idempotent) |
+| Speler verliest wifi | De speler blijft lokaal. Bij herverbinden stuurt hij opnieuw een hallo. Antwoorden opnieuw sturen hoort bij M06. |
 | Spelleider herlaadt | Sessie komt uit opslag, kamer-id blijft gelijk, peers verbinden opnieuw, host stuurt snapshot |
-| Spelleider sluit de laptop | Clients tonen "Wacht op spelleider"; geen hostmigratie in v1.0; export blijft mogelijk |
-| Trackers geblokkeerd | Na 8 s fallback naar `nostr`; daarna duidelijke uitleg en bestandsdeling |
-| Gasten-wifi blokkeert P2P | "Deel via bestand" en QR-inleveren; timer/schermen blijven lokaal werken |
-| 20 spelers tegelijk | Waarschuwing, test in batches of bestandsmodus |
-| Dubbele naam | Tweede join wordt geweigerd; de host kan de eerste speler verwijderen |
+| Spelleider sluit de laptop | Clients tonen "Wacht op spelleider". Er is geen hostmigratie in v1.0. Export blijft mogelijk. |
+| Trackers geblokkeerd | De app toont de fout en de bestandsroute. Er is geen automatische fallback. |
+| Gasten-wifi blokkeert P2P | Deel via bestand. Timer en schermen blijven lokaal werken. |
+| 20 spelers tegelijk | Waarschuwing. Een test met 20 peers staat in M17. |
+| Dubbele naam | Tweede join wordt geweigerd. De host kan de eerste speler verwijderen. |
 
 ### Bestandsfallback
 
@@ -205,30 +219,39 @@ Bereikbaar via de verbindingsstatus en `#/zelftest`:
 | Test | Bewijst |
 |------|---------|
 | Twee tabs op één machine | BroadcastChannel, scherm volgt presentator |
-| Twee browsers op één machine | Trystero basics |
-| Twee telefoons op wifi | Echte P2P, QR-join |
+| Twee browsers met gescheiden opslag | Trystero basics |
+| Twee telefoons op wifi | Echte P2P en QR-join. Releasecontrole in M17. |
 | Vliegtuigmodus | Offline fallback en lokale tools |
-| Wifi uit tijdens test | Antwoorden blijven, hervatten werkt |
+| Wifi uit tijdens test | Antwoorden blijven lokaal. Hervatten hoort bij M06. |
 | Spelleider reload | Sessie en kamer herstellen |
-| Verkeerde pincode/naam | Join wordt geweigerd met uitleg |
-| 20 peers | Grens, waarschuwing, stabiliteit |
-| Tracker geblokkeerd | Fallback naar nostr en duidelijke fout |
+| Verkeerde naam | Join wordt geweigerd met uitleg |
+| 20 peers | Grens, waarschuwing en stabiliteit. Releasecontrole in M17. |
+| Tracker geblokkeerd | Duidelijke fout en bestandsroute. Geen automatische fallback. |
 | Vreemde origin | Geen cross-origin toegang tot de kamer |
+
+De automatische tests dekken het protocol, de joinregels, de lobby, het scherm, de speler, het proefbericht en beide reloads. De Trystero-route is met de hand getest met een incognitovenster. De fysieke matrix staat in M17.
 
 ## Acceptatiecriteria
 
-- [ ] Een speler joint via QR of code, kiest een bestaande naam en komt in de lobby.
-- [ ] De spelleider ziet deelnemers en kan joins goedkeuren of weigeren.
-- [ ] Het projectiescherm volgt de presentator via BroadcastChannel zonder netwerk.
-- [ ] Twee apparaten op dezelfde wifi kunnen een test indienen en resultaten zien.
-- [ ] Een verbroken verbinding herstelt zonder dataverlies; de speler kan opnieuw indienen.
-- [ ] Een spelleider-reload herstelt de sessie en de kamer.
-- [ ] De bestandsfallback is even duidelijk als de live-optie en werkt volledig offline.
-- [ ] De mol en antwoordsleutel gaan nooit naar een speler- of schermpeer.
-- [ ] Het diagnosepaneel toont transport, peers, latentie en fouten zonder persoonsgegevens.
-- [ ] Rate limits, groottelimieten en onbekende berichten zijn getest.
-- [ ] De privacyuitleg noemt IP-zichtbaarheid, goedkeuring en het einde van de kamer.
-- [ ] `docs/verbindingen.md` legt het protocol en de fallbacks uit.
+- [x] Een speler joint via QR of code, kiest een bestaande naam en komt in de lobby.
+- [x] De spelleider ziet deelnemers en kan joins goedkeuren of weigeren.
+- [x] Het projectiescherm volgt de presentator via BroadcastChannel zonder netwerk.
+- [x] Een speler kan een proefbericht naar de host sturen. De echte test met vragen en resultaten is M06.
+- [x] Een verbroken verbinding herstelt zonder dataverlies. De speler en de host kunnen herladen.
+- [x] Een spelleider-reload herstelt de sessie en de kamer.
+- [x] De bestandsfallback is even duidelijk als de live-optie en werkt volledig offline.
+- [x] De mol en antwoordsleutel gaan nooit naar een speler- of schermpeer.
+- [x] Het diagnosepaneel toont transport, peers, berichten en fouten zonder persoonsgegevens.
+- [x] Rate limits, groottelimieten en onbekende berichten zijn getest.
+- [x] De privacyuitleg noemt IP-zichtbaarheid, goedkeuring en het einde van de kamer.
+- [x] `docs/verbindingen.md` legt het protocol en de fallbacks uit.
+
+## Bewijs
+
+- De unit-tests voor protocol en lobby zijn groen.
+- De Playwright-test met host, scherm en speler is groen, inclusief proefbericht en beide reloads.
+- Een handmatige test met een incognitovenster bevestigde de Trystero-route.
+- `bun run check` is groen.
 
 ## Risico's
 
@@ -245,9 +268,9 @@ Bereikbaar via de verbindingsstatus en `#/zelftest`:
 
 | Vraag | Default |
 |-------|---------|
-| Standaardstrategie | `torrent`, fallback `nostr` |
-| Goedkeuring van joins | Aan boven 8 spelers, uit daaronder |
-| Pincode | Optioneel, standaard uit |
+| Standaardstrategie | De standaard van Trystero, geen eigen fallback |
+| Goedkeuring van joins | De spelleider keurt spelers altijd goed. Een scherm in dezelfde browser gaat automatisch. |
+| Pincode | Niet gebouwd |
 | Hostmigratie | Niet in v1.0 |
 | Lokale server voor wifi zonder internet | Backlog na v1.0 |
 

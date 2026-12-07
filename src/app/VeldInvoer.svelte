@@ -111,7 +111,7 @@
         onwijzig(gekozen === "" ? undefined : gekozen);
       }}
     >
-      <option value="">—</option>
+      <option value="">geen</option>
       {#each veld.waarden ?? [] as keuze (keuze)}
         <option value={keuze}>{keuze}</option>
       {/each}

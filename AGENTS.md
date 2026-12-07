@@ -13,3 +13,9 @@
   "je"-vorm, korte zinnen, geen marketing.
 - VitePress is de docs-tool. De app bouwt met Bun. Controleer wijzigingen met
   `bun run docs:build`.
+
+## Schrijfstijl
+
+- Gebruik geen puntkomma's en geen em dashes. Schrijf liever twee korte zinnen.
+- Dit geldt voor documentatie, UI-teksten, foutmeldingen en antwoorden.
+- Een dubbele punt, komma of punt is prima.

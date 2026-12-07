@@ -7,6 +7,7 @@
   import { ToolRegistry } from "../core/tool-registry";
   import { decodeerDeel } from "../core/widm/delen";
   import { VOORBEELD_WIDM } from "../core/widm/voorbeeld";
+  import { maakKamerId } from "../core/verbinding";
   import {
     serialiseerSessieBestand,
     voegResultaatToe,
@@ -35,6 +36,9 @@
   import TrustDialog from "./TrustDialog.svelte";
   import Instellingen from "./Instellingen.svelte";
   import RolGuard from "./RolGuard.svelte";
+  import Spelleider from "./Spelleider.svelte";
+  import Speler from "./Speler.svelte";
+  import Scherm from "./Scherm.svelte";
   import {
     bewaarSessieOpslag,
     leesSessieOpslag,
@@ -52,6 +56,7 @@
     type AppInstellingen,
   } from "./instellingen";
   import { leesRol, rolHeeftToegang, rolUrl, type Rol } from "./rol";
+  import { zorgKamerId } from "./kamer-opslag";
   import { zetWakker } from "./wakker";
   import { leesConcept, wisConceptOpties } from "./editor-opslag";
   import { downloadTekst } from "./pakket-import";
@@ -119,6 +124,15 @@
   let actieveSessie = $derived(
     sessies.find((sessie) => sessie.id === actieveSessieId),
   );
+  let hostSessie = $derived.by(() => {
+    const actief = sessies.find((sessie) => sessie.id === actieveSessieId);
+    if (actief) return actief;
+    return (
+      [...sessies]
+        .filter((sessie) => sessie.status !== "gearchiveerd")
+        .sort((a, b) => b.bijgewerkt.localeCompare(a.bijgewerkt))[0] ?? null
+    );
+  });
   let toonOnboarding = $derived(!onboardingGezien && sessies.length === 0);
   let toegang = $derived(rolHeeftToegang(rol, route));
 
@@ -347,6 +361,7 @@
       spelers: config.spelers,
       mol: config.mol,
       thema: config.thema,
+      kamer: maakKamerId(),
       nu,
     });
     sessie.log.push({ tijd: nu, regel: t("sessie.log.gestart") });
@@ -361,13 +376,33 @@
 
   function openRol(soort: "speler" | "scherm"): void {
     const doel: Route = { naam: soort };
-    const venster = window.open(rolUrl(doel, soort), "_blank");
+    let url = rolUrl(doel, soort);
+    const sessie = hostSessie;
+    if (sessie) {
+      const kamer = zorgKamerId(sessie.id, sessie.kamer);
+      zetKamer(sessie.id, kamer);
+      const metKamer = new URL(url);
+      metKamer.searchParams.set("kamer", kamer);
+      url = metKamer.href;
+    }
+    const venster = window.open(url, "_blank");
     if (venster) {
       // De nieuwe tab hoeft geen lijntje naar dit venster.
       venster.opener = null;
     } else {
       toonMelding(t("rol.popup"));
     }
+  }
+
+  function zetKamer(sessieId: string, kamer: string): void {
+    const sessie = vindSessie(sessieId);
+    if (!sessie || sessie.kamer === kamer) return;
+    const nu = new Date().toISOString();
+    bewaarSessies(
+      sessies.map((item) =>
+        item.id === sessieId ? { ...item, kamer, bijgewerkt: nu } : item,
+      ),
+    );
   }
 
   function sessieActie(actie: SessieActie, id: string): void {
@@ -988,20 +1023,19 @@
         onWisAlles={wisAlles}
       />
     {:else if route.naam === "spelleider"}
-      <Placeholder
-        titel={t("app.spelleider.titel")}
-        tekst={t("app.spelleider.tekst")}
+      <Spelleider
+        sessie={hostSessie}
+        alleenLokaal={instellingen.alleenLokaal}
+        onActie={(actie) => hostSessie && sessieActie(actie, hostSessie.id)}
+        onScherm={() => openRol("scherm")}
+        onSpeler={() => openRol("speler")}
+        onImport={importeer}
+        onKamer={zetKamer}
       />
     {:else if route.naam === "speler"}
-      <Placeholder
-        titel={t("app.speler.titel")}
-        tekst={t("app.speler.tekst")}
-      />
+      <Speler alleenLokaal={instellingen.alleenLokaal} />
     {:else if route.naam === "scherm"}
-      <Placeholder
-        titel={t("app.scherm.titel")}
-        tekst={t("app.scherm.tekst")}
-      />
+      <Scherm alleenLokaal={instellingen.alleenLokaal} />
     {:else if route.naam === "rol"}
       <Placeholder
         titel={t("app.rol.titel")}

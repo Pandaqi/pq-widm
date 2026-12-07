@@ -22,29 +22,29 @@ gebruikt en kijk in de tabel. Een voorbeeld staat eronder.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Naam` | tekst | ja | — | — |
-| `Versie` | getal | nee | — | — |
-| `Thema` | tekst | nee | — | — |
-| `Spelleider` | tekst | nee | — | — |
-| `Beschrijving` | tekstblok | nee | — | — |
-| `AantalSpelers` | getal | nee | — | — |
-| `Duur` | duur | nee | — | — |
-| `Bijgewerkt` | tekst | nee | — | — |
+| `Naam` | tekst | ja | geen | geen |
+| `Versie` | getal | nee | geen | geen |
+| `Thema` | tekst | nee | geen | geen |
+| `Spelleider` | tekst | nee | geen | geen |
+| `Beschrijving` | tekstblok | nee | geen | geen |
+| `AantalSpelers` | getal | nee | geen | geen |
+| `Duur` | duur | nee | geen | geen |
+| `Bijgewerkt` | tekst | nee | geen | geen |
 
 ### Speler
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Kleur` | kleur | nee | — | — |
-| `Team` | tekst | nee | — | — |
-| `Code` | tekst | nee | — | — |
+| `Kleur` | kleur | nee | geen | geen |
+| `Team` | tekst | nee | geen | geen |
+| `Code` | tekst | nee | geen | geen |
 
 ### Opdracht
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Intro` | tekstblok | nee | — | — |
-| `Pot` | getal | nee | — | — |
+| `Intro` | tekstblok | nee | geen | geen |
+| `Pot` | getal | nee | geen | geen |
 
 ## Tools
 
@@ -54,11 +54,11 @@ Een klok voor een opdracht, met aftellen en waarschuwing.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Duur` | duur | nee | 5m | — |
-| `Aftellen` | jaNee | nee | Ja | — |
+| `Duur` | duur | nee | 5m | geen |
+| `Aftellen` | jaNee | nee | Ja | geen |
 | `Interactief` | keuze | nee | Stop | Nee, Stop, Ja |
-| `Alarm` | jaNee | nee | Ja | — |
-| `Waarschuwing` | duur | nee | — | — |
+| `Alarm` | jaNee | nee | Ja | geen |
+| `Waarschuwing` | duur | nee | geen | geen |
 
 Voorbeeld:
 
@@ -78,22 +78,22 @@ Vragen, antwoorden, troeven en scores.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Naam` | tekst | nee | — | — |
+| `Naam` | tekst | nee | geen | geen |
 | `Modus` | keuze | nee | Live | Live, Papier, Projector |
-| `Punten` | getal | nee | 1 | — |
+| `Punten` | getal | nee | 1 | geen |
 | `Winst` | keuze | nee | MeesteGoed | MeesteGoed, SnelsteTijd, HoogsteScore |
-| `Troeven` | lijst | nee | — | — |
-| `MaximaleTijd` | duur | nee | — | — |
+| `Troeven` | lijst | nee | geen | geen |
+| `MaximaleTijd` | duur | nee | geen | geen |
 
 #### Record: Vraag
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Antwoorden` | lijst | nee | — | — |
-| `Correct` | tekst | nee | — | — |
+| `Antwoorden` | lijst | nee | geen | geen |
+| `Correct` | tekst | nee | geen | geen |
 | `Type` | keuze | nee | Meerkeuze | Meerkeuze, Getal, Tekst, WaarNee |
-| `Uitleg` | tekstblok | nee | — | — |
-| `Punten` | getal | nee | — | — |
+| `Uitleg` | tekstblok | nee | geen | geen |
+| `Punten` | getal | nee | geen | geen |
 
 Voorbeeld:
 
@@ -117,21 +117,21 @@ Berichten en scènes op het grote scherm.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Volgorde` | lijst | nee | — | — |
-| `Automatisch` | jaNee | nee | Nee | — |
-| `Loop` | jaNee | nee | Nee | — |
-| `TijdVertraging` | duur | nee | — | — |
-| `TijdZichtbaar` | duur | nee | — | — |
+| `Volgorde` | lijst | nee | geen | geen |
+| `Automatisch` | jaNee | nee | Nee | geen |
+| `Loop` | jaNee | nee | Nee | geen |
+| `TijdVertraging` | duur | nee | geen | geen |
+| `TijdZichtbaar` | duur | nee | geen | geen |
 
 #### Record: Scherm
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Kleur` | kleur | nee | — | — |
-| `Boodschap` | tekstblok | nee | — | — |
-| `TijdVertraging` | duur | nee | — | — |
-| `TijdZichtbaar` | duur | nee | — | — |
-| `Geluid` | tekst | nee | — | — |
+| `Kleur` | kleur | nee | geen | geen |
+| `Boodschap` | tekstblok | nee | geen | geen |
+| `TijdVertraging` | duur | nee | geen | geen |
+| `TijdZichtbaar` | duur | nee | geen | geen |
+| `Geluid` | tekst | nee | geen | geen |
 
 Voorbeeld:
 
@@ -157,16 +157,16 @@ Sloten, codes en pogingen.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Volgorde` | lijst | nee | — | — |
+| `Volgorde` | lijst | nee | geen | geen |
 
 #### Record: Slot
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Tekst` | tekstblok | nee | — | — |
-| `Code` | tekst | ja | — | — |
-| `Pogingen` | getal | nee | — | — |
-| `Hint` | tekst | nee | — | — |
+| `Tekst` | tekstblok | nee | geen | geen |
+| `Code` | tekst | ja | geen | geen |
+| `Pogingen` | getal | nee | geen | geen |
+| `Hint` | tekst | nee | geen | geen |
 | `Type` | keuze | nee | Tekst | Tekst, Getal |
 
 Voorbeeld:
@@ -190,12 +190,12 @@ Chat binnen de sessie.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Kanaal` | tekst | nee | — | — |
-| `Anoniem` | jaNee | nee | Ja | — |
-| `MaximaleBerichten` | getal | nee | — | — |
-| `Afbeeldingen` | jaNee | nee | Nee | — |
-| `Video` | jaNee | nee | Nee | — |
-| `Audio` | jaNee | nee | Nee | — |
+| `Kanaal` | tekst | nee | geen | geen |
+| `Anoniem` | jaNee | nee | Ja | geen |
+| `MaximaleBerichten` | getal | nee | geen | geen |
+| `Afbeeldingen` | jaNee | nee | Nee | geen |
+| `Video` | jaNee | nee | Nee | geen |
+| `Audio` | jaNee | nee | Nee | geen |
 
 Voorbeeld:
 
@@ -215,10 +215,10 @@ Camera's en audio tussen apparaten.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Kamers` | lijst | nee | — | — |
-| `Video` | jaNee | nee | Ja | — |
-| `Audio` | jaNee | nee | Ja | — |
-| `Opnemen` | jaNee | nee | Nee | — |
+| `Kamers` | lijst | nee | geen | geen |
+| `Video` | jaNee | nee | Ja | geen |
+| `Audio` | jaNee | nee | Ja | geen |
+| `Opnemen` | jaNee | nee | Nee | geen |
 
 Voorbeeld:
 
@@ -238,17 +238,17 @@ Hints en geheime opdrachten.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Molpost` | jaNee | nee | Nee | — |
-| `Hints` | getal | nee | — | — |
-| `GeheimeOpdracht` | tekstblok | nee | — | — |
+| `Molpost` | jaNee | nee | Nee | geen |
+| `Hints` | getal | nee | geen | geen |
+| `GeheimeOpdracht` | tekstblok | nee | geen | geen |
 
 #### Record: Hint
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Tekst` | tekstblok | nee | — | — |
+| `Tekst` | tekstblok | nee | geen | geen |
 | `Moment` | keuze | nee | Test | Start, Test, Executie, Finale |
-| `Kosten` | getal | nee | — | — |
+| `Kosten` | getal | nee | geen | geen |
 
 Voorbeeld:
 
@@ -272,9 +272,9 @@ Draaiboek en bediening.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Draaiboek` | lijst | nee | — | — |
-| `Noodknop` | jaNee | nee | Ja | — |
-| `Geluid` | jaNee | nee | Ja | — |
+| `Draaiboek` | lijst | nee | geen | geen |
+| `Noodknop` | jaNee | nee | Ja | geen |
+| `Geluid` | jaNee | nee | Ja | geen |
 
 Voorbeeld:
 

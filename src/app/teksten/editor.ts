@@ -23,7 +23,7 @@ export const editorTeksten = {
   "editor.status.deelLink": "Deel-link: {url}",
   "editor.status.geopend": "{naam} geopend.",
   "editor.confirm.vervangen": "Je huidige tekst wordt vervangen door {wat}. Doorgaan?",
-  "editor.confirm.canoniek": "Download schrijft een canoniek bestand; commentaar en lege regels vervallen. Doorgaan?",
+  "editor.confirm.canoniek": "Download schrijft een canoniek bestand. Commentaar en lege regels vervallen. Doorgaan?",
   "editor.regels": {
     "one": "{aantal} regel",
     "other": "{aantal} regels"
@@ -52,7 +52,7 @@ export const editorTeksten = {
   "pakket.openEditor": "Open in editor",
   "pakket.download": "Download .widm",
   "pakket.verwijder": "Verwijder pakket",
-  "pakket.confirm.canoniek": "Download schrijft een canoniek bestand; commentaar en lege regels vervallen. Doorgaan?",
+  "pakket.confirm.canoniek": "Download schrijft een canoniek bestand. Commentaar en lege regels vervallen. Doorgaan?",
   "editor.standen": "Editorstanden",
   "editor.tab.tekst": "Tekst",
   "editor.tab.vorm": "Vorm",

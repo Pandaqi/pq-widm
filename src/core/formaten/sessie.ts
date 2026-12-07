@@ -1,4 +1,5 @@
 import { t } from "../i18n";
+import { isKamerId } from "../verbinding/protocol";
 import { normaliseer } from "../widm/normaliseer";
 import {
   naarResultaatJson,
@@ -68,6 +69,8 @@ export interface WidmSessieBestand {
   mol?: string;
   thema: string;
   pot: number;
+  /** Herbruikbare kamercode voor de lobby. Geen geheim en geen wachtwoord. */
+  kamer?: string;
   resultaten: WidmResultaatBestand[];
   log: SessieLogregel[];
   /** Onbekende velden uit een nieuwer bestand; blijven bewaard bij export. */
@@ -89,6 +92,7 @@ export interface SessieInvoer {
   thema?: string;
   installatieId?: string;
   codeHash?: string;
+  kamer?: string;
   nu?: string;
 }
 
@@ -115,6 +119,7 @@ export function maakSessieBestand(invoer: SessieInvoer): WidmSessieBestand {
     spelers: invoer.spelers.map((naam) => ({ naam })),
     ...(invoer.mol ? { mol: invoer.mol } : {}),
     thema: invoer.thema ?? "basis",
+    ...(invoer.kamer ? { kamer: invoer.kamer } : {}),
     pot: 0,
     resultaten: [],
     log: [],
@@ -167,6 +172,7 @@ const BEKENDE_SLEUTELS = new Set([
   "mol",
   "thema",
   "pot",
+  "kamer",
   "resultaten",
   "log",
 ]);
@@ -315,6 +321,11 @@ export function parseSessieBestand(tekst: string): SessieBestandResultaat {
 
   sessie.thema = leesTekst(object.thema)?.trim() || sessie.pakket.thema;
   sessie.pot = leesGetal(object.pot) ?? 0;
+  const kamer = leesTekst(object.kamer)?.trim();
+  if (kamer) {
+    if (isKamerId(kamer)) sessie.kamer = kamer;
+    else meld("waarschuwing", "SESSIE_KAMER", t("sessie.kamerOngeldig"));
+  }
 
   const resultaten = object.resultaten;
   if (resultaten !== undefined && !Array.isArray(resultaten)) {
@@ -390,6 +401,7 @@ export function serialiseerSessieBestand(
     ...(sessie.mol ? { mol: sessie.mol } : {}),
     thema: sessie.thema,
     pot: sessie.pot,
+    ...(sessie.kamer ? { kamer: sessie.kamer } : {}),
     resultaten: sessie.resultaten.map((resultaat) =>
       naarResultaatJson(resultaat),
     ),

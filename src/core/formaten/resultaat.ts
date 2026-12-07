@@ -402,7 +402,7 @@ export const RESULTAAT_JSON_SCHEMA = {
   $id: "https://pq-widm.example/schema/widm-resultaat-v1.json",
   title: "PQ WIDM-resultaat",
   description:
-    "Eén resultaat van één speler voor één tool. De tekstvorm blijft de bron; deze JSON is een export daarvan.",
+    "Eén resultaat van één speler voor één tool. De tekstvorm blijft de bron. Deze JSON is een export daarvan.",
   type: "object",
   required: ["formaat", "versie", "sessie", "speler", "tool", "antwoorden"],
   properties: {

@@ -16,6 +16,7 @@ export interface AppInstellingen {
   volume: number;
   wakeLock: boolean;
   projectorVeilig: boolean;
+  alleenLokaal: boolean;
 }
 
 export const STANDAARD_INSTELLINGEN: AppInstellingen = {
@@ -25,6 +26,7 @@ export const STANDAARD_INSTELLINGEN: AppInstellingen = {
   volume: 0.7,
   wakeLock: false,
   projectorVeilig: false,
+  alleenLokaal: false,
 };
 
 function isBeweging(waarde: unknown): waarde is Beweging {
@@ -68,6 +70,10 @@ export function leesInstellingen(): AppInstellingen {
         typeof object.projectorVeilig === "boolean"
           ? object.projectorVeilig
           : STANDAARD_INSTELLINGEN.projectorVeilig,
+      alleenLokaal:
+        typeof object.alleenLokaal === "boolean"
+          ? object.alleenLokaal
+          : STANDAARD_INSTELLINGEN.alleenLokaal,
     };
   } catch {
     return { ...STANDAARD_INSTELLINGEN };
@@ -148,7 +154,7 @@ export function zelftest(): ZelftestRegel[] {
     regels.push({
       naam: "Lokale opslag",
       ok: false,
-      detail: "Geblokkeerd; sessies worden niet bewaard.",
+      detail: "Geblokkeerd. Sessies worden niet bewaard.",
     });
   }
   try {
@@ -159,7 +165,7 @@ export function zelftest(): ZelftestRegel[] {
     regels.push({
       naam: "Tabbladopslag",
       ok: false,
-      detail: "Geblokkeerd; de rolkeuze werkt niet.",
+      detail: "Geblokkeerd. De rolkeuze werkt niet.",
     });
   }
   regels.push({
@@ -167,7 +173,7 @@ export function zelftest(): ZelftestRegel[] {
     ok: typeof indexedDB !== "undefined",
     detail:
       typeof indexedDB === "undefined"
-        ? "Niet beschikbaar; thema-assets worden niet bewaard."
+        ? "Niet beschikbaar. Thema-assets worden niet bewaard."
         : "Beschikbaar.",
   });
   regels.push({
@@ -176,7 +182,7 @@ export function zelftest(): ZelftestRegel[] {
     detail:
       typeof crypto !== "undefined" && "randomUUID" in crypto
         ? "Beschikbaar."
-        : "Geen randomUUID; de app gebruikt een terugvaloptie.",
+        : "Geen randomUUID. De app gebruikt een terugvaloptie.",
   });
   regels.push({
     naam: "Scherm wakker houden",

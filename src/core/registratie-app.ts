@@ -165,7 +165,7 @@ export class RegistratieApp implements PakketApp {
   private assertOpen(): void {
     if (this.gesloten) {
       throw new PakketRegistratieError(
-        "De pakketregistratie is gesloten; wijzig de app niet meer tijdens een sessie.",
+        "De pakketregistratie is gesloten. Wijzig de app niet meer tijdens een sessie.",
       );
     }
   }

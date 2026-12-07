@@ -1,0 +1,148 @@
+import { describe, expect, test } from "bun:test";
+import type { WidmSessieBestand } from "../src/core/formaten";
+import {
+  beoordeelJoin,
+  isKamerSnapshot,
+  kamerSnapshot,
+  spelerVoorNaam,
+  type JoinVerzoek,
+  type LobbyDeelnemer,
+} from "../src/core/verbinding";
+import { maakSessie } from "../src/core/sessie/cyclus";
+
+function maakSessieVoorTest(): WidmSessieBestand {
+  return maakSessie({
+    id: "sessie-1",
+    naam: "De avond",
+    pakketNaam: "De Verdwenen Burgemeester",
+    pakketTekst: "# Pakket\nNaam => De Verdwenen Burgemeester\n",
+    spelers: ["Tiamo", "Noor", "Bram", "Jada"],
+    mol: "Noor",
+    thema: "widm",
+    kamer: "4F7K2M",
+    nu: "2026-12-06T19:00:00.000Z",
+  });
+}
+
+function verzoek(wijziging: Partial<JoinVerzoek> = {}): JoinVerzoek {
+  return {
+    apparaat: "apparaat-1",
+    peerId: "peer-1",
+    rol: "speler",
+    naam: "Tiamo",
+    transport: "broadcast",
+    tijd: 1000,
+    ...wijziging,
+  };
+}
+
+function deelnemer(
+  wijziging: Partial<LobbyDeelnemer> = {},
+): LobbyDeelnemer {
+  return {
+    apparaat: "apparaat-2",
+    peerId: "peer-2",
+    rol: "speler",
+    naam: "Noor",
+    transport: "broadcast",
+    tijd: 1000,
+    status: "toegelaten",
+    ...wijziging,
+  };
+}
+
+describe("lobbyregels", () => {
+  test("een speler met een bestaande naam wacht op goedkeuring", () => {
+    expect(beoordeelJoin(verzoek(), maakSessieVoorTest())).toEqual({
+      status: "wacht",
+      speler: "Tiamo",
+    });
+  });
+
+  test("een onbekende of drukke naam wordt geweigerd", () => {
+    expect(
+      beoordeelJoin(verzoek({ naam: "Onbekend" }), maakSessieVoorTest()),
+    ).toEqual({ status: "geweigerd", reden: "naam" });
+    expect(
+      beoordeelJoin(
+        verzoek({ naam: "Noor", apparaat: "apparaat-3" }),
+        maakSessieVoorTest(),
+        [deelnemer()],
+      ),
+    ).toEqual({ status: "geweigerd", reden: "bezet" });
+  });
+
+  test("hetzelfde apparaat mag opnieuw binnen met dezelfde naam", () => {
+    expect(
+      beoordeelJoin(
+        verzoek({ naam: "Noor", apparaat: "apparaat-2" }),
+        maakSessieVoorTest(),
+        [deelnemer()],
+      ),
+    ).toEqual({ status: "toegelaten", speler: "Noor" });
+  });
+
+  test("een afgelopen avond laat niemand meer binnen", () => {
+    const sessie = maakSessieVoorTest();
+    sessie.status = "afgerond";
+    expect(beoordeelJoin(verzoek(), sessie)).toEqual({
+      status: "geweigerd",
+      reden: "afgelopen",
+    });
+  });
+
+  test("de spelleiderrol kan niet als gast binnenkomen", () => {
+    expect(
+      beoordeelJoin(verzoek({ rol: "spelleider" }), maakSessieVoorTest()),
+    ).toEqual({ status: "geweigerd", reden: "host" });
+  });
+
+  test("een scherm in dezelfde browser mag meteen en op afstand niet", () => {
+    expect(
+      beoordeelJoin(
+        verzoek({ rol: "scherm", naam: undefined }),
+        maakSessieVoorTest(),
+      ),
+    ).toEqual({ status: "toegelaten" });
+    expect(
+      beoordeelJoin(
+        verzoek({ rol: "scherm", naam: undefined, transport: "trystero" }),
+        maakSessieVoorTest(),
+      ),
+    ).toEqual({ status: "wacht", reden: "scherm" });
+  });
+
+  test("een speler zonder naam vraagt eerst om de namenlijst", () => {
+    expect(
+      beoordeelJoin(
+        verzoek({ naam: undefined }),
+        maakSessieVoorTest(),
+      ),
+    ).toEqual({ status: "wacht", reden: "naam" });
+  });
+});
+
+describe("veilige momentopname", () => {
+  test("bevat geen mol en geen pakkettekst", () => {
+    const snapshot = kamerSnapshot(maakSessieVoorTest());
+    expect(snapshot.naam).toBe("De avond");
+    expect(snapshot.spelers).toEqual(["Tiamo", "Noor", "Bram", "Jada"]);
+    expect("mol" in snapshot).toBe(false);
+    expect("pakket" in snapshot).toBe(false);
+    expect(JSON.stringify(snapshot)).not.toContain("Noor\",\"mol");
+  });
+
+  test("leest alleen een volledige momentopname", () => {
+    const snapshot = kamerSnapshot(maakSessieVoorTest());
+    expect(isKamerSnapshot(snapshot)).toBe(true);
+    expect(isKamerSnapshot(snapshot, "sessie-1")).toBe(true);
+    expect(isKamerSnapshot(snapshot, "sessie-2")).toBe(false);
+    expect(isKamerSnapshot({ ...snapshot, spelers: "nee" })).toBe(false);
+    expect(isKamerSnapshot(null)).toBe(false);
+  });
+
+  test("vindt een spelersnaam zonder hoofdletters of spaties", () => {
+    expect(spelerVoorNaam(maakSessieVoorTest(), " tiamo ")).toBe("Tiamo");
+    expect(spelerVoorNaam(maakSessieVoorTest(), "Onbekend")).toBeUndefined();
+  });
+});

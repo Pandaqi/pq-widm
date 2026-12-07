@@ -18,7 +18,7 @@
   );
 
   function waardenTekst(veld: ReferentieVeld): string {
-    return veld.waarden?.join(", ") ?? "—";
+    return veld.waarden?.join(", ") ?? "geen";
   }
 </script>
 
@@ -40,7 +40,7 @@
             <td><code>{veld.sleutel}</code></td>
             <td>{veld.type}</td>
             <td>{veld.verplicht ? t("algemeen.ja") : t("algemeen.nee")}</td>
-            <td>{veld.standaard ?? "—"}</td>
+            <td>{veld.standaard ?? "geen"}</td>
             <td>{waardenTekst(veld)}</td>
           </tr>
         {/each}

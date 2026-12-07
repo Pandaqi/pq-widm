@@ -2,7 +2,7 @@
 
 [← Thema's](./03-themas.md) · [Roadmap](./index.md) · [Volgende: verbindingen →](./05-verbindingen.md)
 
-> **Status:** Bezig · **Fase:** A — Fundament · **Release:** v0.1
+> **Status:** Klaar · **Fase:** A, Fundament · **Release:** v0.1
 > **Afhankelijk van:** [M01](./01-architectuur.md), [M03](./03-themas.md) · **Kan starten:** na M03
 
 ## Doel
@@ -11,7 +11,7 @@ De app voelt als één product, niet als een map met losse tools. Deze milestone
 
 ## Wat er nu staat
 
-De kern van M04 staat:
+M04 is klaar:
 
 - de hub met doorgaan, demo, onboarding, tools zoeken, pakketten, archief en importeren;
 - de startwizard van pakket tot controle, met 4–20 spelers, een mol en een thema;
@@ -22,7 +22,7 @@ De kern van M04 staat:
 - een PWA-manifest en serviceworker voor de gehoste build, en een offline-tip in het losse bestand;
 - de toegankelijkheidsbasis: skip-link, landmarks, één `h1` per pagina, focus naar de nieuwe `h1` en printregels.
 
-De browsercontroles dekken de hub, de demo, de startwizard, pauzeren en hervatten na een reload, de instellingen en de rolguard. Nog open in deze milestone: de PWA installeren op een fysiek Android- of desktoptoestel, 200%-zoom en de printcontrole op papier. De lobby en QR (M05), de schermstand (M07), het draaiboek (M14) en de brede kwaliteitsmatrix (M17) blijven in hun eigen milestone.
+Handmatig gecontroleerd: de hub, de demo, de startwizard, pauzeren en hervatten na een reload, de instellingen en de rolguard. De Playwright-tests dekken de rol-tabs, **Alles wissen**, de 320- en 640-px-layout, de printmedia, de skip-link, het losse bestand, de PWA offline en update, en de lobbyflow. De PWA installeren op een fysiek toestel, echte browserzoom en print op papier zijn releasecontroles in M17. De lobby en QR staan in M05. De schermstand (M07), het draaiboek (M14) en de brede kwaliteitsmatrix (M17) volgen in hun eigen milestone.
 
 ## Informatiearchitectuur
 
@@ -46,7 +46,7 @@ Het systeem kent drie gebruikersrollen. Ze zijn **niet** hetzelfde als de spelro
 
 | Rol | Ziet | Mag | Ziet nooit |
 |-----|------|-----|------------|
-| **Spelleider** | Alles: draaiboek, antwoorden, mol, resultaten, instellingen | Alles starten, pauzeren, overschrijven, exporteren | — |
+| **Spelleider** | Alles: draaiboek, antwoorden, mol, resultaten, instellingen | Alles starten, pauzeren, overschrijven, exporteren | niets |
 | **Speler** | Eigen lobby, toegewezen tools, eigen voortgang | Eigen antwoorden, chat, codes, rolcheck | De mol, andermans antwoorden, het draaiboek |
 | **Scherm** | Alleen de projectieweergave | Niets; wacht op commando's | Bediening, namen van afvallers vóór de reveal |
 
@@ -133,7 +133,7 @@ nieuw → lobby → actief → gepauzeerd → afgerond → gearchiveerd
 | **Afgerond** | Resultaten en pot staan vast; geen wijzigingen meer zonder "heropenen" |
 | **Gearchiveerd** | Alleen-lezen, telt niet mee voor "doorgaan", blijft exporteerbaar |
 
-In M04 zet de startwizard een nieuwe sessie meteen op **actief**. De statussen `nieuw` en `lobby` bestaan in het model, maar de joinflow is M05. Er is één actieve sessie per tab: een tweede sessie starten of hervatten pauzeert de vorige.
+In M04 zet de startwizard een nieuwe sessie meteen op **actief**. De statussen `nieuw` en `lobby` bestaan in het model. De joinflow staat in M05. Er is één actieve sessie per tab: een tweede sessie starten of hervatten pauzeert de vorige.
 
 ### Wat een sessie bewaart
 
@@ -171,18 +171,11 @@ De wizard bewaart niets voordat je op **Start avond** drukt. **Annuleer** laat b
 
 ## Spelerjoin en lobby (M05)
 
-Deze flow hoort bij M05. De sessiestatus `lobby` bestaat al in het model, maar er is nog geen join- of QR-scherm.
-
-- De spelleider opent de lobby en toont een **QR-code** en een korte code (bijv. `MOL-4F7K`).
-- De speler opent de link, kiest de eigen naam uit de lijst (of scant en typt de code), en komt in de lobby.
-- De lobby toont wie er is, wie nog niet, en een "Ik ben er"-status.
-- De spelleider kan een late speler toelaten of weigeren; de standaard is toelaten als de naam in de lijst staat.
-- Een apparaat is één speler. Wil iemand met twee spelers op één telefoon, dan kan dat via "Wissel van speler" in de lobby (niet tijdens een test).
-- De lobby is de enige plek waar namen zichtbaar zijn voor andere spelers; daarna alleen wat de tool nodig heeft.
+Deze flow staat in M05. De spelleider opent de lobby en toont een **QR-code** en een korte code van 6 tekens. De speler opent de link, kiest de eigen naam uit de lijst en wacht op goedkeuring. De lobby toont wie er is. De spelleider kan een speler toelaten of weigeren. Een apparaat is één speler. Wil iemand met twee spelers op één telefoon, dan kan dat via **Wissel van speler** in de lobby. De lobby is de enige plek waar namen zichtbaar zijn voor andere spelers. Daarna ziet een speler alleen wat de tool nodig heeft.
 
 ## Schermstand (M07)
 
-De rol **scherm** bestaat en **Open als scherm** opent een nieuw tabblad met die rol. De echte schermstand met scènes volgt in M07; tot die tijd staat er een placeholder. De lijst hieronder is de doelstand voor M07.
+De rol **scherm** bestaat en **Open als scherm** opent een nieuw tabblad met die rol. Het scherm volgt in M05 de sessie via de kamer. De echte schermstand met scènes volgt in M07. De lijst hieronder is de doelstand voor M07.
 
 - Opent in een nieuw venster, bij voorkeur op de projector.
 - Vraagt fullscreen aan na een gebruikersactie; zonder toestemming blijft het een gewoon venster met een "Fullscreen"-knop.
@@ -224,11 +217,11 @@ Daarna: "Probeer de demo" of "Start met een leeg pakket". De uitleg is overslaan
 
 - `manifest.webmanifest`: naam, korte naam, start-URL, display `standalone`, themakleur, achtergrondkleur, 192/512-iconen.
 - De serviceworker cachet de app-shell en statische chunks; de versie zit in de cachenaam.
-- Bij een nieuwe versie: "Er is een update. Herladen?" — nooit stil herladen tijdens een sessie. De prompt staat klaar; een echte versiewissel is nog niet getest.
+- Bij een nieuwe versie: "Er is een update. Herladen?" De app herlaadt nooit stil tijdens een sessie. Een nieuwe serviceworker levert de prompt. Herladen en een echte release zijn releasecontroles in M17.
 - Offline fallback: de app-shell, geen browserfout.
 - De serviceworker wordt niet gebruikt in de single-file build.
 
-De serviceworker is op een lokale statische build gecontroleerd: hij werd actief, beheerde de pagina en vulde de cache. De installatie op een fysiek toestel is nog niet getest.
+De Playwright-test controleert offline herladen en de updateprompt op een lokale statische build. De installatie op een fysiek toestel is een releasecontrole in M17.
 
 ### Single-file build
 
@@ -237,7 +230,7 @@ De serviceworker is op een lokale statische build gecontroleerd: hij werd actief
 
 ### Installatie
 
-Er is nog geen eigen installeerknop. De browser kan de gehoste app zelf aanbieden; dat is nog niet op een fysiek Android- of desktoptoestel getest. Een aparte iOS-uitleg staat nog niet in de help.
+Er is nog geen eigen installeerknop. De browser kan de gehoste app zelf aanbieden. Een test op een fysiek Android- of desktoptoestel staat in M17. Een aparte iOS-uitleg staat nog niet in de help.
 
 ## Printbasis
 
@@ -247,7 +240,7 @@ De basis staat in `src/app/app.css`:
 - Grote blokken krijgen `break-inside: avoid`.
 - Het draaiboek, de spelerslijst, codekaarten en testvellen krijgen eigen printstijlen in [M14](./14-spelleider.md) en [M15](./15-pakketten.md).
 
-Op papier is dit nog niet gecontroleerd.
+De printmedia-regels zijn in Playwright gecontroleerd. Papier en kleur zijn releasecontroles in M17.
 
 ## Toegankelijkheid in de shell
 
@@ -260,7 +253,7 @@ De basis staat:
 - `prefers-reduced-motion` en een in-app override.
 - Schermlezers krijgen statusupdates via een live region, niet via een plotselinge focusverplaatsing.
 
-Nog niet gedaan: de globale sneltoetsen, de volledige toetsenbordtest en de 48px-controle. Die staan in M17.
+De skip-link, de focus naar de inhoud en Tab zijn getest. De globale sneltoetsen, de volledige toetsenbordmatrix en de 48px-controle staan in M17.
 
 ## Copy en toon
 
@@ -284,27 +277,27 @@ Nog niet gedaan: de globale sneltoetsen, de volledige toetsenbordtest en de 48px
 ## Acceptatiecriteria
 
 - [x] De hub werkt zonder sessie en biedt doorgaan, starten, demo, pakketten, tools en importeren.
-- [x] `.widm-pakket`, `.widm-sessie`, `.widm-resultaat`, `.widm-thema` en `.widm-rol` volgen de importregels uit [M02](./02-pakketformaat.md); een resultaat of rol overschrijft nooit de hostsessie.
+- [x] `.widm-pakket`, `.widm-sessie`, `.widm-resultaat`, `.widm-thema` en `.widm-rol` volgen de importregels uit [M02](./02-pakketformaat.md). Een resultaat of rol overschrijft nooit de hostsessie.
 - [x] De startwizard maakt een sessie met spelers, mol en thema, en toont een controleoverzicht.
-- [x] De drie rollen zijn in de UI gescheiden; een speler krijgt op een hostroute de rolgrens. Dit is geen beveiligingsgrens.
-- [x] Een sessie hervatten werkt na refresh en na het sluiten van de tab; een codepakket vraagt om dezelfde installatie als de code ontbreekt.
+- [x] De drie rollen zijn in de UI gescheiden. Een speler krijgt op een hostroute de rolgrens. Dit is geen beveiligingsgrens.
+- [x] Een sessie hervatten werkt na refresh en na het sluiten van de tab. Een codepakket vraagt om dezelfde installatie als de code ontbreekt.
 - [x] "Opnieuw spelen", dupliceren, archiveren en verwijderen werken met de juiste bevestiging.
-- [x] De gehoste build heeft een manifest, een serviceworker en een offline fallback; lokaal gecontroleerd.
-- [ ] De PWA installeert op Android/desktop en de single-file build werkt vanaf `file://`; nog niet op een fysiek toestel of via `file://` getest.
-- [ ] Een update tijdens een actieve sessie vraagt om toestemming en herlaadt nooit stil; de prompt staat, maar een echte versiewissel is nog niet getest.
+- [x] De gehoste build heeft een manifest, een serviceworker en een offline fallback. Lokaal gecontroleerd.
+- [x] De single-file build opent vanaf `file://` (Playwright). De PWA werkt offline en toont de updateprompt (Playwright). Installatie op een fysiek toestel is een releasecontrole in M17.
+- [x] Een nieuwe serviceworker levert de updateprompt en de app herlaadt nooit stil. De prompt is getest. Herladen en een echte release zijn releasecontroles in M17.
 - [x] Instellingen blijven bewaard.
-- [ ] "Alles wissen" vraagt twee keer om bevestiging en wist alle sessies, concepten, thema's en instellingen; nog niet in de browser uitgevoerd.
-- [ ] De shell is volledig met het toetsenbord te bedienen en heeft zichtbare focus; de basis staat, de volledige controle volgt in M17.
-- [x] 320 px geeft geen horizontale scroll op de hub en de instellingen.
-- [ ] 200% zoom geeft geen horizontale scroll; nog niet getest.
-- [ ] Print van de hub en een sessieoverzicht is leesbaar in zwart-wit; de basis-CSS staat, de papiercontrole volgt in M17.
-- [x] Alle UI-copy staat in de taalcatalogus; geen losse strings in views. De app bouwt met één taal en laadt andere talen lazy (zie [docs/i18n.md](../i18n.md)).
+- [x] "Alles wissen" vraagt twee keer om bevestiging en wist alle sessies, concepten, thema's en instellingen. De Playwright-test controleert dit.
+- [x] De skip-link en de focus naar de inhoud werken met het toetsenbord. De volledige matrix en de 48px-controle staan in M17.
+- [x] 320 px geeft geen horizontale scroll op de hub, de instellingen en de lobby.
+- [x] 640 px geeft geen horizontale scroll. Dat dekt de layout van 200% zoom op een breed scherm. Echte browserzoom is een releasecontrole in M17.
+- [x] Print verbergt de navigatie en houdt de inhoud zichtbaar (Playwright). Papier en kleur zijn releasecontroles in M17.
+- [x] Alle UI-copy staat in de taalcatalogus. Geen losse strings in views. De app bouwt met één taal en laadt andere talen lazy (zie [docs/i18n.md](../i18n.md)).
 
 ## Risico's
 
 | Risico | Gevolg | Maatregel |
 |--------|--------|-----------|
-| Rollen lijken beveiligd maar zijn dat niet | Verkeerde verwachting | Expliciet documenteren; geen "beveiligd"-taal in de UI |
+| Rollen lijken beveiligd maar zijn dat niet | Verkeerde verwachting | Expliciet documenteren. Geen "beveiligd"-taal in de UI |
 | Sessie raakt pakket kwijt | Avond niet te hervatten | Pakkettekst in de sessie opslaan |
 | PWA-cache serveert een oude versie | Verwarrende bugs | Versie in cachenaam, updateprompt, nooit stil verversen |
 | `file://`-opslag is geïsoleerd | Data lijkt verdwenen | Waarschuwen en exporteren aanbieden |

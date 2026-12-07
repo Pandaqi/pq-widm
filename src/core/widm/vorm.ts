@@ -489,8 +489,8 @@ function veldTabel(velden: ReferentieVeld[]): string {
     const waarden = veld.waarden?.join(", ") ?? "";
     regels.push(
       `| \`${veld.sleutel}\` | ${veld.type} | ${veld.verplicht ? "ja" : "nee"} | ${
-        veld.standaard ? cel(veld.standaard) : "—"
-      } | ${cel(waarden) || "—"} |`,
+        veld.standaard ? cel(veld.standaard) : "geen"
+      } | ${cel(waarden) || "geen"} |`,
     );
   }
   return regels.join("\n");

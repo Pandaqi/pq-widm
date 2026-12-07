@@ -122,7 +122,10 @@ export default defineConfig({
         },
         {
           text: "Tijdens de avond",
-          items: [{ text: "Timer", link: "/handleiding/timer" }],
+          items: [
+            { text: "Samen spelen", link: "/verbindingen" },
+            { text: "Timer", link: "/handleiding/timer" },
+          ],
         },
         {
           text: "Hulp",

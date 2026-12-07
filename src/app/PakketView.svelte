@@ -185,7 +185,7 @@
         {@const tool = record.geladen.metaFor(id)}
         <li>
           <a href={`#/tool/${id}`}>{tool.naam}</a>
-          <span> — {tool.blurb}</span>
+          <span> · {tool.blurb}</span>
         </li>
       {/each}
     </ul>

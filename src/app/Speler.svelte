@@ -1,0 +1,500 @@
+﻿<script lang="ts">
+  import { onMount } from "svelte";
+  import { t } from "../core/i18n";
+  import {
+    isKamerId,
+    isKamerSnapshot,
+    maakKamer,
+    type Bericht,
+    type Kamer,
+    type KamerSnapshot,
+    type Verbindingsstatus,
+  } from "../core/verbinding";
+  import {
+    apparaatId,
+    bewaarDeelname,
+    kamerUitUrl,
+    leesDeelname,
+    wisDeelname,
+  } from "./kamer-opslag";
+  import "./teksten/sessie";
+  import "./teksten/verbinding";
+
+  interface Props {
+    alleenLokaal: boolean;
+  }
+
+  let { alleenLokaal }: Props = $props();
+
+  const STATUS_SLEUTEL = {
+    offline: "verbinding.status.offline",
+    zoeken: "verbinding.status.zoeken",
+    verbonden: "verbinding.status.verbonden",
+    verzwakt: "verbinding.status.verzwakt",
+    verbroken: "verbinding.status.verbroken",
+    opnieuw: "verbinding.status.opnieuw",
+  } as const;
+
+  const SESSIE_SLEUTEL = {
+    nieuw: "sessie.status.nieuw",
+    lobby: "sessie.status.lobby",
+    actief: "sessie.status.actief",
+    gepauzeerd: "sessie.status.gepauzeerd",
+    afgerond: "sessie.status.afgerond",
+    gearchiveerd: "sessie.status.gearchiveerd",
+  } as const;
+
+  const REDEN_SLEUTEL = {
+    naam: "verbinding.speler.geweigerd.naam",
+    bezet: "verbinding.speler.geweigerd.bezet",
+    afgelopen: "verbinding.speler.geweigerd.afgelopen",
+    host: "verbinding.speler.geweigerd.host",
+    scherm: "verbinding.speler.geweigerd.scherm",
+    geweigerd: "verbinding.speler.geweigerd.geweigerd",
+    onbekend: "verbinding.speler.geweigerd.onbekend",
+  } as const;
+
+  type Fase = "code" | "verbinden" | "naam" | "wacht" | "binnen" | "fout";
+
+  let fase = $state<Fase>("code");
+  let code = $state("");
+  let codeInvoer = $state("");
+  let codeFout = $state("");
+  let namen = $state<string[]>([]);
+  let gekozen = $state("");
+  let sessie = $state<KamerSnapshot | null>(null);
+  let fout = $state("");
+  let status = $state<Verbindingsstatus>("offline");
+  let verbinding: Kamer | null = null;
+  let opschonen: Array<() => void> = [];
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let proefVerstuurd = $state(false);
+  let proefKlaar = $state(false);
+
+  let statusLabel = $derived(t(STATUS_SLEUTEL[status]));
+  let sessieStatus = $derived(
+    sessie ? t(SESSIE_SLEUTEL[sessie.status]) : "",
+  );
+
+  onMount(() => {
+    const uitUrl = kamerUitUrl();
+    const bewaard = leesDeelname();
+    const ruw = new URLSearchParams(window.location.search).get("kamer");
+    if (ruw && !uitUrl) codeFout = t("verbinding.speler.codeFout");
+    const start = uitUrl ?? bewaard?.kamer ?? "";
+    if (start) {
+      code = start;
+      if (bewaard?.speler) gekozen = bewaard.speler;
+      verbind(start, bewaard?.speler);
+    }
+    return stop;
+  });
+
+  function stop(): void {
+    if (timer) clearTimeout(timer);
+    timer = null;
+    for (const fn of opschonen) fn();
+    opschonen = [];
+    verbinding?.sluit();
+    verbinding = null;
+    status = "offline";
+  }
+
+  function verbind(kamerCode: string, naam?: string): void {
+    stop();
+    const schoon = kamerCode
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, "")
+      .slice(0, 6);
+    if (!isKamerId(schoon)) {
+      fase = "code";
+      codeFout = t("verbinding.speler.codeFout");
+      return;
+    }
+    code = schoon;
+    codeFout = "";
+    fout = "";
+    namen = [];
+    fase = "verbinden";
+    const kamer = maakKamer({
+      id: schoon,
+      rol: "speler",
+      apparaat: apparaatId(),
+      alleenLokaal,
+    });
+    verbinding = kamer;
+    status = kamer.status();
+    let halloKlaar = false;
+    opschonen.push(
+      kamer.opStatus((nieuw) => {
+        status = nieuw;
+        // Pas sturen als een transport echt luistert. Een hallo die te vroeg
+        // vertrekt, komt nooit aan en dan blijft de speler in het naamscherm.
+        if (!halloKlaar && nieuw !== "offline") {
+          halloKlaar = true;
+          kamer.stuur("hallo", naam ? { naam } : {});
+        }
+      }),
+    );
+    opschonen.push(kamer.opBericht(verwerk));
+    timer = setTimeout(() => {
+      if (fase === "verbinden") {
+        fase = "fout";
+        fout = t("verbinding.speler.geenHost");
+      }
+    }, 8000);
+  }
+
+  function dataVan(bericht: Bericht): Record<string, unknown> {
+    return bericht.data &&
+      typeof bericht.data === "object" &&
+      !Array.isArray(bericht.data)
+      ? (bericht.data as Record<string, unknown>)
+      : {};
+  }
+
+  function verwerk(bericht: Bericht): void {
+    const data = dataVan(bericht);
+
+    if (bericht.soort === "welkom") {
+      if (data.vraag === "naam") {
+        const lijst = Array.isArray(data.namen)
+          ? data.namen.filter((naam): naam is string => typeof naam === "string")
+          : [];
+        if (timer) clearTimeout(timer);
+        timer = null;
+        namen = lijst;
+        if (isKamerSnapshot(data.sessie)) sessie = data.sessie;
+        if (lijst.length === 0) {
+          fase = "fout";
+          fout = t("verbinding.speler.geenNaam");
+        } else {
+          fase = "naam";
+        }
+        return;
+      }
+
+      if (data.ok === false) {
+        if (timer) clearTimeout(timer);
+        timer = null;
+        fase = "fout";
+        fout = redenTekst(data.reden);
+        return;
+      }
+
+      if (data.wacht === true) {
+        if (timer) clearTimeout(timer);
+        timer = null;
+        fase = "wacht";
+        if (isKamerSnapshot(data.sessie)) sessie = data.sessie;
+        return;
+      }
+
+      if (data.ok === true) {
+        if (isKamerSnapshot(data.sessie)) sessie = data.sessie;
+        if (typeof data.speler === "string" && data.speler) {
+          gekozen = data.speler;
+        }
+        if (timer) clearTimeout(timer);
+        timer = null;
+        fase = "binnen";
+        proefVerstuurd = false;
+        proefKlaar = false;
+        if (sessie && gekozen) {
+          bewaarDeelname({
+            kamer: code,
+            speler: gekozen,
+            sessieId: sessie.sessieId,
+          });
+        }
+        return;
+      }
+    }
+
+    if (bericht.soort === "stand" && isKamerSnapshot(bericht.data)) {
+      sessie = bericht.data;
+      return;
+    }
+
+    if (bericht.soort === "gebeurtenis" && data.actie === "proef") {
+      proefKlaar = true;
+      proefVerstuurd = false;
+    }
+  }
+
+  function redenTekst(reden: unknown): string {
+    const sleutel =
+      typeof reden === "string" && reden in REDEN_SLEUTEL
+        ? REDEN_SLEUTEL[reden as keyof typeof REDEN_SLEUTEL]
+        : "verbinding.speler.geweigerd.onbekend";
+    return t(sleutel);
+  }
+
+  function kiesNaam(naam: string): void {
+    gekozen = naam;
+    fout = "";
+    fase = "wacht";
+    proefKlaar = false;
+    verbinding?.stuur("hallo", { naam });
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (fase === "wacht") {
+        fase = "fout";
+        fout = t("verbinding.speler.geenHost");
+      }
+    }, 10000);
+  }
+
+  function wissel(): void {
+    wisDeelname();
+    gekozen = "";
+    sessie = null;
+    proefKlaar = false;
+    proefVerstuurd = false;
+    fout = "";
+    if (verbinding) {
+      verbinding.stuur("hallo", {});
+      fase = "naam";
+    } else {
+      fase = "code";
+    }
+  }
+
+  function opnieuw(): void {
+    if (code) verbind(code, gekozen || undefined);
+    else fase = "code";
+  }
+
+  function stuurProef(): void {
+    if (!verbinding) return;
+    proefKlaar = false;
+    proefVerstuurd = true;
+    verbinding.stuur("intentie", { actie: "proef" });
+    setTimeout(() => {
+      if (proefVerstuurd) proefVerstuurd = false;
+    }, 6000);
+  }
+
+  function kiesCode(event: SubmitEvent): void {
+    event.preventDefault();
+    verbind(codeInvoer);
+  }
+</script>
+
+<section class="speler-pagina" aria-labelledby="speler-kop">
+  <span class="meta">{t("verbinding.speler.meta")}</span>
+  <h1 id="speler-kop">{t("verbinding.speler.titel")}</h1>
+  <p class="tool-intro">{t("verbinding.speler.intro")}</p>
+
+  {#if fase === "code"}
+    <form class="kaart speler-form" onsubmit={kiesCode}>
+      <label for="kamer-code">{t("verbinding.speler.code")}</label>
+      <input
+        id="kamer-code"
+        type="text"
+        inputmode="text"
+        autocomplete="off"
+        autocapitalize="characters"
+        maxlength="6"
+        bind:value={codeInvoer}
+        placeholder="4F7K2M"
+      />
+      <button class="knop knop--primair" type="submit">
+        {t("verbinding.speler.codeKnop")}
+      </button>
+      {#if codeFout}
+        <p class="waarschuwing" role="status">{codeFout}</p>
+      {/if}
+    </form>
+  {:else if fase === "verbinden"}
+    <section class="kaart speler-status" aria-live="polite">
+      <h2>{t("verbinding.speler.verbinden")}</h2>
+      <p class="meta">{statusLabel}</p>
+    </section>
+  {:else if fase === "naam"}
+    <section class="kaart" aria-labelledby="naam-kop">
+      <h2 id="naam-kop">{t("verbinding.speler.kiesNaam")}</h2>
+      <p>{t("verbinding.speler.kiesNaamUitleg")}</p>
+      {#if sessie}
+        <p class="meta">{t("verbinding.speler.sessie", { naam: sessie.naam })}</p>
+      {/if}
+      <ul class="naam-lijst">
+        {#each namen as naam (naam)}
+          <li>
+            <button class="knop" type="button" onclick={() => kiesNaam(naam)}>
+              {naam}
+            </button>
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {:else if fase === "wacht"}
+    <section class="kaart speler-status" aria-live="polite">
+      <h2>{t("verbinding.speler.wacht")}</h2>
+      {#if sessie}
+        <p>{t("verbinding.speler.sessie", { naam: sessie.naam })}</p>
+      {/if}
+      <p class="meta">{statusLabel}</p>
+      <div class="acties">
+        <button class="knop" type="button" onclick={wissel}>
+          {t("verbinding.speler.wissel")}
+        </button>
+      </div>
+    </section>
+  {:else if fase === "binnen"}
+    <section class="kaart speler-binnen" aria-labelledby="binnen-kop">
+      <span class="meta">{statusLabel}</span>
+      <h2 id="binnen-kop">{t("verbinding.speler.binnen")}</h2>
+      <p class="deelname">
+        {t("verbinding.speler.deelname", { naam: gekozen })}
+      </p>
+      {#if sessie}
+        <dl class="sessie-gegevens">
+          <div>
+            <dt>{t("verbinding.speler.sessie", { naam: sessie.naam })}</dt>
+            <dd>{sessieStatus}</dd>
+          </div>
+          <div>
+            <dt>{t("verbinding.scherm.spelers", { aantal: sessie.spelers.length })}</dt>
+            <dd>{t("verbinding.scherm.resultaten", { aantal: sessie.resultaten })}</dd>
+          </div>
+        </dl>
+      {/if}
+      <div class="acties">
+        <button class="knop" type="button" onclick={stuurProef}>
+          {t("verbinding.speler.proef")}
+        </button>
+        <button class="knop" type="button" onclick={wissel}>
+          {t("verbinding.speler.wissel")}
+        </button>
+      </div>
+      {#if proefKlaar}
+        <p class="goed" role="status">{t("verbinding.speler.proefKlaar")}</p>
+      {:else if proefVerstuurd}
+        <p class="meta" role="status">{t("verbinding.speler.proefVerstuurd")}</p>
+      {/if}
+      {#if status === "verbroken" || status === "verzwakt"}
+        <p class="waarschuwing" role="status">{statusLabel}</p>
+        <button class="knop" type="button" onclick={opnieuw}>
+          {t("verbinding.speler.opnieuwVerbinden")}
+        </button>
+      {/if}
+    </section>
+  {:else if fase === "fout"}
+    <section class="kaart speler-status" aria-live="assertive">
+      <h2>{t("verbinding.speler.opnieuw")}</h2>
+      <p class="waarschuwing">{fout}</p>
+      <div class="acties">
+        <button class="knop knop--primair" type="button" onclick={opnieuw}>
+          {t("verbinding.speler.opnieuw")}
+        </button>
+        <button class="knop" type="button" onclick={() => (fase = "code")}>
+          {t("verbinding.speler.code")}
+        </button>
+      </div>
+    </section>
+  {/if}
+
+  <p class="privacy">{t("verbinding.privacy")}</p>
+  <p class="privacy">{t("verbinding.fallback.speler")}</p>
+</section>
+
+<style>
+  .speler-pagina {
+    display: grid;
+    gap: 1rem;
+    max-inline-size: 42rem;
+    min-width: 0;
+  }
+
+  .speler-pagina h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+  }
+
+  .speler-pagina h2 {
+    margin: 0;
+    font-size: clamp(1.35rem, 4vw, 1.9rem);
+  }
+
+  .speler-form {
+    display: grid;
+    gap: 0.6rem;
+    max-inline-size: 24rem;
+  }
+
+  .speler-form label {
+    font-weight: 700;
+  }
+
+  .speler-form input {
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.45rem;
+    background: var(--thema-achtergrond);
+    color: var(--thema-tekst);
+    font-family: var(--thema-font-cijfers);
+    font-size: 1.5rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .speler-status {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .naam-lijst {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .deelname {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .sessie-gegevens {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  .sessie-gegevens div {
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.45rem;
+    background: var(--thema-paneel-2);
+  }
+
+  .sessie-gegevens dt {
+    font-weight: 700;
+  }
+
+  .sessie-gegevens dd {
+    margin: 0.2rem 0 0;
+    color: var(--thema-tekst-zwak);
+  }
+
+  .privacy {
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+
+  .goed {
+    margin: 0;
+    color: var(--thema-succes);
+  }
+
+  .waarschuwing {
+    margin: 0;
+    color: var(--thema-waarschuwing);
+  }
+</style>

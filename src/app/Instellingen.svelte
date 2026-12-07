@@ -193,6 +193,18 @@
           })}
       />
     </label>
+    <label class="instelling-rij">
+      <span>{t("instellingen.alleenLokaal")}</span>
+      <input
+        type="checkbox"
+        checked={instellingen.alleenLokaal}
+        onchange={(event) =>
+          wijzig({
+            alleenLokaal: (event.currentTarget as HTMLInputElement).checked,
+          })}
+      />
+    </label>
+    <p class="meta">{t("instellingen.alleenLokaal.uitleg")}</p>
   </section>
 
   <section class="instellingen-blok" aria-labelledby="data-kop">

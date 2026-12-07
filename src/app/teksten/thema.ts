@@ -9,7 +9,7 @@ import type { Bericht } from "../../core/i18n/types";
 
 export const themaTeksten = {
   "thema.titel": "Thema",
-  "thema.intro": "Kies de sfeer van de app. Je keuze blijft op dit apparaat bewaard; de projector gebruikt de schermkleuren van hetzelfde thema.",
+  "thema.intro": "Kies de sfeer van de app. Je keuze blijft op dit apparaat bewaard. De projector gebruikt de schermkleuren van hetzelfde thema.",
   "thema.kies.titel": "Kies een thema",
   "thema.kies.uitleg": "Eén thema per app. Welk thema je ook kiest, de tools blijven hetzelfde.",
   "thema.actief": "Nu actief",
@@ -26,7 +26,7 @@ export const themaTeksten = {
   "thema.eigen.bewaard": "\"{naam}\" is bewaard en actief.",
   "thema.eigen.naamloos": "Mijn thema",
   "thema.import": "Thema importeren",
-  "thema.import.uitleg": "Open een .widm-thema. Je ziet eerst een voorbeeld; er verandert niets tot je op Activeer drukt.",
+  "thema.import.uitleg": "Open een .widm-thema. Je ziet eerst een voorbeeld. Er verandert niets tot je op Activeer drukt.",
   "thema.export": "Exporteer thema",
   "thema.export.klaar": "Gedownload als {naam}.",
   "thema.voorstel.titel": "Voorbeeld van {naam}",

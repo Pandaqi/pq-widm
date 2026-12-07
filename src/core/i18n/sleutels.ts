@@ -5,6 +5,7 @@ import type { themaTeksten } from "../../app/teksten/thema";
 import type { wizardTeksten } from "../../app/teksten/wizard";
 import type { timerTeksten } from "../../tools/timer/teksten";
 import type { sessieTeksten } from "../../app/teksten/sessie";
+import type { verbindingTeksten } from "../../app/teksten/verbinding";
 
 /**
  * Alle sleutels die in de app kunnen voorkomen. Dit is een type-only lijst:
@@ -17,4 +18,5 @@ export type BerichtSleutel =
   | keyof typeof themaTeksten
   | keyof typeof wizardTeksten
   | keyof typeof sessieTeksten
+  | keyof typeof verbindingTeksten
   | keyof typeof timerTeksten;

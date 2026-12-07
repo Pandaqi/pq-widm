@@ -31,7 +31,9 @@ in [Een pakket maken](https://github.com/pandaqi/pq-widm/blob/main/docs/handleid
 
 De [handleiding](https://github.com/pandaqi/pq-widm/tree/main/docs/handleiding)
 begint bij de snelstart en gaat daarna verder met importeren, de editor en de
-timer. Korte antwoorden staan in de
+timer. Wil je met meerdere apparaten spelen? Lees
+[Samen spelen](https://github.com/pandaqi/pq-widm/blob/main/docs/verbindingen.md).
+Korte antwoorden staan in de
 [veelgestelde vragen](https://github.com/pandaqi/pq-widm/blob/main/docs/handleiding/veelgestelde-vragen.md).
 
 ## Voor ontwikkelaars
@@ -101,19 +103,24 @@ De app zelf bouwt met Bun. VitePress is alleen voor de documentsite.
 
 ## Status
 
-M00, M01, M02 en M03 zijn klaar. De app heeft een hub, een pad-router op de
+M00 tot en met M05 zijn klaar. De app heeft een hub, een pad-router op de
 statische site (hash op de SPA, het losse bestand en de offline tools), een
 timer, een trustdialoog en import voor `.widm` en `.widm-pakket`. De parser
 leest en controleert het tekstformaat. De editor heeft vier standen: tekst,
 vorm, code en naslag. Slepen, plakken en de wizard gebruiken dezelfde
 importflow.
 
-M04 is bezig. De hub heeft doorgaan, een demo, onboarding, tools zoeken,
-pakketten en een archief. De startwizard maakt een sessie met spelers, mol en
-thema; sessies worden in `localStorage` bewaard en overleven een refresh. De
-rollen spelleider, speler en scherm zijn gescheiden, en de instellingen,
-PWA-manifest en serviceworker staan. De PWA-installatie op een fysiek
-toestel, 200%-zoom en de printcontrole staan nog open.
+M04 voegt de hub, de startwizard, de sessielevenscyclus, de rollen, de
+instellingen en de PWA-basis toe. Sessies worden in `localStorage` bewaard en
+overleven een refresh. De Playwright-tests dekken de rol-tabs, instellingen,
+alles wissen, de smalle layout, printmedia, de skip-link, het losse bestand en
+de PWA offline en update.
+
+M05 voegt de lobby en de verbindingslaag toe. De spelleider deelt een
+kamercode of QR, spelers kiezen een naam en wachten op goedkeuring, en het
+scherm volgt de sessie. BroadcastChannel werkt op hetzelfde apparaat,
+Trystero op andere apparaten. De fysieke netwerkmatrix, de PWA-installatie,
+echte browserzoom en print op papier staan in M17.
 
 Ook de vijf uitwisselingsformaten zijn klaar: `.widm-thema`,
 `.widm-sessie`, `.widm-resultaat`, `.widm-rol` en de JSON-export van een
@@ -135,9 +142,13 @@ src/
 │  ├─ VormEditor.svelte     # formulieren uit de schema's
 │  ├─ CodeEditor.svelte     # pakketbestanden en zip-export
 │  ├─ SchemaNaslag.svelte   # gegenereerde toolreferentie
+│  ├─ Spelleider.svelte     # lobby en verbinding
+│  ├─ Speler.svelte         # joinen en meedoen
+│  ├─ Scherm.svelte         # projectie volgt de sessie
 │  └─ Wizard.svelte         # vijf stappen naar een geldig pakket
 ├─ core/
 │  ├─ types.ts              # tool-, sessie- en pakketcontract
+│  ├─ verbinding/           # protocol, lobbyregels en transporten
 │  ├─ tool-registry.ts      # ingebouwde tools en geladen pakketten
 │  ├─ package-runtime.ts    # lifecycle, start/stop en rollback
 │  ├─ trust.ts              # trustvraag, trustfout en codehash
@@ -159,14 +170,14 @@ scripts/
 └─ build.ts                 # SPA, site, single-file en offline tools
 pakketten/demo/              # demo.widm-pakket met code/main.js
 tests/                       # unit- en contracttests
-e2e/                         # browserflow voor trust en import
+e2e/                         # browserflow voor trust, rollen, PWA en lobby
 docs/                        # VitePress-site
 ```
 
-De app heeft geen runtime-dependencies. De zip-lezer in
-`src/core/widmpakket.ts` leest stored en deflate met `DecompressionStream`.
-Svelte, TypeScript, Playwright, svelte-check en VitePress zijn
-developmentdependencies.
+De app heeft twee runtime-dependencies: `qrcode` voor de lobby en `trystero`
+voor verbindingen tussen apparaten. De zip-lezer in `src/core/widmpakket.ts`
+leest stored en deflate met `DecompressionStream`. Svelte, TypeScript,
+Playwright, svelte-check en VitePress zijn developmentdependencies.
 
 ## Pakketcode
 

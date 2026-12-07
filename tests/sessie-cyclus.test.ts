@@ -21,6 +21,7 @@ function maak() {
     spelers: ["Tiamo", "Noor", "Bram", "Jada"],
     mol: "Noor",
     thema: "widm",
+    kamer: "4F7K2M",
     nu: "2026-12-06T19:00:00.000Z",
   });
 }
@@ -65,12 +66,15 @@ describe("sessielevenscyclus", () => {
     expect(kopie.status).toBe("nieuw");
     expect(kopie.resultaten).toEqual([]);
     expect(kopie.naam).toContain("kopie");
+    expect(kopie.kamer).not.toBe(sessie.kamer);
+    expect(kopie.kamer).toMatch(/^[2-9A-HJ-NP-Z]{6}$/);
 
     const opnieuw = opnieuwSpelen(sessie, undefined, "opnieuw-1");
     expect(opnieuw.id).toBe("opnieuw-1");
     expect(opnieuw.status).toBe("actief");
     expect(opnieuw.resultaten).toEqual([]);
     expect(opnieuw.spelers).toHaveLength(4);
+    expect(opnieuw.kamer).not.toBe(sessie.kamer);
   });
 
   test("spelers en de mol blijven binnen de sessie", () => {
