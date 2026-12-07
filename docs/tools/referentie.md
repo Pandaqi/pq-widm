@@ -79,11 +79,19 @@ Vragen, antwoorden, troeven en scores.
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
 | `Naam` | tekst | nee | geen | geen |
-| `Modus` | keuze | nee | Live | Live, Papier, Projector |
+| `Modus` | keuze | nee | Live | Live, Los, Gedeeld |
 | `Punten` | getal | nee | 1 | geen |
-| `Winst` | keuze | nee | MeesteGoed | MeesteGoed, SnelsteTijd, HoogsteScore |
+| `Straf` | getal | nee | 0 | geen |
+| `Winst` | keuze | nee | MeesteGoed | MeesteGoed, Snelste, SnelsteTijd, MinsteFouten, HoogsteScore |
 | `Troeven` | lijst | nee | geen | geen |
+| `TroefPerSpeler` | getal | nee | 1 | geen |
+| `Jokerpunten` | getal | nee | 1 | geen |
+| `TroefTijd` | duur | nee | 30s | geen |
 | `MaximaleTijd` | duur | nee | geen | geen |
+| `Onthul` | keuze | nee | AanHetEind | Nooit, NaElkeVraag, AanHetEind |
+| `Feedback` | jaNee | nee | Nee | geen |
+| `Terug` | jaNee | nee | Ja | geen |
+| `SchudAntwoorden` | jaNee | nee | Nee | geen |
 
 #### Record: Vraag
 
@@ -91,9 +99,11 @@ Vragen, antwoorden, troeven en scores.
 |---------|------|-----------|-----------|---------|
 | `Antwoorden` | lijst | nee | geen | geen |
 | `Correct` | tekst | nee | geen | geen |
-| `Type` | keuze | nee | Meerkeuze | Meerkeuze, Getal, Tekst, WaarNee |
+| `Accepteer` | lijst | nee | geen | geen |
+| `Type` | keuze | nee | Meerkeuze | Meerkeuze, Open, Tekst, Getal, JaNee, WaarNee |
 | `Uitleg` | tekstblok | nee | geen | geen |
 | `Punten` | getal | nee | geen | geen |
+| `Marge` | getal | nee | 0 | geen |
 
 Voorbeeld:
 
@@ -102,10 +112,27 @@ Voorbeeld:
 Naam => De test van aflevering 1
 Modus => Live
 Punten => 1
+Straf => 0
+Winst => MeesteGoed
+Troeven => Joker | AntwoordWeg | Overslaan
+TroefPerSpeler => 1
+Onthul => AanHetEind
+Feedback => Ja
+Terug => Ja
+MaximaleTijd => 10m
 
 #### Wie verliet als eerste de kamer?
 Antwoorden => Tiamo | Noor | Bram
 Correct => Noor
+
+#### Hoeveel sleutels hingen er aan het bord?
+Type => Getal
+Correct => 3
+
+#### Wat deed de mol tijdens de opdracht?
+Antwoorden => Niets | Saboteerde de klok | Hielp mee
+Correct => Saboteerde de klok
+Uitleg => De mol draaide de klok terug.
 ```
 
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de

@@ -116,6 +116,48 @@ for (const breedte of [320, 640]) {
   });
 }
 
+test("de navigatie klapt uit op een smal scherm", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await seedSessie(page);
+  await page.goto("/");
+
+  const knop = page.getByRole("button", { name: "Menu" });
+  const nav = page.locator(".site-nav");
+  await expect(knop).toHaveAttribute("aria-expanded", "false");
+  await expect(nav).toBeHidden();
+
+  await knop.click();
+  await expect(knop).toHaveAttribute("aria-expanded", "true");
+  await expect(nav).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Home" })).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(knop).toHaveAttribute("aria-expanded", "false");
+  await expect(nav).toBeHidden();
+
+  await knop.click();
+  await nav.getByRole("link", { name: "Instellingen" }).click();
+  await expect(knop).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+test("de header blijft compact op breed en smal", async ({ page }) => {
+  await seedSessie(page);
+  await page.goto("/");
+
+  const hoogte = await page
+    .locator(".site-header")
+    .evaluate((element) => element.getBoundingClientRect().height);
+  expect(hoogte, "hoogte van de header op een breed scherm").toBeLessThanOrEqual(54);
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  const mobieleHoogte = await page
+    .locator(".site-header")
+    .evaluate((element) => element.getBoundingClientRect().height);
+  expect(mobieleHoogte, "hoogte van de header op een smal scherm").toBeLessThanOrEqual(60);
+  await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
+});
+
 test("print verbergt de navigatie en houdt de inhoud", async ({ page }) => {
   await seedSessie(page);
   await page.goto("/");

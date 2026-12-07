@@ -5,12 +5,19 @@
     isKamerId,
     isKamerSnapshot,
     maakKamer,
+    normaliseerKamerId,
     type Bericht,
     type Kamer,
     type KamerSnapshot,
     type Verbindingsstatus,
   } from "../core/verbinding";
   import { apparaatId, kamerUitUrl } from "./kamer-opslag";
+  import {
+    berichtData,
+    sessieStatusLabel,
+    verbindingsStatusLabel,
+  } from "./verbinding-weergave";
+  import TestScherm from "./TestScherm.svelte";
   import "./teksten/sessie";
   import "./teksten/verbinding";
 
@@ -19,24 +26,6 @@
   }
 
   let { alleenLokaal }: Props = $props();
-
-  const STATUS_SLEUTEL = {
-    offline: "verbinding.status.offline",
-    zoeken: "verbinding.status.zoeken",
-    verbonden: "verbinding.status.verbonden",
-    verzwakt: "verbinding.status.verzwakt",
-    verbroken: "verbinding.status.verbroken",
-    opnieuw: "verbinding.status.opnieuw",
-  } as const;
-
-  const SESSIE_SLEUTEL = {
-    nieuw: "sessie.status.nieuw",
-    lobby: "sessie.status.lobby",
-    actief: "sessie.status.actief",
-    gepauzeerd: "sessie.status.gepauzeerd",
-    afgerond: "sessie.status.afgerond",
-    gearchiveerd: "sessie.status.gearchiveerd",
-  } as const;
 
   type Fase = "code" | "verbinden" | "wacht" | "binnen" | "fout";
 
@@ -47,16 +36,18 @@
   let sessie = $state<KamerSnapshot | null>(null);
   let fout = $state("");
   let status = $state<Verbindingsstatus>("offline");
-  let verbinding: Kamer | null = null;
+  let verbinding = $state<Kamer | null>(null);
   let opschonen: Array<() => void> = [];
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let executieQuery = $state(false);
+  const toonExecutie = $derived(executieQuery || sessie?.testExecutie === true);
 
-  let statusLabel = $derived(t(STATUS_SLEUTEL[status]));
-  let sessieStatus = $derived(
-    sessie ? t(SESSIE_SLEUTEL[sessie.status]) : "",
-  );
+  let statusLabel = $derived(verbindingsStatusLabel(status));
+  let sessieStatus = $derived(sessie ? sessieStatusLabel(sessie.status) : "");
 
   onMount(() => {
+    executieQuery =
+      new URLSearchParams(window.location.search).get("executie") === "1";
     const uitUrl = kamerUitUrl();
     const ruw = new URLSearchParams(window.location.search).get("kamer");
     if (ruw && !uitUrl) codeFout = t("verbinding.scherm.codeFout");
@@ -79,11 +70,7 @@
 
   function verbind(kamerCode: string): void {
     stop();
-    const schoon = kamerCode
-      .trim()
-      .toUpperCase()
-      .replace(/[^A-Z0-9]/g, "")
-      .slice(0, 6);
+    const schoon = normaliseerKamerId(kamerCode);
     if (!isKamerId(schoon)) {
       fase = "code";
       codeFout = t("verbinding.scherm.codeFout");
@@ -121,16 +108,8 @@
     }, 8000);
   }
 
-  function dataVan(bericht: Bericht): Record<string, unknown> {
-    return bericht.data &&
-      typeof bericht.data === "object" &&
-      !Array.isArray(bericht.data)
-      ? (bericht.data as Record<string, unknown>)
-      : {};
-  }
-
   function verwerk(bericht: Bericht): void {
-    const data = dataVan(bericht);
+    const data = berichtData(bericht);
 
     if (bericht.soort === "welkom") {
       if (data.ok === false) {
@@ -187,6 +166,15 @@
         {t("verbinding.scherm.volledig")}
       </button>
     </div>
+    {#if sessie.test}
+      <TestScherm
+        test={sessie.test}
+        uitslag={sessie.uitslag}
+        klaar={sessie.testKlaar ?? 0}
+        aantal={sessie.spelers.length}
+        executie={toonExecutie}
+      />
+    {:else}
     <div class="scherm-vlak">
       <h1 id="scherm-kop">{sessie.naam}</h1>
       <p class="scherm-status">{sessieStatus}</p>
@@ -199,6 +187,7 @@
         <p class="scherm-waarschuwing" role="status">{statusLabel}</p>
       {/if}
     </div>
+    {/if}
     <p class="scherm-voet">{t("verbinding.privacy")}</p>
   {:else if fase === "code"}
     <div class="scherm-start">

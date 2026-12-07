@@ -124,6 +124,7 @@ export default defineConfig({
           text: "Tijdens de avond",
           items: [
             { text: "Samen spelen", link: "/verbindingen" },
+            { text: "De test", link: "/handleiding/test" },
             { text: "Timer", link: "/handleiding/timer" },
           ],
         },

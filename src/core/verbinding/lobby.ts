@@ -3,6 +3,11 @@
  * mag zien. Geen mol, geen antwoorden en geen volledige sessie.
  */
 import type { WidmSessieBestand } from "../formaten/sessie";
+import {
+  isTestProjectie,
+  type TestProjectie,
+  type TestUitslagProjectie,
+} from "../test";
 import { normaliseer } from "../widm/normaliseer";
 import { isKamerRol, type KamerRol, type Transport } from "./protocol";
 
@@ -40,10 +45,16 @@ export interface JoinBesluit {
 export interface KamerSnapshot {
   sessieId: string;
   naam: string;
+  pakketNaam: string;
   status: WidmSessieBestand["status"];
   thema: string;
   spelers: string[];
   resultaten: number;
+  /** Alleen de publieke testprojectie, nooit de sleutel of de uitleg. */
+  test?: TestProjectie;
+  uitslag?: TestUitslagProjectie;
+  testKlaar?: number;
+  testExecutie?: boolean;
 }
 
 /** De canonieke spelersnaam uit de sessie, of `undefined`. */
@@ -120,14 +131,25 @@ export function beoordeelJoin(
  * Alleen wat een speler of scherm nodig heeft. De mol, de pakkettekst en de
  * antwoorden blijven op het spelleiderapparaat.
  */
-export function kamerSnapshot(sessie: WidmSessieBestand): KamerSnapshot {
+export function kamerSnapshot(
+  sessie: WidmSessieBestand,
+  test?: TestProjectie,
+  uitslag?: TestUitslagProjectie,
+  testKlaar?: number,
+  testExecutie?: boolean,
+): KamerSnapshot {
   return {
     sessieId: sessie.id,
     naam: sessie.naam,
+    pakketNaam: sessie.pakket.naam,
     status: sessie.status,
     thema: sessie.thema,
     spelers: sessie.spelers.map((speler) => speler.naam),
     resultaten: sessie.resultaten.length,
+    ...(test ? { test } : {}),
+    ...(uitslag ? { uitslag } : {}),
+    ...(typeof testKlaar === "number" ? { testKlaar } : {}),
+    ...(testExecutie ? { testExecutie: true } : {}),
   };
 }
 
@@ -143,11 +165,13 @@ export function isKamerSnapshot(
   return (
     typeof object.sessieId === "string" &&
     typeof object.naam === "string" &&
+    typeof object.pakketNaam === "string" &&
     typeof object.status === "string" &&
     typeof object.thema === "string" &&
     Array.isArray(object.spelers) &&
     object.spelers.every((naam) => typeof naam === "string") &&
     typeof object.resultaten === "number" &&
+    (object.test === undefined || isTestProjectie(object.test)) &&
     (sessieId === undefined || object.sessieId === sessieId)
   );
 }

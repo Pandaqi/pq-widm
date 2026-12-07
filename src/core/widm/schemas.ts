@@ -91,19 +91,47 @@ const timer: ToolSchema = {
 const test: ToolSchema = {
   sleutels: {
     naam: tekst("Naam"),
-    modus: keuze("Modus", ["Live", "Papier", "Projector"], "Live"),
+    modus: keuze("Modus", ["Live", "Los", "Gedeeld"], "Live"),
     punten: getal("Punten", { default: 1, min: 0 }),
-    winst: keuze("Winst", ["MeesteGoed", "SnelsteTijd", "HoogsteScore"], "MeesteGoed"),
-    troeven: lijst("Troeven"),
+    straf: getal("Straf", { default: 0, min: 0 }),
+    winst: keuze(
+      "Winst",
+      ["MeesteGoed", "Snelste", "SnelsteTijd", "MinsteFouten", "HoogsteScore"],
+      "MeesteGoed",
+    ),
+    troeven: lijst("Troeven", {
+      help: "Joker, AntwoordWeg, Tijd of Overslaan, gescheiden door een pijp.",
+    }),
+    troefperspeler: getal("Troef per speler", { default: 1, min: 0 }),
+    jokerpunten: getal("Jokerpunten", { default: 1, min: 0 }),
+    troeftijd: duur("Troef tijd", { default: 30000 }),
     maximaletijd: duur("Maximale tijd"),
+    onthul: keuze(
+      "Onthul",
+      ["Nooit", "NaElkeVraag", "AanHetEind"],
+      "AanHetEind",
+    ),
+    feedback: jaNee("Feedback", false),
+    terug: jaNee("Terug", true),
+    schudantwoorden: jaNee("Schud antwoorden", false),
   },
   records: {
     vraag: record("Vraag", "Vraag", {
       antwoorden: lijst("Antwoorden"),
-      correct: tekst("Correct"),
-      type: keuze("Type", ["Meerkeuze", "Getal", "Tekst", "WaarNee"], "Meerkeuze"),
+      correct: tekst("Correct", {
+        help: "Meerdere goede antwoorden mogen, gescheiden door een pijp.",
+      }),
+      accepteer: lijst("Accepteer", {
+        help: "Extra goede antwoorden bij een open vraag.",
+      }),
+      type: keuze(
+        "Type",
+        ["Meerkeuze", "Open", "Tekst", "Getal", "JaNee", "WaarNee"],
+        "Meerkeuze",
+      ),
       uitleg: blok("Uitleg"),
       punten: getal("Punten", { min: 0 }),
+      marge: getal("Marge", { default: 0, min: 0 }),
     }),
   },
 };

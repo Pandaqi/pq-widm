@@ -38,6 +38,7 @@
   import RolGuard from "./RolGuard.svelte";
   import Spelleider from "./Spelleider.svelte";
   import Speler from "./Speler.svelte";
+  import LosSpeler from "./LosSpeler.svelte";
   import Scherm from "./Scherm.svelte";
   import {
     bewaarSessieOpslag,
@@ -57,6 +58,20 @@
   } from "./instellingen";
   import { leesRol, rolHeeftToegang, rolUrl, type Rol } from "./rol";
   import { zorgKamerId } from "./kamer-opslag";
+  import {
+    bewaarTestAntwoord,
+    importeerTestResultaat,
+    kiesTestAfvaller,
+    kiesGeenTestAfvaller,
+    nieuweTestSessie,
+    onthulTestSessie,
+    startTestExecutie,
+    sluitTestSessie,
+    startTestSessie,
+    testSessieVanSessie,
+    testenVanSessie,
+  } from "./test-sessie";
+  import { berekenUitslag } from "../core/test";
   import { zetWakker } from "./wakker";
   import { leesConcept, wisConceptOpties } from "./editor-opslag";
   import { downloadTekst } from "./pakket-import";
@@ -96,6 +111,7 @@
   let mislukteFile = $state.raw<File | null>(null);
   let trustVraag = $state<string | null>(null);
   let trustResolver: ((antwoord: boolean) => void) | null = null;
+  let menuOpen = $state(false);
   let meldingTimer: ReturnType<typeof setTimeout> | undefined;
 
   let Editor = $state<Component<{ startTekst?: string }> | null>(null);
@@ -133,6 +149,8 @@
         .sort((a, b) => b.bijgewerkt.localeCompare(a.bijgewerkt))[0] ?? null
     );
   });
+  let hostTesten = $derived(testenVanSessie(hostSessie));
+  let hostTestSessie = $derived(testSessieVanSessie(hostSessie));
   let toonOnboarding = $derived(!onboardingGezien && sessies.length === 0);
   let toegang = $derived(rolHeeftToegang(rol, route));
 
@@ -371,10 +389,14 @@
     );
     themaId = config.thema;
     toonMelding(t("sessie.gestart", { naam: sessie.naam }));
-    navigeer({ naam: "hub" });
+    navigeer({ naam: "spelleider" });
   }
 
-  function openRol(soort: "speler" | "scherm"): void {
+  function openRol(
+    soort: "speler" | "scherm",
+    gedeeld = false,
+    executie = false,
+  ): void {
     const doel: Route = { naam: soort };
     let url = rolUrl(doel, soort);
     const sessie = hostSessie;
@@ -384,6 +406,12 @@
       const metKamer = new URL(url);
       metKamer.searchParams.set("kamer", kamer);
       url = metKamer.href;
+    }
+    if (gedeeld || executie) {
+      const metOpties = new URL(url);
+      if (gedeeld) metOpties.searchParams.set("gedeeld", "1");
+      if (executie) metOpties.searchParams.set("executie", "1");
+      url = metOpties.href;
     }
     const venster = window.open(url, "_blank");
     if (venster) {
@@ -402,6 +430,86 @@
       sessies.map((item) =>
         item.id === sessieId ? { ...item, kamer, bijgewerkt: nu } : item,
       ),
+    );
+  }
+
+  function wijzigHostSessie(
+    wijzig: (sessie: WidmSessieBestand) => WidmSessieBestand,
+  ): void {
+    const huidig = hostSessie;
+    if (!huidig) return;
+    bewaarSessies(
+      sessies.map((sessie) =>
+        sessie.id === huidig.id ? wijzig(sessie) : sessie,
+      ),
+      huidig.id,
+    );
+  }
+
+  function startTest(definitie: import("../core/test").TestDefinitie): void {
+    wijzigHostSessie((sessie) => startTestSessie(sessie, definitie));
+  }
+
+  function sluitTest(): void {
+    wijzigHostSessie(sluitTestSessie);
+  }
+
+  function onthulTest(): void {
+    const test = hostTestSessie;
+    const definitie = test
+      ? hostTesten.find((item) => item.toolId === test.toolId)
+      : undefined;
+    const uitslag =
+      test && definitie && hostSessie
+        ? berekenUitslag(definitie, test, hostSessie.spelers, hostSessie.mol)
+        : undefined;
+    if (uitslag?.gedeeld && !test?.afvaller && !test?.geenAfvaller) {
+      toonMelding(t("test.afvaller.eerst"));
+      return;
+    }
+    wijzigHostSessie(onthulTestSessie);
+  }
+
+  function kiesAfvaller(naam: string): void {
+    wijzigHostSessie((sessie) => kiesTestAfvaller(sessie, naam));
+  }
+
+  function kiesGeenAfvaller(): void {
+    wijzigHostSessie(kiesGeenTestAfvaller);
+  }
+
+  function startExecutie(schermOpen: boolean): void {
+    wijzigHostSessie(startTestExecutie);
+    if (!schermOpen) openRol("scherm");
+  }
+
+  function nieuweTest(): void {
+    wijzigHostSessie(nieuweTestSessie);
+  }
+
+  function importeerTest(
+    resultaat: import("../core/formaten/resultaat").WidmResultaatBestand,
+  ): import("../core/test").TestImportUitkomst {
+    const huidig = hostSessie;
+    if (!huidig) return { ok: false };
+    const { sessie, uitkomst } = importeerTestResultaat(huidig, resultaat);
+    if (uitkomst.ok) {
+      bewaarSessies(
+        sessies.map((item) => (item.id === huidig.id ? sessie : item)),
+        huidig.id,
+      );
+    }
+    return uitkomst;
+  }
+
+  function testAntwoord(
+    speler: string,
+    antwoorden: Record<string, unknown>,
+    tijd: number,
+    klaar: boolean,
+  ): void {
+    wijzigHostSessie((sessie) =>
+      bewaarTestAntwoord(sessie, speler, antwoorden, tijd, klaar),
     );
   }
 
@@ -434,7 +542,7 @@
           ),
           id,
         );
-        navigeer({ naam: "hub" });
+        navigeer({ naam: "spelleider" });
         if (sessie.status === "gepauzeerd") {
           toonMelding(t("sessie.hervat", { naam: sessie.naam }));
         }
@@ -680,6 +788,13 @@
 
       if (resultaat.resultaat && !heeftFout) {
         const geimporteerdResultaat = resultaat.resultaat;
+        if (hostTestSessie) {
+          const testUitkomst = importeerTest(geimporteerdResultaat);
+          if (testUitkomst.ok && testUitkomst.speler) {
+            toonMelding(t("test.import.klaar", { naam: testUitkomst.speler }));
+            return;
+          }
+        }
         const doel = sessies.find(
           (sessie) => sessie.id === geimporteerdResultaat.sessieId,
         );
@@ -819,6 +934,20 @@
     if (pad.naam === "hub") return BRAND.name;
     return `${BRAND.name} · ${t(`route.${pad.naam}`)}`;
   }
+
+  function volgLinkEnSluit(event: MouseEvent, doel: Route): void {
+    menuOpen = false;
+    volgLink(event, doel);
+  }
+
+  $effect(() => {
+    if (!menuOpen) return;
+    const sluit = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") menuOpen = false;
+    };
+    window.addEventListener("keydown", sluit);
+    return () => window.removeEventListener("keydown", sluit);
+  });
 </script>
 
 <a class="skip-link" href="#main">{t("app.skip")}</a>
@@ -828,48 +957,70 @@
     <a
       class="merk"
       href={linkVoor(ROUTE_HUB)}
-      onclick={(event) => volgLink(event, ROUTE_HUB)}
+      onclick={(event) => volgLinkEnSluit(event, ROUTE_HUB)}
       aria-label={t("app.home", { naam: BRAND.name })}
     >
       <span class="merk-logo" aria-hidden="true"></span>PQ <span>WIDM</span>
     </a>
+    <button
+      class="menu-knop"
+      type="button"
+      aria-expanded={menuOpen}
+      aria-controls="hoofdmenu"
+      onclick={() => (menuOpen = !menuOpen)}
+    >
+      <span class="menu-teken" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+      {t("app.menu")}
+    </button>
     {#if rol === "spelleider"}
-      <nav class="site-nav" aria-label={t("app.nav.label")}>
+      <nav
+        id="hoofdmenu"
+        class="site-nav"
+        class:open={menuOpen}
+        aria-label={t("app.nav.label")}
+      >
         <a
           href={linkVoor(ROUTE_HUB)}
-          onclick={(event) => volgLink(event, ROUTE_HUB)}
+          onclick={(event) => volgLinkEnSluit(event, ROUTE_HUB)}
           aria-current={route.naam === "hub" ? "page" : undefined}>{t("app.nav.hub")}</a>
         {#if __PQ_EDITOR__}
           <a
             href={linkVoor(ROUTE_EDITOR)}
-            onclick={(event) => volgLink(event, ROUTE_EDITOR)}
+            onclick={(event) => volgLinkEnSluit(event, ROUTE_EDITOR)}
             aria-current={route.naam === "editor" ? "page" : undefined}>{t("app.nav.editor")}</a>
         {/if}
         {#if __PQ_TIMER__}
           <a
             href={linkVoor(ROUTE_TIMER)}
-            onclick={(event) => volgLink(event, ROUTE_TIMER)}
+            onclick={(event) => volgLinkEnSluit(event, ROUTE_TIMER)}
             aria-current={route.naam === "tool" && route.id === "timer" ? "page" : undefined}>{t("app.nav.timer")}</a>
         {/if}
         {#if __PQ_HELP__}
           <a
             href={linkVoor(ROUTE_HELP)}
-            onclick={(event) => volgLink(event, ROUTE_HELP)}
+            onclick={(event) => volgLinkEnSluit(event, ROUTE_HELP)}
             aria-current={route.naam === "help" ? "page" : undefined}>{t("app.nav.help")}</a>
         {/if}
         {#if __PQ_THEMA__}
           <a
             href={linkVoor(ROUTE_THEMA)}
-            onclick={(event) => volgLink(event, ROUTE_THEMA)}
+            onclick={(event) => volgLinkEnSluit(event, ROUTE_THEMA)}
             aria-current={route.naam === "thema" ? "page" : undefined}>{t("app.nav.thema")}</a>
         {/if}
         <a
           href={linkVoor(ROUTE_SETTINGS)}
-          onclick={(event) => volgLink(event, ROUTE_SETTINGS)}
+          onclick={(event) => volgLinkEnSluit(event, ROUTE_SETTINGS)}
           aria-current={route.naam === "instellingen" ? "page" : undefined}>{t("app.nav.settings")}</a>
       </nav>
     {:else}
-      <nav class="site-nav" aria-label={t("rol.label")}>
+      <nav
+        id="hoofdmenu"
+        class="site-nav"
+        class:open={menuOpen}
+        aria-label={t("rol.label")}
+      >
         <span class="rol-badge">
           {rol === "speler" ? t("rol.speler") : t("rol.scherm")}
         </span>
@@ -878,11 +1029,12 @@
             rol === "speler" ? { naam: "speler" } : { naam: "scherm" },
             rol,
           )}
+          onclick={() => (menuOpen = false)}
         >{rol === "speler" ? t("rol.naarSpeler") : t("rol.naarScherm")}</a>
         {#if __PQ_HELP__}
           <a
             href={linkVoor(ROUTE_HELP)}
-            onclick={(event) => volgLink(event, ROUTE_HELP)}
+            onclick={(event) => volgLinkEnSluit(event, ROUTE_HELP)}
           >{t("app.nav.help")}</a>
         {/if}
       </nav>
@@ -1026,14 +1178,30 @@
       <Spelleider
         sessie={hostSessie}
         alleenLokaal={instellingen.alleenLokaal}
+        testen={hostTesten}
+        testSessie={hostTestSessie ?? null}
         onActie={(actie) => hostSessie && sessieActie(actie, hostSessie.id)}
         onScherm={() => openRol("scherm")}
         onSpeler={() => openRol("speler")}
+        onSpelerGedeeld={() => openRol("speler", true)}
         onImport={importeer}
         onKamer={zetKamer}
+        onTestStart={startTest}
+        onTestSluit={sluitTest}
+        onTestOnthul={onthulTest}
+        onTestKiesAfvaller={kiesAfvaller}
+        onTestKiesGeen={kiesGeenAfvaller}
+        onTestExecutie={startExecutie}
+        onTestNieuwe={nieuweTest}
+        onTestImport={importeerTest}
+        onTestAntwoord={testAntwoord}
       />
     {:else if route.naam === "speler"}
-      <Speler alleenLokaal={instellingen.alleenLokaal} />
+      {#if new URLSearchParams(window.location.search).has("los")}
+        <LosSpeler />
+      {:else}
+        <Speler alleenLokaal={instellingen.alleenLokaal} />
+      {/if}
     {:else if route.naam === "scherm"}
       <Scherm alleenLokaal={instellingen.alleenLokaal} />
     {:else if route.naam === "rol"}

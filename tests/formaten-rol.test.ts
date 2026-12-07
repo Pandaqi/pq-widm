@@ -16,7 +16,7 @@ function maakRol(): WidmRolBestand {
     speler: "Noor",
     rol: "Mol",
     code: "ABC123",
-    verloopt: "2026-12-07T00:00:00.000Z",
+    verloopt: "2099-01-01T00:00:00.000Z",
     hints: ["Kijk onder de tafel", "Tel de stoelen"],
     geheimen: ["Open de kluis om 21:00"],
     extra: {},
@@ -82,7 +82,7 @@ describe("rolbestand", () => {
   test("een verlopen of verkeerd codebestand noemt de juiste naam niet", () => {
     const rol = maakRol();
     const verlopen = controleerRol(rol, {
-      nu: new Date("2026-12-08T00:00:00.000Z"),
+      nu: new Date("2100-01-01T00:00:00.000Z"),
     });
     expect(verlopen.ok).toBe(false);
     expect(verlopen.bericht).not.toContain("Noor");

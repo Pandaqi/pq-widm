@@ -72,8 +72,15 @@ Boodschap => De code is niet juist. Probeer opnieuw.
 Naam => De test van aflevering 1
 Modus => Live
 Punten => 1
+Straf => 0
 Winst => MeesteGoed
-Troeven => Joker | AntwoordWeg
+Troeven => Joker | AntwoordWeg | Overslaan
+TroefPerSpeler => 1
+JokerPunten => 1
+MaximaleTijd => 10m
+Onthul => AanHetEind
+Feedback => Ja
+Terug => Ja
 
 #### Wie verliet als eerste de kamer?
 Antwoorden => Tiamo | Noor | Bram | Jada
@@ -85,5 +92,6 @@ Correct => 3
 
 #### Wat deed de mol tijdens de opdracht?
 Antwoorden => Niets | Saboteerde de klok | Hielp mee
+Correct => Saboteerde de klok
 Uitleg => De mol draaide de klok terug.
 `;

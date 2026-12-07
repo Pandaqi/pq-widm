@@ -15,13 +15,11 @@
 }
 
 html {
-  min-width: 320px;
   background: var(--thema-achtergrond);
 }
 
 body {
   margin: 0;
-  min-width: 320px;
   min-height: 100vh;
   background:
     radial-gradient(
@@ -59,11 +57,7 @@ input {
 }
 
 .bestand-invoer {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  opacity: 0;
-  pointer-events: none;
+  display: none;
 }
 
 a {
@@ -99,7 +93,7 @@ a:hover {
   z-index: 1;
   width: min(100% - 2rem, 68rem);
   margin: 0 auto;
-  padding: 1rem 0 3rem;
+  padding: 0.65rem 0 3rem;
 }
 
 .site-header {
@@ -107,8 +101,42 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.75rem 0 1.5rem;
+  position: relative;
+  min-height: 2.5rem;
+  padding: 0.35rem 0;
   border-bottom: 1px solid var(--thema-lijn);
+}
+
+.menu-knop {
+  display: none;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  margin-left: auto;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--thema-lijn);
+  border-radius: 0.5rem;
+  background: var(--thema-paneel);
+  color: var(--thema-tekst);
+  font: inherit;
+  cursor: pointer;
+}
+
+.menu-teken,
+.menu-teken span {
+  display: block;
+  inline-size: 1.15rem;
+  block-size: 0.14rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.menu-teken {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  block-size: 0.8rem;
+  background: transparent;
 }
 
 .merk {
@@ -116,6 +144,7 @@ a:hover {
   text-decoration: none;
   font-weight: 800;
   letter-spacing: 0.08em;
+  line-height: 1;
 }
 
 .merk span {
@@ -138,9 +167,9 @@ html[data-heeft-logo] .merk-logo {
 .site-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
+  gap: 0.2rem 1.15rem;
   align-items: center;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .site-nav a {
@@ -151,6 +180,21 @@ html[data-heeft-logo] .merk-logo {
 .site-nav a:hover,
 .site-nav a[aria-current="page"] {
   color: var(--thema-tekst);
+}
+
+html[data-testactief="aan"] .site-header,
+html[data-testactief="aan"] .site-footer,
+html[data-testactief="aan"] .skip-link {
+  display: none;
+}
+
+html[data-testactief="aan"] .app-shell {
+  width: 100%;
+  padding: 0;
+}
+
+html[data-testactief="aan"] main {
+  padding: 0;
 }
 
 main {
@@ -242,6 +286,7 @@ main {
 
 .knop {
   display: inline-flex;
+  max-width: 100%;
   min-height: 2.75rem;
   align-items: center;
   justify-content: center;
@@ -252,6 +297,8 @@ main {
   background: var(--thema-paneel-2);
   color: var(--thema-tekst);
   text-decoration: none;
+  overflow-wrap: anywhere;
+  white-space: normal;
   cursor: pointer;
 }
 
@@ -439,18 +486,46 @@ html[data-beweging="uit"] *::after {
   break-inside: avoid;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 720px) {
   .app-shell {
-    width: min(100% - 1.25rem, 68rem);
+    width: min(100% - 1.5rem, 68rem);
   }
 
-  .site-header {
-    align-items: flex-start;
+  .menu-knop {
+    display: inline-flex;
+  }
+
+  .site-nav {
+    display: none;
+    position: absolute;
+    z-index: 30;
+    inset: calc(100% - 0.35rem) 0 auto;
     flex-direction: column;
+    align-items: stretch;
+    gap: 0.15rem;
+    padding: 0.65rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.75rem;
+    background: var(--thema-paneel);
+    box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 14%);
+  }
+
+  .site-nav.open {
+    display: flex;
+  }
+
+  .site-nav a,
+  .site-nav .rol-badge {
+    padding: 0.65rem 0.7rem;
+    border-radius: 0.45rem;
+  }
+
+  .site-nav a:hover {
+    background: var(--thema-paneel-2);
   }
 
   main {
-    padding-top: 1.25rem;
+    padding: 1.5rem 0;
   }
 }
 

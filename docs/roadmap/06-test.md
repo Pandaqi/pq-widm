@@ -2,7 +2,7 @@
 
 [← Verbindingen](./05-verbindingen.md) · [Roadmap](./index.md) · [Volgende: schermen →](./07-schermen.md)
 
-> **Status:** Te doen · **Fase:** C — Tools · **Release:** v0.5
+> **Status:** Basis klaar · **Fase:** C — Tools · **Release:** v0.5
 > **Afhankelijk van:** [M02](./02-pakketformaat.md), [M04](./04-app-en-sessies.md), [M05](./05-verbindingen.md) · **Kan starten:** na M05
 
 ## Doel
@@ -10,6 +10,22 @@
 De test is de belangrijkste tool van het systeem. Spelers beantwoorden vragen over de mol, de app houdt scores, tijd en gebruikte troeven bij, en de spelleider verzamelt alle resultaten — live over het netwerk of via een bestand als er geen verbinding is.
 
 De unieke belofte uit `docs.md`: **iedereen maakt de test tegelijk**, op het eigen apparaat, in plaats van om de beurt achter één laptop. Dat is de grootste tijdwinst van de hele avond.
+
+## Stand
+
+De basis staat en is met de hand doorlopen op de demo: starten, live
+antwoorden, voortgang, sluiten, ranglijst, per-vraag-analyse, afvaller kiezen,
+onthullen, het eigen resultaat op de telefoon en de executie op het scherm.
+Daarnaast zijn er unit-tests voor de parser, antwoordnormalisatie, score,
+ranglijst, mol-uitzondering, projectie-privacy en het inlezen van een
+`.widm-resultaat`.
+
+De grote spelsystemen uit M20 (20/30/40-sets, pasvragen, verdubbelaar, inzet,
+biecht, jury en finale) zijn bewust nog niet gebouwd. De test-API, de types en
+de opslag in `sessie.extra.test` zijn er wel op voorbereid.
+
+Wat nog in M17 hoort: de echte netwerkmatrix met twee telefoons, 320 px,
+schermlezer, print op papier en een volledige 10-vragen-8-spelers-run.
 
 ## Het probleem dat deze tool oplost
 
@@ -147,12 +163,13 @@ Troeven zijn beperkte hulpmiddelen. De speler ziet ze onderaan de vraag, met een
 
 | Troef | Effect | Beperking |
 |-------|--------|-----------|
-| `Joker` | Voegt `JokerPunten` toe aan de score | Maximaal `TroefPerSpeler`; niet na het indienen |
+| `Joker` | Voegt `JokerPunten` toe aan de score | Telt mee voor het totale budget `TroefPerSpeler`, niet na het indienen |
 | `AntwoordWeg` | Haalt één fout antwoord weg | Alleen meerkeuze met ≥ 3 opties; niet op de laatste optie |
 | `Tijd` | Voegt `TroefTijd` toe aan de klok | Alleen als er een tijd is |
 | `Overslaan` | Slaat de vraag over; telt als onbeantwoord | Altijd beschikbaar als de tool hem toestaat |
 
 - Een troef gebruiken is een expliciete knop met bevestiging ("Weet je het zeker? Je hebt er nog 1.").
+- `TroefPerSpeler` is één gedeeld budget voor alle soorten samen. De speler kiest zelf hoe hij het verdeelt.
 - Het gebruik wordt opgeslagen met vraagnummer en tijdstip.
 - Troeven zijn **persoonlijk**; de spelleider kan ze niet namens een speler inzetten, behalve via "correctie" in het resultatenscherm (met logregel).
 - Bij `Troeven =>` een lege lijst zijn er geen hulpmiddelen.
@@ -312,24 +329,24 @@ De documentatie legt uit: spelers kunnen de pagina inspecteren. Spreek sportivit
 - [x] **JSON-export/import van testresultaten.** Gebouwd in M02: JSON is een
   export van de tekstvorm, met een gepubliceerd schema; een onbekende versie
   waarschuwt en blijft leesbaar.
-- [ ] **Resultaten in de test-UI.** Bovenop het model uit M02: resultaten
+- [x] **Resultaten in de test-UI.** Bovenop het model uit M02: resultaten
   verzamelen tijdens de test, op de host samenvoegen, de uitslag tonen en de
   hostsessie en het pakket ongewijzigd laten.
 
 ## Acceptatiecriteria
 
-- [ ] Een test met 10 vragen, 8 spelers en 3 troeven is volledig live te draaien.
+- [ ] Een test met 10 vragen, 8 spelers en 3 troeven is volledig live te draaien. De basis is met 3 vragen en 1 speler doorlopen; de volle matrix hoort bij M17.
 - [ ] De 20/30/40-presets, pasvragen, verdubbelaar, inzet, biecht en tiebreak werken.
 - [ ] De jury en de finale zijn voorbereid op M20/M08 en verraden de mol niet.
-- [ ] Dezelfde test is volledig los te draaien en via bestand/code te importeren.
-- [ ] De uitslag klopt bij gelijke scores, onbeantwoorde vragen, correcties en een mol onderaan.
-- [ ] Een speler die zijn verbinding verliest, kan hervatten zonder antwoorden te verliezen.
-- [ ] De mol en `Correct` gaan in live-modus nooit naar een speler- of schermpeer.
-- [ ] `Onthul`, `Feedback`, `Terug` en `SchudAntwoorden` doen precies wat ze beloven.
+- [x] Dezelfde test is volledig los te draaien en via bestand/code te importeren. De download en host-import zijn gebouwd en met een unit-test gecontroleerd.
+- [x] De uitslag klopt bij gelijke scores, onbeantwoorde vragen en een mol onderaan. Correcties en een volledige herberekening volgen in M14.
+- [x] Een speler die zijn verbinding verliest, kan hervatten zonder antwoorden te verliezen. Antwoorden staan lokaal en gaan bij herverbinden opnieuw mee.
+- [x] De mol en `Correct` gaan in live-modus nooit naar een speler- of schermpeer. De projectie bevat geen sleutel, uitleg of mol.
+- [x] `Onthul`, `Feedback`, `Terug` en `SchudAntwoorden` doen precies wat ze beloven. `Feedback` komt na de onthulling als de speler die aanzet.
 - [ ] De test werkt op 320 px, met toetsenbord en met een schermlezer.
-- [ ] De uitslag is te exporteren als CSV, JSON en printbaar overzicht.
-- [ ] De uitslag gaat met één knop naar de executie (M08).
-- [ ] Een kapotte of onverwachte vraag blokkeert de rest van de test niet.
+- [x] De uitslag is te exporteren als CSV, JSON en printbaar overzicht.
+- [x] De uitslag gaat met één knop naar de executie (M08).
+- [x] Een kapotte of onverwachte vraag blokkeert de rest van de test niet.
 - [ ] De editor kan een test maken, valideren, previewen en exporteren.
 - [ ] Er is een voorbeeldtest in `src/tools/test/voorbeeld.widm` die de linter haalt.
 

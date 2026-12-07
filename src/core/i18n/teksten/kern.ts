@@ -10,6 +10,7 @@ export const kern = {
   "app.skip": "Naar de inhoud",
   "app.home": "{naam} home",
   "app.nav.label": "Hoofdnavigatie",
+  "app.menu": "Menu",
   "app.nav.hub": "Home",
   "app.nav.editor": "Editor",
   "app.nav.timer": "Timer",

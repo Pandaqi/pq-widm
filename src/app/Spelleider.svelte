@@ -13,8 +13,8 @@
     type Kamer,
     type KamerDiagnose,
     type KamerRol,
+    type KamerSnapshot,
     type LobbyDeelnemer,
-    type Transport,
     type Verbindingsstatus,
   } from "../core/verbinding";
   import {
@@ -26,6 +26,29 @@
   } from "./kamer-opslag";
   import { linkVoor, volgLink } from "./router";
   import type { SessieActie } from "./sessie-acties";
+  import {
+    berekenUitslag,
+    codeerLosTest,
+    isTestAntwoordGoed,
+    juisteAntwoordTekst,
+    maakLosTest,
+    maakTestProjectie,
+    maakUitslagProjectie,
+    scoreTest,
+    type TestDefinitie,
+    type TestImportUitkomst,
+    type TestSessie,
+  } from "../core/test";
+  import { normaliseer } from "../core/widm/normaliseer";
+  import { rolUrl } from "./rol";
+  import TestPaneel from "./TestPaneel.svelte";
+  import {
+    berichtData,
+    kamerRolLabel,
+    sessieStatusLabel,
+    transportLabel,
+    verbindingsStatusLabel,
+  } from "./verbinding-weergave";
   import "./teksten/sessie";
   import "./teksten/verbinding";
 
@@ -35,8 +58,25 @@
     onActie: (actie: SessieActie) => void;
     onScherm: () => void;
     onSpeler: () => void;
+    onSpelerGedeeld: () => void;
     onImport: (file: File) => void;
     onKamer: (sessieId: string, kamer: string) => void;
+    testen: TestDefinitie[];
+    testSessie: TestSessie | null;
+    onTestStart: (definitie: TestDefinitie) => void;
+    onTestSluit: () => void;
+    onTestOnthul: () => void;
+    onTestKiesAfvaller: (naam: string) => void;
+    onTestKiesGeen: () => void;
+    onTestExecutie: (schermOpen: boolean) => void;
+    onTestNieuwe: () => void;
+    onTestImport: (resultaat: import("../core/formaten/resultaat").WidmResultaatBestand) => TestImportUitkomst;
+    onTestAntwoord: (
+      speler: string,
+      antwoorden: Record<string, unknown>,
+      tijd: number,
+      klaar: boolean,
+    ) => void;
   }
 
   let {
@@ -45,27 +85,21 @@
     onActie,
     onScherm,
     onSpeler,
+    onSpelerGedeeld,
     onImport,
     onKamer,
+    testen,
+    testSessie,
+    onTestStart,
+    onTestSluit,
+    onTestOnthul,
+    onTestKiesAfvaller,
+    onTestKiesGeen,
+    onTestExecutie,
+    onTestNieuwe,
+    onTestImport,
+    onTestAntwoord,
   }: Props = $props();
-
-  const STATUS_SLEUTEL = {
-    offline: "verbinding.status.offline",
-    zoeken: "verbinding.status.zoeken",
-    verbonden: "verbinding.status.verbonden",
-    verzwakt: "verbinding.status.verzwakt",
-    verbroken: "verbinding.status.verbroken",
-    opnieuw: "verbinding.status.opnieuw",
-  } as const;
-
-  const SESSIE_SLEUTEL = {
-    nieuw: "sessie.status.nieuw",
-    lobby: "sessie.status.lobby",
-    actief: "sessie.status.actief",
-    gepauzeerd: "sessie.status.gepauzeerd",
-    afgerond: "sessie.status.afgerond",
-    gearchiveerd: "sessie.status.gearchiveerd",
-  } as const;
 
   let kamerId = $state("");
   let actieveId = "";
@@ -77,15 +111,46 @@
   let wachtrij = $state<JoinVerzoek[]>([]);
   let diagnose = $state<KamerDiagnose | null>(null);
   let qr = $state("");
+  const testModus = $derived(
+    testSessie
+      ? testen.find((test) => test.toolId === testSessie.toolId)?.modus
+      : null,
+  );
+  const losLink = $derived.by(() => {
+    if (!sessie || !testSessie || testSessie.status !== "actief") return "";
+    const definitie = testen.find((item) => item.toolId === testSessie.toolId);
+    if (!definitie) return "";
+    const url = new URL(
+      rolUrl({ naam: "speler" }, "speler"),
+      window.location.href,
+    );
+    url.searchParams.set(
+      "los",
+      codeerLosTest(
+        maakLosTest(
+          sessie.id,
+          sessie.pakket.naam,
+          sessie.spelers.map((speler) => speler.naam),
+          maakTestProjectie(definitie, testSessie),
+        ),
+      ),
+    );
+    return url.href;
+  });
   let deelLink = $state("");
   let gekopieerd = $state("");
   let proef = $state("");
   let bestandInvoer = $state<HTMLInputElement | null>(null);
+  let feedbackVoor = "";
 
-  let sessieStatus = $derived(
-    sessie ? t(SESSIE_SLEUTEL[sessie.status]) : "",
+  let sessieStatus = $derived(sessie ? sessieStatusLabel(sessie.status) : "");
+  let statusLabel = $derived(verbindingsStatusLabel(status));
+  let schermOpen = $derived(
+    toegelaten.some(
+      (deelnemer) =>
+        deelnemer.rol === "scherm" && deelnemer.status === "toegelaten",
+    ),
   );
-  let statusLabel = $derived(t(STATUS_SLEUTEL[status]));
 
   $effect(() => {
     const huidig = sessie;
@@ -113,8 +178,48 @@
       sessie.thema,
       sessie.spelers.length,
       sessie.resultaten.length,
+      testSessie,
+      testen,
     ];
     stuurStand();
+  });
+
+  $effect(() => {
+    const test = testSessie;
+    const huidig = sessie;
+    if (!test || test.status !== "onthuld" || !huidig) return;
+    if (feedbackVoor === test.id) return;
+    const definitie = testen.find((item) => item.toolId === test.toolId);
+    if (!definitie?.feedback || definitie.onthul === "nooit") return;
+    feedbackVoor = test.id;
+    for (const deelnemer of toegelaten) {
+      if (deelnemer.rol !== "speler" || !deelnemer.naam) continue;
+      const stand = test.antwoorden[deelnemer.naam];
+      if (!stand) continue;
+      const score = scoreTest(definitie, stand);
+      const antwoorden = score.antwoorden.map((antwoord) => {
+        const vraag = definitie.vragen.find(
+          (item) => item.id === antwoord.vraagId,
+        );
+        return {
+          vraagId: antwoord.vraagId,
+          vraag: antwoord.vraag,
+          jouw: antwoord.antwoord,
+          goed: antwoord.correct,
+          ...(vraag
+            ? {
+                correct: juisteAntwoordTekst(vraag),
+                ...(vraag.uitleg ? { uitleg: vraag.uitleg } : {}),
+              }
+            : {}),
+        };
+      });
+      verbinding?.stuur(
+        "gebeurtenis",
+        { actie: "test:feedback", speler: deelnemer.naam, antwoorden },
+        deelnemer.peerId,
+      );
+    }
   });
 
   onMount(() => () => stopKamer());
@@ -177,16 +282,8 @@
     }
   }
 
-  function dataVan(bericht: Bericht): Record<string, unknown> {
-    return bericht.data &&
-      typeof bericht.data === "object" &&
-      !Array.isArray(bericht.data)
-      ? (bericht.data as Record<string, unknown>)
-      : {};
-  }
-
   function verzoekVan(bericht: Bericht): JoinVerzoek | null {
-    const data = dataVan(bericht);
+    const data = berichtData(bericht);
     if (data.rol !== "speler" && data.rol !== "scherm") return null;
     const rol: KamerRol = data.rol;
     const apparaat =
@@ -209,7 +306,7 @@
   }
 
   function verwerk(bericht: Bericht): void {
-    const data = dataVan(bericht);
+    const data = berichtData(bericht);
     if (bericht.soort === "hallo") {
       const verzoek = verzoekVan(bericht);
       const huidig = sessie;
@@ -222,7 +319,7 @@
             ok: true,
             vraag: "naam",
             namen: huidig.spelers.map((speler) => speler.naam),
-            sessie: kamerSnapshot(huidig),
+            sessie: maakSnapshot(huidig),
           },
           verzoek.peerId,
         );
@@ -246,7 +343,7 @@
         }
         verbinding?.stuur(
           "welkom",
-          { ok: true, wacht: true, sessie: kamerSnapshot(huidig) },
+          { ok: true, wacht: true, sessie: maakSnapshot(huidig) },
           verzoek.peerId,
         );
         return;
@@ -264,6 +361,82 @@
         (item) => item.peerId === bericht.van,
       );
       if (!deelnemer) return;
+      if (data.actie === "test:antwoord" && deelnemer.naam) {
+        const antwoorden =
+          data.antwoorden &&
+          typeof data.antwoorden === "object" &&
+          !Array.isArray(data.antwoorden)
+            ? (data.antwoorden as Record<string, unknown>)
+            : {};
+        const tijd = typeof data.tijd === "number" ? data.tijd : 0;
+        const klaar = data.klaar === true;
+        onTestAntwoord(deelnemer.naam, antwoorden, tijd, klaar);
+        if (klaar) {
+          verbinding?.stuur(
+            "gebeurtenis",
+            {
+              actie: "test:ack",
+              speler: deelnemer.naam,
+              ingediend: new Date().toISOString(),
+            },
+            bericht.van,
+          );
+        }
+        if (testSessie && testSessie.status === "actief") {
+          const definitie = testen.find(
+            (test) => test.toolId === testSessie.toolId,
+          );
+          if (definitie?.feedback && definitie.onthul === "naElkeVraag") {
+            for (const vraag of definitie.vragen) {
+              const gegeven = antwoorden[vraag.id] as
+                | { waarde?: unknown }
+                | undefined;
+              if (!gegeven || typeof gegeven.waarde !== "string") continue;
+              verbinding?.stuur(
+                "gebeurtenis",
+                {
+                  actie: "test:stand",
+                  speler: deelnemer.naam,
+                  vraagId: vraag.id,
+                  goed: isTestAntwoordGoed(vraag, gegeven.waarde),
+                },
+                bericht.van,
+              );
+            }
+          }
+        }
+        return;
+      }
+      if (data.actie === "test:troef" && deelnemer.naam) {
+        const vraagId = typeof data.vraagId === "string" ? data.vraagId : "";
+        if (data.troef === "antwoordweg" && testSessie) {
+          const definitie = testen.find(
+            (test) => test.toolId === testSessie.toolId,
+          );
+          const vraag = definitie?.vragen.find((item) => item.id === vraagId);
+          const optie = vraag?.type === "meerkeuze" && vraag.opties.length >= 3
+            ? vraag.opties.find(
+            (item) =>
+              !vraag.correct.some(
+                (correct) => normaliseer(correct) === normaliseer(item),
+              ),
+              )
+            : undefined;
+          if (optie) {
+            verbinding?.stuur(
+              "gebeurtenis",
+              {
+                actie: "test:hint",
+                speler: deelnemer.naam,
+                vraagId,
+                optie,
+              },
+              bericht.van,
+            );
+          }
+        }
+        return;
+      }
       if (data.actie === "proef") {
         const naam = deelnemer.naam ?? t("verbinding.deelnemer.speler");
         proef = t("verbinding.proef.ontvangen", { naam });
@@ -301,7 +474,7 @@
       {
         ok: true,
         speler: speler ?? null,
-        sessie: sessie ? kamerSnapshot(sessie) : null,
+        sessie: sessie ? maakSnapshot(sessie) : null,
       },
       verzoek.peerId,
     );
@@ -354,21 +527,38 @@
     });
   }
 
+  function maakSnapshot(huidig: WidmSessieBestand): KamerSnapshot {
+    const test = testSessie
+      ? testen.find((item) => item.toolId === testSessie.toolId)
+      : undefined;
+    const projectie =
+      testSessie && test ? maakTestProjectie(test, testSessie) : undefined;
+    const klaar = testSessie
+      ? huidig.spelers.filter(
+          (speler) => testSessie.antwoorden[speler.naam]?.klaar,
+        ).length
+      : undefined;
+    const uitslag =
+      testSessie && test && testSessie.status === "onthuld"
+        ? maakUitslagProjectie(
+            berekenUitslag(test, testSessie, huidig.spelers, huidig.mol),
+          )
+        : undefined;
+    return kamerSnapshot(
+      huidig,
+      projectie,
+      uitslag,
+      klaar,
+      Boolean(testSessie?.executie),
+    );
+  }
+
   function stuurStand(): void {
     if (!sessie || !verbinding) return;
-    verbinding.stuur("stand", kamerSnapshot(sessie));
-  }
-
-  function rolLabel(rol: KamerRol): string {
-    return rol === "scherm"
-      ? t("verbinding.deelnemer.scherm")
-      : t("verbinding.deelnemer.speler");
-  }
-
-  function transportLabel(transport: Transport): string {
-    return transport === "trystero"
-      ? t("verbinding.transport.trystero")
-      : t("verbinding.transport.broadcast");
+    const snapshot = maakSnapshot(sessie);
+    for (const deelnemer of toegelaten) {
+      verbinding.stuur("stand", snapshot, deelnemer.peerId);
+    }
   }
 
   async function kopieer(tekst: string, soort: string): Promise<void> {
@@ -430,7 +620,25 @@
       <span class="chip">{sessie.naam}</span>
     </div>
 
-    <div class="lobby-grid">
+    <TestPaneel
+      {testen}
+      {testSessie}
+      {sessie}
+      onStart={onTestStart}
+      onSluit={onTestSluit}
+      onOnthul={onTestOnthul}
+      onKiesAfvaller={onTestKiesAfvaller}
+      onKiesGeen={onTestKiesGeen}
+      onExecutie={() => onTestExecutie(schermOpen)}
+      onNieuwe={onTestNieuwe}
+      onImport={onTestImport}
+      onOpenSpeler={(gedeeld) => (gedeeld ? onSpelerGedeeld() : onSpeler())}
+      onOpenScherm={onScherm}
+      {losLink}
+    />
+
+    {#if testModus !== "los"}
+      <div class="lobby-grid">
       <section class="kaart lobby-kamer" aria-labelledby="kamer-kop">
         <span class="meta">{t("verbinding.kamer.titel")}</span>
         <h2 id="kamer-kop">{t("verbinding.kamer.titel")}</h2>
@@ -471,9 +679,9 @@
           <ul class="deelnemers">
             {#each wachtrij as verzoek (verzoek.apparaat)}
               <li class="is-wacht">
-                <span class="naam">{verzoek.naam ?? rolLabel(verzoek.rol)}</span>
+                <span class="naam">{verzoek.naam ?? kamerRolLabel(verzoek.rol)}</span>
                 <span class="meta">
-                  {rolLabel(verzoek.rol)} · {transportLabel(verzoek.transport)}
+                  {kamerRolLabel(verzoek.rol)} · {transportLabel(verzoek.transport)}
                 </span>
                 <span class="deelnemer-acties">
                   <button class="knop knop--primair" type="button" onclick={() => keurGoed(verzoek)}>
@@ -492,9 +700,9 @@
           <ul class="deelnemers">
             {#each toegelaten as deelnemer (deelnemer.apparaat)}
               <li>
-                <span class="naam">{deelnemer.naam ?? rolLabel(deelnemer.rol)}</span>
+                <span class="naam">{deelnemer.naam ?? kamerRolLabel(deelnemer.rol)}</span>
                 <span class="meta">
-                  {rolLabel(deelnemer.rol)} · {transportLabel(deelnemer.transport)}
+                  {kamerRolLabel(deelnemer.rol)} · {transportLabel(deelnemer.transport)}
                 </span>
                 <span class="deelnemer-acties">
                   <button class="knop" type="button" onclick={() => verwijder(deelnemer)}>
@@ -514,7 +722,8 @@
           <p class="meta">{t("verbinding.proef.leeg")}</p>
         {/if}
       </section>
-    </div>
+      </div>
+    {/if}
 
     <section class="kaart lobby-fallback" aria-labelledby="fallback-kop">
       <span class="meta">{t("verbinding.fallback.titel")}</span>
@@ -592,8 +801,13 @@
 <style>
   .spelleider-pagina {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     max-inline-size: 68rem;
+    min-width: 0;
+  }
+
+  .spelleider-pagina > * {
     min-width: 0;
   }
 

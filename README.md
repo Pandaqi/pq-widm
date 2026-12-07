@@ -103,7 +103,7 @@ De app zelf bouwt met Bun. VitePress is alleen voor de documentsite.
 
 ## Status
 
-M00 tot en met M05 zijn klaar. De app heeft een hub, een pad-router op de
+M00 tot en met M06 zijn klaar. De app heeft een hub, een pad-router op de
 statische site (hash op de SPA, het losse bestand en de offline tools), een
 timer, een trustdialoog en import voor `.widm` en `.widm-pakket`. De parser
 leest en controleert het tekstformaat. De editor heeft vier standen: tekst,
@@ -122,10 +122,17 @@ scherm volgt de sessie. BroadcastChannel werkt op hetzelfde apparaat,
 Trystero op andere apparaten. De fysieke netwerkmatrix, de PWA-installatie,
 echte browserzoom en print op papier staan in M17.
 
+M06 maakt de test echt: starten vanuit de lobby, live antwoorden van spelers,
+voortgang op de host, sluiten, ranglijst, per-vraag-analyse, afvaller,
+onthullen en de eigen uitslag op de telefoon. Antwoorden blijven lokaal bewaard
+en kunnen als `.widm-resultaat` worden ingeleverd als de wifi wegvalt. De
+test-UI, de host-import en de projectie-privacy hebben unit-tests; de volledige
+netwerkmatrix met twee telefoons staat in M17.
+
 Ook de vijf uitwisselingsformaten zijn klaar: `.widm-thema`,
 `.widm-sessie`, `.widm-resultaat`, `.widm-rol` en de JSON-export van een
-resultaat. Elk heeft een model, parser, schrijver en tests. De test en rolcheck
-staan in M06 en M13; die bouwen op dezelfde modellen. Zie
+resultaat. Elk heeft een model, parser, schrijver en tests. De rolcheck staat
+in M13 en bouwt op hetzelfde model. Zie
 [ROADMAP.md](./ROADMAP.md) voor de planning.
 
 ## Opbouw

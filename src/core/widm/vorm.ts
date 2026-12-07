@@ -395,10 +395,27 @@ Waarschuwing => 2m`,
 Naam => De test van aflevering 1
 Modus => Live
 Punten => 1
+Straf => 0
+Winst => MeesteGoed
+Troeven => Joker | AntwoordWeg | Overslaan
+TroefPerSpeler => 1
+Onthul => AanHetEind
+Feedback => Ja
+Terug => Ja
+MaximaleTijd => 10m
 
 #### Wie verliet als eerste de kamer?
 Antwoorden => Tiamo | Noor | Bram
-Correct => Noor`,
+Correct => Noor
+
+#### Hoeveel sleutels hingen er aan het bord?
+Type => Getal
+Correct => 3
+
+#### Wat deed de mol tijdens de opdracht?
+Antwoorden => Niets | Saboteerde de klok | Hielp mee
+Correct => Saboteerde de klok
+Uitleg => De mol draaide de klok terug.`,
   schermen: `### Schermen
 Volgorde => welkom | opdracht
 

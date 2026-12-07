@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { WidmSessieBestand } from "../src/core/formaten/sessie";
+import { VOORBEELD_WIDM } from "../src/core/widm/voorbeeld";
 
 export const KAMER = "4F7K2M";
 export const SESSIE_ID = "e2e-sessie";
@@ -67,4 +68,35 @@ export async function seedAlleenLokaal(page: Page): Promise<void> {
       }),
     );
   });
+}
+
+/** Een sessie met de volledige demo-test, voor de testavond-flow. */
+export async function seedTestSessie(
+  page: Page,
+  modus: "live" | "los" | "gedeeld" = "live",
+  langeNaam = false,
+): Promise<void> {
+  const sessie = proefSessie();
+  if (langeNaam) {
+    sessie.spelers.push({
+      naam: "EenHeleLangeSpelersnaamZonderEnkeleSpatieOfStreep",
+    });
+  }
+  sessie.pakket = {
+    naam: "Demo",
+    tekst:
+      modus === "los"
+        ? VOORBEELD_WIDM.replace("Modus => Live", "Modus => Los")
+        : modus === "gedeeld"
+          ? VOORBEELD_WIDM.replace("Modus => Live", "Modus => Gedeeld")
+          : VOORBEELD_WIDM,
+    thema: "basis",
+  };
+  await page.addInitScript((data) => {
+    localStorage.setItem(
+      "pqwidm:v1:sessies",
+      JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
+    );
+  }, sessie);
+  await seedAlleenLokaal(page);
 }

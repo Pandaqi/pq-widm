@@ -3,12 +3,19 @@
  * spaties, streepjes en underscores. Zo zijn `AantalSpelers`, `aantal spelers`
  * en `aantal-spelers` hetzelfde veld.
  */
+const normaliseerCache = new Map<string, string>();
+
 export function normaliseer(tekst: string): string {
-  return tekst
+  const bewaard = normaliseerCache.get(tekst);
+  if (bewaard !== undefined) return bewaard;
+  const resultaat = tekst
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[\s_-]+/g, "");
+  if (normaliseerCache.size >= 5_000) normaliseerCache.clear();
+  normaliseerCache.set(tekst, resultaat);
+  return resultaat;
 }
 
 export function zelfde(a: string, b: string): boolean {

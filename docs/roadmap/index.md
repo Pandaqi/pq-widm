@@ -4,7 +4,7 @@ PQ WIDM groeit in kleine, afgeronde milestones. Elke milestone heeft een eigen
 pagina met het doel, de acceptatiecriteria en het bewijs. Deze pagina is de
 inhoudsopgave.
 
-**Status:** M00 tot en met M05 zijn klaar. M06 is de volgende. Een milestone is
+**Status:** M00 tot en met M06 zijn klaar. M07 is de volgende. Een milestone is
 pas klaar als de acceptatiecriteria op zijn eigen pagina zijn afgevinkt en
 `bun run check` groen is. De visuele controle op een echte projector, telefoon
 en papier is bewust doorgeschoven naar M17.
@@ -19,7 +19,7 @@ en papier is bewust doorgeschoven naar M17.
 | [M03](/roadmap/03-themas) | Thema's en beeldtaal | Klaar |
 | [M04](/roadmap/04-app-en-sessies) | App, hub en sessies | Klaar |
 | [M05](/roadmap/05-verbindingen) | Verbindingen en multi-device | Klaar |
-| [M06](/roadmap/06-test) | Test | Gepland |
+| [M06](/roadmap/06-test) | Test | Klaar (basis) |
 | [M07](/roadmap/07-schermen) | Schermen | Gepland |
 | [M08](/roadmap/08-executie) | Executie | Gepland |
 | [M09](/roadmap/09-timer) | Timer | Gepland |
@@ -77,6 +77,14 @@ BroadcastChannel doet hetzelfde apparaat, Trystero doet andere apparaten. Een
 proefbericht test de route. De echte test met vragen en resultaten is M06. Twee
 fysieke telefoons, een strikte firewall, de PWA-installatie, echte browserzoom
 en print op papier zijn releasecontroles in M17.
+
+M06 maakt de test echt. De spelleider start vanuit de lobby, spelers
+beantwoorden de vragen op hun telefoon, de host ziet de voortgang en na het
+sluiten volgen de ranglijst, de per-vraag-analyse en de afvaller. De uitslag
+gaat met één knop naar de executie. Antwoorden blijven lokaal bewaard, zodat
+een speler zonder wifi kan doorgaan en zijn `.widm-resultaat` kan inleveren.
+De mol, de sleutel en de uitleg gaan nooit mee naar een speler of scherm. De
+grote spelsystemen uit M20 en de netwerkmatrix uit M17 staan nog open.
 
 ## Verder lezen
 

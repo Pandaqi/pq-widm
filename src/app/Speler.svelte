@@ -5,6 +5,7 @@
     isKamerId,
     isKamerSnapshot,
     maakKamer,
+    normaliseerKamerId,
     type Bericht,
     type Kamer,
     type KamerSnapshot,
@@ -17,6 +18,12 @@
     leesDeelname,
     wisDeelname,
   } from "./kamer-opslag";
+  import {
+    berichtData,
+    sessieStatusLabel,
+    verbindingsStatusLabel,
+  } from "./verbinding-weergave";
+  import TestSpeler from "./TestSpeler.svelte";
   import "./teksten/sessie";
   import "./teksten/verbinding";
 
@@ -25,24 +32,6 @@
   }
 
   let { alleenLokaal }: Props = $props();
-
-  const STATUS_SLEUTEL = {
-    offline: "verbinding.status.offline",
-    zoeken: "verbinding.status.zoeken",
-    verbonden: "verbinding.status.verbonden",
-    verzwakt: "verbinding.status.verzwakt",
-    verbroken: "verbinding.status.verbroken",
-    opnieuw: "verbinding.status.opnieuw",
-  } as const;
-
-  const SESSIE_SLEUTEL = {
-    nieuw: "sessie.status.nieuw",
-    lobby: "sessie.status.lobby",
-    actief: "sessie.status.actief",
-    gepauzeerd: "sessie.status.gepauzeerd",
-    afgerond: "sessie.status.afgerond",
-    gearchiveerd: "sessie.status.gearchiveerd",
-  } as const;
 
   const REDEN_SLEUTEL = {
     naam: "verbinding.speler.geweigerd.naam",
@@ -65,18 +54,30 @@
   let sessie = $state<KamerSnapshot | null>(null);
   let fout = $state("");
   let status = $state<Verbindingsstatus>("offline");
-  let verbinding: Kamer | null = null;
+  let verbinding = $state<Kamer | null>(null);
   let opschonen: Array<() => void> = [];
   let timer: ReturnType<typeof setTimeout> | null = null;
   let proefVerstuurd = $state(false);
   let proefKlaar = $state(false);
+  let proefTimer: ReturnType<typeof setTimeout> | null = null;
+  let gedeeld = $state(false);
+  let testGesloten = $state(false);
+  let vorigeTestId = "";
 
-  let statusLabel = $derived(t(STATUS_SLEUTEL[status]));
-  let sessieStatus = $derived(
-    sessie ? t(SESSIE_SLEUTEL[sessie.status]) : "",
-  );
+  let statusLabel = $derived(verbindingsStatusLabel(status));
+  let sessieStatus = $derived(sessie ? sessieStatusLabel(sessie.status) : "");
+  let gedeeldActief = $derived(gedeeld || sessie?.test?.gedeeld === true);
+
+  $effect(() => {
+    const testId = sessie?.test?.id ?? "";
+    if (testId !== vorigeTestId) {
+      vorigeTestId = testId;
+      testGesloten = false;
+    }
+  });
 
   onMount(() => {
+    gedeeld = new URLSearchParams(window.location.search).get("gedeeld") === "1";
     const uitUrl = kamerUitUrl();
     const bewaard = leesDeelname();
     const ruw = new URLSearchParams(window.location.search).get("kamer");
@@ -93,6 +94,8 @@
   function stop(): void {
     if (timer) clearTimeout(timer);
     timer = null;
+    if (proefTimer) clearTimeout(proefTimer);
+    proefTimer = null;
     for (const fn of opschonen) fn();
     opschonen = [];
     verbinding?.sluit();
@@ -102,11 +105,7 @@
 
   function verbind(kamerCode: string, naam?: string): void {
     stop();
-    const schoon = kamerCode
-      .trim()
-      .toUpperCase()
-      .replace(/[^A-Z0-9]/g, "")
-      .slice(0, 6);
+    const schoon = normaliseerKamerId(kamerCode);
     if (!isKamerId(schoon)) {
       fase = "code";
       codeFout = t("verbinding.speler.codeFout");
@@ -146,16 +145,8 @@
     }, 8000);
   }
 
-  function dataVan(bericht: Bericht): Record<string, unknown> {
-    return bericht.data &&
-      typeof bericht.data === "object" &&
-      !Array.isArray(bericht.data)
-      ? (bericht.data as Record<string, unknown>)
-      : {};
-  }
-
   function verwerk(bericht: Bericht): void {
-    const data = dataVan(bericht);
+    const data = berichtData(bericht);
 
     if (bericht.soort === "welkom") {
       if (data.vraag === "naam") {
@@ -220,6 +211,8 @@
     if (bericht.soort === "gebeurtenis" && data.actie === "proef") {
       proefKlaar = true;
       proefVerstuurd = false;
+      if (proefTimer) clearTimeout(proefTimer);
+      proefTimer = null;
     }
   }
 
@@ -248,10 +241,13 @@
 
   function wissel(): void {
     wisDeelname();
+    if (proefTimer) clearTimeout(proefTimer);
+    proefTimer = null;
     gekozen = "";
     sessie = null;
     proefKlaar = false;
     proefVerstuurd = false;
+    testGesloten = false;
     fout = "";
     if (verbinding) {
       verbinding.stuur("hallo", {});
@@ -270,9 +266,18 @@
     if (!verbinding) return;
     proefKlaar = false;
     proefVerstuurd = true;
-    verbinding.stuur("intentie", { actie: "proef" });
-    setTimeout(() => {
-      if (proefVerstuurd) proefVerstuurd = false;
+    if (proefTimer) clearTimeout(proefTimer);
+    const stuur = (): void => {
+      if (verbinding && proefVerstuurd) {
+        verbinding.stuur("intentie", { actie: "proef" });
+      }
+    };
+    stuur();
+    // Een tweede poging kost niets en vangt een verloren broadcast op.
+    setTimeout(stuur, 800);
+    proefTimer = setTimeout(() => {
+      proefVerstuurd = false;
+      proefTimer = null;
     }, 6000);
   }
 
@@ -283,9 +288,11 @@
 </script>
 
 <section class="speler-pagina" aria-labelledby="speler-kop">
-  <span class="meta">{t("verbinding.speler.meta")}</span>
-  <h1 id="speler-kop">{t("verbinding.speler.titel")}</h1>
-  <p class="tool-intro">{t("verbinding.speler.intro")}</p>
+  {#if !(fase === "binnen" && sessie?.test && !testGesloten)}
+    <span class="meta">{t("verbinding.speler.meta")}</span>
+    <h1 id="speler-kop">{t("verbinding.speler.titel")}</h1>
+    <p class="tool-intro">{t("verbinding.speler.intro")}</p>
+  {/if}
 
   {#if fase === "code"}
     <form class="kaart speler-form" onsubmit={kiesCode}>
@@ -343,6 +350,19 @@
       </div>
     </section>
   {:else if fase === "binnen"}
+    {#if sessie?.test && !testGesloten}
+      <TestSpeler
+        test={sessie.test}
+        sessie={{ id: sessie.sessieId, pakket: { naam: sessie.pakketNaam } }}
+        {status}
+        kamer={verbinding}
+        speler={gekozen}
+        gedeeld={gedeeldActief}
+        uitslag={sessie.uitslag}
+        onWissel={wissel}
+        onAfsluiten={gedeeldActief ? undefined : () => (testGesloten = true)}
+      />
+    {:else}
     <section class="kaart speler-binnen" aria-labelledby="binnen-kop">
       <span class="meta">{statusLabel}</span>
       <h2 id="binnen-kop">{t("verbinding.speler.binnen")}</h2>
@@ -381,6 +401,7 @@
         </button>
       {/if}
     </section>
+    {/if}
   {:else if fase === "fout"}
     <section class="kaart speler-status" aria-live="assertive">
       <h2>{t("verbinding.speler.opnieuw")}</h2>
@@ -404,8 +425,9 @@
   .speler-pagina {
     display: grid;
     gap: 1rem;
-    max-inline-size: 42rem;
+    max-inline-size: 48rem;
     min-width: 0;
+    margin-inline: auto;
   }
 
   .speler-pagina h1 {
