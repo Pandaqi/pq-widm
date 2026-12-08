@@ -142,8 +142,9 @@ ongemoeid. Bevestig de wijziging met **Tekst** of **Download .widm**; dan zie
 je eerst wat er in je tekst verandert. Annuleren laat alles staan.
 
 Het concept is **niet** hetzelfde als een geïmporteerd pakket. Pakketten in de
-hub leven in het geheugen en verdwijnen bij een herlaad; de editor-tekst blijft
-als concept staan. Bewaar belangrijke pakketten altijd als bestand.
+hub worden bewaard en overleven een herlaad; de editor-tekst blijft daarnaast
+als concept staan. Bewaar belangrijke pakketten toch als bestand, zodat je ze
+kunt delen.
 
 ## Wat de editor niet doet
 

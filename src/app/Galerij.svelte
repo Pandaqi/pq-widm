@@ -1,0 +1,365 @@
+<script lang="ts">
+  import { t } from "../core/i18n";
+  import {
+    filterPakketten,
+    sorteerPakketten,
+    uniekeTags,
+    uniekeTools,
+    type DuurFilter,
+    type SpelersFilter,
+  } from "../core/pakketten/galerij";
+  import { pakketStatus, type PakketKaart } from "../core/pakketten/meta";
+  import "./teksten/pakketten";
+
+  interface Props {
+    kaarten: PakketKaart[];
+    geopend: Set<string>;
+    onBekijk: (id: string) => void;
+    onStart: (id: string) => void;
+    onKopieer: (id: string) => void;
+    onImportKlik: () => void;
+  }
+
+  let { kaarten, geopend, onBekijk, onStart, onKopieer, onImportKlik }: Props =
+    $props();
+
+  let zoek = $state("");
+  let duur = $state<DuurFilter | "">("");
+  let spelers = $state<SpelersFilter | "">("");
+  let tool = $state("");
+  let tag = $state("");
+  let alleenCode = $state(false);
+
+  const alleTools = $derived(uniekeTools(kaarten));
+  const alleTags = $derived(uniekeTags(kaarten));
+  const zichtbaar = $derived(
+    sorteerPakketten(
+      filterPakketten(kaarten, {
+        zoek,
+        ...(duur ? { duur } : {}),
+        ...(spelers ? { spelers } : {}),
+        ...(tool ? { tool } : {}),
+        ...(tag ? { tag } : {}),
+        alleenCode,
+      }),
+    ),
+  );
+
+  function duurTekst(milliseconden?: number): string {
+    if (milliseconden === undefined) return t("pakket.galerij.duurOnbekend");
+    const minuten = Math.round(milliseconden / 60000);
+    if (minuten < 60) return `${minuten} min`;
+    const uren = Math.floor(minuten / 60);
+    const rest = minuten % 60;
+    return rest === 0 ? `${uren} uur` : `${uren} uur ${rest} min`;
+  }
+
+</script>
+
+<section class="galerij" aria-labelledby="galerij-kop">
+  <div class="sectie-kop">
+    <h2 id="galerij-kop">{t("pakket.galerij.titel")}</h2>
+    <p>{t("pakket.galerij.intro")}</p>
+  </div>
+
+  <div class="galerij-filters">
+    <label class="galerij-zoek">
+      <span class="visueel-verborgen">{t("pakket.galerij.zoek")}</span>
+      <input
+        type="search"
+        placeholder={t("pakket.galerij.zoek")}
+        bind:value={zoek}
+        autocomplete="off"
+      />
+    </label>
+
+    <label>
+      <span>{t("pakket.galerij.duur")}</span>
+      <select bind:value={duur}>
+        <option value="">{t("pakket.galerij.alles")}</option>
+        <option value="kort">{t("pakket.galerij.duur.kort")}</option>
+        <option value="midden">{t("pakket.galerij.duur.midden")}</option>
+        <option value="lang">{t("pakket.galerij.duur.lang")}</option>
+      </select>
+    </label>
+
+    <label>
+      <span>{t("pakket.galerij.spelers")}</span>
+      <select bind:value={spelers}>
+        <option value="">{t("pakket.galerij.alles")}</option>
+        <option value="klein">{t("pakket.galerij.spelers.klein")}</option>
+        <option value="normaal">{t("pakket.galerij.spelers.normaal")}</option>
+        <option value="groot">{t("pakket.galerij.spelers.groot")}</option>
+      </select>
+    </label>
+
+    <label>
+      <span>{t("pakket.galerij.tool")}</span>
+      <select bind:value={tool}>
+        <option value="">{t("pakket.galerij.alles")}</option>
+        {#each alleTools as naam (naam)}
+          <option value={naam}>{naam}</option>
+        {/each}
+      </select>
+    </label>
+
+    <label>
+      <span>{t("pakket.galerij.tag")}</span>
+      <select bind:value={tag}>
+        <option value="">{t("pakket.galerij.alles")}</option>
+        {#each alleTags as naam (naam)}
+          <option value={naam}>{naam}</option>
+        {/each}
+      </select>
+    </label>
+
+    <label class="galerij-code">
+      <input type="checkbox" bind:checked={alleenCode} />
+      <span>{t("pakket.galerij.code")}</span>
+    </label>
+
+    <div class="galerij-import">
+      <button class="knop" type="button" onclick={onImportKlik}>
+        {t("pakket.galerij.importeer")}
+      </button>
+    </div>
+  </div>
+
+  {#if zichtbaar.length === 0}
+    <p class="galerij-leeg">{t("pakket.galerij.geen")}</p>
+  {:else}
+    <div class="galerij-kaarten">
+      {#each zichtbaar as kaart (kaart.id)}
+        {@const status = pakketStatus(kaart)}
+        <article class="galerij-kaart">
+          <div class="galerij-badges">
+            {#if status.nieuw}<span class="badge badge--nieuw">{t("pakket.nieuw")}</span>{/if}
+            {#if status.bijgewerkt}<span class="badge">{t("pakket.update")}</span>{/if}
+            {#if kaart.heeftCode}
+              <span class="badge badge--code">{t("pakket.galerij.codeBadge")}</span>
+            {/if}
+            {#if geopend.has(kaart.id)}
+              <span class="badge">{t("pakket.galerij.open")}</span>
+            {/if}
+          </div>
+
+          <h3>{kaart.naam}</h3>
+          {#if kaart.beschrijving}<p class="galerij-tekst">{kaart.beschrijving}</p>{/if}
+
+          <p class="galerij-meta">
+            {t("pakket.galerij.spelersAantal", { aantal: kaart.spelers })}
+            <span aria-hidden="true">·</span>
+            {t("pakket.galerij.opdrachtenAantal", { aantal: kaart.opdrachten })}
+            <span aria-hidden="true">·</span>
+            {duurTekst(kaart.duur)}
+          </p>
+          <p class="galerij-meta">{t("pakket.galerij.thema", { thema: kaart.thema })}</p>
+
+          {#if kaart.toolNamen.length > 0}
+            <p class="galerij-tools">{kaart.toolNamen.join(" · ")}</p>
+          {/if}
+          {#if kaart.tags.length > 0}
+            <p class="galerij-tags">{t("pakket.galerij.tags", { tags: kaart.tags.join(", ") })}</p>
+          {/if}
+          {#if kaart.licentie}
+            <p class="galerij-licentie">{t("pakket.licentie", { licentie: kaart.licentie })}</p>
+          {/if}
+
+          <div class="galerij-acties">
+            <button class="knop" type="button" onclick={() => onBekijk(kaart.id)}>
+              {t("pakket.galerij.bekijk")}
+            </button>
+            <button
+              class="knop knop--primair"
+              type="button"
+              onclick={() => onStart(kaart.id)}
+            >
+              {t("pakket.galerij.start")}
+            </button>
+            <button class="knop" type="button" onclick={() => onKopieer(kaart.id)}>
+              {t("pakket.galerij.kopieer")}
+            </button>
+          </div>
+        </article>
+      {/each}
+    </div>
+  {/if}
+
+  <p class="galerij-meta">{t("pakket.galerij.meer")}</p>
+</section>
+
+<style>
+  .galerij {
+    display: grid;
+    gap: 1.75rem;
+    min-width: 0;
+  }
+
+  .galerij-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: end;
+    padding: 1.25rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.75rem;
+    background: var(--thema-paneel);
+    min-width: 0;
+  }
+
+  .galerij-filters label {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .galerij-zoek {
+    flex: 1 1 16rem;
+  }
+
+  .galerij-filters input[type="search"],
+  .galerij-filters select {
+    min-height: 2.6rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.4rem;
+    background: var(--thema-achtergrond);
+    color: var(--thema-tekst);
+    font: inherit;
+  }
+
+  .galerij-code {
+    display: flex !important;
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.6rem;
+    font-weight: 400 !important;
+  }
+
+  .galerij-code input {
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    accent-color: var(--thema-accent);
+  }
+
+  .galerij-import {
+    margin-inline-start: auto;
+  }
+
+  .galerij-kaarten {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .galerij-kaart {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    min-width: 0;
+    padding: 1.5rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.75rem;
+    background: var(--thema-paneel);
+  }
+
+  .galerij-kaart h3 {
+    margin: 0;
+    font-size: 1.35rem;
+    overflow-wrap: anywhere;
+  }
+
+  .galerij-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .badge {
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 999px;
+    color: var(--thema-tekst-zwak);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .badge--nieuw {
+    border-color: var(--thema-accent);
+    color: var(--thema-accent);
+  }
+
+  .badge--code {
+    border-color: var(--thema-waarschuwing);
+    color: var(--thema-waarschuwing);
+  }
+
+  .galerij-tekst {
+    margin: 0;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  .galerij-meta,
+  .galerij-tags,
+  .galerij-licentie {
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .galerij-meta span {
+    margin: 0 0.3rem;
+  }
+
+  .galerij-tools {
+    margin: 0;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+  }
+
+  .galerij-acties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block-start: 0.25rem;
+  }
+
+  .galerij-leeg {
+    margin: 0;
+    padding: 1.25rem;
+    border-inline-start: 3px solid var(--thema-waarschuwing);
+    background: var(--thema-paneel-2);
+  }
+
+  .visueel-verborgen {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 40rem) {
+    .galerij-filters {
+      padding: 1rem;
+    }
+
+    .galerij-import {
+      margin-inline-start: 0;
+      inline-size: 100%;
+    }
+
+    .galerij-import .knop {
+      inline-size: 100%;
+    }
+  }
+</style>

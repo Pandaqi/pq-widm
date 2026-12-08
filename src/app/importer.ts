@@ -17,8 +17,18 @@ import {
   PakketTrustError,
   type GeladenPakket,
 } from "../core/package-runtime";
+import {
+  controleerPakketGrootte,
+  kiesPakketBeelden,
+} from "../core/pakketten/beelden";
+import { pakketThema } from "../core/pakketten/thema";
+import { bewaarThema } from "../core/thema/opslag";
 import { parseWidm } from "../core/widm";
 import { leesWidmpakket } from "../core/widmpakket";
+import {
+  bewaarPakketBestanden,
+  bewaarPakketBeelden,
+} from "./pakket-assets";
 import { maakBrowserOpslag } from "./opslag";
 import { bouwPakketOpties, maakInstallatieId } from "./pakket-import";
 import type { PakketRecord } from "./types";
@@ -163,22 +173,25 @@ export async function importeerBestand({
   const isZip = soort === "pakket" || file.name.toLowerCase().endsWith(".zip");
   let tekst: string;
   let code: string | undefined;
+  let bestanden: Record<string, Uint8Array> | undefined;
+  let pakketBytes: Uint8Array | undefined;
 
   if (isZip) {
-    const inhoud = await leesWidmpakket(
-      new Uint8Array(await file.arrayBuffer()),
-    );
+    pakketBytes = new Uint8Array(await file.arrayBuffer());
+    const inhoud = await leesWidmpakket(pakketBytes);
     tekst = inhoud.tekst;
     code = inhoud.code;
+    bestanden = inhoud.bestanden;
   } else {
     tekst = await file.text();
   }
 
+  const installatieId = maakInstallatieId();
   let geladen: GeladenPakket | undefined;
   if (code) {
     try {
       geladen = await laadPakketMetVraag({
-        packageId: maakInstallatieId(),
+        packageId: installatieId,
         packageName: file.name,
         bestand: file.name,
         code,
@@ -196,14 +209,56 @@ export async function importeerBestand({
   }
 
   const resultaat = parseWidm(tekst, bouwPakketOpties(geladen));
+  let beeldWaarschuwing: string | undefined;
+  let themaVoorstel: PakketRecord["themaVoorstel"];
+
+  if (bestanden) {
+    const totaal = Object.values(bestanden).reduce(
+      (som, bytes) => som + bytes.byteLength,
+      0,
+    );
+    const teGroot = controleerPakketGrootte(totaal);
+    if (teGroot) throw new Error(teGroot);
+
+    const beelden = kiesPakketBeelden(bestanden);
+    if (beelden.geweigerd.length > 0) {
+      beeldWaarschuwing = t("pakket.beeld.geweigerd", {
+        aantal: beelden.geweigerd.length,
+        eerste: beelden.geweigerd[0]?.pad ?? "",
+      });
+    }
+    await bewaarPakketBeelden(installatieId, bestanden).catch(() => {});
+    await bewaarPakketBestanden(installatieId, bestanden).catch(() => {});
+
+    if (pakketBytes) {
+      const thema = await pakketThema(pakketBytes).catch(() => undefined);
+      const themaFouten =
+        thema?.diagnoses.filter((diagnose) => diagnose.ernst === "fout") ?? [];
+      if (thema && themaFouten.length === 0) {
+        const themaId = `${installatieId}-thema`;
+        try {
+          await bewaarThema(themaId, thema.thema);
+          themaVoorstel = { id: themaId, naam: thema.thema.naam };
+        } catch {
+          // Zonder IndexedDB blijft het thema een los bestand.
+        }
+      }
+    }
+  }
+
   const record: PakketRecord = {
-    id: geladen?.packageId ?? maakInstallatieId(),
+    id: geladen?.packageId ?? installatieId,
     naam: resultaat.pakket.naam,
     bestand: file.name,
     tekst,
     pakket: resultaat.pakket,
     diagnoses: resultaat.diagnoses,
+    bron: "import",
     ...(geladen ? { geladen } : {}),
+    ...(code !== undefined ? { code } : {}),
+    ...(bestanden ? { bestanden } : {}),
+    ...(themaVoorstel ? { themaVoorstel } : {}),
+    ...(beeldWaarschuwing ? { beeldWaarschuwing } : {}),
   };
 
   const eersteFout = resultaat.diagnoses.find(

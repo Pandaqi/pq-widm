@@ -11,7 +11,7 @@ export interface WidmpakketInhoud {
   bestanden: Record<string, Uint8Array>;
 }
 
-const MAX_BYTES = 8 * 1024 * 1024;
+const MAX_BYTES = 40 * 1024 * 1024;
 const MAX_CODE_BYTES = 2 * 1024 * 1024;
 const MAX_BESTANDEN = 512;
 
@@ -173,7 +173,7 @@ async function pakUit(
   }
 
   if (uitgepakt.byteLength > MAX_BYTES) {
-    throw new PakketZipError("Het pakket is groter dan 8 MB.");
+    throw new PakketZipError("Het pakket is groter dan 40 MB.");
   }
   return uitgepakt;
 }
@@ -195,7 +195,7 @@ async function leesZip(
     const bytes = await pakUit(data, bestand);
     totaal += bytes.byteLength;
     if (totaal > MAX_BYTES) {
-      throw new PakketZipError("Het pakket is groter dan 8 MB.");
+      throw new PakketZipError("Het pakket is groter dan 40 MB.");
     }
     bestanden[bestand.naam] = bytes;
   }
@@ -214,7 +214,7 @@ export async function leesZipBestanden(
     throw new PakketZipError("Het pakket is leeg.");
   }
   if (data.byteLength > MAX_BYTES) {
-    throw new PakketZipError("Het pakket is groter dan 8 MB.");
+    throw new PakketZipError("Het pakket is groter dan 40 MB.");
   }
   return leesZip(data);
 }

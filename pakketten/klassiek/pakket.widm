@@ -1,0 +1,158 @@
+// De Klassieke Molavond: een complete avond voor acht spelers.
+// Alle namen, verhalen en opdrachten zijn origineel.
+
+# Pakket
+Naam => De Klassieke Molavond
+Versie => 1
+Bijgewerkt => 2026-12-08
+Thema => widm
+Spelleider => De organisator
+Beschrijving => >
+  Een complete avond voor acht spelers met drie opdrachten, een test
+  en een executie. Zonder merkmateriaal van een bestaand programma.
+AantalSpelers => 8
+Duur => 2u30m
+
+# Spelers
+## Anouk
+Kleur => groen
+## Bas
+Kleur => blauw
+## Cato
+Kleur => geel
+## Daan
+Kleur => rood
+## Evi
+Kleur => paars
+## Finn
+Kleur => oranje
+## Gijs
+Kleur => turquoise
+## Hana
+Kleur => wit
+
+# Mol
+## Evi
+
+# Opdrachten
+## De veiling
+Intro => >
+  Op tafel liggen vijf enveloppen. Elk team kiest één kavel en
+  verdedigt zijn bod. Alleen het juiste kavel levert geld op.
+Pot => 800
+
+### Timer
+Duur => 15m
+Aftellen => Ja
+Interactief => Stop
+Alarm => Ja
+
+### Code
+Volgorde => kavel | kluis
+
+#### kavel
+Tekst => Welk kavel is het juiste?
+Code => 3
+Type => Getal
+Pogingen => 2
+Hint => Tel de stoelen in de kamer.
+
+#### kluis
+Tekst => De kluis vraagt om de naam van de veilingmeester.
+Code => Anouk
+Pogingen => 3
+
+### Schermen
+Volgorde => bod | uitslag
+Automatisch => Nee
+
+#### bod
+Kleur => #2b2b2b
+Boodschap => Breng je bod uit.
+TijdZichtbaar => 8s
+
+#### uitslag
+Kleur => #14532d
+Boodschap => Het juiste kavel is verkocht.
+TijdZichtbaar => 5s
+
+## De zoektocht
+Intro => >
+  Verdeel de groep in twee teams. Elk team krijgt een portofoon en
+  zoekt zijn helft van de sleutel.
+Pot => 1200
+
+### Timer
+Duur => 25m
+Aftellen => Ja
+Interactief => Stop
+Alarm => Ja
+Waarschuwing => 3m
+
+### Portofoon
+Kanaal => zoektocht-avond
+Anoniem => Ja
+MaximaleBerichten => 40
+Geschiedenis => 10
+Moderatie => Ja
+Snelheid => 12
+
+### Mol
+Rolcheck => Ja
+Molpost => Ja
+Hints => Ja
+Hulpmiddelen => Ja
+Codes => 2
+MolpostLimiet => 3
+
+#### Hint: Hint een
+Hint => Kijk onder de tafel met de groene rand.
+Opdracht => De zoektocht
+Kosten => 100
+Onthul => Handmatig
+
+## De test
+Intro => >
+  Acht spelers, één test. Wie het minst goed doet, verlaat de avond.
+Pot => 2000
+
+### Test
+Naam => De test van de avond
+Modus => Live
+Punten => 1
+Straf => 0
+Winst => MeesteGoed
+Troeven => Joker | AntwoordWeg | Overslaan
+TroefPerSpeler => 1
+JokerPunten => 1
+MaximaleTijd => 10m
+Onthul => AanHetEind
+Feedback => Ja
+Terug => Ja
+
+#### Waar stond de eerste enveloppe?
+Antwoorden => Op tafel | Onder de stoel | In de gang
+Correct => Op tafel
+
+#### Hoeveel kavels lagen er?
+Type => Getal
+Correct => 5
+
+#### Welk team vond de sleutel?
+Antwoorden => Team Noord | Team Zuid | Geen van beide
+Correct => Team Noord
+
+### Executie
+Weergave => Projector
+Timing => Handmatig
+Afvallers => 1
+Molregel => Ja
+Volgorde => Ranglijst
+OnthulMol => AanHetEind
+Bron => Test
+
+### Spelleider
+PotDoel => 5000
+PotStap => 100
+Geluid => Ja
+Noodknop => Bevestigen

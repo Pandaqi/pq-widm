@@ -9,7 +9,7 @@ import { maakOpslag, maakUi } from "./helpers";
 import { maakZip } from "../scripts/zip";
 
 const fixture = new URL(
-  "../pakketten/demo/demo.widm-pakket",
+  "../pakketten/de-verdwenen-burgemeester/demo.widm-pakket",
   import.meta.url,
 );
 
@@ -17,7 +17,7 @@ describe("echte .widm-pakket-fixture", () => {
   test("leest pakket.widm en code/main.js uit de zip", async () => {
     const inhoud = await leesWidmpakket(readFileSync(fixture));
     expect(inhoud.tekst).toContain("# Pakket");
-    expect(inhoud.tekst).toContain("Naam => Demo met code");
+    expect(inhoud.tekst).toContain("Naam => De Verdwenen Burgemeester");
     expect(inhoud.code).toContain("app.addTool");
     expect(inhoud.bestanden["code/main.js"]).toBeDefined();
   });
@@ -29,7 +29,9 @@ describe("echte .widm-pakket-fixture", () => {
     expect(resultaat.diagnoses.map((item) => item.code)).toContain(
       "ONBEKENDE_TOOL",
     );
-    const tool = resultaat.pakket.opdrachten[0]?.tools[0];
+    const tool = resultaat.pakket.opdrachten
+      .flatMap((opdracht) => opdracht.tools)
+      .find((item) => item.type === "hallo-tool");
     expect(tool?.type).toBe("hallo-tool");
     expect(tool?.extra.Tekst).toBe("Hallo vanaf de pakketcode.");
   });
@@ -73,7 +75,7 @@ describe("fixture end-to-end door de trustloader", () => {
 
     const pakket = await laadPakketMetVraag({
       packageId: "demo-fixture",
-      packageName: "Demo met code",
+      packageName: "De Verdwenen Burgemeester",
       bestand: "demo.widm-pakket",
       code: inhoud.code ?? "",
       root,
@@ -90,8 +92,13 @@ describe("fixture end-to-end door de trustloader", () => {
     expect(resultaat.pakket.spelers.map((speler) => speler.naam)).toEqual([
       "Tiamo",
       "Noor",
+      "Bram",
+      "Jada",
     ]);
-    const waarden = resultaat.pakket.opdrachten[0]?.tools[0]?.waarden ?? {};
+    const hallo = resultaat.pakket.opdrachten
+      .flatMap((opdracht) => opdracht.tools)
+      .find((tool) => tool.type === "hallo-tool");
+    const waarden = hallo?.waarden ?? {};
     expect(waarden.Tekst).toBe("Hallo vanaf de pakketcode.");
 
     const geexporteerd = serialiseerWidm(resultaat.pakket, {

@@ -82,7 +82,7 @@ export const kern = {
   "hub.pakketten.titel": "Pakketten",
   "hub.pakketten.leeg": "Nog geen pakket geopend.",
   "hub.pakketten.lokaal": "{aantal} geopend",
-  "hub.pakketten.geen": "Open een pakket via de knop hierboven. De demo staat in pakketten/demo/.",
+  "hub.pakketten.geen": "Open een pakket via de knop hierboven of kies er een uit de galerij.",
   "hub.pakketten.importeer": "Importeer een pakket",
   "hub.pakket.code": "Code · {hash}",
   "hub.pakket.data": "Datapakket · geen code",

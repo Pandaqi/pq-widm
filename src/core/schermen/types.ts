@@ -112,6 +112,8 @@ export interface SchermenSessie {
   versie: 1;
   toolId: string;
   state: ShowState;
+  /** Opgeloste pakketbeelden als data-URL, zodat de projectie ze kan tonen. */
+  beelden?: Record<string, string>;
 }
 
 export function legeShowState(): ShowState {
@@ -186,7 +188,12 @@ export function isSchermenSessie(waarde: unknown): waarde is SchermenSessie {
   return (
     waarde.versie === 1 &&
     typeof waarde.toolId === "string" &&
-    isShowState(waarde.state)
+    isShowState(waarde.state) &&
+    (waarde.beelden === undefined ||
+      (isRecord(waarde.beelden) &&
+        Object.values(waarde.beelden).every(
+          (url) => typeof url === "string",
+        )))
   );
 }
 

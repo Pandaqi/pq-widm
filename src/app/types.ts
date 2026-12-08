@@ -11,4 +11,16 @@ export interface PakketRecord {
   diagnoses: WidmDiagnose[];
   /** Alleen aanwezig als het pakket code/main.js had en geladen is. */
   geladen?: GeladenPakket;
+  /** De code van code/main.js, zodat een kopie of export niets verliest. */
+  code?: string;
+  /** Alle extra bestanden uit de zip, op pad. */
+  bestanden?: Record<string, Uint8Array>;
+  /** Een thema uit thema/ dat als voorstel klaarstaat. */
+  themaVoorstel?: { id: string; naam: string };
+  /** Beelden die niet mee konden, in gewone taal. */
+  beeldWaarschuwing?: string;
+  /** Waar het pakket vandaan komt. */
+  bron?: "meegeleverd" | "import";
+  /** De id van het meegeleverde galerijpakket, als het daaruit komt. */
+  galerijId?: string;
 }

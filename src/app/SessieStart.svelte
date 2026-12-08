@@ -43,9 +43,11 @@
   );
   let thema = $state(
     untrack(() =>
-      STANDAARD_IDS.includes(record.pakket.thema)
-        ? record.pakket.thema
-        : STANDAARD_THEMA_ID,
+      record.themaVoorstel
+        ? record.themaVoorstel.id
+        : STANDAARD_IDS.includes(record.pakket.thema)
+          ? record.pakket.thema
+          : STANDAARD_THEMA_ID,
     ),
   );
   let themaFout = $state("");
@@ -55,6 +57,15 @@
       id,
       naam: standaardThemaData(id)?.naam ?? id,
     }));
+    if (
+      record.themaVoorstel &&
+      !keuzes.some((keuze) => keuze.id === record.themaVoorstel?.id)
+    ) {
+      keuzes.unshift({
+        id: record.themaVoorstel.id,
+        naam: record.themaVoorstel.naam,
+      });
+    }
     const actief = huidigThema();
     if (actief && !keuzes.some((keuze) => keuze.id === actief.id)) {
       keuzes.push({ id: actief.id, naam: actief.thema.naam });
@@ -68,6 +79,7 @@
   let fouten = $derived(
     record.diagnoses.filter((diagnose) => diagnose.ernst === "fout"),
   );
+  const codeKlaar = $derived(!record.code || Boolean(record.geladen));
 
   let stapOk = $derived(
     stap === 1
@@ -222,7 +234,8 @@
         <li>
           {record.geladen
             ? t("sessie.start.controle.code")
-            : record.pakket.opdrachten.some((opdracht) =>
+            : record.code ||
+                record.pakket.opdrachten.some((opdracht) =>
                   opdracht.tools.some((tool) => tool.typeNaam === "Onbekend"),
                 )
               ? t("sessie.start.controle.codeOntbreekt")
@@ -260,7 +273,7 @@
       <button
         class="knop knop--primair"
         type="button"
-        disabled={!stapOk || fouten.length > 0}
+        disabled={!stapOk || fouten.length > 0 || !codeKlaar}
         onclick={start}
       >
         {t("sessie.start.start")}

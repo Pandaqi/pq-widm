@@ -12,7 +12,9 @@
   } from "../core/widm";
   import { ernstLabel, t } from "../core/i18n";
   import "./teksten/editor";
+  import "./teksten/pakketten";
   import CodeEditor from "./CodeEditor.svelte";
+  import Testloop from "./Testloop.svelte";
   import NormalisatieDialog from "./NormalisatieDialog.svelte";
   import SchemaNaslag from "./SchemaNaslag.svelte";
   import VormEditor from "./VormEditor.svelte";
@@ -61,6 +63,7 @@
   let wachtendeDoel = $state<Stand | "download" | null>(null);
   let vormTekst = $state(herstel?.vorm ?? "");
   let status = $state(herstel ? t("editor.status.vormHersteld") : "");
+  let toonTestloop = $state(false);
   let wacht: ReturnType<typeof setTimeout> | undefined;
   let tekstvak: HTMLTextAreaElement;
   let bestandInvoer: HTMLInputElement;
@@ -275,6 +278,9 @@
     </div>
     <div class="editor-acties">
       <button class="knop" type="button" onclick={laadVoorbeeld}>{t("editor.voorbeeld")}</button>
+      <button class="knop" type="button" onclick={() => (toonTestloop = true)}>
+        {t("pakket.testloop.knop")}
+      </button>
       <button class="knop" type="button" onclick={() => bestandInvoer?.click()}>
         {t("editor.open")}
       </button>
@@ -456,6 +462,10 @@ Duur => 20m`}</pre>
     onBevestig={bevestigDownload}
     onAnnuleer={annuleerDownload}
   />
+{/if}
+
+{#if toonTestloop}
+  <Testloop pakket={resultaat.pakket} onSluit={() => (toonTestloop = false)} />
 {/if}
 
 <style>

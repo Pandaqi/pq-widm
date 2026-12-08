@@ -203,6 +203,14 @@
   import { zetWakker } from "./wakker";
   import { leesConcept, wisConceptOpties } from "./editor-opslag";
   import { downloadTekst } from "./pakket-import";
+  import { GEBUNDELDE_PAKKETTEN } from "../core/pakketten/pakketten.generated";
+  import { pakketKaart } from "../core/pakketten/meta";
+  import { schrijfWidmpakket } from "../core/widmpakket-schrijven";
+  import { pakketBeeldDataUrl, verwijderPakketAssets } from "./pakket-assets";
+  import {
+    bewaarPakketten,
+    leesPakketten as leesBewaardePakketten,
+  } from "./pakket-opslag";
   import { huidigeRoute, linkVoor, navigeer, volgLink } from "./router";
   import { routePad, type Route } from "./routes";
   import type { PakketRecord } from "./types";
@@ -223,6 +231,23 @@
 
   let route = $state<Route>(huidigeRoute());
   let pakketten = $state.raw<PakketRecord[]>([]);
+  const galerijKaarten = GEBUNDELDE_PAKKETTEN.map((pakket) =>
+    pakketKaart(pakket.tekst, {
+      id: pakket.id,
+      heeftCode: Boolean(pakket.code),
+      codeBestanden: pakket.code ? ["code/main.js"] : [],
+      tags: pakket.tags,
+      licentie: pakket.licentie,
+      bron: "meegeleverd",
+    }),
+  );
+  let galerijGeopend = $derived(
+    new Set(
+      pakketten
+        .map((pakket) => pakket.galerijId)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  );
   let sessies = $state.raw<WidmSessieBestand[]>([]);
   let actieveSessieId = $state<string | null>(null);
   let opslag = $state<SessieOpslag>(legeSessieOpslag());
@@ -246,8 +271,11 @@
   let PakketView = $state<
     Component<{
       record: PakketRecord;
+      startDirect?: boolean;
       onVerwijder: (id: string) => void;
       onStartSessie: (config: SessieStartConfig) => void;
+      onKopieer?: (record: PakketRecord) => void;
+      onThema?: (id: string) => void;
     }> | null
   >(null);
   let Wizard = $state<
@@ -397,6 +425,27 @@
     opslag = leesSessieOpslag();
     sessies = opslag.sessies;
     actieveSessieId = opslag.actief;
+    void leesBewaardePakketten().then((bewaard) => {
+      if (bewaard.length === 0) return;
+      const bekend = new Set(pakketten.map((pakket) => pakket.id));
+      const nieuw: PakketRecord[] = [];
+      for (const pakket of bewaard) {
+        if (bekend.has(pakket.id)) continue;
+        if (!pakket.geladen) {
+          nieuw.push(pakket);
+          continue;
+        }
+        try {
+          registry.addPackage(pakket.geladen);
+          voegCssToe(pakket.geladen);
+          nieuw.push(pakket);
+        } catch {
+          const { geladen: _geladen, ...zonderCode } = pakket;
+          nieuw.push(zonderCode);
+        }
+      }
+      pakketten = [...nieuw, ...pakketten];
+    });
     instellingen = leesInstellingen();
     pasInstellingenToe(instellingen);
     onboardingGezien = heeftOnboardingGezien();
@@ -642,8 +691,24 @@
     wijzigHostSessie((sessie) => startTestSessie(sessie, definitie));
   }
 
-  function startSchermen(toolId: string): void {
-    wijzigHostSessie((sessie) => startSchermenSessie(sessie, toolId));
+  async function startSchermen(toolId: string): Promise<void> {
+    const sessie = hostSessie;
+    if (!sessie) return;
+    const definitie = schermenVanSessie(sessie).find(
+      (item) => item.toolId === toolId,
+    );
+    const installatieId = sessie.pakket.installatieId;
+    const beelden: Record<string, string> = {};
+    if (installatieId && definitie) {
+      for (const scène of definitie.scenes) {
+        if (!scène.beeld) continue;
+        const url = await pakketBeeldDataUrl(installatieId, scène.beeld);
+        if (url) beelden[scène.beeld] = url;
+      }
+    }
+    wijzigHostSessie((huidig) =>
+      startSchermenSessie(huidig, toolId, beelden),
+    );
   }
 
   function schermenState(state: ShowState): void {
@@ -1546,7 +1611,16 @@
     }
   }
 
-  async function importeer(file: File): Promise<void> {
+  interface ImporteerAppOpties {
+    start?: boolean;
+    galerijId?: string;
+    kopie?: boolean;
+  }
+
+  async function importeer(
+    file: File,
+    opties: ImporteerAppOpties = {},
+  ): Promise<PakketRecord | undefined> {
     importBezig = true;
     try {
       importFout = null;
@@ -1665,13 +1739,28 @@
           registry.removePackage(botsing.geladen.packageId);
           verwijderCss(botsing.geladen.packageId);
           pakketten = pakketten.filter((item) => item !== botsing);
+          bewaarPakketten(pakketten);
         }
         registry.addPackage(resultaat.geladen);
         voegCssToe(resultaat.geladen);
       }
 
-      pakketten = [...pakketten, resultaat.record];
-      navigeer({ naam: "pakket", id: resultaat.record.id });
+      const record: PakketRecord = {
+        ...resultaat.record,
+        ...(opties.kopie
+          ? { naam: `${resultaat.record.naam} (kopie)` }
+          : {}),
+        bron: opties.galerijId ? "meegeleverd" : "import",
+        ...(opties.galerijId ? { galerijId: opties.galerijId } : {}),
+      };
+      pakketten = [...pakketten, record];
+      bewaarPakketten(pakketten);
+      navigeer({
+        naam: "pakket",
+        id: record.id,
+        ...(opties.start ? { start: true } : {}),
+      });
+      return record;
     } catch (fout) {
       const bericht =
         fout instanceof Error ? fout.message : t("app.import.failed");
@@ -1681,6 +1770,105 @@
     } finally {
       importBezig = false;
     }
+  }
+
+  function decodeBase64(waarde: string): Uint8Array {
+    const binair = atob(waarde);
+    const bytes = new Uint8Array(binair.length);
+    for (let index = 0; index < binair.length; index += 1) {
+      bytes[index] = binair.charCodeAt(index);
+    }
+    return bytes;
+  }
+
+  function gebundeldBytes(
+    id: string,
+  ): { bytes: Uint8Array; naam: string } | undefined {
+    const data = GEBUNDELDE_PAKKETTEN.find((pakket) => pakket.id === id);
+    if (!data) return undefined;
+    const bestanden = Object.fromEntries(
+      Object.entries(data.bestanden).map(([naam, waarde]) => [
+        naam,
+        decodeBase64(waarde),
+      ]),
+    );
+    return {
+      bytes: schrijfWidmpakket({
+        tekst: data.tekst,
+        ...(data.code !== undefined ? { code: data.code } : {}),
+        bestanden,
+      }),
+      naam: `${data.id}.widm-pakket`,
+    };
+  }
+
+  function openGalerij(id: string, start: boolean): void {
+    const bestaand = pakketten.find(
+      (pakket) =>
+        pakket.galerijId === id && (!pakket.code || Boolean(pakket.geladen)),
+    );
+    const oudeCode = pakketten.find(
+      (pakket) =>
+        pakket.galerijId === id && Boolean(pakket.code) && !pakket.geladen,
+    );
+    if (bestaand) {
+      navigeer({
+        naam: "pakket",
+        id: bestaand.id,
+        ...(start ? { start: true } : {}),
+      });
+      return;
+    }
+    const data = gebundeldBytes(id);
+    if (!data) return;
+    void importeer(
+      new File([new Uint8Array(data.bytes)], data.naam, {
+        type: "application/zip",
+      }),
+      { start, galerijId: id },
+    ).then((nieuw) => {
+      // Pas opruimen als de nieuwe import gelukt is. Annuleren wist niets.
+      if (nieuw && oudeCode) vergeetPakket(oudeCode);
+    });
+  }
+
+  function kopieerGalerij(id: string): void {
+    const data = gebundeldBytes(id);
+    if (!data) return;
+    const naam = data.naam.replace(/\.widm-pakket$/, "-kopie.widm-pakket");
+    void importeer(
+      new File([new Uint8Array(data.bytes)], naam, {
+        type: "application/zip",
+      }),
+      { kopie: true },
+    );
+  }
+
+  async function kopieerPakket(record: PakketRecord): Promise<void> {
+    const bytes = record.bestanden
+      ? schrijfWidmpakket({
+          tekst: record.tekst,
+          ...(record.code !== undefined ? { code: record.code } : {}),
+          bestanden: record.bestanden,
+        })
+      : new TextEncoder().encode(record.tekst);
+    const naam = bestandsnaamVoor(
+      `${record.naam}-kopie`,
+      record.bestanden ? "pakket" : "tekst",
+    );
+    const kopie = await importeer(
+      new File([new Uint8Array(bytes)], naam, {
+        type: record.bestanden ? "application/zip" : "text/plain",
+      }),
+      { kopie: true },
+    );
+    if (!kopie) return;
+    toonMelding(t("pakket.kopie.klaar", { naam: record.naam }));
+  }
+
+  async function gebruikThema(id: string): Promise<void> {
+    await wisselThema(id);
+    toonMelding(t("pakket.thema.geactiveerd", { naam: id }));
   }
 
   function startVanTekst(tekst: string, naam: string): void {
@@ -1718,16 +1906,22 @@
     return pakketten.find((pakket) => pakket.id === id);
   }
 
+  function vergeetPakket(record: PakketRecord): void {
+    if (record.geladen) registry.removePackage(record.geladen.packageId);
+    verwijderCss(record.id);
+    void verwijderPakketAssets(record.id);
+    if (leesConcept() === record.tekst) wisConceptOpties();
+    pakketten = pakketten.filter((item) => item.id !== record.id);
+    bewaarPakketten(pakketten);
+  }
+
   function verwijderPakket(id: string): void {
     const record = vindPakket(id);
     if (!record) return;
     if (!window.confirm(t("app.delete.confirm", { naam: record.naam }))) {
       return;
     }
-    if (record.geladen) registry.removePackage(record.geladen.packageId);
-    verwijderCss(id);
-    if (leesConcept() === record.tekst) wisConceptOpties();
-    pakketten = pakketten.filter((item) => item.id !== id);
+    vergeetPakket(record);
     toonMelding(t("app.delete.done", { naam: record.naam }));
     navigeer({ naam: "hub" });
   }
@@ -1923,11 +2117,16 @@
         {actieveSessieId}
         {importBezig}
         {toonOnboarding}
+        {galerijKaarten}
+        galerijGeopend={galerijGeopend}
         codeOntbreekt={sessieCodeOntbreekt}
         onImport={importeer}
         onSessieActie={sessieActie}
         onDemo={openDemo}
         onOnboardingSluit={sluitOnboarding}
+        onGalerijBekijk={(id) => openGalerij(id, false)}
+        onGalerijStart={(id) => openGalerij(id, true)}
+        onGalerijKopieer={kopieerGalerij}
       />
     {:else if route.naam === "tool"}
       {#if ToolRoute}
@@ -1942,11 +2141,16 @@
           tekst={t("app.pakket.nietGevonden.tekst")}
         />
       {:else if PakketView}
-        <PakketView
-          record={vindPakket(route.id)!}
-          onVerwijder={verwijderPakket}
-          onStartSessie={startSessieVoorRoute}
-        />
+        {#key `${route.id}|${route.start ? "start" : "detail"}`}
+          <PakketView
+            record={vindPakket(route.id)!}
+            startDirect={route.start === true}
+            onVerwijder={verwijderPakket}
+            onStartSessie={startSessieVoorRoute}
+            onKopieer={kopieerPakket}
+            onThema={gebruikThema}
+          />
+        {/key}
       {:else}
         <p>{laadFout || t("app.laden")}</p>
       {/if}

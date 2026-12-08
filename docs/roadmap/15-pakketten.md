@@ -2,7 +2,7 @@
 
 [← Spelleider](./14-spelleider.md) · [Roadmap](./index.md) · [Volgende: documentatie →](./16-documentatie.md)
 
-> **Status:** Te doen · **Fase:** D — Inhoud en kwaliteit · **Release:** v1.0
+> **Status:** Klaar · **Fase:** D · **Release:** v1.0
 > **Afhankelijk van:** [M02](./02-pakketformaat.md), [M06](./06-test.md)–[M11](./11-portofoon.md), [M13](./13-mol-rollen.md) en [M14](./14-spelleider.md). [M12](./12-hoofdkwartier.md) is optioneel · **Kan starten:** na M14
 
 ## Doel
@@ -309,21 +309,21 @@ en een voorbeeld, uit dezelfde schema's als parser en serializer.
 
 ## Acceptatiecriteria
 
-- [ ] De demo is van begin tot eind te spelen en dekt timer, code, schermen, test en executie; de golden subset en het volledige demo-pakket zijn apart benoemd.
-- [ ] De klassieke avond werkt met 8 spelers en bevat geen officieel WIDM-materiaal.
-- [ ] Het lege pakket geeft een bruikbaar startpunt zonder validatiefouten.
-- [ ] De galerij toont, zoekt, previewt, start en kopieert pakketten.
+- [x] De demo is van begin tot eind te spelen en dekt timer, code, schermen, test en executie; de golden subset en het volledige demo-pakket zijn apart benoemd.
+- [x] De klassieke avond werkt met 8 spelers en bevat geen officieel WIDM-materiaal.
+- [x] Het lege pakket geeft een bruikbaar startpunt zonder validatiefouten.
+- [x] De galerij toont, zoekt, previewt, start en kopieert pakketten.
 - [x] De wizard maakt een geldig `.widm` en kan het downloaden/openen.
-- [ ] De editor kan een pakket openen, bewerken, testlopen en exporteren.
-- [ ] Een `.widm-pakket` met thema importeert, valideert en speelt.
-- [ ] Een scène met een beeld uit het pakket toont dat beeld offline, ook na een herlaad en in het projectievenster.
-- [ ] Een `.widm-pakket` met `code/main.js` toont de vertrouwensvraag; annuleren voert niets uit.
-- [ ] Na "Laad pakket" verschijnt de eigen tool in de hub en werkt hij in een sessie.
-- [ ] Een kapot codepakket toont een foutkaart en laat de hub werken.
+- [x] De editor kan een pakket openen, bewerken, testlopen en exporteren.
+- [x] Een `.widm-pakket` met thema importeert, valideert en speelt.
+- [x] Een scène met een beeld uit het pakket toont dat beeld offline, ook na een herlaad en in het projectievenster.
+- [x] Een `.widm-pakket` met `code/main.js` toont de vertrouwensvraag; annuleren voert niets uit.
+- [x] Na "Laad pakket" verschijnt de eigen tool in de hub en werkt hij in een sessie.
+- [x] Een kapot codepakket toont een foutkaart en laat de hub werken.
 - [x] De editor kan een codebestand toevoegen, bewerken en exporteren.
-- [ ] Printmateriaal is leesbaar in zwart-wit en de QR is scanbaar.
-- [ ] `docs/pakketten.md` legt het zipformaat, de code-API (met link naar M01) en de vertrouwensvraag uit.
-- [ ] Alle meegeleverde pakketten halen `bun run lint:pakketten`.
+- [x] Printmateriaal is leesbaar in zwart-wit en de QR is scanbaar.
+- [x] `docs/pakketten.md` legt het zipformaat, de code-API (met link naar M01) en de vertrouwensvraag uit.
+- [x] Alle meegeleverde pakketten halen `bun run lint:pakketten`.
 
 ## Risico's
 

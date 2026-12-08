@@ -53,15 +53,14 @@ bekijken in de codestand van de editor.
 In je browser en in de bestanden die je zelf kiest. Er is geen server die je
 pakketten ontvangt. Sessies, instellingen en thema's worden in de browseropslag
 bewaard; sessies overleven dus een herlaad. De editor bewaart zijn tekst als
-concept. Geïmporteerde pakketten zelf leven in het geheugen en verdwijnen bij
-een herlaad.
+concept. Geïmporteerde pakketten worden ook bewaard, met hun beelden en code.
+Ze overleven dus een herlaad.
 
-## Waarom is mijn pakket weg na een herlaad?
+## Blijft mijn pakket bewaard na een herlaad?
 
-Omdat pakketopslag nog niet is gebouwd. De hub is nu een sessieweergave. Bewaar
-je bron als bestand; de editor bewaart zijn eigen tekst wel als concept. Een
-sessie die je start of importeert, blijft wél bewaard. Echte pakketopslag komt
-in een latere versie.
+Ja. De hub bewaart een geïmporteerd pakket op dit apparaat, inclusief beelden
+en vertrouwde code. Bewaar je bron toch als bestand, zodat je het pakket kunt
+delen of op een ander apparaat kunt openen.
 
 ## Kan ik een eigen pakket maken?
 

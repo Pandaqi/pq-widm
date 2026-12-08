@@ -16,6 +16,7 @@ import type { hoofdkwartierTeksten } from "../../tools/hoofdkwartier/teksten";
 import type { molTeksten } from "../../tools/mol/teksten";
 import type { herinneringenTeksten } from "../../app/teksten/herinneringen";
 import type { spelleiderTeksten } from "../../app/teksten/spelleider";
+import type { pakkettenTeksten } from "../../app/teksten/pakketten";
 
 /**
  * Alle sleutels die in de app kunnen voorkomen. Dit is een type-only lijst:
@@ -39,4 +40,5 @@ export type BerichtSleutel =
   | keyof typeof hoofdkwartierTeksten
   | keyof typeof molTeksten
   | keyof typeof herinneringenTeksten
-  | keyof typeof spelleiderTeksten;
+  | keyof typeof spelleiderTeksten
+  | keyof typeof pakkettenTeksten;

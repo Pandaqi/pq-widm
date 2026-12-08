@@ -1,0 +1,32 @@
+De Verdwenen Burgemeester
+=======================
+
+Dit is de demo-avond van PQ WIDM. Je speelt hem met vier spelers in
+ongeveer 75 minuten.
+
+Wat zit erin?
+- Een timer van twintig minuten.
+- Twee codesloten: het hek en de kluis.
+- Drie schermen, waaronder een plattegrond als beeld.
+- Een test met drie vragen en daarna de executie.
+- De spelleider met de pot en het geluidsbord.
+- Een eigen tool uit code/main.js.
+
+Over de code
+De map code/ bevat een gewoon script. De app voert dat pas uit als je
+op "Laad pakket" klikt bij de vraag of je het pakket vertrouwt. Twijfel
+je? Kies dan Annuleer. Het pakket werkt dan niet, maar er gebeurt ook
+niets.
+
+Over het thema
+De map thema/ bevat een voorstel voor de kleuren. Het thema wordt nooit
+vanzelf actief. Je kiest het in de pakketweergave of bij de start van de
+sessie.
+
+Over het beeld
+beelden/plattegrond.svg hoort bij de scène "plattegrond". De app bewaart
+het beeld op dit apparaat, zodat het ook zonder internet werkt.
+
+Alles gebeurt lokaal. Er wordt niets naar een server geüpload.
+
+Licentie: CC BY-SA 4.0.

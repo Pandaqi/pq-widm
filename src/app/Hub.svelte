@@ -4,8 +4,10 @@
   import { t } from "../core/i18n";
   import { linkVoor, volgLink } from "./router";
   import type { ToolMeta } from "../core/types";
+  import type { PakketKaart } from "../core/pakketten/meta";
   import { telTools } from "./pakket-import";
   import type { PakketRecord } from "./types";
+  import Galerij from "./Galerij.svelte";
   import Onboarding from "./Onboarding.svelte";
   import SessiePaneel from "./SessiePaneel.svelte";
   import type { SessieActie } from "./sessie-acties";
@@ -18,11 +20,16 @@
     actieveSessieId: string | null;
     importBezig: boolean;
     toonOnboarding: boolean;
+    galerijKaarten: PakketKaart[];
+    galerijGeopend: Set<string>;
     codeOntbreekt: (sessie: WidmSessieBestand) => boolean;
     onImport: (file: File) => void;
     onSessieActie: (actie: SessieActie, id: string) => void;
     onDemo: () => void;
     onOnboardingSluit: () => void;
+    onGalerijBekijk: (id: string) => void;
+    onGalerijStart: (id: string) => void;
+    onGalerijKopieer: (id: string) => void;
   }
 
   let {
@@ -32,11 +39,16 @@
     actieveSessieId = null,
     importBezig = false,
     toonOnboarding = false,
+    galerijKaarten = [],
+    galerijGeopend = new Set<string>(),
     codeOntbreekt,
     onImport,
     onSessieActie,
     onDemo,
     onOnboardingSluit,
+    onGalerijBekijk,
+    onGalerijStart,
+    onGalerijKopieer,
   }: Props = $props();
 
   let bestandInvoer: HTMLInputElement;
@@ -98,6 +110,17 @@
 
 {#if toonOnboarding}
   <Onboarding {onDemo} onSluit={onOnboardingSluit} />
+{/if}
+
+{#if galerijKaarten.length > 0}
+  <Galerij
+    kaarten={galerijKaarten}
+    geopend={galerijGeopend}
+    onBekijk={onGalerijBekijk}
+    onStart={onGalerijStart}
+    onKopieer={onGalerijKopieer}
+    onImportKlik={() => bestandInvoer?.click()}
+  />
 {/if}
 
 {#if doorgaan}

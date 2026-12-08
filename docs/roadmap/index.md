@@ -4,7 +4,8 @@ PQ WIDM groeit in kleine, afgeronde milestones. Elke milestone heeft een eigen
 pagina met het doel, de acceptatiecriteria en het bewijs. Deze pagina is de
 inhoudsopgave.
 
-**Status:** M00 tot en met M14 zijn klaar. M15 is de volgende. M14 is de basis:
+**Status:** M00 tot en met M15 zijn klaar. M15 voegt de pakketten, galerij,
+pakketbeelden, testloop en print toe. M14 is de basis:
 de live spelleider staat, de kas en de productie volgen in M20 en M23. Een milestone is
 pas klaar als de acceptatiecriteria op zijn eigen pagina zijn afgevinkt en de
 checks groen zijn. De visuele controle op een echte projector, telefoon en

@@ -81,14 +81,16 @@ sluiten ruimt de melding op.
 ## Een voorbeeld proberen
 
 Bij de app zit een voorbeeldpakket met code. Het staat in
-`pakketten/demo/demo.widm-pakket` en wordt ook door de tests gebruikt. Open het
-via de hub; de vraag over code hoort erbij.
+`pakketten/de-verdwenen-burgemeester/demo.widm-pakket` en wordt ook door de
+tests gebruikt. Open het via de hub of de galerij; de vraag over code hoort
+erbij.
 
 ## Geïmporteerde pakketten bewaren
 
-De hub houdt geïmporteerde pakketten in het geheugen. Na een herlaad zijn ze
-weg. Bewaar de bron altijd als bestand. De editor bewaart zijn tekst wel als
-concept in de browser, maar dat is geen pakketopslag.
+De hub bewaart geïmporteerde pakketten op dit apparaat. Na een herlaad staan ze
+er nog, met hun beelden en code. De code is bij de import vertrouwd en wordt na
+een herlaad opnieuw geladen. Bewaar de bron toch als bestand, zodat je het
+pakket kunt delen of opnieuw kunt importeren.
 
 Sessies, instellingen en thema's worden wél bewaard op dit apparaat. Een
 geïmporteerde sessie staat na het openen bij **Doorgaan** en overleeft een

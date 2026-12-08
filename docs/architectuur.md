@@ -90,13 +90,12 @@ scripts/
 ├─ dev.ts                   # Bun.serve dev-server
 ├─ svelte-compile.ts        # Svelte-plugin voor Bun
 ├─ build.ts                 # SPA, site, single-file en offline tools
-├─ maak-fixture.ts          # demo.widm-pakket maken
 ├─ maak-pwa-iconen.ts       # PNG-iconen uit het SVG-logo
 ├─ zip.ts                   # minimale zip-writer voor tests
 └─ genereer-toolreferentie.ts # docs/tools/referentie.md
 public/                     # manifest, serviceworker en iconen
 bunfig.toml                 # Svelte-plugin voor de dev-server
-pakketten/demo/              # tekst, code/main.js en demo.widm-pakket
+pakketten/de-verdwenen-burgemeester/ # demo met tekst, code, thema en beeld
 tests/                      # unit- en contracttests
 e2e/trust-import.spec.ts    # browserflow voor trust en import
 e2e/vorm-bewaren.spec.ts    # vormwijziging overleeft een routewissel
@@ -256,10 +255,11 @@ heropenen, archiveren, dupliceren en opnieuw spelen los van Svelte testbaar.
 ## Sessies, instellingen en offline
 
 De sessie-opslag is klein genoeg voor `localStorage` en is synchroon te lezen
-vóór de eerste render. Thema-assets blijven in IndexedDB; pakketten en
-pakketcode leven in het geheugen en moeten na een herlaad opnieuw worden
-geïmporteerd. Een sessie bewaart de pakkettekst, spelers, mol, thema,
-resultaten en het log, zodat de avond niet van het bronbestand afhankelijk is.
+vóór de eerste render. Thema-assets en pakketbestanden blijven in IndexedDB.
+Pakketten staan in `localStorage` en hun code wordt na een herlaad opnieuw
+geladen, omdat de gebruiker die code bij de import al heeft vertrouwd. Een
+sessie bewaart de pakkettekst, spelers, mol, thema, resultaten en het log,
+zodat de avond niet van het bronbestand afhankelijk is.
 
 De instellingen staan onder `pqwidm:v1:instellingen` en gelden per apparaat.
 De rol staat in `sessionStorage` en komt uit `?als=speler` of `?als=scherm`.
@@ -318,9 +318,8 @@ bestanden, en controleert paden op `..`, absolute paden en schijflabels. De
 limieten zijn 8 MB voor het pakket, 512 bestanden, 2 MB voor `pakket.widm` en
 2 MB voor `code/main.js`.
 
-`scripts/zip.ts` is een kleine writer voor tests en `scripts/maak-fixture.ts`.
-Die schrijft alleen stored bestanden; de lezer tests daarnaast deflate met een
-zelfgemaakte zip.
+`scripts/zip.ts` is een kleine writer voor tests. Die schrijft alleen stored
+bestanden; de lezer tests daarnaast deflate met een zelfgemaakte zip.
 
 ## Toolcontract
 

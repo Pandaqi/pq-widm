@@ -22,7 +22,17 @@ export function schermenVanSessie(
 ): SchermenDefinitie[] {
   if (!sessie) return [];
   try {
-    return schermenUitPakket(parseWidm(sessie.pakket.tekst).pakket);
+    const schermen = schermenUitPakket(parseWidm(sessie.pakket.tekst).pakket);
+    const beelden = schermenSessieVanSessie(sessie)?.beelden;
+    if (!beelden) return schermen;
+    return schermen.map((item) => ({
+      ...item,
+      scenes: item.scenes.map((scène) =>
+        scène.beeld && beelden[scène.beeld]
+          ? { ...scène, beeld: beelden[scène.beeld] }
+          : scène,
+      ),
+    }));
   } catch {
     return [];
   }
@@ -49,13 +59,31 @@ function metSchermen(
 export function startSchermenSessie(
   sessie: WidmSessieBestand,
   toolId: string,
+  beeldUrls: Readonly<Record<string, string>> = {},
 ): WidmSessieBestand {
-  const definitie = schermenVanSessie(sessie).find(
+  const gevonden = schermenVanSessie(sessie).find(
     (schermen) => schermen.toolId === toolId,
   );
-  if (!definitie || definitie.scenes.length === 0) return sessie;
+  if (!gevonden || gevonden.scenes.length === 0) return sessie;
+  // Een beeld uit het pakket gaat als opgelost adres mee de projectie in.
+  const definitie = {
+    ...gevonden,
+    scenes: gevonden.scenes.map((scène) =>
+      scène.beeld && beeldUrls[scène.beeld]
+        ? { ...scène, beeld: beeldUrls[scène.beeld] }
+        : scène,
+    ),
+  };
   const state = beginShow(definitie, Date.now());
-  return metSchermen(sessie, { versie: 1, toolId, state });
+  const beelden = Object.fromEntries(
+    Object.entries(beeldUrls).filter(([, url]) => Boolean(url)),
+  );
+  return metSchermen(sessie, {
+    versie: 1,
+    toolId,
+    state,
+    ...(Object.keys(beelden).length > 0 ? { beelden } : {}),
+  });
 }
 
 export function bewaarShowState(

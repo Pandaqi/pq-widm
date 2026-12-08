@@ -1,0 +1,34 @@
+// Startpakket: een geldig skelet om zelf te vullen.
+// Vervang de namen, de opdracht en de timer door je eigen avond.
+
+# Pakket
+Naam => Startpakket
+Versie => 1
+Bijgewerkt => 2026-12-08
+Thema => basis
+Beschrijving => >
+  Een leeg startpakket met vier spelers, een mol en één opdracht.
+  Vul zelf de namen, het verhaal en de tools aan.
+AantalSpelers => 4
+Duur => 10m
+
+# Spelers
+## Speler 1
+## Speler 2
+## Speler 3
+## Speler 4
+
+# Mol
+## Speler 1
+
+# Opdrachten
+## Opdracht 1
+Intro => >
+  Beschrijf hier wat de groep gaat doen.
+Pot => 500
+
+### Timer
+Duur => 10m
+Aftellen => Ja
+Interactief => Stop
+Alarm => Ja

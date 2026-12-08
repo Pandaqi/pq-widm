@@ -2,7 +2,10 @@ import { test, expect, type Page } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 
 const fixture = fileURLToPath(
-  new URL("../pakketten/demo/demo.widm-pakket", import.meta.url),
+  new URL(
+    "../pakketten/de-verdwenen-burgemeester/demo.widm-pakket",
+    import.meta.url,
+  ),
 );
 
 async function kiesFixture(page: Page): Promise<void> {
@@ -47,7 +50,7 @@ test("accepteren registreert de pakkettool en start hem in de view", async ({
 
   await expect(page).toHaveURL(/#\/pakket\//);
   await expect(
-    page.getByRole("heading", { name: "Demo met code" }),
+    page.getByRole("heading", { name: "De Verdwenen Burgemeester" }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Tools uit code" }),

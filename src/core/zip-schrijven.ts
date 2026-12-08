@@ -10,6 +10,11 @@ export interface ZipItem {
   data: Uint8Array;
 }
 
+export interface ZipOpties {
+  /** Vaste datum voor herhaalbare bestanden, bijvoorbeeld in een generator. */
+  datum?: Date;
+}
+
 const CRC_TABEL = (() => {
   const tabel = new Uint32Array(256);
   for (let index = 0; index < 256; index += 1) {
@@ -47,22 +52,25 @@ export function controleerZipNaam(naam: string): string {
  * Schrijft een zip zonder compressie. De lezer ondersteunt opgeslagen en
  * gecomprimeerde bestanden, dus een round-trip blijft werken. Geen ZIP64.
  */
-export function schrijfZip(items: readonly ZipItem[]): Uint8Array {
+export function schrijfZip(
+  items: readonly ZipItem[],
+  opties: ZipOpties = {},
+): Uint8Array {
   const encoder = new TextEncoder();
   const locals: Uint8Array[] = [];
   const centrals: Uint8Array[] = [];
   let offset = 0;
 
-  const nu = new Date();
+  const nu = opties.datum ?? new Date();
   const tijd =
-    ((nu.getHours() << 11) |
-      (nu.getMinutes() << 5) |
-      Math.floor(nu.getSeconds() / 2)) &
+    ((nu.getUTCHours() << 11) |
+      (nu.getUTCMinutes() << 5) |
+      Math.floor(nu.getUTCSeconds() / 2)) &
     0xffff;
   const datum =
-    (((nu.getFullYear() - 1980) << 9) |
-      ((nu.getMonth() + 1) << 5) |
-      nu.getDate()) &
+    (((nu.getUTCFullYear() - 1980) << 9) |
+      ((nu.getUTCMonth() + 1) << 5) |
+      nu.getUTCDate()) &
     0xffff;
 
   for (const item of items) {

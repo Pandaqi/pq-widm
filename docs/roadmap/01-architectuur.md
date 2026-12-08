@@ -431,7 +431,7 @@ Geen deployment in deze milestone; die komt in [M18](./18-hosting.md).
 - [x] ADR-0003 (stack en buildmodi) en ADR-0004 (opslag en sessiegrens) staan in `docs/adr/`.
 - [x] `docs/architectuur.md` legt het huidige contract, de package-runtime en de buildmodi uit voor ontwikkelaars.
 - [x] De app heeft geen runtime-dependencies; de zip-lezer staat in `src/core/widmpakket.ts` en gebruikt `DecompressionStream`.
-- [x] De core-runtime vraagt via `laadPakketMetVraag()` om vertrouwen, kan een eigen tool registreren en stopt netjes bij een fout in de code. De echte `.widm-pakket`-fixture en zip-import staan in `pakketten/demo/` en `tests/widmpakket.test.ts`; de volledige parser/validatie staat in M02.
+- [x] De core-runtime vraagt via `laadPakketMetVraag()` om vertrouwen, kan een eigen tool registreren en stopt netjes bij een fout in de code. De echte `.widm-pakket`-fixture en zip-import staan in `pakketten/de-verdwenen-burgemeester/` en `tests/widmpakket.test.ts`; de volledige parser/validatie staat in M02.
 - [x] De echte UI-flow is geautomatiseerd: `e2e/trust-import.spec.ts` test via Playwright dat annuleren geen code start en accepteren de pakkettool registreert en start.
 
 ## Risico's

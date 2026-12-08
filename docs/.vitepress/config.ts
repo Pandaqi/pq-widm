@@ -115,6 +115,7 @@ export default defineConfig({
             { text: "Pakket maken", link: "/handleiding/pakket-maken" },
             { text: "De editor", link: "/handleiding/editor" },
             { text: "Importeren", link: "/handleiding/importeren" },
+            { text: "Pakketten en code", link: "/pakketten" },
           ],
         },
         {
@@ -141,6 +142,17 @@ export default defineConfig({
           text: "Hulp",
           items: [
             { text: "Veelgestelde vragen", link: "/handleiding/veelgestelde-vragen" },
+          ],
+        },
+      ],
+      "/pakketten": [
+        {
+          text: "Pakketten",
+          items: [
+            { text: "Pakketten en code", link: "/pakketten" },
+            { text: "Het .widm-formaat", link: "/formaten/widm" },
+            { text: "Thema", link: "/formaten/thema" },
+            { text: "Pakketcode", link: "/roadmap/01-architectuur#pakketcode" },
           ],
         },
       ],

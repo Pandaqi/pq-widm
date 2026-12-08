@@ -7,6 +7,8 @@ export interface WidmpakketInvoer {
   code?: string;
   /** Extra bestanden, bijvoorbeeld een thema of afbeeldingen. */
   bestanden?: Record<string, Uint8Array>;
+  /** Vaste datum voor herhaalbare bestanden, bijvoorbeeld in een generator. */
+  datum?: Date;
 }
 
 /**
@@ -26,5 +28,5 @@ export function schrijfWidmpakket(invoer: WidmpakketInvoer): Uint8Array {
     if (naam === "pakket.widm" || naam === "code/main.js") continue;
     items.push({ naam, data });
   }
-  return schrijfZip(items);
+  return schrijfZip(items, { ...(invoer.datum ? { datum: invoer.datum } : {}) });
 }

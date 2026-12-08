@@ -216,7 +216,7 @@ scripts/
 ├─ dev.ts                   # Bun.serve dev-server
 ├─ svelte-compile.ts        # Svelte-plugin voor Bun
 └─ build.ts                 # SPA, site, single-file en offline tools
-pakketten/demo/              # demo.widm-pakket met code/main.js
+pakketten/                   # demo, klassiek en leeg pakket
 tests/                       # unit- en contracttests
 e2e/                         # browserflow voor trust, rollen, PWA en lobby
 docs/                        # VitePress-site

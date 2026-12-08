@@ -1,0 +1,17 @@
+# Thema
+Naam => Burgemeester
+Versie => 1
+achtergrond => #f7f4ed
+paneel => #ffffff
+paneel-2 => #efe9dc
+tekst => #1b1b1b
+tekst-zwak => #55524c
+lijn => #cfc7b8
+accent => #14532d
+accent-tekst => #ffffff
+font-kop => Georgia, serif
+font-body => Georgia, serif
+radius => 0.5rem
+radius-klein => 0.25rem
+radius-groot => 0.75rem
+schaduw => klein

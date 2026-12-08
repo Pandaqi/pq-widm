@@ -55,7 +55,7 @@ code vraagt eerst of je de maker vertrouwt.
 De app bouwt met Bun. De documentatie gebruikt VitePress. Wil je de broncode
 draaien of de docs bouwen? Kijk op [Architectuur](/architectuur) en in de
 [README](https://github.com/pandaqi/pq-widm#readme). Het voorbeeldpakket staat
-in `pakketten/demo/demo.widm-pakket`.
+in `pakketten/de-verdwenen-burgemeester/demo.widm-pakket`.
 
 Deze documentatie beschrijft de app zoals hij nu is. Het pakketformaat, de vier
 editorstanden, import/export, de wizard, de thema's, de sessies, de lobby, de

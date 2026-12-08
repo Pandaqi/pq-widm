@@ -3,7 +3,7 @@ import type { Onderdeel } from "../core/onderdelen";
 export type Route =
   | { naam: "hub" }
   | { naam: "tool"; id: string }
-  | { naam: "pakket"; id: string }
+  | { naam: "pakket"; id: string; start?: boolean }
   | { naam: "editor"; deel?: string }
   | { naam: "nieuw" }
   | { naam: "help" }
@@ -98,7 +98,11 @@ function routeVanDelen(delen: string[]): Route {
     return { naam: "tool", id: delen[1] };
   }
   if (eerste === "pakket" && delen[1]) {
-    return { naam: "pakket", id: delen[1] };
+    return {
+      naam: "pakket",
+      id: delen[1],
+      ...(delen[2] === "start" ? { start: true } : {}),
+    };
   }
   if (eerste === "editor") {
     const deel = delen[1];
@@ -167,7 +171,9 @@ export function routePad(route: Route): string {
     case "tool":
       return `/tool/${encodeURIComponent(route.id)}`;
     case "pakket":
-      return `/pakket/${encodeURIComponent(route.id)}`;
+      return `/pakket/${encodeURIComponent(route.id)}${
+        route.start ? "/start" : ""
+      }`;
     case "editor":
       return route.deel ? `/editor/${route.deel}` : "/editor";
     case "onbekend":

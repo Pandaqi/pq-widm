@@ -242,12 +242,15 @@
     align-items: center;
     gap: clamp(1rem, 2vw, 1.8rem);
     margin: 0;
+    inline-size: 100%;
     max-inline-size: 100%;
     min-inline-size: 0;
   }
 
   .beeld img {
     display: block;
+    inline-size: 100%;
+    block-size: auto;
     max-inline-size: 100%;
     max-block-size: 72vh;
     object-fit: contain;
