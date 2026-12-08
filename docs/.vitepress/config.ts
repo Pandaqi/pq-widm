@@ -87,14 +87,22 @@ export default defineConfig({
       },
       {
         text: "Hulp",
-        link: "/handleiding/veelgestelde-vragen",
-        activeMatch: "/handleiding/veelgestelde-vragen",
+        items: [
+          {
+            text: "Veelgestelde vragen",
+            link: "/handleiding/veelgestelde-vragen",
+          },
+          { text: "Noodoplossingen", link: "/handleiding/noodoplossingen" },
+          { text: "Cheatsheet", link: "/handleiding/cheatsheet" },
+          { text: "Wat is nieuw", link: "/changelog" },
+        ],
       },
       {
         text: "Ontwikkelaar",
         items: [
           { text: "Architectuur", link: "/architectuur" },
           { text: "Taal en i18n", link: "/i18n" },
+          { text: "Visie", link: "/visie" },
           { text: "Roadmap", link: "/roadmap/" },
           { text: "ADR's", link: "/adr/0001-naam-scope-licenties" },
         ],
@@ -107,6 +115,7 @@ export default defineConfig({
           items: [
             { text: "Overzicht", link: "/handleiding/" },
             { text: "Snelstart", link: "/handleiding/snelstart" },
+            { text: "Cheatsheet", link: "/handleiding/cheatsheet" },
           ],
         },
         {
@@ -116,6 +125,10 @@ export default defineConfig({
             { text: "De editor", link: "/handleiding/editor" },
             { text: "Importeren", link: "/handleiding/importeren" },
             { text: "Pakketten en code", link: "/pakketten" },
+            {
+              text: "Eigen code en thema's",
+              link: "/handleiding/eigen-code",
+            },
           ],
         },
         {
@@ -141,7 +154,15 @@ export default defineConfig({
         {
           text: "Hulp",
           items: [
-            { text: "Veelgestelde vragen", link: "/handleiding/veelgestelde-vragen" },
+            {
+              text: "Veelgestelde vragen",
+              link: "/handleiding/veelgestelde-vragen",
+            },
+            {
+              text: "Noodoplossingen",
+              link: "/handleiding/noodoplossingen",
+            },
+            { text: "Cheatsheet", link: "/handleiding/cheatsheet" },
           ],
         },
       ],

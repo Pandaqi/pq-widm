@@ -69,13 +69,15 @@ De editor controleert je tekst en kan er een schoon bestand van maken. Begin
 met [Een pakket maken](/handleiding/pakket-maken).
 
 Een pakketmap met code maken kan ook in de codestand van de editor. Je kunt
-natuurlijk ook zelf een zip maken met een tekstprogramma.
+natuurlijk ook zelf een zip maken met een tekstprogramma. De afspraken staan in
+[Eigen code en thema's](/handleiding/eigen-code).
 
 ## Welke tools werken al?
 
-De timer, de test, de schermen, de executie, de code en de portofoon werken.
-`Hoofdkwartier`, `Mol` en `Spelleider` worden door de app herkend en bewaard,
-maar hebben nog geen volledige weergave.
+Alle tools uit het formaat werken: de timer, de test, de schermen, de executie,
+de code, de portofoon, het hoofdkwartier, de mol en de spelleider. De
+spelsystemen van M20, zoals de kas en de koffers, volgen later. Zie de
+[roadmap](/roadmap/).
 
 ## Kan ik meerdere pakketten tegelijk openen?
 
@@ -102,10 +104,15 @@ Nee. PQ WIDM is niet verbonden aan AVROTROS, NPO, Woestijnvis of het
 televisieprogramma. Het is een hulpmiddel voor je eigen avond. Namen, logo's en
 beelden van derden blijven eigendom van hun rechthebbenden.
 
+## Waar vind ik alles op één pagina?
+
+Print de [cheatsheet](/handleiding/cheatsheet). Daar staan de vier niveaus, de
+basisregel, lijsten, tekstblokken en de belangrijkste sneltoetsen op één A4.
+
 ## Er gaat iets mis. Waar meld ik dat?
 
-Kijk eerst bij de [Snelstart](/handleiding/snelstart#als-iets-niet-lukt). Kom je
-er niet uit, maak dan een melding op
+Kijk eerst bij de [noodoplossingen](/handleiding/noodoplossingen). Kom je er
+niet uit, maak dan een melding op
 [github.com/pandaqi/pq-widm/issues](https://github.com/pandaqi/pq-widm/issues).
 Zet erbij wat je deed, wat je verwachtte en wat er gebeurde.
 

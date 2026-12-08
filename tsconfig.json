@@ -14,5 +14,13 @@
     "noEmit": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src", "tests", "e2e", "scripts", "playwright.config.ts"]
+  "include": [
+    "src",
+    "tests",
+    "e2e",
+    "e2e-docs",
+    "scripts",
+    "playwright.config.ts",
+    "playwright.docs.config.ts"
+  ]
 }

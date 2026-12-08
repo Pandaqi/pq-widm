@@ -27,6 +27,9 @@ De volledige uitleg, met de vragen die je onderweg tegenkomt, staat in de
 | De schermen en executie draaien | [Schermen](/tools/schermen) en [Executie](/tools/executie) |
 | De code en de portofoon gebruiken | [Code](/tools/code) en [Portofoon](/tools/portofoon) |
 | De app een andere sfeer geven | [Thema's](/handleiding/themas) |
+| Een eigen tool of thema maken | [Eigen code en thema's](/handleiding/eigen-code) |
+| De basis op één A4 hebben | [Cheatsheet](/handleiding/cheatsheet) |
+| Iets snel oplossen | [Noodoplossingen](/handleiding/noodoplossingen) |
 | Een korte vraag stellen | [Veelgestelde vragen](/handleiding/veelgestelde-vragen) |
 
 ## De woorden die je tegenkomt

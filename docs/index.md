@@ -39,6 +39,10 @@ Je hoeft geen programmeur te zijn. Als je de kant-en-klare app hebt, hoef je
 niets te installeren. Een pakket zonder code is alleen tekst. Een pakket met
 code vraagt eerst of je de maker vertrouwt.
 
+![De hub van PQ WIDM met een eerder geopend pakket en de tools](/screenshots/hub.png)
+
+*De hub met een pakket dat je eerder opende. De namen zijn van het voorbeeld.*
+
 ## Hulp nodig?
 
 - Je weet niet waar je moet beginnen: [Snelstart](/handleiding/snelstart).
@@ -46,9 +50,12 @@ code vraagt eerst of je de maker vertrouwt.
 - Je wilt zelf een avond maken: [Een pakket maken](/handleiding/pakket-maken).
 - Je zoekt een knop of instelling: [De editor](/handleiding/editor) of
   [Timer](/handleiding/timer).
-- Er gaat iets mis: [Veelgestelde vragen](/handleiding/veelgestelde-vragen).
+- Er gaat iets mis: [Noodoplossingen](/handleiding/noodoplossingen) en de
+  [veelgestelde vragen](/handleiding/veelgestelde-vragen).
+- Je wilt iets op papier: [de cheatsheet](/handleiding/cheatsheet).
 - Je wilt een sleutel of foutcode opzoeken: [Het `.widm`-formaat](/formaten/widm)
   of de [toolreferentie](/tools/referentie).
+- Je wilt weten waarom dit project bestaat: [Visie en achtergrond](/visie).
 
 ## Voor ontwikkelaars
 
@@ -64,6 +71,9 @@ klaar. De portofoon bewaart de chat als herinnering en het
 [herinneringenpaneel](/tools/herinneringen) maakt daar een tijdlijn en
 afterparty van. De rolcheck, het draaiboek en de spelsystemen volgen. Zie de
 [roadmap](/roadmap/).
+
+Deze documentatie hoort bij **app-versie 0.1.0** en **formaatversie 1**. Wat er
+aan veranderd is, staat in [Wat er nieuw is](/changelog).
 
 PQ WIDM is niet verbonden aan AVROTROS, NPO, Woestijnvis of het
 televisieprogramma. Namen, logo's en beelden van derden blijven eigendom van

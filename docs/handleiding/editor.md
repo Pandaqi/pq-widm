@@ -12,6 +12,10 @@ tekst terwijl je schrijft en zegt op welke regel iets misgaat.
    je doet.
 5. Klik op **Download .widm** om je tekst te bewaren.
 
+![De editor met de tekststand en de meldingen aan de rechterkant](/screenshots/editor.png)
+
+*De editor controleert je tekst terwijl je typt.*
+
 ## De vier standen
 
 Boven de editor staan vier knoppen. Je tekst blijft hetzelfde als je wisselt.

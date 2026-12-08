@@ -161,6 +161,37 @@ Een vraag zonder `Correct` telt niet mee. De host ziet dat als waarschuwing
 vóór de start. Zo blijft een half ingevulde test bruikbaar zonder stilletjes
 verkeerde punten te geven.
 
+### Alle sleutels van de test
+
+| Sleutel | Wat je invult | Standaard |
+|---------|---------------|-----------|
+| `Naam` | De naam van de test in het draaiboek | `Test` |
+| `Modus` | `Live`, `Los` of `Gedeeld` | `Live` |
+| `Punten` | Punten voor een goed antwoord | `1` |
+| `Straf` | Punten die een fout antwoord kost | `0` |
+| `Winst` | `MeesteGoed`, `Snelste`, `SnelsteTijd`, `MinsteFouten` of `HoogsteScore` | `MeesteGoed` |
+| `Troeven` | Toegestane troeven, gescheiden door een pijp | leeg |
+| `TroefPerSpeler` | Aantal troeven per speler voor de hele test | `1` |
+| `Jokerpunten` | Extra punten van een joker | `1` |
+| `TroefTijd` | Extra tijd van een tijdtroef | `30s` |
+| `MaximaleTijd` | Totale tijd, of leeg voor geen klok | leeg |
+| `Onthul` | `Nooit`, `NaElkeVraag` of `AanHetEind` | `AanHetEind` |
+| `Feedback` | `Ja` of `Nee` | `Nee` |
+| `Terug` | `Ja` of `Nee` | `Ja` |
+| `SchudAntwoorden` | `Ja` of `Nee` | `Nee` |
+
+### Alle sleutels van een vraag
+
+| Sleutel | Wat je invult | Standaard |
+|---------|---------------|-----------|
+| `Antwoorden` | De keuzes, gescheiden door een pijp | leeg |
+| `Correct` | Het juiste antwoord, of meerdere met een pijp | leeg |
+| `Accepteer` | Extra goede antwoorden bij een open vraag | leeg |
+| `Type` | `Meerkeuze`, `Open`, `Tekst`, `Getal`, `JaNee` of `WaarNee` | `Meerkeuze` |
+| `Uitleg` | Een tekstblok dat na de vraag verschijnt | leeg |
+| `Punten` | Punten voor deze vraag, als afwijking van de test | leeg |
+| `Marge` | Toegestane afwijking bij een getal | `0` |
+
 De volledige sleutellijst staat in de
 [toolreferentie](/tools/referentie#test) en in
 [het pakketformaat](/formaten/widm).

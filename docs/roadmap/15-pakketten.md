@@ -180,7 +180,7 @@ app.css(`
 `);
 ```
 
-Dit voorbeeld is een volledige tool: `schema` maakt hem configureerbaar, `state`/`load` laten hem aan sessieherstel meedoen en `summary` zet hem in het draaiboek. De volledige contractbron staat in [M01](./01-architectuur.md#pakketcode); de bestandsvorm staat in [M02](./02-pakketformaat.md#code-in-een-pakket); een praktische handleiding komt in `docs/handleiding/pakketcode.md` (M16).
+Dit voorbeeld is een volledige tool: `schema` maakt hem configureerbaar, `state`/`load` laten hem aan sessieherstel meedoen en `summary` zet hem in het draaiboek. De volledige contractbron staat in [M01](./01-architectuur.md#pakketcode). De praktische handleiding staat in [Eigen code en thema's](../handleiding/eigen-code.md).
 
 ### De vertrouwensvraag
 

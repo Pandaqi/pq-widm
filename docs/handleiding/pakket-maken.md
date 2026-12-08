@@ -248,12 +248,15 @@ Een record is één vraag, scherm, slot of hint. De kop is de naam. Heeft een
 tool meerdere recordsoorten, zet dan de soort voor de dubbele punt:
 
 ```text
-### Code
-#### Slot: hek
-Code => 4711
+### Mol
+#### Hint: kluis
+Hint => Tel de jaartallen op de poster op.
+Voor => Noor
 
-#### Hint: hek
-Tekst => Tel de jaartallen op de poster op.
+#### Geheim: sleutel
+Geheim => De sleutel
+Voor => Noor
+Tekst => Leg de sleutel in de kluis.
 ```
 
 De soortnamen staan in de beschrijving van de tool. Zonder soort gebruikt de

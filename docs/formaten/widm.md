@@ -285,12 +285,15 @@ Heeft een tool **één recordsoort**, dan is de naam gewoon de kop. Heeft een
 tool **meerdere recordsoorten**, dan schrijf je `Soort: naam`:
 
 ```text
-### Code
-#### Slot: hek
-Code => 4711
+### Mol
+#### Hint: kluis
+Hint => Tel de jaartallen op de poster op.
+Voor => Noor
 
-#### Hint: hek
-Tekst => Tel de jaartallen op de poster op.
+#### Geheim: sleutel
+Geheim => De sleutel
+Voor => Noor
+Tekst => Leg de sleutel in de kluis.
 ```
 
 De soortnaam is de starter uit het schema (`Vraag`, `Scherm`, `Slot`, `Hint`,

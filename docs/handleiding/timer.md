@@ -13,6 +13,10 @@ beamer. Zo werkt het.
 
 De grote klok telt af. De balk eronder laat zien hoeveel tijd er nog over is.
 
+![De timer met de knoppen voor starten, pauzeren en tijd bijgeven](/screenshots/timer.png)
+
+*De timer in het spelleiderpaneel.*
+
 ## Duur uit een pakket
 
 Als je een pakket met een timer hebt geopend, neemt de timer de duur van die

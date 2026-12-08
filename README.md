@@ -109,7 +109,13 @@ De documentatie staat in `docs/` en wordt met VitePress gebouwd:
 bun run docs:dev
 bun run docs:build
 bun run docs:preview
+bun run test:docs
 ```
+
+`docs:build` controleert eerst elke link, elk anker, elk volledig voorbeeld en
+de dekking van alle tools. `test:docs` opent de site op 320 pixels, test het
+toetsenbord en controleert dat de cheatsheet op één A4 past. Met
+`bun run docs:screenshots` maak je de screenshots opnieuw uit de echte app.
 
 GitHub Actions publiceert de site via `.github/workflows/docs.yml` naar GitHub
 Pages. De base is standaard `/pq-widm/`; zet de repositoryvariabele `DOCS_BASE`
@@ -119,7 +125,7 @@ De app zelf bouwt met Bun. VitePress is alleen voor de documentsite.
 
 ## Status
 
-M00 tot en met M12 zijn klaar. De app heeft een hub, een pad-router op de
+M00 tot en met M16 zijn klaar. De app heeft een hub, een pad-router op de
 statische site (hash op de SPA, het losse bestand en de offline tools), een
 timer, een trustdialoog en import voor `.widm` en `.widm-pakket`. De parser
 leest en controleert het tekstformaat. De editor heeft vier standen: tekst,
@@ -169,6 +175,15 @@ een instelbaar raster en kan alles tijdens de avond aanpassen. Meerdere
 controlekamers kunnen tegelijk open zijn. Een opname downloadt meteen en komt
 op de tijdlijn van de herinneringen. Er is geen vaste bovengrens op kanalen of
 camera's.
+
+M13 tot en met M16 maken de rest van de avond af. De molsessie geeft elke
+speler een persoonlijke rolcode, molpost, hints en geheime opdrachten. De
+spelleider brengt het draaiboek, de pot, de stand, het geluidsbord, de noodknop,
+de preflight en het log samen. De pakketten voegen drie kant-en-klare avonden,
+een galerij, een pakket-editor, een testloop en print toe. M16 maakt de
+documentatie af met een cheatsheet op één A4, noodoplossingen, screenshots uit
+de echte app en een build die elke link, elk voorbeeld en elke toolpagina
+controleert.
 
 Ook de vijf uitwisselingsformaten zijn klaar: `.widm-thema`,
 `.widm-sessie`, `.widm-resultaat`, `.widm-rol` en de JSON-export van een

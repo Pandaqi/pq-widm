@@ -2,7 +2,7 @@
 
 [← Pakketten](./15-pakketten.md) · [Roadmap](./index.md) · [Volgende: kwaliteit →](./17-kwaliteit.md)
 
-> **Status:** Bezig · **Fase:** D — Inhoud en kwaliteit · **Release:** v1.0
+> **Status:** Klaar · **Fase:** D — Inhoud en kwaliteit · **Release:** v1.0
 > **Afhankelijk van:** [M02](./02-pakketformaat.md), [M15](./15-pakketten.md) · **Kan starten:** na M02
 
 ## Doel
@@ -10,59 +10,34 @@
 Documentatie is geen bijlage. Het verschil tussen een verzameling tools en een
 avond die iemand zonder technische kennis kan draaien, zit in de uitleg.
 
-Deze milestone is deels klaar. De basisstructuur, de handleiding, de
-toolpagina's, de formaatpagina's en de gegenereerde referentie bestaan al. Wat
-resteert is de afwerking: screenshots, een printbare cheatsheet, een echte
-linkcheck, voorbeeldcontrole en het opruimen van `docs.md`.
-
 Na M16 kan een eerste-keer-organisator de site openen, een pakket kiezen en een
 avond draaien met alleen de snelstart. Een maker kan een eigen pakket schrijven
 met de formaatpagina en de voorbeelden. Een ontwikkelaar kan een tool toevoegen
 met de architectuurpagina.
 
-## Wat er al staat
+## Wat er nu staat
 
 | Onderdeel | Waar | Stand |
 |-----------|------|-------|
 | Startpunt en snelstart | `docs/index.md`, `docs/handleiding/snelstart.md` | Klaar |
 | Handleiding | `docs/handleiding/` met editor, importeren, pakket maken, thema's, test en timer | Klaar voor de gebouwde tools |
-| Toolpagina's | `docs/tools/` met code, portofoon, schermen, executie en timer | Klaar voor de gebouwde tools |
+| Toolpagina's | `docs/tools/` met code, portofoon, schermen, executie, timer, hoofdkwartier, mol en spelleider | Klaar |
 | Gegenereerde referentie | `docs/tools/referentie.md` uit de schema's | Klaar, wordt bij elke docs-build vernieuwd |
 | Formaten | `docs/formaten/` met `.widm`, thema, sessie, resultaat en rol | Klaar |
 | Verbindingen | `docs/verbindingen.md` | Klaar |
 | Architectuur en i18n | `docs/architectuur.md`, `docs/i18n.md` | Klaar |
 | ADR's | `docs/adr/0001` tot en met `0005` | Klaar |
-| Veelgestelde vragen | `docs/handleiding/veelgestelde-vragen.md` | Klaar, groeit mee |
-| VitePress | `docs/.vitepress/config.ts` met navigatie en zoeken | Klaar |
-| Docs-tests | `tests/portofoon-docs.test.ts` en de code-docs-test | Klaar voor de tools die ze dekken |
+| Veelgestelde vragen | `docs/handleiding/veelgestelde-vragen.md` | Klaar |
+| Printbare cheatsheet | `docs/handleiding/cheatsheet.md` | Klaar |
+| Noodoplossingen | `docs/handleiding/noodoplossingen.md` | Klaar |
+| Screenshots | `docs/public/screenshots/` uit de echte app | Klaar |
+| Visie | `docs/visie.md`, met `docs.md` als korte verwijzing | Klaar |
+| Changelog | `docs/changelog.md` met app-versie en formaatversie | Klaar |
+| Eigen code en thema's | `docs/handleiding/eigen-code.md` | Klaar |
+| VitePress | `docs/.vitepress/config.ts` met navigatie, zoeken en printstijl | Klaar |
+| Docs-controle | `scripts/controleer-docs.ts` en `tests/docs-controle.test.ts` | Klaar |
 
-De oude aanname dat alle documentatie nog geschreven moest worden, klopt niet
-meer. De pagina's zijn meegegroeid met M00 tot en met M11.
-
-## Wat er nog moet
-
-1. **Screenshots.** Uit de echte app, met alt-tekst en bijschrift, zonder namen
-   van echte spelers.
-2. **Printbare cheatsheet.** Eén A4 met de blokken, de basisregel, lijsten,
-   tekstblokken, de belangrijkste sneltoetsen en een QR naar de docs.
-3. **Noodoplossingen.** Een aparte pagina met de tien meest voorkomende
-   problemen. De FAQ bevat al een deel, maar niet als symptoom-tabel.
-4. **`docs.md` opruimen.** De visie naar `docs/visie.md`, de gebruikersuitleg
-   naar de handleiding en `docs.md` terugbrengen tot een korte verwijzing.
-5. **Linkcheck.** De docs-build faalt op een dode relatieve link of een
-   ontbrekend anker.
-6. **Voorbeeldcontrole.** Elk codeblok met een volledig pakket wordt geparseerd
-   en gelint.
-7. **Schemadekking.** Elke tool met een schema heeft een manualpagina en een
-   voorbeeld. Dit groeit mee met elke nieuwe tool.
-8. **Handleiding voor pakketcode en thema's.** De API, een eigen tool, een eigen
-   scherm en de waarschuwing dat eigen CSS de contrastgarantie doorbreekt.
-9. **Hostingpagina.** Cloudflare Pages, een eigen subdomein en wat je niet
-   hoort te hosten. Deze pagina volgt in M18.
-10. **Versie en changelog.** De docs noemen de app-versie en de formaatversie.
-    De changelog is gebruikersgericht, niet een lijst commits.
-
-## Drie lezers, drie routes
+## De drie lezers, drie routes
 
 | Lezer | Wil | Start |
 |-------|-----|-------|
@@ -73,16 +48,23 @@ meer. De pagina's zijn meegegroeid met M00 tot en met M11.
 De homepage kiest niet één route. Drie duidelijke kaarten zijn genoeg. Geen
 enkele route begint met "kloon de repository".
 
-## Kwaliteit van de docs
+## Wat de build controleert
 
-- **Linkcheck.** Elke relatieve link en elk anker bestaat.
-- **Voorbeeldcheck.** Een volledig voorbeeld wordt echt geparseerd.
-- **Schemadekking.** Een tool zonder referentie of voorbeeld laat de build
-  falen.
-- **Taal.** Nederlands, "je", korte zinnen, geen jargon zonder uitleg.
-- **Toegankelijkheid.** Koppen in volgorde, alt-teksten, contrast, geen
-  PDF-only inhoud.
-- **Zoeken.** Een client-side index over koppen en sleutels, zonder server.
+`bun run docs:build` draait eerst `docs:referentie`, dan `docs:qr` en daarna
+`docs:controleer`. De controle faalt op:
+
+- een relatieve link naar een bestand dat niet bestaat;
+- een anker dat niet in de doelpagina staat;
+- een volledig pakket in een codeblok dat niet parseert;
+- een toolvoorbeeld dat geen geldig pakket oplevert;
+- een tool zonder manualpagina, zonder voorbeeld of zonder een van zijn
+  sleutels op de pagina;
+- een verouderde `docs/tools/referentie.md`.
+
+De cheatsheet heeft een eigen printcontrole. `bun run test:docs` opent de
+documentatie op 320 pixels, test het toetsenbord en maakt een PDF van de
+cheatsheet om te controleren dat hij op één A4 past. De QR-code wordt uit
+dezelfde url gemaakt als waarnaar de pagina verwijst.
 
 ## Acceptatiecriteria
 
@@ -92,13 +74,26 @@ enkele route begint met "kloon de repository".
   met een voorbeeld.
 - [x] De formaatpagina dekt de blokken, sleutels en fouten.
 - [x] De FAQ beantwoordt licentie, privacy, offline en "is dit officieel WIDM?".
-- [ ] `docs.md` is opgesplitst en de stub linkt naar de nieuwe startpagina.
-- [ ] De noodoplossingentabel dekt de tien meest voorkomende problemen.
-- [ ] De cheatsheet is A4, zwart-wit en bevat een werkende QR.
-- [ ] De linkcheck, voorbeeldcheck en schemadekking zijn groen in CI.
-- [ ] Screenshots komen uit de echte app en hebben alt-tekst.
-- [ ] De docs zijn volledig met het toetsenbord en op 320 pixels te lezen.
-- [ ] Er is een changelog die de gebruikersversie en formaatversie noemt.
+- [x] `docs.md` is opgesplitst en de stub linkt naar de nieuwe startpagina.
+- [x] De noodoplossingentabel dekt de tien meest voorkomende problemen.
+- [x] De cheatsheet is A4, zwart-wit en bevat een werkende QR.
+- [x] De linkcheck, voorbeeldcheck en schemadekking zijn groen in CI.
+- [x] Screenshots komen uit de echte app en hebben alt-tekst.
+- [x] De docs zijn volledig met het toetsenbord en op 320 pixels te lezen.
+- [x] Er is een changelog die de gebruikersversie en formaatversie noemt.
+
+## Bewijs
+
+```bash
+bun run docs:build
+bun run test:docs
+bun run test:focus tests/docs-controle.test.ts
+bun run docs:screenshots
+```
+
+De laatste opdracht maakt de screenshots opnieuw uit de echte app. Dat is een
+bewuste handmatige stap, zodat een gewone testrun de bestanden niet steeds
+herschrijft. De screenshots gebruiken de vaste proefnamen Tiamo, Noor en Bram.
 
 ## Risico's
 
@@ -106,7 +101,7 @@ enkele route begint met "kloon de repository".
 |--------|--------|-----------|
 | Docs lopen achter op de code | Verkeerde instructies | Genereren uit schema's en docs in de Definition of Done |
 | Te veel tekst | Niemand leest het | Drie routes, snelstart, cheatsheet |
-| Dode links | Frustratie | Linkcheck in CI |
+| Dode links | Frustratie | Linkcheck in de build |
 | Voorbeelden zijn ongeldig | Importfouten | Codeblokken echt parsen |
 | Screenshots verouderen | Verwarring | Alleen echte app, bijwerken per release |
 | Taal te technisch | Doelgroep haakt af | "je", korte zinnen, woordenlijst |
@@ -117,4 +112,5 @@ enkele route begint met "kloon de repository".
 - [M15 — Pakketten](./15-pakketten.md): de leesmij en voorbeelden.
 - [M17 — Kwaliteit](./17-kwaliteit.md): link-, voorbeeld- en
   toegankelijkheidschecks.
+- [M18 — Hosting](./18-hosting.md): de hostingpagina volgt daar.
 - [M19 — Community](./19-community-en-lancering.md): bijdragen aan de docs.

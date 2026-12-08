@@ -4,8 +4,10 @@ PQ WIDM groeit in kleine, afgeronde milestones. Elke milestone heeft een eigen
 pagina met het doel, de acceptatiecriteria en het bewijs. Deze pagina is de
 inhoudsopgave.
 
-**Status:** M00 tot en met M15 zijn klaar. M15 voegt de pakketten, galerij,
-pakketbeelden, testloop en print toe. M14 is de basis:
+**Status:** M00 tot en met M16 zijn klaar. M16 voegt de printbare cheatsheet,
+de noodoplossingen, de screenshots, de opgesplitste `docs.md`, de linkcheck, de
+voorbeeldcontrole, de schemadekking en de changelog toe. M15 voegt de pakketten,
+galerij, pakketbeelden, testloop en print toe. M14 is de basis:
 de live spelleider staat, de kas en de productie volgen in M20 en M23. Een milestone is
 pas klaar als de acceptatiecriteria op zijn eigen pagina zijn afgevinkt en de
 checks groen zijn. De visuele controle op een echte projector, telefoon en
@@ -38,8 +40,8 @@ betekent daardoor de complete avond, niet de eerste speelbare versie.
 | [M12](/roadmap/12-hoofdkwartier) | Hoofdkwartier | Klaar |
 | [M13](/roadmap/13-mol-rollen) | Mol, rollen en geheimen | Klaar |
 | [M14](/roadmap/14-spelleider) | Spelleider en draaiboek | Klaar (basis) |
-| [M15](/roadmap/15-pakketten) | Pakketten en maatwerk | Gepland |
-| [M16](/roadmap/16-documentatie) | Documentatie en onboarding | Bezig |
+| [M15](/roadmap/15-pakketten) | Pakketten en maatwerk | Klaar |
+| [M16](/roadmap/16-documentatie) | Documentatie en onboarding | Klaar |
 | [M17](/roadmap/17-kwaliteit) | Kwaliteit, toegankelijkheid en tests | Gepland |
 | [M20](/roadmap/20-spelsystemen-en-geld) | Spelsystemen en geld | Gepland |
 | [M21](/roadmap/21-opdrachtvormen) | Opdrachtvormen en bibliotheek | Gepland |
@@ -128,6 +130,17 @@ scherm, timers en geluid in één keer stil en herstelt daarna alles. De
 preflight blokkeert niets en het log is te filteren en te exporteren. Kas,
 koffers, veiling en dilemma's staan in M20. Print, materiaal en crew staan in
 M23.
+
+M15 voegt de pakketten toe: drie kant-en-klare avonden, een galerij met
+beelden, een pakket-editor, een testloop met dummy-spelers en printmateriaal.
+Een pakket downloadt weer als één zip.
+
+M16 maakt de documentatie af. De cheatsheet past op één A4, de
+noodoplossingen dekken de meest voorkomende problemen en de screenshots komen
+uit de echte app. `docs.md` is opgesplitst in een startpagina en een
+visiepagina. De docs-build controleert elke link, elk anker, elk volledig
+voorbeeld en de dekking van alle tools. De changelog noemt de app-versie en de
+formaatversie.
 
 ## Overgedragen punten
 

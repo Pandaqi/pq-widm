@@ -1,0 +1,96 @@
+# Wat er nieuw is
+
+Dit is de changelog van PQ WIDM. Hij beschrijft wat je als gebruiker merkt, niet
+welke bestanden er zijn aangepast.
+
+**App-versie 0.1.0 · Formaatversie 1**
+
+De app en het pakketformaat hebben elk hun eigen nummer. De app-versie gaat over
+de knoppen en de tools. De formaatversie gaat over de tekst in je `.widm`-bestand.
+Een pakket met formaatversie 1 werkt in elke app die versie 1 kent.
+
+## 0.1.0
+
+### Een avond in één bestand
+
+Je importeert een `.widm`-tekstbestand of een `.widm-pakket` met code, thema en
+beelden. De app controleert de tekst, bewaart het pakket op je apparaat en toont
+de spelers, de mol en de opdrachten. Je kunt een pakket ook slepen of plakken.
+
+### De test
+
+Spelers maken de test op hun eigen telefoon, of om de beurt op één apparaat. De
+spelleider ziet de voortgang, sluit de test en onthult de uitslag. Troeven,
+tijd, straf, ranglijst, per-vraag-analyse en de afvaller zitten erin. Zonder
+wifi kan een speler zijn resultaat als bestand inleveren.
+
+### Schermen en projectie
+
+Je zet scènes met tekst, kleur, beeld en geluid op een tweede venster. De
+presentator bedient de volgorde met grote knoppen en sneltoetsen. Notities
+blijven op het presentatorscherm staan.
+
+### Executie
+
+De executie speelt de uitslag kandidaat voor kandidaat, met groen en rood. De
+mol komt pas in beeld als jij dat wilt. Projector, eigen scherm en handmatig
+tempo zijn alle drie mogelijk.
+
+### Timer
+
+De timer telt af of op, kent fasen en beurten, en werkt als gewone klok, bom of
+veilingklok. De tijd klopt na een herlaad of een slapende tab. Het alarm gaat
+één keer af.
+
+### Code
+
+Sloten met één of meer velden, hints, pogingen, een mastercode en een reeks
+codes achter elkaar. De speler typt op zijn telefoon, de spelleider houdt de
+antwoorden geheim.
+
+### Portofoon
+
+Een tijdelijke chat per sessie, met een anonieme modus, een maximum per speler
+en geschiedenis voor wie later binnenkomt. Stoppen bewaart de chat als
+herinnering.
+
+### Hoofdkwartier
+
+Een controlekamer met camera's, gedeelde schermen, chat, notities, status en
+opnames. Je kiest zelf de kanalen en de indeling. Opnames downloaden meteen.
+
+### Mol en rollen
+
+Persoonlijke rolcodes, een privécheck online en offline, molpost, hints op tijd
+of met de hand, geheime opdrachten en een jokergrootboek. De gewone export laat
+codes en geheimen weg.
+
+### Spelleider en draaiboek
+
+Het draaiboek opent bij **Start** de eerste tool van een opdracht en sluit hem
+bij **Stop**. De pot, de stand met verborgen mol, het geluidsbord met zeven cues,
+de noodknop, de preflight en het log met filters en export staan erbij.
+
+### Pakketten
+
+Drie kant-en-klare pakketten, een galerij met beelden, een pakket-editor, een
+testloop met dummy-spelers en printmateriaal. Je kunt je eigen pakket als zip
+downloaden.
+
+### Documentatie
+
+Deze release voegt een printbare cheatsheet, een pagina met noodoplossingen,
+screenshots uit de echte app, een visiepagina en deze changelog toe. De
+docs-build controleert nu elke link, elk anker, elk volledig voorbeeld en de
+dekking van alle tools.
+
+## Zo lees je de versienummers
+
+- **App-versie** staat in de app en in deze changelog. Hij verandert bij nieuwe
+  knoppen, tools of gedrag.
+- **Formaatversie** staat in het `.widm`-bestand onder `# Pakket` bij `Versie`.
+  Hij verandert alleen als de tekstvorm niet meer compatibel is.
+- Een hogere formaatversie dan de app kent, geeft een melding. Bewaar je pakket
+  dan en werk de app bij.
+
+De volledige planning staat in de [roadmap](/roadmap/).

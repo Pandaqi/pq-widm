@@ -28,10 +28,14 @@
     "check:fast": "svelte-check --tsconfig ./tsconfig.json && bun run typecheck && bun run test",
     "typecheck": "tsc --noEmit",
     "docs:referentie": "bun run scripts/genereer-toolreferentie.ts",
+    "docs:controleer": "bun run scripts/controleer-docs.ts",
+    "docs:qr": "bun run scripts/maak-cheatsheet-qr.ts",
+    "docs:screenshots": "MAAK_SCREENSHOTS=1 bunx playwright test e2e/m16-screenshots.spec.ts",
     "docs:dev": "bun run docs:referentie && vitepress dev docs",
-    "docs:build": "bun run docs:referentie && vitepress build docs",
+    "docs:build": "bun run docs:referentie && bun run docs:qr && bun run docs:controleer && vitepress build docs",
     "docs:preview": "vitepress preview docs",
-    "check": "bun run thema:controleer && bun run contrast && svelte-check --tsconfig ./tsconfig.json && bun run typecheck && bun run test && bun run lint:pakketten && bun run build:site:minimaal && bun run build:single && bun run build:tools && bun run build:site && bun run docs:build && bun run test:ui"
+    "test:docs": "playwright test --config playwright.docs.config.ts",
+    "check": "bun run thema:controleer && bun run contrast && svelte-check --tsconfig ./tsconfig.json && bun run typecheck && bun run test && bun run lint:pakketten && bun run build:site:minimaal && bun run build:single && bun run build:tools && bun run build:site && bun run docs:build && bun run test:ui && bun run test:docs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

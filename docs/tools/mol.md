@@ -24,6 +24,10 @@ telefoon hun eigen rol checken.
 
 Je hebt geen account nodig. De spelleider is de enige die alle rollen kent.
 
+![Het molpaneel met de rolcodes, molpost en hints](/screenshots/mol.png)
+
+*Het molpaneel blijft op het scherm van de spelleider.*
+
 ## De rolcheck
 
 De rolcheck is de kern. Een speler typt de kamercode en de eigen code in. De host

@@ -30,6 +30,10 @@ internet.
 
 De volgorde komt uit je pakket. Je hoeft niets dubbel in te voeren.
 
+![Het draaiboek van de spelleider met de pot en de status per opdracht](/screenshots/spelleider.png)
+
+*Het draaiboek houdt de volgorde, de tijd en de pot bij.*
+
 ## Start en Stop
 
 **Start** bij een opdracht opent meteen de eerste tool van die opdracht. Staat
