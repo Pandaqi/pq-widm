@@ -367,6 +367,7 @@ describe("hints", () => {
 
     const teArm = vrijGeefHint(definitie1, mol, duur.id, 1_300_000);
     expect(teArm.uitslag).toBe("kosten");
+    expect(teArm.bericht).toBeUndefined();
     expect(teArm.state).toBe(mol);
 
     mol = pasMolTellerToe(mol, "Bram", "joker", 1, "Startjoker", 1_300_000);
@@ -379,20 +380,25 @@ describe("hints", () => {
     expect(beeld!.hints.some((hint) => hint.vrijgegeven)).toBe(true);
   });
 
-  test("de betaling van een hint legt uit waarom hij niet vrijkomt", () => {
+  test("de betaling van een hint geeft de betaler en het tekort terug", () => {
     const definitie1 = definitie();
     const mol = automatischeHints(definitie1, state(0), 1_200_000);
     const duur = definitie1.hintLijst.find((hint) => hint.kosten === 1)!;
     const arm = hintBetaling(definitie1, mol, duur.id);
-    expect(arm.betaler).toBe("Bram");
-    expect(arm.heeft).toBe(0);
-    expect(arm.kan).toBe(false);
-    expect(arm.uitleg).toContain("Bram");
-    expect(arm.uitleg).toContain("1");
+    expect(arm).toEqual({
+      nodig: 1,
+      betaler: "Bram",
+      heeft: 0,
+      kan: false,
+    });
     const rijk = pasMolTellerToe(mol, "Bram", "joker", 1, "Start", 1000);
     const ok = hintBetaling(definitie1, rijk, duur.id);
-    expect(ok.kan).toBe(true);
-    expect(ok.uitleg).toBe("");
+    expect(ok).toEqual({
+      nodig: 1,
+      betaler: "Bram",
+      heeft: 1,
+      kan: true,
+    });
   });
 
   test("de spelleider geeft een handmatige hint vroeger vrij", () => {

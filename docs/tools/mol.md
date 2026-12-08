@@ -66,10 +66,11 @@ Met `Molpost => Ja` zet je de brievenbus aan. Met `MolpostLimiet => 3` bepaal je
 hoeveel vragen de mol per opdracht mag stellen. De teller staat bij de mol en de
 host weigert alles daarboven. Een vraag is maximaal 600 tekens.
 
-Kies in het paneel bij **Huidige opdracht** welke opdracht nu loopt. De teller
-telt per speler en per opdracht. Ga je naar de volgende opdracht, dan begint
-iemand weer met een volle teller. De speler ziet de opdrachtnaam bij zijn
-resterende vragen staan.
+Kies in het paneel bij **Huidige opdracht** welke opdracht nu loopt. Bij de
+start staat de eerste opdracht van je pakket klaar. De teller telt per speler
+en per opdracht. Ga je naar de volgende opdracht, dan begint iemand weer met
+een volle teller. De speler ziet de opdrachtnaam bij zijn resterende vragen
+staan.
 
 Jij ziet alle vragen in je inbox, met de opdracht erbij. Je kunt antwoorden of
 een vraag verwijderen. Een verwijderde vraag verdwijnt bij de mol. De host
@@ -130,14 +131,20 @@ van de avond staat.
 Je geeft of neemt jokers met **Joker** of **Vrijstelling** en een korte reden.
 Een negatieve stand kan niet. De host weigert een mutatie die onder nul uitkomt.
 
-Een speler zet een joker in bij de test. De troef **Joker** kost één joker uit
-het grootboek. De host boekt hem af op het moment dat de speler de troef kiest.
-Zonder joker blijft de troef uit en ziet de speler waarom.
+Een speler zet een joker in bij de test. Dat kan alleen tijdens een actieve
+test. De troef **Joker** kost één joker uit het grootboek. De host boekt hem af
+op het moment dat de speler de troef kiest. Zonder joker blijft de troef uit en
+ziet de speler waarom. Na het sluiten van de test telt een late inzet niet
+meer mee.
 
 Een vrijstelling werkt bij de executie. In het executiepaneel zie je welke
 spelers een vrijstelling hebben. Kies zo iemand veilig. Bij de start van de
 ceremonie gaat één vrijstelling van de teller af. Zonder vrijstelling kun je
 een speler nog steeds handmatig veilig zetten.
+
+Het vrijstellingsblok verschijnt alleen als je executie een vrijstelling kent.
+Staat `Vrijstelling => Geen` in je pakket, dan is het blok er niet en wordt er
+geen token afgeboekt.
 
 ## Printen en rolbestanden
 

@@ -230,12 +230,13 @@ Een eenvoudig grootboek:
 - [x] Hints komen op tijd of handmatig vrij, met de juiste ontvanger en kosten.
 - [x] Geheime opdrachten zijn alleen voor de juiste speler zichtbaar en hebben een status.
 - [x] Jokers/vrijstellingen zijn te muteren met een logregel.
-- [x] De molpostlimiet telt per speler per opdracht en de host kan de opdracht wisselen.
+- [x] De molpostlimiet telt per speler per opdracht en de host kan de opdracht wisselen. Bij de start staat de eerste opdracht van het pakket klaar.
 - [x] Het paneel legt uit waarom een betaalde hint niet vrijkomt, met de betaler en het tekort.
 - [x] Nieuwe rolcodes vragen eerst om bevestiging.
 - [x] Printbare joker- en vrijstellingskaarten komen uit het grootboek, één kaart per token.
-- [x] Een testjoker kost een joker uit het grootboek en stopt zonder joker.
+- [x] Een testjoker kost een joker uit het grootboek en stopt zonder joker. Buiten een actieve test kost hij niets.
 - [x] Een vrijstelling in de executie verlaagt de teller bij de start en zet de speler veilig.
+- [x] Het vrijstellingsblok verschijnt alleen als de executieconfiguratie een vrijstelling kent.
 - [x] Het exportbestand bevat standaard geen codes of geheimen.
 - [x] Alles is met toetsenbord en op 320 px te bedienen.
 - [x] `docs/tools/mol.md` bevat alle sleutels en printvoorbeelden.
@@ -249,10 +250,12 @@ bestand. De gewone sessie-export laat codes en geheimen weg, met een aparte
 knop om ze wel te bewaren.
 
 De acceptatietests staan in `tests/mol-kern.test.ts`, `tests/mol-sessie.test.ts`
-en `tests/mol-docs.test.ts`. Ze dekken de opdrachtwissel, de betaaluitleg, de
+en `tests/mol-docs.test.ts`. Ze dekken de opdrachtwissel, de betaalgegevens, de
 testjoker, de executievrijstelling en de joker- en vrijstellingskaarten. De
 browserflow staat in `e2e/m13-mol.spec.ts` en controleert de rolcheck, de
-molpost en de layout op 320 px.
+molpost en de layout op 320 px. `e2e/m13-paneel.spec.ts` test de opdrachtkeuze,
+de betaaluitleg, de bevestiging van nieuwe codes, de testjoker tijdens een
+actieve test en de vrijstellingsregel in het paneel.
 
 ## Risico's
 

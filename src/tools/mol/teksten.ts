@@ -89,6 +89,12 @@ export const molTeksten = {
   "mol.paneel.hints.betaal": "Wie betaalt?",
   "mol.paneel.hints.vrij": "Vrijgegeven",
   "mol.paneel.hints.betaald": "Betaald door {naam}.",
+  "mol.paneel.hints.kiesBetaler":
+    "Kies wie de joker voor deze hint betaalt.",
+  "mol.paneel.hints.teWeinig":
+    "{naam} heeft {heeft} jokers, nodig {nodig}.",
+  "mol.paneel.hints.teWeinigEen":
+    "{naam} heeft 1 joker, nodig {nodig}.",
   "mol.paneel.hints.wacht": "Wacht op de tijd",
   "mol.paneel.hints.overgeslagen": "Overgeslagen",
   "mol.paneel.hints.automatisch": "Automatisch",
@@ -161,7 +167,9 @@ export const molTeksten = {
   "mol.speler.hints.vrij": "Vrijgegeven",
   "mol.speler.hints.wacht": "Nog niet vrijgegeven",
   "mol.speler.hints.teWeinig":
-    "Je hebt niet genoeg jokers voor deze hint. Vraag de spelleider om hulp.",
+    "Je hebt {heeft} jokers, nodig {nodig}. Vraag de spelleider om hulp.",
+  "mol.speler.hints.teWeinigEen":
+    "Je hebt 1 joker, nodig {nodig}. Vraag de spelleider om hulp.",
 
   "mol.speler.geheimen.titel": "Geheime opdracht",
   "mol.speler.geheimen.leeg": "Er is nog geen geheime opdracht voor jou.",

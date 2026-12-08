@@ -1007,12 +1007,24 @@
         return;
       }
       if (data.actie === "test:troef" && deelnemer.naam) {
-        const vraagId = typeof data.vraagId === "string" ? data.vraagId : "";
-        if (
+        const testActief = testSessie?.status === "actief";
+        const jokerMetGrootboek =
           data.troef === "joker" &&
-          mollen.find((item) => item.toolId === mol?.toolId)?.hulpmiddelen &&
-          !onMolTestJoker(deelnemer.naam)
-        ) {
+          Boolean(
+            mollen.find((item) => item.toolId === mol?.toolId)?.hulpmiddelen,
+          );
+        if (!testActief) {
+          if (jokerMetGrootboek) {
+            verbinding?.stuur(
+              "gebeurtenis",
+              { actie: "test:joker", speler: deelnemer.naam, ok: false },
+              bericht.van,
+            );
+          }
+          return;
+        }
+        const vraagId = typeof data.vraagId === "string" ? data.vraagId : "";
+        if (jokerMetGrootboek && !onMolTestJoker(deelnemer.naam)) {
           verbinding?.stuur(
             "gebeurtenis",
             { actie: "test:joker", speler: deelnemer.naam, ok: false },

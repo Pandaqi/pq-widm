@@ -184,7 +184,14 @@
               </p>
               {#if teWeinig}
                 <p class="waarschuwing">
-                  {t("mol.speler.hints.teWeinig")}
+                  {projectie.jokers === 1
+                    ? t("mol.speler.hints.teWeinigEen", {
+                        nodig: hint.kosten,
+                      })
+                    : t("mol.speler.hints.teWeinig", {
+                        heeft: projectie.jokers,
+                        nodig: hint.kosten,
+                      })}
                 </p>
               {/if}
               <button

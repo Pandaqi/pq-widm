@@ -122,6 +122,28 @@ function gestart(nu = 0): WidmSessieBestand {
   return startMolSessie(proefSessie(), "mol", nu, "proefzout");
 }
 
+function metTestSessie(
+  sessie: WidmSessieBestand,
+  status: "actief" | "gesloten" | "onthuld" = "actief",
+): WidmSessieBestand {
+  return {
+    ...sessie,
+    extra: {
+      ...sessie.extra,
+      test: {
+        versie: 1,
+        id: "test-1",
+        toolId: "test",
+        toolNaam: "Test",
+        naam: "De test",
+        status,
+        gestartOp: new Date(0).toISOString(),
+        antwoorden: {},
+      },
+    },
+  };
+}
+
 function codeVoor(sessie: WidmSessieBestand, speler: string): string {
   const state = molSessieVanSessie(sessie)!.state;
   return state.codes.find((item) => item.speler === speler)!.code;
@@ -133,6 +155,13 @@ describe("de mol in de sessie", () => {
     expect(lijst.length).toBe(1);
     expect(lijst[0]?.naam).toBe("Geheimen");
     expect(lijst[0]?.hintLijst.length).toBe(2);
+  });
+
+  test("starten kiest de eerste opdracht voor de molpost", () => {
+    const sessie = gestart();
+    expect(molSessieVanSessie(sessie)!.state.opdracht).toBe(
+      "Het gemeentehuis",
+    );
   });
 
   test("starten maakt per speler een code en schrijft in het log", () => {
@@ -229,8 +258,31 @@ describe("de mol in de sessie", () => {
     expect(molPostSessie(sessie, "Noor", "drie", 4000).uitslag).toBe("ok");
   });
 
-  test("een testjoker kost een joker en stopt bij nul", () => {
-    let sessie = molJokerSessie(gestart(), "Noor", "joker", 1, "Start", 1000);
+  test("een testjoker zonder actieve test kost niets", () => {
+    const sessie = molJokerSessie(
+      gestart(),
+      "Noor",
+      "joker",
+      1,
+      "Start",
+      1000,
+    );
+    const zonder = molTestJokerSessie(sessie, "Noor", 2000);
+    expect(zonder.ok).toBe(false);
+    expect(zonder.sessie).toBe(sessie);
+    const dicht = molTestJokerSessie(
+      metTestSessie(sessie, "gesloten"),
+      "Noor",
+      3000,
+    );
+    expect(dicht.ok).toBe(false);
+    expect(molVoorKijker(sessie, "Noor")!.jokers).toBe(1);
+  });
+
+  test("een testjoker tijdens een actieve test kost een joker en stopt bij nul", () => {
+    let sessie = metTestSessie(
+      molJokerSessie(gestart(), "Noor", "joker", 1, "Start", 1000),
+    );
     const gelukt = molTestJokerSessie(sessie, "Noor", 2000);
     expect(gelukt.ok).toBe(true);
     expect(molVoorKijker(gelukt.sessie, "Noor")!.jokers).toBe(0);

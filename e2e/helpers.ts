@@ -456,6 +456,118 @@ Straf => Niets
 Onthul => Handmatig
 `;
 
+/** Een molpakket met twee opdrachten, een betaalde hint, een test en een executie. */
+export const MOL_PANEEL_WIDM = `# Pakket
+Naam => Paneelavond
+Thema => basis
+
+# Spelers
+## Tiamo
+## Noor
+## Bram
+
+# Mol
+## Noor
+
+# Opdrachten
+## De avond
+### Mol
+Naam => Geheimen
+Rolcheck => Ja
+Molpost => Ja
+Hints => Ja
+Hulpmiddelen => Ja
+Codes => 1
+MolpostLimiet => 2
+
+#### Hint: gratis
+Hint => De kluis begint met 19.
+Voor => Noor
+Na => 2s
+Kosten => 0
+Onthul => Automatisch
+
+#### Hint: betaald
+Hint => De sleutel hangt achter de deur.
+Voor => Noor
+Na => 0s
+Kosten => 1
+Onthul => Handmatig
+
+#### Geheim: klok
+Geheim => De klok
+Voor => Noor
+Tekst => Zorg dat de timer een minuut te vroeg stopt.
+Beloning => 1 joker
+Straf => Geen
+Onthul => Handmatig
+
+### Test
+Naam => De test
+Modus => Live
+Punten => 1
+Straf => 0
+Winst => MeesteGoed
+Troeven => Joker
+TroefPerSpeler => 1
+JokerPunten => 1
+Onthul => AanHetEind
+Feedback => Nee
+Terug => Nee
+
+#### Wie is de mol?
+Antwoorden => Tiamo | Noor | Bram
+Correct => Noor
+
+### Executie
+Naam => De executie
+Weergave => Projector
+Timing => Handmatig
+Afvallers => 1
+MolRegel => Ja
+Volgorde => Ranglijst
+OnthulMol => AanHetEind
+TijdPerSpeler => 2s
+TijdOnthulling => 1s
+Geluid => Nee
+Bron => Handmatig
+TieBreak => Spelleider
+Vrijstelling => Groen
+Comeback => Nee
+Finale => Nee
+Jury => Nee
+Molbrief => Nee
+
+## De kluis
+### Timer
+Naam => kluisklok
+Duur => 5m
+`;
+
+/** Een sessie voor de M13-paneelbediening, met test en executie. */
+export async function seedMolPaneelSessie(
+  page: Page,
+  tekst: string = MOL_PANEEL_WIDM,
+): Promise<void> {
+  const sessie = proefSessie();
+  sessie.naam = "Paneelavond";
+  sessie.spelers = [{ naam: "Tiamo" }, { naam: "Noor" }, { naam: "Bram" }];
+  sessie.mol = "Noor";
+  sessie.pakket = {
+    naam: "Paneelavond",
+    tekst,
+    thema: "basis",
+  };
+  await page.addInitScript((data) => {
+    if (localStorage.getItem("pqwidm:v1:sessies")) return;
+    localStorage.setItem(
+      "pqwidm:v1:sessies",
+      JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
+    );
+  }, sessie);
+  await seedAlleenLokaal(page);
+}
+
 /** Een sessie met de mol, een hint en een geheim voor Noor. */
 export async function seedMolSessie(page: Page): Promise<void> {
   const sessie = proefSessie();

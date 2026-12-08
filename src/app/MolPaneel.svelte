@@ -340,12 +340,12 @@
           <ul class="hintlijst">
             {#each definitie.hintLijst as hint (hint.id)}
               {@const betaling = hintBetaling(
-              definitie,
-              mol.state,
-              hint.id,
-              betalerVoor(hint),
-            )}
-            <li class="hint">
+                definitie,
+                mol.state,
+                hint.id,
+                betalerVoor(hint),
+              )}
+              <li class="hint">
                 <p class="vraagtekst">{hint.tekst}</p>
                 <p class="meta">
                   {t("mol.paneel.hints.voor", {
@@ -367,7 +367,22 @@
                 </p>
                 <p class="hintstatus">{hintStatus(hint)}</p>
                 {#if hintMagVrij(hint) && hint.kosten > 0 && !betaling.kan}
-                  <p class="waarschuwing">{betaling.uitleg}</p>
+                  <p class="waarschuwing">
+                    {#if !betaling.betaler}
+                      {t("mol.paneel.hints.kiesBetaler")}
+                    {:else if betaling.heeft === 1}
+                      {t("mol.paneel.hints.teWeinigEen", {
+                        naam: betaling.betaler,
+                        nodig: betaling.nodig,
+                      })}
+                    {:else}
+                      {t("mol.paneel.hints.teWeinig", {
+                        naam: betaling.betaler,
+                        heeft: betaling.heeft,
+                        nodig: betaling.nodig,
+                      })}
+                    {/if}
+                  </p>
                 {/if}
                 {#if mol.state.hintStanden[hint.id]?.vrijgegevenOp !== null && mol.state.hintStanden[hint.id]?.betaler}
                   <p class="meta">

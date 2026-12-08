@@ -38,6 +38,7 @@ import {
 } from "../core/mol";
 import { normaliseer } from "../core/widm/normaliseer";
 import { parseWidm } from "../core/widm";
+import { testSessieVanSessie } from "./test-sessie";
 
 const MOL_SLEUTEL = "molSessie";
 
@@ -131,6 +132,7 @@ export function startMolSessie(
     mol: sessie.mol,
     salt,
     nu,
+    opdracht: molOpdrachtenVanSessie(sessie)[0],
   });
   const gestart = metMol(sessie, { versie: 1, toolId, state });
   return logRegel(gestart, `Mol "${definitie.naam}" gestart.`);
@@ -500,12 +502,18 @@ function molInzetSessie(
   };
 }
 
-/** Een speler zet een joker in bij de test. Zonder joker verandert er niets. */
+/**
+ * Een speler zet een joker in bij de test. Dat kan alleen tijdens een actieve
+ * test. Zonder test of zonder joker verandert er niets.
+ */
 export function molTestJokerSessie(
   sessie: WidmSessieBestand,
   speler: string,
   nu = Date.now(),
 ): MolInzetUitkomst {
+  if (testSessieVanSessie(sessie)?.status !== "actief") {
+    return { sessie, ok: false };
+  }
   return molInzetSessie(sessie, speler, "joker", "Joker bij de test", nu);
 }
 

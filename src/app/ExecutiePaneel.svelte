@@ -62,6 +62,7 @@
   let gekozen = $state("");
   let gekozenAfvaller = $state<string[]>([]);
   let veilig = $state<string[]>([]);
+  let vrijstellingGekozen = $state<string[]>([]);
   let melding = $state("");
 
   /** Een lege definitie houdt de template vrij van null-controles. */
@@ -89,10 +90,13 @@
       ? rijenVanUitslag(testUitslag)
       : spelers.map((naam, index) => ({ speler: naam, rang: index + 1 })),
   );
+  const veiligSamen = $derived([
+    ...new Set([...veilig, ...vrijstellingGekozen]),
+  ]);
   const plan = $derived(
     bepaalExecutiePlan(definitie, rijen, {
       mol,
-      veilig,
+      veilig: veiligSamen,
       gekozen: gekozenAfvaller,
     }),
   );
@@ -178,7 +182,13 @@
 
   function start(): void {
     if (plan.gedeeld) return;
-    onStart(definitie.toolId, plan, [...veilig]);
+    onStart(definitie.toolId, plan, [...vrijstellingGekozen]);
+  }
+
+  function wisselVrijstelling(naam: string): void {
+    vrijstellingGekozen = vrijstellingGekozen.includes(naam)
+      ? vrijstellingGekozen.filter((item) => item !== naam)
+      : [...vrijstellingGekozen, naam];
   }
 
   function volgendeActie(): void {
@@ -422,7 +432,7 @@
         </div>
       {/if}
 
-      {#if Object.values(vrijstellingen).some((aantal) => aantal > 0)}
+      {#if definitie.vrijstelling !== "geen" && Object.values(vrijstellingen).some((aantal) => aantal > 0)}
         <div class="kies-blok">
           <h3>{t("executie.vrijstelling.titel")}</h3>
           <p class="zacht">{t("executie.vrijstelling.uitleg")}</p>
@@ -431,10 +441,10 @@
               {#if (vrijstellingen[naam] ?? 0) > 0}
                 <button
                   class="knop"
-                  class:is-aan={veilig.includes(naam)}
+                  class:is-aan={vrijstellingGekozen.includes(naam)}
                   type="button"
-                  aria-pressed={veilig.includes(naam)}
-                  onclick={() => wisselVeilig(naam)}
+                  aria-pressed={vrijstellingGekozen.includes(naam)}
+                  onclick={() => wisselVrijstelling(naam)}
                 >
                   {t("executie.vrijstelling.knop", {
                     naam,

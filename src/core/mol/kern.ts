@@ -126,6 +126,8 @@ export interface MolStateOpties {
   mol?: string;
   salt?: string;
   nu?: number;
+  /** De opdracht waarvoor de molpostlimiet meteen telt. */
+  opdracht?: string;
 }
 
 export function maakMolState(
@@ -186,7 +188,7 @@ export function maakMolState(
     hintStanden,
     geheimStanden,
     grootboek: [],
-    opdracht: "algemeen",
+    opdracht: opties.opdracht?.trim() || "algemeen",
     revisie: 0,
   };
 }
@@ -381,12 +383,11 @@ export interface MolHintBetaling {
   betaler: string | null;
   heeft: number;
   kan: boolean;
-  uitleg: string;
 }
 
 /**
- * Legt uit of een betaalde hint kan vrijkomen. De host ziet hiermee waarom
- * een hint wacht, zonder de hint zelf al te onthullen.
+ * Geeft de betaler en het tekort van een betaalde hint terug. De panelen
+ * maken daar met de taalcatalogus een zin van. De hint zelf blijft geheim.
  */
 export function hintBetaling(
   definitie: MolDefinitie,
@@ -396,7 +397,7 @@ export function hintBetaling(
 ): MolHintBetaling {
   const hint = definitie.hintLijst.find((item) => item.id === hintId);
   if (!hint || hint.kosten <= 0) {
-    return { nodig: 0, betaler: null, heeft: 0, kan: true, uitleg: "" };
+    return { nodig: 0, betaler: null, heeft: 0, kan: true };
   }
   const ontvangers = isIedereen(hint.voor)
     ? [...state.spelers]
@@ -417,19 +418,14 @@ export function hintBetaling(
       betaler: null,
       heeft: 0,
       kan: false,
-      uitleg: "Kies wie de joker voor deze hint betaalt.",
     };
   }
   const heeft = molTeller(state, gekozen).jokers;
-  const kan = heeft >= hint.kosten;
   return {
     nodig: hint.kosten,
     betaler: gekozen,
     heeft,
-    kan,
-    uitleg: kan
-      ? ""
-      : `${gekozen} heeft ${heeft} ${heeft === 1 ? "joker" : "jokers"}, nodig ${hint.kosten}.`,
+    kan: heeft >= hint.kosten,
   };
 }
 
@@ -481,18 +477,10 @@ export function vrijGeefHint(
         ? ontvangers[0]
         : undefined;
     if (!gekozen) {
-      return {
-        state,
-        uitslag: "kosten",
-        bericht: "Kies wie de joker voor deze hint betaalt.",
-      };
+      return { state, uitslag: "kosten" };
     }
     if (!jokerBeschikbaar(state, gekozen, hint.kosten)) {
-      return {
-        state,
-        uitslag: "kosten",
-        bericht: `${gekozen} heeft niet genoeg jokers voor deze hint.`,
-      };
+      return { state, uitslag: "kosten" };
     }
     volgende = pasMolTellerToe(
       state,
