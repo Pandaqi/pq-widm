@@ -4,7 +4,8 @@ PQ WIDM groeit in kleine, afgeronde milestones. Elke milestone heeft een eigen
 pagina met het doel, de acceptatiecriteria en het bewijs. Deze pagina is de
 inhoudsopgave.
 
-**Status:** M00 tot en met M17 en M20 zijn klaar. M20 koppelt de spellenstand
+**Status:** M00 tot en met M17, M20 en M21 zijn klaar. M21 voegt de zeven
+opdrachtvormen en de bibliotheek met 36 kaarten toe. M20 koppelt de spellenstand
 aan de sessie, de test en de executie, met een veilingklok en een
 penningmeesterwissel. M17 voegt de kwaliteitspoort toe:
 een CI-workflow, de axe-controle op de kernflows, de opslagketen met een
@@ -49,7 +50,7 @@ betekent daardoor de complete avond, niet de eerste speelbare versie.
 | [M16](/roadmap/16-documentatie) | Documentatie en onboarding | Klaar |
 | [M17](/roadmap/17-kwaliteit) | Kwaliteit, toegankelijkheid en tests | Klaar |
 | [M20](/roadmap/20-spelsystemen-en-geld) | Spelsystemen en geld | Klaar |
-| [M21](/roadmap/21-opdrachtvormen) | Opdrachtvormen en bibliotheek | Gepland |
+| [M21](/roadmap/21-opdrachtvormen) | Opdrachtvormen en bibliotheek | Klaar |
 | [M22](/roadmap/22-presentatie-en-media) | Presentatie, media en sfeer | Gepland |
 | [M23](/roadmap/23-productie-en-organisatie) | Productie en organisatie | Gepland |
 | [M18](/roadmap/18-hosting) | Hosting en releases | Gepland |

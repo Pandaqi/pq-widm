@@ -17,6 +17,14 @@ export const ONDERDELEN = [
   "hoofdkwartier",
   "mol",
   "spellen",
+  "speurtocht",
+  "foto",
+  "video",
+  "knop",
+  "biecht",
+  "molboekje",
+  "hints",
+  "opdrachten",
 ] as const;
 
 export type Onderdeel = (typeof ONDERDELEN)[number];
@@ -33,4 +41,12 @@ export const ALLE_ONDERDELEN: Readonly<Record<Onderdeel, boolean>> = {
   hoofdkwartier: true,
   mol: true,
   spellen: true,
+  speurtocht: true,
+  foto: true,
+  video: true,
+  knop: true,
+  biecht: true,
+  molboekje: true,
+  hints: true,
+  opdrachten: true,
 };

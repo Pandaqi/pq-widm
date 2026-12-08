@@ -818,6 +818,113 @@ Thema => basis
 Kas => groep
 `;
 
+/** Een pakket met alle zeven M21-opdrachtvormen naast elkaar. */
+export const M21_WIDM = `# Pakket
+Naam => Opdrachtenavond
+Thema => basis
+
+# Spelers
+## Tiamo
+## Noor
+## Bram
+
+# Mol
+## Noor
+
+# Opdrachten
+## De opdracht
+### Speurtocht
+Naam => Zoektocht
+Volgorde => finish
+Modus => Code
+
+#### Checkpoint: finish
+Code => 0000
+Tekst => Terug bij de spelleider.
+Foto => Ja
+
+### Foto
+Naam => Foto
+Beoordeling => Beide
+MaxInzendingen => 3
+
+#### Opdracht: de deur
+Tekst => Maak een foto van de deur.
+Punten => 2
+
+#### Opdracht: de gang
+Tekst => Maak een foto van de gang.
+Punten => 1
+Voor => Bram
+
+### Video
+Naam => Video
+MaxDuur => 1s
+
+#### Opdracht: de gang
+Tekst => Film de gang.
+
+### Hints
+Naam => Hints
+
+#### Hint: de deur
+Tekst => Kijk achter de deur.
+Prijs => 100
+Betaal => Geld
+
+### Molboekje
+Naam => Molboekje
+Finale => Ja
+
+#### Ronde: ronde 1
+Vraag => Wie verdenk je?
+
+### Knop
+Naam => Knop
+Onthul => Nooit
+Toetsen => 1 | 2 | 3
+
+### Biecht
+Naam => Biecht
+Liegen => Ja
+Kosten => 2
+Betaal => Punten
+Hint => De mol liegt.
+
+#### Vraag: de sleutel
+Vraag => Ligt de sleutel in de kast?
+`;
+
+/** Hetzelfde M21-pakket, maar met een vaste hostcode uit het pakket. */
+export const M21_HOSTCODE_WIDM = M21_WIDM.replace(
+  "Naam => Opdrachtenavond",
+  "Naam => Opdrachtenavond\nHostcode => 4321",
+);
+
+/** Een sessie met alle M21-tools en drie proefspelers. */
+export async function seedM21Sessie(
+  page: Page,
+  pakketTekst: string = M21_WIDM,
+): Promise<void> {
+  const sessie = proefSessie();
+  sessie.naam = "Opdrachtenavond";
+  sessie.spelers = [{ naam: "Tiamo" }, { naam: "Noor" }, { naam: "Bram" }];
+  sessie.mol = "Noor";
+  sessie.pakket = {
+    naam: "Opdrachtenavond",
+    tekst: pakketTekst,
+    thema: "basis",
+  };
+  await page.addInitScript((data) => {
+    if (localStorage.getItem("pqwidm:v1:sessies")) return;
+    localStorage.setItem(
+      "pqwidm:v1:sessies",
+      JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
+    );
+  }, sessie);
+  await seedAlleenLokaal(page);
+}
+
 /** Een sessie met de spellen en drie proefspelers. */
 export async function seedSpellenSessie(
   page: Page,

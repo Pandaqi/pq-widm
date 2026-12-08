@@ -179,6 +179,14 @@ function definities(
     __PQ_HOOFDKWARTIER__: String(aan.hoofdkwartier),
     __PQ_MOL__: String(aan.mol),
     __PQ_SPELLEN__: String(aan.spellen),
+    __PQ_SPEURTOCHT__: String(aan.speurtocht),
+    __PQ_FOTO__: String(aan.foto),
+    __PQ_VIDEO__: String(aan.video),
+    __PQ_KNOP__: String(aan.knop),
+    __PQ_BIECHT__: String(aan.biecht),
+    __PQ_MOLBOEKJE__: String(aan.molboekje),
+    __PQ_HINTS__: String(aan.hints),
+    __PQ_OPDRACHTEN__: String(aan.opdrachten),
     __PQ_PAD_ROUTER__: String(padRouter),
   };
 }

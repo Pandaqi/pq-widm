@@ -26,6 +26,7 @@ gebruikt en kijk in de tabel. Een voorbeeld staat eronder.
 | `Versie` | getal | nee | geen | geen |
 | `Thema` | tekst | nee | geen | geen |
 | `Spelleider` | tekst | nee | geen | geen |
+| `Hostcode` | tekst | nee | geen | geen |
 | `Beschrijving` | tekstblok | nee | geen | geen |
 | `AantalSpelers` | getal | nee | geen | geen |
 | `Duur` | duur | nee | geen | geen |
@@ -655,6 +656,373 @@ Van => bank
 Naar => pot
 Bedrag => 1000
 Reden => Start
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
+### Speurtocht
+
+Checkpoints met QR, GPS of een code, in een vaste volgorde.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Start` | tekst | nee | geen | geen |
+| `Eind` | tekst | nee | geen | geen |
+| `Radius` | getal | nee | 25 | geen |
+| `Volgorde` | lijst | nee | geen | geen |
+| `Modus` | keuze | nee | QR | QR, GPS, Code, Foto |
+| `HintKosten` | getal | nee | 0 | geen |
+| `Timer` | duur | nee | geen | geen |
+| `Kaart` | jaNee | nee | Nee | geen |
+
+#### Record: Checkpoint
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Locatie` | tekst | nee | geen | geen |
+| `Code` | tekst | nee | geen | geen |
+| `Tekst` | tekstblok | nee | geen | geen |
+| `Hint` | tekstblok | nee | geen | geen |
+| `HintKosten` | getal | nee | geen | geen |
+| `Foto` | jaNee | nee | Nee | geen |
+
+Voorbeeld:
+
+```text
+### Speurtocht
+Naam => Zoektocht
+Start => 52.0907, 5.1214
+Eind => 52.0931, 5.1288
+Radius => 30
+Modus => QR
+HintKosten => 1
+Timer => 45m
+Kaart => Ja
+Volgorde => start | markt | brug | finish
+
+#### Checkpoint: start
+Locatie => 52.0907, 5.1214
+Code => 4711
+Tekst => >
+  Zoek het bord met de jaartallen.
+Hint => >
+  Bij de kerk.
+HintKosten => 1
+Foto => Nee
+
+#### Checkpoint: markt
+Locatie => 52.0912, 5.1230
+Code => 1932
+Tekst => >
+  Tel de kramen aan de noordkant.
+
+#### Checkpoint: brug
+Locatie => 52.0920, 5.1250
+Code => Brug-42
+Foto => Ja
+
+#### Checkpoint: finish
+Locatie => 52.0931, 5.1288
+Code => 0000
+Foto => Ja
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
+### Foto
+
+Foto's inzamelen, beoordelen en één winnaar kiezen.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Opdracht` | tekstblok | nee | geen | geen |
+| `Beoordeling` | keuze | nee | Cijfers | Cijfers, Winnaar, Beide |
+| `MaxInzendingen` | getal | nee | 100 | geen |
+| `MaxGrootte` | getal | nee | 20 | geen |
+| `ToonNamen` | jaNee | nee | Ja | geen |
+
+#### Record: Opdracht
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Tekst` | tekstblok | nee | geen | geen |
+| `Punten` | getal | nee | 1 | geen |
+| `Voor` | tekst | nee | Iedereen | geen |
+| `Verplicht` | jaNee | nee | Nee | geen |
+
+Voorbeeld:
+
+```text
+### Foto
+Naam => Fotoreportage
+Opdracht => >
+  Maak drie foto's die samen het verhaal van de avond vertellen.
+Beoordeling => Beide
+MaxInzendingen => 20
+MaxGrootte => 20
+ToonNamen => Ja
+
+#### Opdracht: de deur
+Tekst => >
+  Maak een foto van de deur waar je als eerste binnenkwam.
+Punten => 2
+Voor => Iedereen
+Verplicht => Ja
+
+#### Opdracht: het detail
+Tekst => >
+  Maak een foto van een detail dat niemand anders ziet.
+Punten => 1
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
+### Video
+
+Video's inzamelen, beoordelen en één winnaar kiezen.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Opdracht` | tekstblok | nee | geen | geen |
+| `Beoordeling` | keuze | nee | Cijfers | Cijfers, Winnaar, Beide |
+| `MaxInzendingen` | getal | nee | 100 | geen |
+| `MaxGrootte` | getal | nee | 20 | geen |
+| `ToonNamen` | jaNee | nee | Ja | geen |
+| `MaxDuur` | duur | nee | 30s | geen |
+
+#### Record: Opdracht
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Tekst` | tekstblok | nee | geen | geen |
+| `Punten` | getal | nee | 1 | geen |
+| `Voor` | tekst | nee | Iedereen | geen |
+| `Verplicht` | jaNee | nee | Nee | geen |
+
+Voorbeeld:
+
+```text
+### Video
+Naam => Videoreportage
+Opdracht => >
+  Film een scène van tien seconden.
+Beoordeling => Winnaar
+MaxInzendingen => 12
+MaxGrootte => 20
+MaxDuur => 10s
+ToonNamen => Ja
+
+#### Opdracht: de gang
+Tekst => >
+  Film de gang alsof je de mol volgt.
+Punten => 2
+Verplicht => Ja
+
+#### Opdracht: de reactie
+Tekst => >
+  Film de reactie van de groep op de uitslag.
+Punten => 1
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
+### Knop
+
+Eén gedeeld scherm waarop spelers zo snel mogelijk drukken.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Vraag` | tekst | nee | Wie drukt eerst? | geen |
+| `Venster` | duur | nee | 50ms | geen |
+| `Onthul` | keuze | nee | NaAfloop | Direct, NaAfloop, Nooit |
+| `Beloning` | tekst | nee | geen | geen |
+| `Straf` | tekst | nee | geen | geen |
+| `Toetsen` | lijst | nee | geen | geen |
+| `Geluid` | jaNee | nee | Ja | geen |
+
+#### Record: Ronde
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Vraag` | tekst | nee | geen | geen |
+| `Beloning` | tekst | nee | geen | geen |
+| `Straf` | tekst | nee | geen | geen |
+
+Voorbeeld:
+
+```text
+### Knop
+Naam => De knop
+Vraag => Wie drukt eerst?
+Venster => 50ms
+Onthul => NaAfloop
+Beloning => 1 punt
+Straf => 10 euro
+Toetsen => 1 | 2 | 3
+Geluid => Ja
+
+#### Ronde: ronde 1
+Vraag => Wie drukt eerst?
+Beloning => 1 punt
+Straf => 10 euro
+
+#### Ronde: ronde 2
+Vraag => Wie durft er nog te drukken?
+Beloning => 2 punten
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
+### Biecht
+
+Vragen aan de mol, zonder dat de mol verraden wordt.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Modus` | keuze | nee | WaarOnwaar | WaarOnwaar, Tekst, Vrij |
+| `Liegen` | keuze | nee | Nee | Nee, Ja, Wissel, Vrij |
+| `Kosten` | getal | nee | 0 | geen |
+| `Betaal` | keuze | nee | Gratis | Gratis, Punten, Geld, Joker |
+| `Hint` | tekstblok | nee | geen | geen |
+| `MaxVragen` | getal | nee | 0 | geen |
+
+#### Record: Vraag
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Vraag` | tekstblok | nee | geen | geen |
+| `Van` | tekst | nee | geen | geen |
+| `Onderwerp` | tekst | nee | geen | geen |
+| `Kosten` | getal | nee | geen | geen |
+| `Betaal` | keuze | nee | Gratis | Gratis, Punten, Geld, Joker |
+
+Voorbeeld:
+
+```text
+### Biecht
+Naam => De biecht
+Modus => WaarOnwaar
+Liegen => Wissel
+Kosten => 0
+Betaal => Gratis
+Hint => >
+  De mol mag liegen.
+MaxVragen => 2
+
+#### Vraag: de sleutel
+Vraag => >
+  Ligt de sleutel in de kast?
+Van => Noor
+Onderwerp => De sleutel
+
+#### Vraag: de gang
+Vraag => >
+  Ben je door de gang gelopen?
+Van => Bram
+Onderwerp => De gang
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
+### Molboekje
+
+Een privéboekje per speler dat de finale voedt.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Reden` | jaNee | nee | Ja | geen |
+| `Export` | jaNee | nee | Ja | geen |
+| `Finale` | jaNee | nee | Ja | geen |
+| `Samenvatting` | keuze | nee | PerSpeler | PerSpeler, Beide, Slim |
+
+#### Record: Ronde
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Vraag` | tekst | nee | geen | geen |
+
+Voorbeeld:
+
+```text
+### Molboekje
+Naam => Molboekje
+Reden => Ja
+Export => Ja
+Finale => Ja
+Samenvatting => Beide
+
+#### Ronde: ronde 1
+Vraag => Wie verdenk je?
+
+#### Ronde: ronde 2
+Vraag => En nu?
+
+#### Ronde: ronde 3
+Vraag => Wie is de mol?
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
+### Hints
+
+Hints kopen met punten, geld of een joker.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Munteenheid` | tekst | nee | euro | geen |
+| `Puntennaam` | tekst | nee | punten | geen |
+
+#### Record: Hint
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Tekst` | tekstblok | nee | geen | geen |
+| `Prijs` | getal | nee | 0 | geen |
+| `Betaal` | keuze | nee | Gratis | Gratis, Punten, Geld, Joker |
+| `Moment` | tekst | nee | Altijd | geen |
+| `Voor` | tekst | nee | Iedereen | geen |
+| `Max` | getal | nee | 0 | geen |
+| `Categorie` | tekst | nee | algemeen | geen |
+
+Voorbeeld:
+
+```text
+### Hints
+Naam => De hintwinkel
+Munteenheid => euro
+Puntennaam => punten
+
+#### Hint: de deur
+Tekst => >
+  De sleutel hangt achter de deur.
+Prijs => 1
+Betaal => Geld
+Moment => Na de eerste opdracht
+Voor => Iedereen
+Max => 2
+Categorie => zoeken
+
+#### Hint: de code
+Tekst => >
+  De code begint met 4.
+Prijs => 1
+Betaal => Punten
+Max => 1
+Categorie => code
 ```
 
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de

@@ -36,6 +36,14 @@ export const TOOL_PAGINAS: Record<string, string> = {
   mol: "docs/tools/mol.md",
   spelleider: "docs/tools/spelleider.md",
   spellen: "docs/tools/spellen.md",
+  speurtocht: "docs/tools/speurtocht.md",
+  foto: "docs/tools/foto.md",
+  video: "docs/tools/video.md",
+  knop: "docs/tools/knop.md",
+  biecht: "docs/tools/biecht.md",
+  molboekje: "docs/tools/molboekje.md",
+  hints: "docs/tools/hints.md",
+  opdrachten: "docs/tools/opdrachten.md",
 };
 
 const rControl = /[\u0000-\u001f]/g;

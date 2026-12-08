@@ -77,6 +77,15 @@ Drie kant-en-klare pakketten, een galerij met beelden, een pakket-editor, een
 testloop met dummy-spelers en printmateriaal. Je kunt je eigen pakket als zip
 downloaden.
 
+### Opdrachtvormen en bibliotheek (M21)
+
+Speurtochten met QR, GPS en codes, foto- en video-inzendingen, een knop met
+een winnaar, de biecht, het molboekje en de hintwinkel. De bibliotheek heeft 36
+voorbeelden in 10 categorieën. Elk voorbeeld is een werkend fragment dat je zo
+in een pakket plakt. De hoststand van het molboekje en de verborgen uitslag van
+de knop vragen om een hostcode. Zet `Hostcode => 1234` in je pakket. Een
+opdracht met `Voor` accepteert alleen de genoemde speler.
+
 ### Documentatie
 
 Deze release voegt een printbare cheatsheet, een pagina met noodoplossingen,

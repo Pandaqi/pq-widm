@@ -87,6 +87,28 @@
   );
   let spellenWaarden = $derived(spellenTool?.waarden ?? {});
   let spellenRecords = $derived(spellenTool?.records ?? []);
+
+  function toolVoor(toolId: string) {
+    return pakketten.map((pakket) => vindTool(pakket, toolId)).find(Boolean);
+  }
+  let speurtochtTool = $derived(toolVoor("speurtocht"));
+  let inzendingTool = $derived(toolVoor(id));
+  let knopTool = $derived(toolVoor("knop"));
+  let biechtTool = $derived(toolVoor("biecht"));
+  let molboekjeTool = $derived(toolVoor("molboekje"));
+  let hintsTool = $derived(toolVoor("hints"));
+  let speurtochtWaarden = $derived(speurtochtTool?.waarden ?? {});
+  let speurtochtRecords = $derived(speurtochtTool?.records ?? []);
+  let inzendingWaarden = $derived(inzendingTool?.waarden ?? {});
+  let inzendingRecords = $derived(inzendingTool?.records ?? []);
+  let knopWaarden = $derived(knopTool?.waarden ?? {});
+  let knopRecords = $derived(knopTool?.records ?? []);
+  let biechtWaarden = $derived(biechtTool?.waarden ?? {});
+  let biechtRecords = $derived(biechtTool?.records ?? []);
+  let molboekjeWaarden = $derived(molboekjeTool?.waarden ?? {});
+  let molboekjeRecords = $derived(molboekjeTool?.records ?? []);
+  let hintsWaarden = $derived(hintsTool?.waarden ?? {});
+  let hintsRecords = $derived(hintsTool?.records ?? []);
   let codeWaarden = $derived(codeTool?.waarden ?? {});
   let codeRecords = $derived(codeTool?.records ?? []);
 
@@ -113,6 +135,32 @@
     waarden: Record<string, unknown>;
     records: readonly WidmRecord[];
   }> | null>(null);
+  let SpeurtochtView = $state<Component<{
+    waarden: Record<string, unknown>;
+    records: readonly WidmRecord[];
+  }> | null>(null);
+  let InzendingView = $state<Component<{
+    waarden: Record<string, unknown>;
+    records: readonly WidmRecord[];
+    soort: "foto" | "video";
+  }> | null>(null);
+  let KnopView = $state<Component<{
+    waarden: Record<string, unknown>;
+    records: readonly WidmRecord[];
+  }> | null>(null);
+  let BiechtView = $state<Component<{
+    waarden: Record<string, unknown>;
+    records: readonly WidmRecord[];
+  }> | null>(null);
+  let MolboekjeView = $state<Component<{
+    waarden: Record<string, unknown>;
+    records: readonly WidmRecord[];
+  }> | null>(null);
+  let HintsView = $state<Component<{
+    waarden: Record<string, unknown>;
+    records: readonly WidmRecord[];
+  }> | null>(null);
+  let OpdrachtenView = $state<Component | null>(null);
   let CodeOverrideView = $state<Component<CodeOverrideProps> | null>(null);
   $effect(() => {
     if (__PQ_TIMER__ && builtin?.id === "timer" && !TimerView) {
@@ -156,6 +204,46 @@
     if (__PQ_SPELLEN__ && builtin?.id === "spellen" && !SpellenView) {
       void import("./SpellenView.svelte").then((module) => {
         SpellenView = module.default;
+      });
+    }
+    if (__PQ_SPEURTOCHT__ && builtin?.id === "speurtocht" && !SpeurtochtView) {
+      void import("./SpeurtochtView.svelte").then((module) => {
+        SpeurtochtView = module.default;
+      });
+    }
+    if (
+      (__PQ_FOTO__ && builtin?.id === "foto") ||
+      (__PQ_VIDEO__ && builtin?.id === "video")
+    ) {
+      if (!InzendingView) {
+        void import("./InzendingView.svelte").then((module) => {
+          InzendingView = module.default;
+        });
+      }
+    }
+    if (__PQ_KNOP__ && builtin?.id === "knop" && !KnopView) {
+      void import("./KnopView.svelte").then((module) => {
+        KnopView = module.default;
+      });
+    }
+    if (__PQ_BIECHT__ && builtin?.id === "biecht" && !BiechtView) {
+      void import("./BiechtView.svelte").then((module) => {
+        BiechtView = module.default;
+      });
+    }
+    if (__PQ_MOLBOEKJE__ && builtin?.id === "molboekje" && !MolboekjeView) {
+      void import("./MolboekjeView.svelte").then((module) => {
+        MolboekjeView = module.default;
+      });
+    }
+    if (__PQ_HINTS__ && builtin?.id === "hints" && !HintsView) {
+      void import("./HintsView.svelte").then((module) => {
+        HintsView = module.default;
+      });
+    }
+    if (__PQ_OPDRACHTEN__ && builtin?.id === "opdrachten" && !OpdrachtenView) {
+      void import("./OpdrachtenView.svelte").then((module) => {
+        OpdrachtenView = module.default;
       });
     }
     if (
@@ -219,6 +307,60 @@
 {:else if __PQ_SPELLEN__ && builtin?.id === "spellen"}
   {#if SpellenView}
     <SpellenView waarden={spellenWaarden} records={spellenRecords} />
+  {:else}
+    <p>{t("app.laden")}</p>
+  {/if}
+{:else if __PQ_SPEURTOCHT__ && builtin?.id === "speurtocht"}
+  {#if SpeurtochtView}
+    <SpeurtochtView
+      waarden={speurtochtWaarden}
+      records={speurtochtRecords}
+    />
+  {:else}
+    <p>{t("app.laden")}</p>
+  {/if}
+{:else if (__PQ_FOTO__ && builtin?.id === "foto") || (__PQ_VIDEO__ && builtin?.id === "video")}
+  {#if InzendingView}
+    {#key id}
+      <InzendingView
+        waarden={inzendingWaarden}
+        records={inzendingRecords}
+        soort={id === "video" ? "video" : "foto"}
+      />
+    {/key}
+  {:else}
+    <p>{t("app.laden")}</p>
+  {/if}
+{:else if __PQ_KNOP__ && builtin?.id === "knop"}
+  {#if KnopView}
+    <KnopView waarden={knopWaarden} records={knopRecords} />
+  {:else}
+    <p>{t("app.laden")}</p>
+  {/if}
+{:else if __PQ_BIECHT__ && builtin?.id === "biecht"}
+  {#if BiechtView}
+    <BiechtView waarden={biechtWaarden} records={biechtRecords} />
+  {:else}
+    <p>{t("app.laden")}</p>
+  {/if}
+{:else if __PQ_MOLBOEKJE__ && builtin?.id === "molboekje"}
+  {#if MolboekjeView}
+    <MolboekjeView
+      waarden={molboekjeWaarden}
+      records={molboekjeRecords}
+    />
+  {:else}
+    <p>{t("app.laden")}</p>
+  {/if}
+{:else if __PQ_HINTS__ && builtin?.id === "hints"}
+  {#if HintsView}
+    <HintsView waarden={hintsWaarden} records={hintsRecords} />
+  {:else}
+    <p>{t("app.laden")}</p>
+  {/if}
+{:else if __PQ_OPDRACHTEN__ && builtin?.id === "opdrachten"}
+  {#if OpdrachtenView}
+    <OpdrachtenView />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}

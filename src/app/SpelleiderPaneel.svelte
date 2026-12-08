@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { t, type BerichtSleutel } from "../core/i18n";
+  import { M21_TOOLS } from "../core/m21";
   import type { WidmSessieBestand } from "../core/formaten/sessie";
   import type { TestUitslag } from "../core/test";
   import {
@@ -22,6 +23,7 @@
     type SpelleiderSessie,
     type SpelleiderUitslag,
   } from "../core/spelleider";
+  import { linkVoor } from "./router";
   import {
     spelleiderLogTekst,
     standVanUitslag,
@@ -697,6 +699,20 @@
                 {t("spelleider.draaiboek.tools")}:
                 {actiefItem.tools.map((tool) => tool.naam).join(", ")}
               </p>
+              {#if actiefItem.tools.some((tool) => M21_TOOLS.has(tool.type))}
+                <ul class="tool-links">
+                  {#each actiefItem.tools.filter((tool) => M21_TOOLS.has(tool.type)) as tool (tool.id)}
+                    <li>
+                      <a
+                        class="knop"
+                        href={linkVoor({ naam: "tool", id: tool.id })}
+                        target="_blank"
+                        rel="noopener"
+                      >Open {tool.naam}</a>
+                    </li>
+                  {/each}
+                </ul>
+              {/if}
             {/if}
             <div class="acties">
               <button class="knop knop--primair groot" type="button" onclick={() => stopItem(actiefItem.id)}>
@@ -1641,6 +1657,19 @@
   .stop-kaart p {
     margin: 0;
     color: var(--thema-tekst-zwak);
+  }
+
+  .tool-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tool-links a {
+    text-decoration: none;
   }
 
   @media (min-width: 960px) {

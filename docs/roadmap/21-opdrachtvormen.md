@@ -2,7 +2,7 @@
 
 [← Spelsystemen](./20-spelsystemen-en-geld.md) · [Roadmap](./index.md) · [Volgende: presentatie →](./22-presentatie-en-media.md)
 
-> **Status:** Te doen · **Fase:** E — Spelsystemen · **Release:** v1.0
+> **Status:** Klaar · **Fase:** E — Spelsystemen · **Release:** v1.0
 > **Afhankelijk van:** [M10](./10-code.md), [M11](./11-portofoon.md), [M13](./13-mol-rollen.md), [M15](./15-pakketten.md) · **Kan starten:** na M15
 
 ## Doel
@@ -16,6 +16,12 @@ hergebruiken.
 De regel blijft: **de vorm is een tool, de inhoud is een pakket.** Een
 speurtocht is een tool met locaties en checks; de verhalen, foto's en codes
 komen uit het `.widm`-bestand.
+
+M21 is gebouwd voor één gedeeld hostscherm of één telefoon die je rondgeeft. De
+nieuwe tools hebben nog geen eigen spelerroute of live synchronisatie tussen
+apparaten. De spelleider opent ze vanuit het draaiboek of via **Home**; spelers
+gebruiken het toestel dat de spelleider vasthoudt. Foto's, video's en
+checkpointbewijzen blijven lokaal op dat toestel.
 
 ## De vormen
 
@@ -77,20 +83,24 @@ Hint => Tel de kramen aan de noordkant.
 ### Foto en video
 
 - Opdracht: maak een foto of video die aan een omschrijving voldoet.
-- Inzenden vanaf de telefoon; de host ziet de inzendingen in een galerij.
+- Inzenden op het gedeelde toestel; de host bekijkt de inzendingen in een
+  galerij op datzelfde toestel.
 - Jurering: spelleider, publiek of allebei; cijfers 1–5 of een winnaar kiezen.
 - Privacy: een inzending blijft lokaal of in de sessie; geen openbare upload.
-- Bewaar limieten: maximaal 20 MB per inzending, maximaal 100 inzendingen.
+- Bewaar limieten: maximaal 20 MB per inzending, maximaal 100 inzendingen. Een
+  checkpointfoto heeft dezelfde grens van 20 MB.
 - Een foto kan als bewijs dienen voor een checkpoint (modus `Foto`).
+- Een opdracht met `Voor` accepteert alleen de genoemde speler. De app weigert
+  een andere speler en een onbekende opdracht.
 
 ### Push-the-button
 
-- Elke speler ziet één grote knop.
+- Eén gedeeld scherm toont per speler een grote knop.
 - De host start de ronde; de eerste die drukt, wint.
 - Gelijktijdige drukken binnen 50 ms gelden als gelijk; de host beslist.
 - De knop kan een vraag onthullen, een beurt geven of een straf opleggen.
-- Werkt ook fysiek: een pakket kan een toetsenbordtoets of een klik op een
-  tweede scherm als knop gebruiken.
+- Elke speler kan ook een eigen toetsenbordtoets krijgen.
+- Bij `Onthul => Nooit` opent alleen de host de uitslag, met de hostcode.
 
 ### Biecht en gesprek met de mol
 
@@ -104,7 +114,13 @@ Hint => Tel de kramen aan de noordkant.
 ### Molboekje
 
 - Elke ronde noteert een speler één verdachte en een korte reden.
-- De notities zijn privé; de spelleider ziet alleen de samenvatting.
+- Elk boekje opent met een eigen pincode van vier cijfers. Zonder die code
+  blijven de notities en redenen weg; de spelleider ziet alleen aantallen.
+- De hoststand opent met een hostcode. Zet `Hostcode => 1234` in het pakket,
+  dan kan een speler de code niet als eerste claimen. De host kan alle pincodes
+  vooraf zetten, zodat een speler geen open boekje kan claimen.
+- De pincode en de hostcode zijn praktische grendels, geen versleuteling. De
+  lokale opslag blijft technisch leesbaar.
 - De laatste notitie voedt de jury en de finale.
 - Een speler kan zijn eigen boekje exporteren als tekst.
 - Geen automatische onthulling van de mol.
@@ -113,9 +129,10 @@ Hint => Tel de kramen aan de noordkant.
 
 - Een hint heeft een tekst, een moment en een prijs.
 - De prijs is punten, geld of een joker.
-- Een speler koopt de hint; de host bevestigt en de hint verschijnt.
+- De speler koopt de hint op het hostscherm en de tekst verschijnt meteen.
 - De hint kan een letter, een locatie, een code of een aanwijzing zijn.
-- Een hint is nooit verplicht; de spelleider kan hem gratis geven.
+- Een hint is nooit verplicht; de spelleider kan hem achter **Spelleider**
+  gratis geven of terugbetalen.
 
 ## De bibliotheek
 
@@ -167,16 +184,16 @@ zonder de core te wijzigen.
 
 ## Acceptatiecriteria
 
-- [ ] Een speurtocht met vier checkpoints, QR en code is volledig te draaien.
-- [ ] GPS werkt met toestemming en valt zonder toestemming terug op code.
-- [ ] Foto- en video-inzendingen zijn te bekijken, te beoordelen en te verwijderen.
-- [ ] Push-the-button kiest één winnaar, ook bij bijna gelijktijdige drukken.
-- [ ] Een biecht stelt een vraag, toont een antwoord en verraadt de mol niet.
-- [ ] Het molboekje is privé per speler en voedt de finale.
-- [ ] Hints zijn te kopen met punten, geld of een joker.
-- [ ] De bibliotheek bevat minimaal 30 kaarten in minimaal 8 categorieën.
-- [ ] Elke kaart heeft een werkend `.widm`-fragment dat de linter haalt.
-- [ ] `docs/tools/opdrachten.md` beschrijft alle vormen en sleutels.
+- [x] Een speurtocht met vier checkpoints, QR en code is volledig te draaien.
+- [x] GPS werkt met toestemming en valt zonder toestemming terug op code.
+- [x] Foto- en video-inzendingen zijn te bekijken, te beoordelen en te verwijderen.
+- [x] Push-the-button kiest één winnaar, ook bij bijna gelijktijdige drukken.
+- [x] Een biecht stelt een vraag, toont een antwoord en verraadt de mol niet.
+- [x] Het molboekje is privé per speler en voedt de finale.
+- [x] Hints zijn te kopen met punten, geld of een joker.
+- [x] De bibliotheek bevat minimaal 30 kaarten in minimaal 8 categorieën.
+- [x] Elke kaart heeft een werkend `.widm`-fragment dat de linter haalt.
+- [x] `docs/tools/opdrachten.md` beschrijft alle vormen en sleutels.
 
 ## Bronnen
 

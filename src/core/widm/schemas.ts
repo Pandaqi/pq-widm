@@ -71,7 +71,14 @@ export type FormaatToolId =
   | "hoofdkwartier"
   | "mol"
   | "spelleider"
-  | "spellen";
+  | "spellen"
+  | "speurtocht"
+  | "foto"
+  | "video"
+  | "knop"
+  | "biecht"
+  | "molboekje"
+  | "hints";
 
 export interface FormaatTool {
   id: FormaatToolId;
@@ -516,6 +523,170 @@ const spellen: ToolSchema = {
   },
 };
 
+const speurtocht: ToolSchema = {
+  sleutels: {
+    naam: tekst("Naam"),
+    start: tekst("Start", {
+      help: "Coördinaten als 52.0907, 5.1214. Leeg betekent geen startpunt.",
+    }),
+    eind: tekst("Eind", {
+      help: "Coördinaten als 52.0907, 5.1214. Leeg betekent geen eindpunt.",
+    }),
+    radius: getal("Radius", {
+      default: 25,
+      min: 1,
+      help: "Toegestane afstand in meters bij GPS.",
+    }),
+    volgorde: lijst("Volgorde", {
+      help: "Checkpoints in deze volgorde, gescheiden door een pijp.",
+    }),
+    modus: keuze("Modus", ["QR", "GPS", "Code", "Foto"], "QR"),
+    hintkosten: getal("HintKosten", { default: 0, min: 0 }),
+    timer: duur("Timer"),
+    kaart: jaNee("Kaart", false),
+  },
+  records: {
+    checkpoint: record("Checkpoint", "Checkpoint", {
+      locatie: tekst("Locatie", {
+        help: "Coördinaten als 52.0907, 5.1214.",
+      }),
+      code: tekst("Code"),
+      tekst: blok("Tekst"),
+      hint: blok("Hint"),
+      hintkosten: getal("HintKosten", { min: 0 }),
+      foto: jaNee("Foto", false),
+    }),
+  },
+};
+
+function inzendingSchema(soort: "Foto" | "Video"): ToolSchema {
+  const sleutels: Record<string, VeldDef> = {
+    naam: tekst("Naam"),
+    opdracht: blok("Opdracht"),
+    beoordeling: keuze(
+      "Beoordeling",
+      ["Cijfers", "Winnaar", "Beide"],
+      "Cijfers",
+    ),
+    maxinzendingen: getal("MaxInzendingen", {
+      default: 100,
+      min: 1,
+      help: "Maximaal 100.",
+    }),
+    maxgrootte: getal("MaxGrootte", {
+      default: 20,
+      min: 1,
+      help: "In MB, maximaal 20.",
+    }),
+    toonnamen: jaNee("ToonNamen", true),
+  };
+  if (soort === "Video") {
+    sleutels.maxduur = duur("MaxDuur", { default: 30_000 });
+  }
+  return {
+    sleutels,
+    records: {
+      opdracht: record("Opdracht", "Opdracht", {
+        tekst: blok("Tekst"),
+        punten: getal("Punten", { default: 1, min: 0 }),
+        voor: tekst("Voor", { default: "Iedereen" }),
+        verplicht: jaNee("Verplicht", false),
+      }),
+    },
+  };
+}
+
+const foto = inzendingSchema("Foto");
+const video = inzendingSchema("Video");
+
+const knop: ToolSchema = {
+  sleutels: {
+    naam: tekst("Naam"),
+    vraag: tekst("Vraag", { default: "Wie drukt eerst?" }),
+    venster: duur("Venster", {
+      default: 50,
+      help: "Tijd waarbinnen drukken als gelijk tellen, bijvoorbeeld 50ms.",
+    }),
+    onthul: keuze("Onthul", ["Direct", "NaAfloop", "Nooit"], "NaAfloop"),
+    beloning: tekst("Beloning"),
+    straf: tekst("Straf"),
+    toetsen: lijst("Toetsen", {
+      help: "Toetsen per speler, gescheiden door een pijp.",
+    }),
+    geluid: jaNee("Geluid", true),
+  },
+  records: {
+    ronde: record("Ronde", "Ronde", {
+      vraag: tekst("Vraag"),
+      beloning: tekst("Beloning"),
+      straf: tekst("Straf"),
+    }),
+  },
+};
+
+const biecht: ToolSchema = {
+  sleutels: {
+    naam: tekst("Naam"),
+    modus: keuze("Modus", ["WaarOnwaar", "Tekst", "Vrij"], "WaarOnwaar"),
+    liegen: keuze("Liegen", ["Nee", "Ja", "Wissel", "Vrij"], "Nee"),
+    kosten: getal("Kosten", { default: 0, min: 0 }),
+    betaal: keuze("Betaal", ["Gratis", "Punten", "Geld", "Joker"], "Gratis"),
+    hint: blok("Hint"),
+    maxvragen: getal("MaxVragen", {
+      default: 0,
+      min: 0,
+      help: "0 betekent onbeperkt.",
+    }),
+  },
+  records: {
+    vraag: record("Vraag", "Vraag", {
+      vraag: blok("Vraag"),
+      van: tekst("Van"),
+      onderwerp: tekst("Onderwerp"),
+      kosten: getal("Kosten", { min: 0 }),
+      betaal: keuze("Betaal", ["Gratis", "Punten", "Geld", "Joker"], "Gratis"),
+    }),
+  },
+};
+
+const molboekje: ToolSchema = {
+  sleutels: {
+    naam: tekst("Naam"),
+    reden: jaNee("Reden", true),
+    export: jaNee("Export", true),
+    finale: jaNee("Finale", true),
+    samenvatting: keuze(
+      "Samenvatting",
+      ["PerSpeler", "Beide", "Slim"],
+      "PerSpeler",
+    ),
+  },
+  records: {
+    ronde: record("Ronde", "Ronde", {
+      vraag: tekst("Vraag"),
+    }),
+  },
+};
+
+const hints: ToolSchema = {
+  sleutels: {
+    naam: tekst("Naam"),
+    munteenheid: tekst("Munteenheid", { default: "euro" }),
+    puntennaam: tekst("Puntennaam", { default: "punten" }),
+  },
+  records: {
+    hint: record("Hint", "Hint", {
+      tekst: blok("Tekst"),
+      prijs: getal("Prijs", { default: 0, min: 0 }),
+      betaal: keuze("Betaal", ["Gratis", "Punten", "Geld", "Joker"], "Gratis"),
+      moment: tekst("Moment", { default: "Altijd" }),
+      voor: tekst("Voor", { default: "Iedereen" }),
+      max: getal("Max", { default: 0, min: 0 }),
+      categorie: tekst("Categorie", { default: "algemeen" }),
+    }),
+  },
+};
+
 const spelleider: ToolSchema = {
   sleutels: {
     naam: tekst("Naam"),
@@ -546,6 +717,13 @@ export const FORMAAT_TOOLS: readonly FormaatTool[] = [
   { id: "mol", naam: "Mol", schema: mol },
   { id: "spelleider", naam: "Spelleider", schema: spelleider },
   { id: "spellen", naam: "Spellen", schema: spellen },
+  { id: "speurtocht", naam: "Speurtocht", schema: speurtocht },
+  { id: "foto", naam: "Foto", schema: foto },
+  { id: "video", naam: "Video", schema: video },
+  { id: "knop", naam: "Knop", schema: knop },
+  { id: "biecht", naam: "Biecht", schema: biecht },
+  { id: "molboekje", naam: "Molboekje", schema: molboekje },
+  { id: "hints", naam: "Hints", schema: hints },
 ];
 
 export const FORMAAT_SCHEMAS: Record<FormaatToolId, ToolSchema> = {
@@ -559,6 +737,13 @@ export const FORMAAT_SCHEMAS: Record<FormaatToolId, ToolSchema> = {
   mol,
   spelleider,
   spellen,
+  speurtocht,
+  foto,
+  video,
+  knop,
+  biecht,
+  molboekje,
+  hints,
 };
 
 export const FORMAAT_NAMEN: Record<FormaatToolId, string> = {
@@ -572,6 +757,13 @@ export const FORMAAT_NAMEN: Record<FormaatToolId, string> = {
   mol: "Mol",
   spelleider: "Spelleider",
   spellen: "Spellen",
+  speurtocht: "Speurtocht",
+  foto: "Foto",
+  video: "Video",
+  knop: "Knop",
+  biecht: "Biecht",
+  molboekje: "Molboekje",
+  hints: "Hints",
 };
 
 /** Genormaliseerde weergavenaam → tool-id. */
@@ -607,6 +799,9 @@ export const PAKKET_VELDEN: Record<string, VeldDef> = {
   versie: getal("Versie", { min: 1 }),
   thema: tekst("Thema"),
   spelleider: tekst("Spelleider"),
+  hostcode: tekst("Hostcode", {
+    help: "Vier cijfers voor de hoststand en de verborgen knopuitslag.",
+  }),
   beschrijving: blok("Beschrijving"),
   aantalspelers: getal("Aantal spelers", { min: 0 }),
   duur: duur("Duur"),

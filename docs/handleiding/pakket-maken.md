@@ -14,6 +14,10 @@ formulieren in of typt een paar regels, en de app controleert ze.
 De vormstand is de makkelijkste route. De tekststand geeft je alle controle. Ze
 werken op hetzelfde pakket: je kunt altijd wisselen.
 
+Wil je een kant-en-klare vorm? De [opdrachtbibliotheek](/tools/opdrachten) heeft
+36 kaarten met een werkend fragment. Kopieer een fragment en plak het in je
+pakket. Daarna pas je de namen, de codes en de locaties aan.
+
 ## Snel beginnen met de wizard
 
 Wil je niet eerst nadenken over de vorm van het bestand? De wizard maakt een
@@ -153,15 +157,20 @@ blijven.
 ### `# Pakket`
 
 Verplicht en precies één keer. Hier staan de naam, de versie, het thema, de
-spelleider, de beschrijving, het verwachte aantal spelers, de duur en de
-datum. Alleen `Naam` is verplicht.
+spelleider, de hostcode, de beschrijving, het verwachte aantal spelers, de duur
+en de datum. Alleen `Naam` is verplicht.
 
 ```text
 # Pakket
 Naam => De Verdwenen Burgemeester
 AantalSpelers => 4
 Duur => 75m
+Hostcode => 1234
 ```
+
+`Hostcode` is een code van vier cijfers. De spelleider gebruikt hem voor de
+hoststand van het molboekje en voor de verborgen uitslag van de knop. Zonder
+deze regel kiest de eerste bezoeker een code.
 
 Een onbekende sleutel is een waarschuwing en blijft bewaard. Een subkop onder
 `# Pakket` is een fout: gebruik alleen sleutels.

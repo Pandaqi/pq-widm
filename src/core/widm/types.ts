@@ -10,6 +10,7 @@ export type DiagnoseCode =
   | "CODE_COMBINATIE"
   | "DUBBELE_MOL"
   | "DUBBELE_NAAM"
+  | "DUBBELE_TOOL"
   | "DUBBELE_SECTIE"
   | "DUBBELE_SLEUTEL"
   | "GEEN_PAKKET"
@@ -28,6 +29,7 @@ export type DiagnoseCode =
   | "ONBEKENDE_TOOL"
   | "ONGELDIGE_DATUM"
   | "ONGELDIGE_DUUR"
+  | "ONGELDIGE_HOSTCODE"
   | "ONGELDIGE_JA_NEE"
   | "ONGELDIGE_KEUZE"
   | "ONGELDIGE_KLEUR"
@@ -113,6 +115,8 @@ export interface WidmPakket {
   naam: string;
   thema: string;
   spelleider?: string;
+  /** Vier cijfers voor de hoststand en de verborgen knopuitslag. */
+  hostcode?: string;
   beschrijving?: string;
   aantalSpelers?: number;
   /** Duur in milliseconden. */

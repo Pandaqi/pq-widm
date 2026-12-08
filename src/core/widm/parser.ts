@@ -1,4 +1,5 @@
 import { t } from "../i18n";
+import { M21_TOOLS } from "../m21";
 import type { RecordSchema, ToolSchema, VeldDef } from "../types";
 import { codeRecordProblemen } from "./code-controle";
 import {
@@ -497,6 +498,21 @@ export function parseWidm(tekst: string, opties: WidmOpties = {}): WidmResultaat
       );
       type = maakId(typeTekst);
       typeNaam = typeTekst;
+    }
+
+    if (
+      M21_TOOLS.has(type) &&
+      pakket.opdrachten.some((item) =>
+        item.tools.some((tool) => tool.type === type),
+      )
+    ) {
+      meld(
+        "fout",
+        element.regel,
+        "DUBBELE_TOOL",
+        t("diagnose.DUBBELE_TOOL", { tool: typeNaam ?? type }),
+        { hint: t("diagnose.DUBBELE_TOOL.hint") },
+      );
     }
 
     const id = uniekId(
@@ -1167,6 +1183,23 @@ export function parseWidm(tekst: string, opties: WidmOpties = {}): WidmResultaat
   pakket.thema = tekstVan(pakketWaarden, "thema")?.trim() || "basis";
   const spelleider = tekstVan(pakketWaarden, "spelleider")?.trim();
   if (spelleider) pakket.spelleider = spelleider;
+  const hostcode = tekstVan(pakketWaarden, "hostcode")?.trim();
+  if (hostcode) {
+    if (/^\d{4}$/.test(hostcode)) {
+      pakket.hostcode = hostcode;
+    } else {
+      meld(
+        "waarschuwing",
+        pakketRegel || 1,
+        "ONGELDIGE_HOSTCODE",
+        t("diagnose.ONGELDIGE_HOSTCODE"),
+        {
+          hint: t("diagnose.ONGELDIGE_HOSTCODE.hint"),
+          voorbeeld: "Hostcode => 1234",
+        },
+      );
+    }
+  }
   const beschrijving = tekstVan(pakketWaarden, "beschrijving");
   if (beschrijving) pakket.beschrijving = beschrijving;
   const aantalSpelers = getalVan(pakketWaarden, "aantalspelers");

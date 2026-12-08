@@ -52,6 +52,7 @@ code vraagt eerst of je de maker vertrouwt.
   [Timer](/handleiding/timer).
 - Er gaat iets mis: [Noodoplossingen](/handleiding/noodoplossingen) en de
   [veelgestelde vragen](/handleiding/veelgestelde-vragen).
+- Je zoekt een kant-en-klare opdracht: [de opdrachtbibliotheek](/tools/opdrachten).
 - Je wilt iets op papier: [de cheatsheet](/handleiding/cheatsheet).
 - Je wilt een sleutel of foutcode opzoeken: [Het `.widm`-formaat](/formaten/widm)
   of de [toolreferentie](/tools/referentie).

@@ -385,6 +385,13 @@ export const TOOL_BESCHRIJVINGEN: Record<string, string> = {
   mol: "Hints en geheime opdrachten.",
   spelleider: "Draaiboek en bediening.",
   spellen: "Jokers, kas, veiling, koffers, bommen en de jury.",
+  speurtocht: "Checkpoints met QR, GPS of een code, in een vaste volgorde.",
+  foto: "Foto's inzamelen, beoordelen en één winnaar kiezen.",
+  video: "Video's inzamelen, beoordelen en één winnaar kiezen.",
+  knop: "Eén gedeeld scherm waarop spelers zo snel mogelijk drukken.",
+  biecht: "Vragen aan de mol, zonder dat de mol verraden wordt.",
+  molboekje: "Een privéboekje per speler dat de finale voedt.",
+  hints: "Hints kopen met punten, geld of een joker.",
 };
 
 export const TOOL_VOORBEELDEN: Record<string, string> = {
@@ -560,6 +567,158 @@ Van => bank
 Naar => pot
 Bedrag => 1000
 Reden => Start`,
+  speurtocht: `### Speurtocht
+Naam => Zoektocht
+Start => 52.0907, 5.1214
+Eind => 52.0931, 5.1288
+Radius => 30
+Modus => QR
+HintKosten => 1
+Timer => 45m
+Kaart => Ja
+Volgorde => start | markt | brug | finish
+
+#### Checkpoint: start
+Locatie => 52.0907, 5.1214
+Code => 4711
+Tekst => >
+  Zoek het bord met de jaartallen.
+Hint => >
+  Bij de kerk.
+HintKosten => 1
+Foto => Nee
+
+#### Checkpoint: markt
+Locatie => 52.0912, 5.1230
+Code => 1932
+Tekst => >
+  Tel de kramen aan de noordkant.
+
+#### Checkpoint: brug
+Locatie => 52.0920, 5.1250
+Code => Brug-42
+Foto => Ja
+
+#### Checkpoint: finish
+Locatie => 52.0931, 5.1288
+Code => 0000
+Foto => Ja`,
+  foto: `### Foto
+Naam => Fotoreportage
+Opdracht => >
+  Maak drie foto's die samen het verhaal van de avond vertellen.
+Beoordeling => Beide
+MaxInzendingen => 20
+MaxGrootte => 20
+ToonNamen => Ja
+
+#### Opdracht: de deur
+Tekst => >
+  Maak een foto van de deur waar je als eerste binnenkwam.
+Punten => 2
+Voor => Iedereen
+Verplicht => Ja
+
+#### Opdracht: het detail
+Tekst => >
+  Maak een foto van een detail dat niemand anders ziet.
+Punten => 1`,
+  video: `### Video
+Naam => Videoreportage
+Opdracht => >
+  Film een scène van tien seconden.
+Beoordeling => Winnaar
+MaxInzendingen => 12
+MaxGrootte => 20
+MaxDuur => 10s
+ToonNamen => Ja
+
+#### Opdracht: de gang
+Tekst => >
+  Film de gang alsof je de mol volgt.
+Punten => 2
+Verplicht => Ja
+
+#### Opdracht: de reactie
+Tekst => >
+  Film de reactie van de groep op de uitslag.
+Punten => 1`,
+  knop: `### Knop
+Naam => De knop
+Vraag => Wie drukt eerst?
+Venster => 50ms
+Onthul => NaAfloop
+Beloning => 1 punt
+Straf => 10 euro
+Toetsen => 1 | 2 | 3
+Geluid => Ja
+
+#### Ronde: ronde 1
+Vraag => Wie drukt eerst?
+Beloning => 1 punt
+Straf => 10 euro
+
+#### Ronde: ronde 2
+Vraag => Wie durft er nog te drukken?
+Beloning => 2 punten`,
+  biecht: `### Biecht
+Naam => De biecht
+Modus => WaarOnwaar
+Liegen => Wissel
+Kosten => 0
+Betaal => Gratis
+Hint => >
+  De mol mag liegen.
+MaxVragen => 2
+
+#### Vraag: de sleutel
+Vraag => >
+  Ligt de sleutel in de kast?
+Van => Noor
+Onderwerp => De sleutel
+
+#### Vraag: de gang
+Vraag => >
+  Ben je door de gang gelopen?
+Van => Bram
+Onderwerp => De gang`,
+  molboekje: `### Molboekje
+Naam => Molboekje
+Reden => Ja
+Export => Ja
+Finale => Ja
+Samenvatting => Beide
+
+#### Ronde: ronde 1
+Vraag => Wie verdenk je?
+
+#### Ronde: ronde 2
+Vraag => En nu?
+
+#### Ronde: ronde 3
+Vraag => Wie is de mol?`,
+  hints: `### Hints
+Naam => De hintwinkel
+Munteenheid => euro
+Puntennaam => punten
+
+#### Hint: de deur
+Tekst => >
+  De sleutel hangt achter de deur.
+Prijs => 1
+Betaal => Geld
+Moment => Na de eerste opdracht
+Voor => Iedereen
+Max => 2
+Categorie => zoeken
+
+#### Hint: de code
+Tekst => >
+  De code begint met 4.
+Prijs => 1
+Betaal => Punten
+Max => 1
+Categorie => code`,
 };
 
 export function maakReferentie(opties: VormOpties = {}): Referentie {

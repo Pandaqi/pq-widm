@@ -32,6 +32,14 @@ export const STATISCHE_ROUTES = [
   "/tool/hoofdkwartier",
   "/tool/mol",
   "/tool/spellen",
+  "/tool/speurtocht",
+  "/tool/foto",
+  "/tool/video",
+  "/tool/knop",
+  "/tool/biecht",
+  "/tool/molboekje",
+  "/tool/hints",
+  "/tool/opdrachten",
 ] as const;
 
 const ROUTE_DELEN = new Set([
@@ -81,6 +89,22 @@ export function routeVereist(pad: string): Onderdeel | null {
       return "mol";
     case "/tool/spellen":
       return "spellen";
+    case "/tool/speurtocht":
+      return "speurtocht";
+    case "/tool/foto":
+      return "foto";
+    case "/tool/video":
+      return "video";
+    case "/tool/knop":
+      return "knop";
+    case "/tool/biecht":
+      return "biecht";
+    case "/tool/molboekje":
+      return "molboekje";
+    case "/tool/hints":
+      return "hints";
+    case "/tool/opdrachten":
+      return "opdrachten";
     default:
       return null;
   }

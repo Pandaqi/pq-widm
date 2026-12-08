@@ -117,6 +117,28 @@ Naam => X
     expect(codes("# Pakket\nNaam => X\n#\n")).toContain("LEGE_KOP");
   });
 
+  test("een hostcode van vier cijfers wordt bewaard en teruggeschreven", () => {
+    const resultaat = parseWidm(`# Pakket
+Naam => Met hostcode
+Hostcode => 1234
+`);
+    expect(resultaat.diagnoses).toEqual([]);
+    expect(resultaat.pakket.hostcode).toBe("1234");
+    const terug = parseWidm(serialiseerWidm(resultaat.pakket));
+    expect(terug.pakket.hostcode).toBe("1234");
+  });
+
+  test("een ongeldige hostcode is een waarschuwing", () => {
+    const resultaat = parseWidm(`# Pakket
+Naam => Zonder hostcode
+Hostcode => 12
+`);
+    expect(resultaat.pakket.hostcode).toBeUndefined();
+    expect(resultaat.diagnoses.map((item) => item.code)).toContain(
+      "ONGELDIGE_HOSTCODE",
+    );
+  });
+
   test("een tool met een instantienaam achter de dubbele punt", () => {
     const resultaat = parseWidm(`# Pakket
 Naam => Twee klokken
@@ -134,6 +156,24 @@ Duur => 5m
     expect(tools.map((tool) => tool.naam)).toEqual(["hoofdklok", "reserve"]);
     expect(tools[0]?.waarden.duur).toBe(1_200_000);
     expect(tools[1]?.waarden.duur).toBe(300_000);
+  });
+
+  test("twee keer dezelfde M21-tool is een fout", () => {
+    const resultaat = parseWidm(`# Pakket
+Naam => X
+
+# Opdrachten
+## Een
+### Speurtocht
+Naam => Een
+
+## Twee
+### Speurtocht
+Naam => Twee
+`);
+    expect(resultaat.diagnoses.map((item) => item.code)).toContain(
+      "DUBBELE_TOOL",
+    );
   });
 
   test("een tool zonder opdracht komt in de impliciete opdracht", () => {

@@ -156,6 +156,7 @@ export function serialiseerWidm(
     thema: pakket.thema || "basis",
   };
   if (pakket.spelleider) pakketWaarden.spelleider = pakket.spelleider;
+  if (pakket.hostcode) pakketWaarden.hostcode = pakket.hostcode;
   if (pakket.beschrijving) pakketWaarden.beschrijving = pakket.beschrijving;
   if (pakket.aantalSpelers !== undefined) {
     pakketWaarden.aantalspelers = pakket.aantalSpelers;
