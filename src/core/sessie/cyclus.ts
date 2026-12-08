@@ -89,6 +89,23 @@ export function pauzeerSessie(
   return metStatus(sessie, "gepauzeerd", nuIso(nu));
 }
 
+/**
+ * Start er een nieuwe avond, dan pauzeren de andere lopende avonden. Zo kan
+ * één apparaat nooit twee sessies tegelijk als actief hosten.
+ */
+export function pauzeerAndereActieve(
+  sessies: readonly WidmSessieBestand[],
+  behalve: string,
+  nu: string,
+): WidmSessieBestand[] {
+  return sessies.map((sessie) =>
+    sessie.id !== behalve &&
+    (sessie.status === "actief" || sessie.status === "lobby")
+      ? pauzeerSessie(sessie, nu)
+      : sessie,
+  );
+}
+
 export function hervatSessie(
   sessie: WidmSessieBestand,
   nu?: string,

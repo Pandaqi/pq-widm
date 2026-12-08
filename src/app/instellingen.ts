@@ -1,3 +1,5 @@
+import { standaardOpslag } from "./opslag-lagen";
+
 /**
  * Instellingen horen bij dit apparaat, niet bij een pakket of sessie. Ze
  * staan daarom onder dezelfde prefix als de rest van de lokale opslag.
@@ -36,7 +38,7 @@ function isBeweging(waarde: unknown): waarde is Beweging {
 /** Leest de instellingen; onbekende of kapotte waarden vallen terug op de standaard. */
 export function leesInstellingen(): AppInstellingen {
   try {
-    const ruw = localStorage.getItem(SLEUTEL);
+    const ruw = standaardOpslag().lees(SLEUTEL);
     if (!ruw) return { ...STANDAARD_INSTELLINGEN };
     const gelezen: unknown = JSON.parse(ruw);
     if (!gelezen || typeof gelezen !== "object") {
@@ -81,12 +83,7 @@ export function leesInstellingen(): AppInstellingen {
 }
 
 export function bewaarInstellingen(instellingen: AppInstellingen): boolean {
-  try {
-    localStorage.setItem(SLEUTEL, JSON.stringify(instellingen));
-    return true;
-  } catch {
-    return false;
-  }
+  return standaardOpslag().schrijf(SLEUTEL, JSON.stringify(instellingen));
 }
 
 /** Zet de instellingen op het document, zodat CSS ze kan gebruiken. */
@@ -103,27 +100,15 @@ export function pasInstellingenToe(instellingen: AppInstellingen): void {
 }
 
 export function heeftOnboardingGezien(): boolean {
-  try {
-    return localStorage.getItem(ONBOARDING) === "1";
-  } catch {
-    return false;
-  }
+  return standaardOpslag().lees(ONBOARDING) === "1";
 }
 
 export function markeerOnboardingGezien(): void {
-  try {
-    localStorage.setItem(ONBOARDING, "1");
-  } catch {
-    // Niet erg; de uitleg komt dan nog een keer.
-  }
+  standaardOpslag().schrijf(ONBOARDING, "1");
 }
 
 export function wisOnboardingVlag(): void {
-  try {
-    localStorage.removeItem(ONBOARDING);
-  } catch {
-    // Niets aan de hand.
-  }
+  standaardOpslag().verwijder(ONBOARDING);
 }
 
 /** Leestbaar formaat voor het opslaggebruik. */
@@ -146,6 +131,17 @@ export interface ZelftestRegel {
 
 export function zelftest(): ZelftestRegel[] {
   const regels: ZelftestRegel[] = [];
+  const actieveLaag = standaardOpslag().laag;
+  regels.push({
+    naam: "Actieve opslag",
+    ok: actieveLaag !== "geheugen",
+    detail:
+      actieveLaag === "lokaal"
+        ? "Vaste opslag. Je sessies blijven na een herlaad."
+        : actieveLaag === "tabblad"
+          ? "Alleen dit tabblad. Sluit je het tabblad, dan ben je je sessies kwijt."
+          : "Alleen deze pagina. Exporteer je sessie voordat je sluit.",
+  });
   try {
     localStorage.setItem("pqwidm:zelftest", "1");
     localStorage.removeItem("pqwidm:zelftest");
@@ -154,7 +150,7 @@ export function zelftest(): ZelftestRegel[] {
     regels.push({
       naam: "Lokale opslag",
       ok: false,
-      detail: "Geblokkeerd. Sessies worden niet bewaard.",
+      detail: "Geblokkeerd. De app valt terug op het tabblad of het geheugen.",
     });
   }
   try {
@@ -165,7 +161,7 @@ export function zelftest(): ZelftestRegel[] {
     regels.push({
       naam: "Tabbladopslag",
       ok: false,
-      detail: "Geblokkeerd. De rolkeuze werkt niet.",
+      detail: "Geblokkeerd. De app valt terug op het geheugen.",
     });
   }
   regels.push({

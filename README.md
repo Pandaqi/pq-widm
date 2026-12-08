@@ -97,9 +97,18 @@ bun run check
 
 Dat draait `svelte-check`, `tsc --noEmit`, de unit-tests, het pakkettenlint, de
 sitebuilds met beide themaprofielen, de single-file- en toolbuilds, de
-VitePress-docs en daarna alle Playwright-flows. De browsertest start zelf een
-Bun-dev-server op poort 5174. Gebruik deze alleen na een milestone of een grote
-wijziging die builds, docs en alle browserflows raakt.
+groottegate, de VitePress-docs en daarna alle Playwright-flows. De browsertest
+start zelf een Bun-dev-server op poort 5174. Gebruik deze alleen na een
+milestone of een grote wijziging die builds, docs en alle browserflows raakt.
+
+Alleen de grootte van de laatste build meten:
+
+```bash
+bun run size
+```
+
+De kwaliteitspoort, de testmatrix, de chaosscenario's en de handmatige
+releasechecklist staan in [Kwaliteit en release](./docs/release.md).
 
 ## Documentatie
 
@@ -125,7 +134,7 @@ De app zelf bouwt met Bun. VitePress is alleen voor de documentsite.
 
 ## Status
 
-M00 tot en met M16 zijn klaar. De app heeft een hub, een pad-router op de
+M00 tot en met M17 zijn klaar. De app heeft een hub, een pad-router op de
 statische site (hash op de SPA, het losse bestand en de offline tools), een
 timer, een trustdialoog en import voor `.widm` en `.widm-pakket`. De parser
 leest en controleert het tekstformaat. De editor heeft vier standen: tekst,
@@ -184,6 +193,15 @@ een galerij, een pakket-editor, een testloop en print toe. M16 maakt de
 documentatie af met een cheatsheet op één A4, noodoplossingen, screenshots uit
 de echte app en een build die elke link, elk voorbeeld en elke toolpagina
 controleert.
+
+M17 maakt de kwaliteit meetbaar. `bun run check` is dezelfde poort als CI:
+unit-tests, builds, de docs, alle browserflows, axe op de kernschermen en de
+groottegate. De opslagketen valt terug van vaste opslag naar het tabblad en dan
+naar het geheugen, met een blijvende banner. Een volle opslag geeft een melding
+met een exportknop in plaats van stil dataverlies. De chaosmatrix en de
+handmatige releasechecklist staan in
+[Kwaliteit en release](./docs/release.md). De browser-, projector- en
+papiermatrix met echte apparaten wordt bij de release afgevinkt.
 
 Ook de vijf uitwisselingsformaten zijn klaar: `.widm-thema`,
 `.widm-sessie`, `.widm-resultaat`, `.widm-rol` en de JSON-export van een

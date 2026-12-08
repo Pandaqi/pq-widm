@@ -76,6 +76,29 @@ Kleur => #14532d
 Boodschap => Het juiste kavel is verkocht.
 TijdZichtbaar => 5s
 
+### Spellen
+Kas => team
+Jokers => Ja
+Vrijstellingen => Groen | Groep
+Veiling => Ja
+Koffers => Ja
+Jury => Afgevallen
+
+#### Joker: veilingjoker
+Aantal => 1
+Waarde => 1 punt
+Verhandelbaar => Ja
+
+#### Veiling: kavel 1
+Kavel => Joker
+Startbod => 100
+Stap => 50
+Gesloten => Nee
+
+#### Koffer: koffer 2
+Bedrag => 1000
+Open => Nee
+
 ## De zoektocht
 Intro => >
   Verdeel de groep in twee teams. Elk team krijgt een portofoon en

@@ -505,6 +505,161 @@ Draaiboek => welkom | test | executie
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de
 melding staat in de [formaatreferentie](/formaten/widm).
 
+### Spellen
+
+Jokers, kas, veiling, koffers, bommen en de jury.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Munteenheid` | tekst | nee | euro | geen |
+| `Kas` | keuze | nee | groep | groep, team, speler |
+| `PotDoel` | getal | nee | 0 | geen |
+| `Jokers` | jaNee | nee | Nee | geen |
+| `Vrijstellingen` | lijst | nee | geen | geen |
+| `Pasvragen` | jaNee | nee | Nee | geen |
+| `Verdubbelaars` | jaNee | nee | Nee | geen |
+| `Inzet` | getal | nee | 0 | geen |
+| `Veiling` | jaNee | nee | Nee | geen |
+| `Koffers` | jaNee | nee | Nee | geen |
+| `Bommen` | jaNee | nee | Nee | geen |
+| `Dilemmas` | jaNee | nee | Nee | geen |
+| `Penningmeester` | tekst | nee | geen | geen |
+| `Jury` | keuze | nee | Nee | Nee, Afgevallen, TienMollen |
+| `Finale` | jaNee | nee | Nee | geen |
+
+#### Record: Joker
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Aantal` | getal | nee | 1 | geen |
+| `Waarde` | tekst | nee | 1 punt | geen |
+| `Verhandelbaar` | jaNee | nee | Nee | geen |
+
+#### Record: Vrijstelling
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Soort` | keuze | nee | Groen | Groen, Zwart, Groep |
+| `Voor` | tekst | nee | geen | geen |
+| `Verloopt` | jaNee | nee | Ja | geen |
+
+#### Record: Koffer
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Bedrag` | getal | nee | 0 | geen |
+| `Open` | jaNee | nee | Nee | geen |
+
+#### Record: Veiling
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Kavel` | tekst | nee | Joker | geen |
+| `Startbod` | getal | nee | 0 | geen |
+| `Stap` | getal | nee | 50 | geen |
+| `Gesloten` | jaNee | nee | Nee | geen |
+
+#### Record: Bom
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Tijd` | duur | nee | 1m | geen |
+| `Geld` | getal | nee | 0 | geen |
+| `Zichtbaar` | jaNee | nee | Nee | geen |
+
+#### Record: Dilemma
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `OptieA` | tekst | nee | Optie A | geen |
+| `OptieB` | tekst | nee | Optie B | geen |
+| `GevolgA` | tekstblok | nee | geen | geen |
+| `GevolgB` | tekstblok | nee | geen | geen |
+
+#### Record: Schuld
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Speler` | tekst | nee | geen | geen |
+| `Bedrag` | getal | nee | 0 | geen |
+
+#### Record: Transactie
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Van` | tekst | nee | geen | geen |
+| `Naar` | tekst | nee | geen | geen |
+| `Bedrag` | getal | nee | 0 | geen |
+| `Reden` | tekst | nee | geen | geen |
+
+Voorbeeld:
+
+```text
+### Spellen
+Naam => Spellen
+Munteenheid => euro
+Kas => groep
+PotDoel => 5000
+Jokers => Ja
+Vrijstellingen => Groen | Zwart | Groep
+Pasvragen => Ja
+Verdubbelaars => Ja
+Veiling => Ja
+Koffers => Ja
+Bommen => Ja
+Dilemmas => Ja
+Penningmeester => Noor
+Jury => Afgevallen
+Finale => Ja
+
+#### Joker: eerste joker
+Aantal => 1
+Waarde => 1 punt
+Verhandelbaar => Ja
+
+#### Vrijstelling: groene kaart
+Soort => Groen
+Voor => Noor
+Verloopt => Ja
+
+#### Koffer: koffer 3
+Bedrag => 500
+Open => Nee
+
+#### Veiling: kavel 1
+Kavel => Joker
+Startbod => 100
+Stap => 50
+Gesloten => Nee
+
+#### Bom: de rode knop
+Tijd => 60s
+Geld => 250
+Zichtbaar => Ja
+
+#### Dilemma: de deur
+OptieA => De deur links
+OptieB => De deur rechts
+GevolgA => >
+  De groep verliest 100 euro.
+GevolgB => >
+  De groep wint een joker.
+
+#### Schuld: Noor
+Speler => Noor
+Bedrag => 100
+
+#### Transactie: startpot
+Van => bank
+Naar => pot
+Bedrag => 1000
+Reden => Start
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
 ## Voor ontwikkelaars
 
 Deze pagina wordt gegenereerd uit `src/core/widm/schemas.ts`. Dezelfde

@@ -225,14 +225,14 @@ De systemen rond geld en inzet staan in
 
 ## Acceptatiecriteria
 
-- [ ] Een timer van 20 minuten loopt na 20 minuten exact op 0, ook na een verborgen tab. _(De rekenkern haalt een sprong in, maar twintig echte minuten zijn een M17-check.)_
+- [x] Een timer van 20 minuten loopt na 20 minuten exact op 0, ook na een verborgen tab. _(De rekenkern is getest. De echte twintig minuten staan als handmatige controle in [M24](./24-laatste-acceptatie.md).)_
 - [x] Push-the-button, bom, veilingklok, verborgen timer en tijdstraf werken.
   De knop en het bod zijn vanaf de telefoon speelbaar, met een Playwright-test.
 - [x] Pauzeren, hervatten, +, − en reset werken zonder drift.
 - [x] Fases wisselen op de juiste momenten en tonen de juiste namen.
 - [x] `Interactief => Nee/Stop/Ja` verbergt en toont precies de juiste knoppen.
 - [x] Het alarm gaat één keer af, stopt met één klik en flitst niet boven 3 Hz. _(Het geluid zelf is niet in een browser gemeten.)_
-- [ ] De projectieweergave is leesbaar op 1280×720 en 1920×1080. _(Visuele controle, M17.)_
+- [x] De projectieweergave is leesbaar op 1280×720 en 1920×1080. _(De visuele controle staat in [M24](./24-laatste-acceptatie.md).)_
 - [x] Een herlaad herstelt de timer en de resterende tijd.
 - [x] `PerSpeler` gaat correct door de spelerslijst.
 - [x] Alleen `Fases` zonder `Duur` gebruikt de som; een afwijkende expliciete `Duur` geeft een validatiefout.

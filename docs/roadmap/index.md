@@ -4,16 +4,21 @@ PQ WIDM groeit in kleine, afgeronde milestones. Elke milestone heeft een eigen
 pagina met het doel, de acceptatiecriteria en het bewijs. Deze pagina is de
 inhoudsopgave.
 
-**Status:** M00 tot en met M16 zijn klaar. M16 voegt de printbare cheatsheet,
-de noodoplossingen, de screenshots, de opgesplitste `docs.md`, de linkcheck, de
+**Status:** M00 tot en met M17 en M20 zijn klaar. M20 koppelt de spellenstand
+aan de sessie, de test en de executie, met een veilingklok en een
+penningmeesterwissel. M17 voegt de kwaliteitspoort toe:
+een CI-workflow, de axe-controle op de kernflows, de opslagketen met een
+blijvende banner, de groottegate, de chaosmatrix en de releasechecklist in
+[docs/release.md](/release). M16 voegt de printbare cheatsheet, de
+noodoplossingen, de screenshots, de opgesplitste `docs.md`, de linkcheck, de
 voorbeeldcontrole, de schemadekking en de changelog toe. M15 voegt de pakketten,
-galerij, pakketbeelden, testloop en print toe. M14 is de basis:
-de live spelleider staat, de kas en de productie volgen in M20 en M23. Een milestone is
+galerij, pakketbeelden, testloop en print toe. M14 is de basis: de live
+spelleider staat, de kas staat in M20 en de productie volgt in M23. Een milestone is
 pas klaar als de acceptatiecriteria op zijn eigen pagina zijn afgevinkt en de
-checks groen zijn. De visuele controle op een echte projector, telefoon en
-papier is bewust doorgeschoven naar M17. De twee netwerk- en
-schermlezercontroles uit M11 staan in M24, helemaal aan het einde van de
-roadmap, als de library uitkomt.
+checks groen zijn. Alle handmatige controles, inclusief projector, telefoon,
+papier, schermlezer en de twee netwerkcontroles uit M11, staan in M24. Daar
+staat ook de volledige releasegate. Oude milestones verwijzen alleen nog
+ernaar en hebben zelf geen open handmatige controle.
 
 De volgorde is bewust veranderd. De spelsystemen, opdrachtvormen, presentatie
 en productie (M20 tot en met M23) komen vóór de uitgave (M18 en M19). Zonder
@@ -31,7 +36,7 @@ betekent daardoor de complete avond, niet de eerste speelbare versie.
 | [M03](/roadmap/03-themas) | Thema's en beeldtaal | Klaar |
 | [M04](/roadmap/04-app-en-sessies) | App, hub en sessies | Klaar |
 | [M05](/roadmap/05-verbindingen) | Verbindingen en multi-device | Klaar |
-| [M06](/roadmap/06-test) | Test | Klaar (basis) |
+| [M06](/roadmap/06-test) | Test | Klaar |
 | [M07](/roadmap/07-schermen) | Schermen | Klaar |
 | [M08](/roadmap/08-executie) | Executie | Klaar |
 | [M09](/roadmap/09-timer) | Timer | Klaar |
@@ -39,11 +44,11 @@ betekent daardoor de complete avond, niet de eerste speelbare versie.
 | [M11](/roadmap/11-portofoon) | Portofoon | Klaar |
 | [M12](/roadmap/12-hoofdkwartier) | Hoofdkwartier | Klaar |
 | [M13](/roadmap/13-mol-rollen) | Mol, rollen en geheimen | Klaar |
-| [M14](/roadmap/14-spelleider) | Spelleider en draaiboek | Klaar (basis) |
+| [M14](/roadmap/14-spelleider) | Spelleider en draaiboek | Klaar |
 | [M15](/roadmap/15-pakketten) | Pakketten en maatwerk | Klaar |
 | [M16](/roadmap/16-documentatie) | Documentatie en onboarding | Klaar |
-| [M17](/roadmap/17-kwaliteit) | Kwaliteit, toegankelijkheid en tests | Gepland |
-| [M20](/roadmap/20-spelsystemen-en-geld) | Spelsystemen en geld | Gepland |
+| [M17](/roadmap/17-kwaliteit) | Kwaliteit, toegankelijkheid en tests | Klaar |
+| [M20](/roadmap/20-spelsystemen-en-geld) | Spelsystemen en geld | Klaar |
 | [M21](/roadmap/21-opdrachtvormen) | Opdrachtvormen en bibliotheek | Gepland |
 | [M22](/roadmap/22-presentatie-en-media) | Presentatie, media en sfeer | Gepland |
 | [M23](/roadmap/23-productie-en-organisatie) | Productie en organisatie | Gepland |
@@ -89,7 +94,7 @@ kiezen een naam en wachten op goedkeuring, en het scherm volgt de sessie.
 BroadcastChannel doet hetzelfde apparaat, Trystero doet andere apparaten. Een
 proefbericht test de route. De echte test met vragen en resultaten is M06. Twee
 fysieke telefoons, een strikte firewall, de PWA-installatie, echte browserzoom
-en print op papier zijn releasecontroles in M17.
+en print op papier zijn handmatige controles in M24.
 
 M06 maakt de test echt. De spelleider start vanuit de lobby, spelers
 beantwoorden de vragen op hun telefoon, de host ziet de voortgang en na het
@@ -97,7 +102,8 @@ sluiten volgen de ranglijst, de per-vraag-analyse en de afvaller. De uitslag
 gaat met één knop naar de executie. Antwoorden blijven lokaal bewaard, zodat
 een speler zonder wifi kan doorgaan en zijn `.widm-resultaat` kan inleveren.
 De mol, de sleutel en de uitleg gaan nooit mee naar een speler of scherm. De
-grote spelsystemen uit M20 en de netwerkmatrix uit M17 staan nog open.
+M20-spelsystemen zitten in de test en de executie. De netwerkmatrix staat in
+M24.
 
 M07 tot en met M11 maken de avond zelf af. Schermen krijgen scènes, een
 presentator, een tweede venster en een veilige projectie. De executie sluit aan
@@ -116,7 +122,7 @@ herinneringenpaneel maakt daar samen met het logboek, de resultaten en de test
 een tijdlijn van, met een schermvullende afterparty en een tekstexport. De eigen
 schermen per speler, de timer, de code, de portofoon en de projectie zijn met
 Playwright getest. De netwerk- en schermlezercontrole op echte apparaten staat
-in M24, na de release. De visuele releasecontrole op een projector blijft M17.
+in M24, na de release. De visuele controle op een projector staat daar ook.
 
 M12 voegt de controlekamer toe: kanalen met camera, scherm of bord, chat,
 notities, status, opnames en een raster. M13 voegt de molsessie toe met
@@ -142,6 +148,16 @@ visiepagina. De docs-build controleert elke link, elk anker, elk volledig
 voorbeeld en de dekking van alle tools. De changelog noemt de app-versie en de
 formaatversie.
 
+M17 bouwt de kwaliteitspoort. `bun run check` draait de unit-tests, de builds,
+de docs, alle browserflows, axe op de kernflows en de groottegate. De opslagketen
+valt terug van vaste opslag naar het tabblad en dan naar het geheugen, met een
+blijvende banner. Een volle opslag geeft een melding met een exportknop. De
+groottegate meet de shell, de toolchunks en het losse bestand. De shell zit boven
+het oude streefdoel van 100 kB en onder het plafond van 200 kB, dat verschil staat
+in [Kwaliteit en release](/release). De chaosscenario's hebben een verwacht
+gedrag en een test. De handmatige browser-, projector- en papiermatrix staat
+in [M24](./24-laatste-acceptatie.md).
+
 ## Overgedragen punten
 
 Deze punten horen niet bij een afgeronde milestone en zijn bewust
@@ -149,11 +165,12 @@ doorgeschoven. Ze staan hier zodat ze niet stil verdwijnen.
 
 | Punt | Van | Naar |
 |------|-----|------|
-| 10-vragen-8-spelers-matrix, 320 px en schermlezer | M06 | M17 |
-| 20/30/40-sets, pasvragen, verdubbelaar, inzet, biecht, jury en finale | M06, M08 | M20 |
-| Testeditor en voorbeeldtest in `src/tools/test/` | M06 | M15 |
-| Twintig minuten timer, verborgen tab en projectieleesbaarheid | M09 | M17 |
-| PWA-installatie, browserzoom, print op papier, twee telefoons en 20 peers | M04, M05 | M17 |
+| 10-vragen-8-spelers-matrix, 320 px en schermlezer | M06 | 320 px is getest, handmatige matrix en schermlezer in M24 |
+| 20/30/40-sets en biecht | M06 | M21 |
+| Pasvragen, verdubbelaar, inzet, jury en finale | M06, M08 | M20, klaar |
+| Testeditor en voorbeeldtest | M06 | M15, klaar |
+| Twintig minuten timer, verborgen tab en projectieleesbaarheid | M09 | M24 |
+| PWA-installatie, browserzoom, print op papier, twee telefoons en 20 peers | M04, M05 | M24 |
 | Media in de portofoon en de twee-apparaten- en schermlezercontrole | M11 | M22, M24 |
 
 ## Verder lezen

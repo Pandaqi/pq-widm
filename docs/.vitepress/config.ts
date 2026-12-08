@@ -46,6 +46,7 @@ const ontwikkelaar = [
     items: [
       { text: "Architectuur", link: "/architectuur" },
       { text: "Taal en i18n", link: "/i18n" },
+      { text: "Kwaliteit en release", link: "/release" },
     ],
   },
   {
@@ -104,6 +105,7 @@ export default defineConfig({
           { text: "Taal en i18n", link: "/i18n" },
           { text: "Visie", link: "/visie" },
           { text: "Roadmap", link: "/roadmap/" },
+          { text: "Kwaliteit en release", link: "/release" },
           { text: "ADR's", link: "/adr/0001-naam-scope-licenties" },
         ],
       },
@@ -146,6 +148,7 @@ export default defineConfig({
             { text: "Portofoon", link: "/tools/portofoon" },
             { text: "Hoofdkwartier", link: "/tools/hoofdkwartier" },
             { text: "Mol", link: "/tools/mol" },
+            { text: "Spellen en geld", link: "/tools/spellen" },
             { text: "Spelleider", link: "/tools/spelleider" },
             { text: "Herinneringen", link: "/tools/herinneringen" },
             { text: "Timer", link: "/handleiding/timer" },
@@ -202,6 +205,7 @@ export default defineConfig({
             { text: "Portofoon", link: "/tools/portofoon" },
             { text: "Hoofdkwartier", link: "/tools/hoofdkwartier" },
             { text: "Mol", link: "/tools/mol" },
+            { text: "Spellen en geld", link: "/tools/spellen" },
             { text: "Spelleider", link: "/tools/spelleider" },
             { text: "Herinneringen", link: "/tools/herinneringen" },
             { text: "Timer", link: "/tools/timer" },

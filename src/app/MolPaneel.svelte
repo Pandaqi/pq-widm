@@ -803,7 +803,7 @@
   }
 
   .knop.klein {
-    min-height: 2.25rem;
+    min-height: 2.75rem;
     padding: 0.35rem 0.55rem;
     font-size: 0.85rem;
   }

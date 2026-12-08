@@ -32,3 +32,12 @@ Duur => 10m
 Aftellen => Ja
 Interactief => Stop
 Alarm => Ja
+
+### Spellen
+Kas => groep
+Jokers => Ja
+
+#### Joker: eerste joker
+Aantal => 1
+Waarde => 1 punt
+Verhandelbaar => Nee

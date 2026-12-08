@@ -122,7 +122,7 @@ a:hover {
   gap: 1rem;
   position: relative;
   min-height: 2.5rem;
-  padding: 0.35rem 0;
+  padding: 0.3rem 0;
   border-bottom: 1px solid var(--thema-lijn);
 }
 
@@ -130,7 +130,7 @@ a:hover {
   display: none;
   align-items: center;
   gap: 0.55rem;
-  min-height: 2.75rem;
+  min-height: 3rem;
   margin-left: auto;
   padding: 0.45rem 0.75rem;
   border: 1px solid var(--thema-lijn);
@@ -242,9 +242,10 @@ main {
 
 .sectie-kop {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
   margin: 2.25rem 0 1rem;
 }
 
@@ -306,7 +307,7 @@ main {
 .knop {
   display: inline-flex;
   max-width: 100%;
-  min-height: 2.75rem;
+  min-height: 3rem;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
@@ -353,6 +354,32 @@ main {
   border-left: 3px solid var(--thema-accent);
   background: var(--thema-accent-zacht);
   color: var(--thema-tekst);
+}
+
+.opslag-tip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  border-left-color: var(--thema-waarschuwing);
+}
+
+.opslag-tip strong {
+  flex: 1 1 14rem;
+}
+
+.opslag-tip span,
+.opslag-fout strong {
+  flex: 1 1 20rem;
+  line-height: 1.5;
+}
+
+.opslag-fout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  border-left-color: var(--thema-gevaar);
 }
 
 .importblok {
@@ -867,6 +894,11 @@ html[data-beweging="uit"] *::after {
 }
 
 /* Print gebruikt altijd het papierpalet, ongeacht het actieve thema. */
+@page {
+  size: A4;
+  margin: 16mm;
+}
+
 @media print {
   html,
   body {
@@ -877,8 +909,23 @@ html[data-beweging="uit"] *::after {
   .site-header,
   .site-footer,
   .skip-link,
-  .thema-tekstuur {
+  .thema-tekstuur,
+  .melding {
     display: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  table {
+    break-inside: auto;
+  }
+
+  tr {
+    break-inside: avoid;
   }
 
   .kaart,

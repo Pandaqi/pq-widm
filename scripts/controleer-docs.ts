@@ -35,6 +35,7 @@ export const TOOL_PAGINAS: Record<string, string> = {
   hoofdkwartier: "docs/tools/hoofdkwartier.md",
   mol: "docs/tools/mol.md",
   spelleider: "docs/tools/spelleider.md",
+  spellen: "docs/tools/spellen.md",
 };
 
 const rControl = /[\u0000-\u001f]/g;

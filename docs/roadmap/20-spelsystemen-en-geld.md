@@ -2,7 +2,7 @@
 
 [← Kwaliteit](./17-kwaliteit.md) · [Roadmap](./index.md) · [Volgende: opdrachtvormen →](./21-opdrachtvormen.md)
 
-> **Status:** Te doen · **Fase:** E — Spelsystemen · **Release:** v1.0
+> **Status:** Klaar · **Fase:** E, Spelsystemen · **Release:** v1.0
 > **Afhankelijk van:** [M06](./06-test.md), [M08](./08-executie.md), [M14](./14-spelleider.md), [M15](./15-pakketten.md) · **Kan starten:** na M15
 
 ## Doel
@@ -119,6 +119,7 @@ Gesloten => Nee
 | `Vrijstellingen` | lijst | leeg | `Groen`, `Zwart`, `Groep` |
 | `Pasvragen` | ja/nee | `Nee` | Pasvragen aan |
 | `Verdubbelaars` | ja/nee | `Nee` | Verdubbelaars aan |
+| `Inzet` | getal | `0` | Vast geldbedrag voor een inzet op één testvraag |
 | `Veiling` | ja/nee | `Nee` | Veiling aan |
 | `Koffers` | ja/nee | `Nee` | Geldkoffers aan |
 | `Bommen` | ja/nee | `Nee` | Bommen aan |
@@ -175,19 +176,19 @@ aantal.
 
 ## Acceptatiecriteria
 
-- [ ] Jokers zijn te verdienen, in te zetten, te ruilen en uit te betalen.
-- [ ] Groene, zwarte en groepsvrijstellingen werken in de executie.
-- [ ] Pasvragen, verdubbelaars en inzet werken in de test en zijn te loggen.
-- [ ] Een veiling met kas, biedingen, klok en hoogste bod is volledig te draaien.
-- [ ] Geldkoffers kunnen worden gekozen, geruild, geopend en gestolen.
-- [ ] Een bom kan tijd of geld kosten en is zichtbaar of verborgen.
-- [ ] Een dilemma toont twee opties en legt de gevolgen vast.
-- [ ] De penningmeester kan geld tellen, wisselen, uitgeven en verantwoorden.
-- [ ] Het molboekje en de jury leveren een uitslag zonder de mol voortijdig te onthullen.
-- [ ] Elk systeem is aan en uit te zetten; een uitgeschakeld systeem is onzichtbaar.
-- [ ] Elke mutatie is undo-baar en staat in het log.
-- [ ] `docs/tools/spellen.md` bevat alle sleutels, records en voorbeelden.
-- [ ] Minimaal drie voorbeeldpakketten gebruiken verschillende combinaties.
+- [x] Jokers zijn te verdienen, in te zetten, te ruilen en uit te betalen.
+- [x] Groene, zwarte en groepsvrijstellingen werken in de executie.
+- [x] Pasvragen, verdubbelaars en inzet werken in de test en zijn te loggen.
+- [x] Een veiling met kas, biedingen, klok en hoogste bod is volledig te draaien.
+- [x] Geldkoffers kunnen worden gekozen, geruild, geopend en gestolen.
+- [x] Een bom kan tijd of geld kosten en is zichtbaar of verborgen.
+- [x] Een dilemma toont twee opties en legt de gevolgen vast.
+- [x] De penningmeester kan geld tellen, wisselen, uitgeven en verantwoorden.
+- [x] Het molboekje en de jury leveren een uitslag zonder de mol voortijdig te onthullen.
+- [x] Elk systeem is aan en uit te zetten; een uitgeschakeld systeem is onzichtbaar.
+- [x] Elke mutatie is undo-baar en staat in het log.
+- [x] `docs/tools/spellen.md` bevat alle sleutels, records en voorbeelden.
+- [x] Minimaal drie voorbeeldpakketten gebruiken verschillende combinaties.
 
 ## Risico's
 

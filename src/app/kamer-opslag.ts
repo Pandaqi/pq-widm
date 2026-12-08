@@ -7,6 +7,7 @@ import {
 } from "../core/verbinding";
 import { rolUrl, type Rol } from "./rol";
 import type { Route } from "./routes";
+import { standaardOpslag } from "./opslag-lagen";
 
 const PREFIX = "pqwidm:v1:";
 const APPARAAT = `${PREFIX}apparaat`;
@@ -23,6 +24,8 @@ function apparaatSleutel(): string {
   return `${APPARAAT}`;
 }
 
+let tijdelijkApparaat: string | null = null;
+
 /** Een stabiel id per tabblad. Zo herkent de spelleider een herverbinding. */
 export function apparaatId(): string {
   try {
@@ -35,16 +38,22 @@ export function apparaatId(): string {
     sessionStorage.setItem(apparaatSleutel(), nieuw);
     return nieuw;
   } catch {
-    return `tijdelijk-${Math.random().toString(36).slice(2, 10)}`;
+    tijdelijkApparaat ??= `tijdelijk-${Math.random().toString(36).slice(2, 10)}`;
+    return tijdelijkApparaat;
   }
 }
 
-function bewaarKamer(sessieId: string, kamer: string): void {
-  try {
-    localStorage.setItem(`${PREFIX}kamer:${sessieId}`, kamer);
-  } catch {
-    // Zonder opslag werkt de kamer nog in dit tabblad.
-  }
+let kamerOpslagFout = false;
+
+/** Of een kamercode of de toegelaten lijst niet bewaard kon worden. */
+export function kamerOpslagMislukt(): boolean {
+  return kamerOpslagFout;
+}
+
+function bewaarKamer(sessieId: string, kamer: string): boolean {
+  const gelukt = standaardOpslag().schrijf(`${PREFIX}kamer:${sessieId}`, kamer);
+  if (!gelukt) kamerOpslagFout = true;
+  return gelukt;
 }
 
 /**
@@ -56,12 +65,8 @@ export function zorgKamerId(sessieId: string, bestaand?: string): string {
     bewaarKamer(sessieId, bestaand);
     return bestaand;
   }
-  try {
-    const opgeslagen = localStorage.getItem(`${PREFIX}kamer:${sessieId}`);
-    if (opgeslagen && isKamerId(opgeslagen)) return opgeslagen;
-  } catch {
-    // Geen localStorage; hieronder komt een nieuwe code.
-  }
+  const opgeslagen = standaardOpslag().lees(`${PREFIX}kamer:${sessieId}`);
+  if (opgeslagen && isKamerId(opgeslagen)) return opgeslagen;
   const nieuw = maakKamerId();
   bewaarKamer(sessieId, nieuw);
   return nieuw;
@@ -139,7 +144,7 @@ export interface BewaardeDeelnemer {
  */
 export function leesToegelaten(sessieId: string): LobbyDeelnemer[] {
   try {
-    const ruw = localStorage.getItem(`${TOEGELATEN}${sessieId}`);
+    const ruw = standaardOpslag().lees(`${TOEGELATEN}${sessieId}`);
     if (!ruw) return [];
     const gelezen: unknown = JSON.parse(ruw);
     if (!Array.isArray(gelezen)) return [];
@@ -170,23 +175,23 @@ export function leesToegelaten(sessieId: string): LobbyDeelnemer[] {
 export function bewaarToegelaten(
   sessieId: string,
   lijst: readonly LobbyDeelnemer[],
-): void {
+): boolean {
   try {
     const bewaard: BewaardeDeelnemer[] = lijst.map((deelnemer) => ({
       apparaat: deelnemer.apparaat,
       rol: deelnemer.rol,
       ...(deelnemer.naam ? { naam: deelnemer.naam } : {}),
     }));
-    localStorage.setItem(`${TOEGELATEN}${sessieId}`, JSON.stringify(bewaard));
+    return standaardOpslag().schrijf(
+      `${TOEGELATEN}${sessieId}`,
+      JSON.stringify(bewaard),
+    );
   } catch {
-    // Zonder opslag werkt de lobby nog in dit tabblad.
+    // Een onverwachte fout laat de lobby in dit tabblad werken.
+    return false;
   }
 }
 
 export function wisToegelaten(sessieId: string): void {
-  try {
-    localStorage.removeItem(`${TOEGELATEN}${sessieId}`);
-  } catch {
-    // Niets aan de hand.
-  }
+  standaardOpslag().verwijder(`${TOEGELATEN}${sessieId}`);
 }

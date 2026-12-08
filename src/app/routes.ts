@@ -31,6 +31,7 @@ export const STATISCHE_ROUTES = [
   "/tool/portofoon",
   "/tool/hoofdkwartier",
   "/tool/mol",
+  "/tool/spellen",
 ] as const;
 
 const ROUTE_DELEN = new Set([
@@ -78,6 +79,8 @@ export function routeVereist(pad: string): Onderdeel | null {
       return "hoofdkwartier";
     case "/tool/mol":
       return "mol";
+    case "/tool/spellen":
+      return "spellen";
     default:
       return null;
   }

@@ -171,18 +171,18 @@ pq-widm/
 
 ## Definition of Done
 
-Deze lijst geldt voor **elke** milestone met een app-oppervlak. Voor M00 zelf zijn de acceptatiecriteria hieronder de meetlat; de algemene DoD gaat vanaf M01 over de gebouwde app.
+Deze lijst geldt voor **elke** milestone met een app-oppervlak. Voor M00 zelf zijn de acceptatiecriteria hieronder de meetlat; de algemene DoD gaat vanaf M01 over de gebouwde app. De automatische kant zit in `bun run check`. De handmatige kant, inclusief projector, schermlezer en papier, staat in [M24](./24-laatste-acceptatie.md).
 
-- [ ] `bun run check` is groen: generatie, typecheck, tests, template-lint, site-, single-file- en toolbuild, en groottebudget.
-- [ ] De nieuwe functie werkt in de gehoste build **en** in `dist/pq-widm.html` vanaf `file://`. Netwerkgebonden onderdelen (M12) en pakketcode zijn de uitzonderingen: M12 werkt via HTTPS of `localhost`, pakketcode mag na de vertrouwensvraag netwerk gebruiken. Beide krijgen in het losse bestand een expliciete uitleg.
-- [ ] De core werkt met het netwerk uit (vliegtuigmodus) en doet geen onverwachte verzoeken. Pakketcode is een bewuste uitzondering: die mag netwerk gebruiken na de vertrouwensvraag.
-- [ ] Bruikbaar op 320 px breed, op 200% zoom en op een projector van 1280×720 en 1920×1080.
-- [ ] Getest met `basis`, `widm` en `trol-ontwaakt`; geen hardgecodeerde kleuren of fonts.
-- [ ] Volledig met toetsenbord te bedienen; focus zichtbaar; schermlezer leest de belangrijkste status.
-- [ ] Een koude herstart, een refresh en een gesloten tab verliezen geen ingevulde gegevens.
-- [ ] Import → bewerken → export → opnieuw importeren levert hetzelfde resultaat.
-- [ ] Minstens één voorbeeldbestand en één documentatiepagina zijn bijgewerkt.
-- [ ] Er is een test die de belangrijkste randgevallen afdekt, niet alleen het gelukkige pad.
+- `bun run check` is groen: generatie, typecheck, tests, template-lint, site-, single-file- en toolbuild, en groottebudget.
+- De nieuwe functie werkt in de gehoste build **en** in `dist/pq-widm.html` vanaf `file://`. Netwerkgebonden onderdelen (M12) en pakketcode zijn de uitzonderingen: M12 werkt via HTTPS of `localhost`, pakketcode mag na de vertrouwensvraag netwerk gebruiken. Beide krijgen in het losse bestand een expliciete uitleg.
+- De core werkt met het netwerk uit (vliegtuigmodus) en doet geen onverwachte verzoeken. Pakketcode is een bewuste uitzondering: die mag netwerk gebruiken na de vertrouwensvraag.
+- Bruikbaar op 320 px breed, op 200% zoom en op een projector van 1280×720 en 1920×1080. De projectorcontrole staat in [M24](./24-laatste-acceptatie.md).
+- Getest met `basis`, `widm` en `trol-ontwaakt`; geen hardgecodeerde kleuren of fonts.
+- Volledig met toetsenbord te bedienen; focus zichtbaar; schermlezer leest de belangrijkste status. De schermlezercontrole staat in [M24](./24-laatste-acceptatie.md).
+- Een koude herstart, een refresh en een gesloten tab verliezen geen ingevulde gegevens.
+- Import → bewerken → export → opnieuw importeren levert hetzelfde resultaat.
+- Minstens één voorbeeldbestand en één documentatiepagina zijn bijgewerkt.
+- Er is een test die de belangrijkste randgevallen afdekt, niet alleen het gelukkige pad.
 
 ## Acceptatiecriteria
 

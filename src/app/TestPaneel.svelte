@@ -866,7 +866,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.55rem;
-    min-height: 2.9rem;
+    min-height: 3rem;
     background: var(--thema-accent, #1d5c4d);
     color: var(--thema-accent-tekst);
     border: 0;

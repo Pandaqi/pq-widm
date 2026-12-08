@@ -27,7 +27,8 @@ export function scoreTest(
   for (const vraag of definitie.vragen) {
     const gegeven = stand.antwoorden[vraag.id];
     const waarde = gegeven?.waarde?.trim() ?? "";
-    const overgeslagen = gegeven?.troef === "overslaan";
+    const overgeslagen =
+      gegeven?.troef === "overslaan" || gegeven?.troef === "pasvraag";
     const isLeeg = !waarde || overgeslagen;
     const correct = !isLeeg && isTestAntwoordGoed(vraag, waarde);
     let punten = 0;
@@ -47,6 +48,7 @@ export function scoreTest(
     if (gegeven?.troef) {
       troeven += 1;
       if (gegeven.troef === "joker") punten += definitie.jokerPunten;
+      if (gegeven.troef === "verdubbelaar" && correct) punten *= 2;
     }
 
     score += punten;

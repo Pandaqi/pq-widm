@@ -4,6 +4,7 @@ import type { ToolSchema } from "../core/types";
 import { leesPakketBestanden } from "./pakket-assets";
 import { bouwPakketOpties } from "./pakket-import";
 import { maakBrowserOpslag } from "./opslag";
+import { standaardOpslag } from "./opslag-lagen";
 import type { PakketRecord } from "./types";
 
 const SLEUTEL = "pqwidm:pakketten";
@@ -40,7 +41,7 @@ function optiesVan(record: PakketRecord): {
 }
 
 /** Bewaart wat na een herlaad nodig is. De bytes staan in IndexedDB. */
-export function bewaarPakketten(pakketten: readonly PakketRecord[]): void {
+export function bewaarPakketten(pakketten: readonly PakketRecord[]): boolean {
   const bewaard: BewaardPakket[] = pakketten.map((record) => {
     const opties = optiesVan(record);
     return {
@@ -66,20 +67,11 @@ export function bewaarPakketten(pakketten: readonly PakketRecord[]): void {
     };
   });
 
-  try {
-    localStorage.setItem(SLEUTEL, JSON.stringify(bewaard));
-  } catch {
-    // Te veel of geen opslag: de pakketten blijven deze sessie werken.
-  }
+  return standaardOpslag().schrijf(SLEUTEL, JSON.stringify(bewaard));
 }
 
 function leesBewaard(): BewaardPakket[] {
-  let ruw: string | null;
-  try {
-    ruw = localStorage.getItem(SLEUTEL);
-  } catch {
-    return [];
-  }
+  const ruw = standaardOpslag().lees(SLEUTEL);
   if (!ruw) return [];
   try {
     const data: unknown = JSON.parse(ruw);

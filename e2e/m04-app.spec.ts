@@ -169,6 +169,15 @@ test("print verbergt de navigatie en houdt de inhoud", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("na een routewissel gaat de focus naar de paginakop", async ({ page }) => {
+  await seedSessie(page);
+  await page.goto("/");
+  await page.getByRole("link", { name: "Thema", exact: true }).click();
+  const kop = page.getByRole("heading", { name: "Thema", level: 1 });
+  await expect(kop).toBeVisible();
+  await expect(kop).toBeFocused();
+});
+
 test("de skip-link zet de focus in de inhoud", async ({ page }) => {
   await seedSessie(page);
   await page.goto("/");

@@ -245,6 +245,7 @@ function geschud(waarden: readonly string[], zaad: string): string[] {
 export function maakTestProjectie(
   definitie: TestDefinitie,
   sessie: TestSessie,
+  spellen?: TestProjectie["spellen"],
 ): TestProjectie {
   return {
     id: sessie.id,
@@ -275,6 +276,7 @@ export function maakTestProjectie(
     jokerPunten: definitie.jokerPunten,
     troefTijd: definitie.troefTijd,
     gedeeld: Boolean(sessie.gedeeld) || definitie.modus === "gedeeld",
+    ...(spellen ? { spellen } : {}),
   };
 }
 

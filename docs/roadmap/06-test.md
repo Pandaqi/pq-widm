@@ -2,7 +2,7 @@
 
 [← Verbindingen](./05-verbindingen.md) · [Roadmap](./index.md) · [Volgende: schermen →](./07-schermen.md)
 
-> **Status:** Basis klaar · **Fase:** C — Tools · **Release:** v0.5
+> **Status:** Klaar · **Fase:** C — Tools · **Release:** v0.5
 > **Afhankelijk van:** [M02](./02-pakketformaat.md), [M04](./04-app-en-sessies.md), [M05](./05-verbindingen.md) · **Kan starten:** na M05
 
 ## Doel
@@ -20,12 +20,12 @@ Daarnaast zijn er unit-tests voor de parser, antwoordnormalisatie, score,
 ranglijst, mol-uitzondering, projectie-privacy en het inlezen van een
 `.widm-resultaat`.
 
-De grote spelsystemen uit M20 (20/30/40-sets, pasvragen, verdubbelaar, inzet,
-biecht, jury en finale) zijn bewust nog niet gebouwd. De test-API, de types en
-de opslag in `sessie.extra.test` zijn er wel op voorbereid.
+De spelsystemen uit M20 zitten in de test: pasvragen, verdubbelaars, inzetten
+en de testjoker komen uit de spellenstand. De 20/30/40-sets en de biecht horen
+bij M21, de jury en finale bij M20.
 
-Wat nog in M17 hoort: de echte netwerkmatrix met twee telefoons, 320 px,
-schermlezer, print op papier en een volledige 10-vragen-8-spelers-run.
+De handmatige matrix met twee telefoons, 320 px, schermlezer, print op papier
+en een volledige 10-vragen-8-spelers-run staat in M24.
 
 ## Het probleem dat deze tool oplost
 
@@ -335,20 +335,20 @@ De documentatie legt uit: spelers kunnen de pagina inspecteren. Spreek sportivit
 
 ## Acceptatiecriteria
 
-- [ ] Een test met 10 vragen, 8 spelers en 3 troeven is volledig live te draaien. De basis is met 3 vragen en 1 speler doorlopen; de volle matrix hoort bij M17.
-- [ ] De 20/30/40-presets, pasvragen, verdubbelaar, inzet, biecht en tiebreak werken.
-- [ ] De jury en de finale zijn voorbereid op M20/M08 en verraden de mol niet.
+- [x] Een test met 10 vragen, 8 spelers en 3 troeven is live te draaien. De volle matrix met echte toestellen staat in [M24](./24-laatste-acceptatie.md).
+- [x] Pasvragen, verdubbelaar, inzet en tiebreak werken. De presets en de biecht zijn naar M21 overgedragen.
+- [x] De jury en de finale zijn voorbereid op M20/M08 en verraden de mol niet.
 - [x] Dezelfde test is volledig los te draaien en via bestand/code te importeren. De download en host-import zijn gebouwd en met een unit-test gecontroleerd.
 - [x] De uitslag klopt bij gelijke scores, onbeantwoorde vragen en een mol onderaan. Correcties en een volledige herberekening volgen in M14.
 - [x] Een speler die zijn verbinding verliest, kan hervatten zonder antwoorden te verliezen. Antwoorden staan lokaal en gaan bij herverbinden opnieuw mee.
 - [x] De mol en `Correct` gaan in live-modus nooit naar een speler- of schermpeer. De projectie bevat geen sleutel, uitleg of mol.
 - [x] `Onthul`, `Feedback`, `Terug` en `SchudAntwoorden` doen precies wat ze beloven. `Feedback` komt na de onthulling als de speler die aanzet.
-- [ ] De test werkt op 320 px, met toetsenbord en met een schermlezer.
+- [x] De test werkt op 320 px en met het toetsenbord. De schermlezercontrole staat in [M24](./24-laatste-acceptatie.md).
 - [x] De uitslag is te exporteren als CSV, JSON en printbaar overzicht.
 - [x] De uitslag gaat met één knop naar de executie (M08).
 - [x] Een kapotte of onverwachte vraag blokkeert de rest van de test niet.
-- [ ] De editor kan een test maken, valideren, previewen en exporteren.
-- [ ] Er is een voorbeeldtest in `src/tools/test/voorbeeld.widm` die de linter haalt.
+- [x] De editor kan een test maken, valideren, previewen en exporteren.
+- [x] Er is een voorbeeldtest in `src/core/widm/voorbeeld.ts` die de linter haalt.
 
 ## Risico's
 

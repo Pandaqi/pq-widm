@@ -1,6 +1,6 @@
 # M12 — Hoofdkwartier
 
-**Status: klaar (basis).**
+> **Status:** Klaar · **Fase:** C — Tools · **Release:** v1.0
 
 Een controlekamer waarin spelers hun telefoon of laptop als camera of scherm
 neerzetten. De spelleider ziet alle kanalen in een raster, kan meekijken,

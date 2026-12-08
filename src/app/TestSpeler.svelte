@@ -17,6 +17,7 @@
   import { serialiseerResultaatBestand } from "../core/formaten/resultaat";
   import { downloadTekst } from "./pakket-import";
   import { normaliseer } from "../core/widm/normaliseer";
+  import { standaardOpslag } from "./opslag-lagen";
   import Icoon from "./Icoon.svelte";
   import "./teksten/test";
   import "./teksten/verbinding";
@@ -65,6 +66,7 @@
   }
 
   let fase = $state<Fase>("intro");
+  let opslagFout = $state(false);
   let antwoorden = $state<
     Record<string, { waarde: string; troef?: TestTroef }>
   >({});
@@ -73,6 +75,9 @@
     antwoordweg: 0,
     tijd: 0,
     overslaan: 0,
+    pasvraag: 0,
+    verdubbelaar: 0,
+    inzet: 0,
   });
   let hints = $state<Record<string, string>>({});
   let weg = $state<Record<string, string[]>>({});
@@ -105,8 +110,28 @@
   const beschikbareTroeven = $derived(
     Math.max(0, test.troefPerSpeler - gebruiktTroeven),
   );
+  const spellenTroeven = $derived.by((): TestTroef[] => {
+    const bezit = test.spellen;
+    if (!bezit) return [];
+    const lijst: TestTroef[] = [];
+    if (bezit.jokers > 0) lijst.push("joker");
+    if (bezit.pasvragen > 0) lijst.push("pasvraag");
+    if (bezit.verdubbelaars > 0) lijst.push("verdubbelaar");
+    if (bezit.inzet > 0 && bezit.geld >= bezit.inzet) lijst.push("inzet");
+    return lijst;
+  });
+  const jokerAantal = $derived(
+    jokers === undefined && test.spellen === undefined
+      ? undefined
+      : (jokers ?? 0) + (test.spellen?.jokers ?? 0),
+  );
   const zichtbareTroeven = $derived(
-    test.troeven.filter((troef) => troef !== "antwoordweg" || Boolean(kamer)),
+    [
+      ...test.troeven.filter(
+        (troef) => troef !== "antwoordweg" || Boolean(kamer),
+      ),
+      ...spellenTroeven,
+    ].filter((troef, index, lijst) => lijst.indexOf(troef) === index),
   );
   const zichtbareOpties = $derived(
     huidige
@@ -145,6 +170,9 @@
     antwoordweg: "test.speler.antwoordweg",
     tijd: "test.speler.tijd",
     overslaan: "test.speler.overslaan",
+    pasvraag: "test.speler.pasvraag",
+    verdubbelaar: "test.speler.verdubbelaar",
+    inzet: "test.speler.inzet",
   } as const;
 
   function tweede(n: number): string {
@@ -158,35 +186,32 @@
   }
 
   function bewaar(): void {
-    try {
-      localStorage.setItem(
-        opslagSleutel,
-        JSON.stringify({
-          fase,
-          antwoorden,
-          troeven,
-          hints,
-          weg,
-          feedback,
-          feedbackRegels,
-          index,
-          startTijd,
-          tijd,
-          ingediend,
-          nietVerstuurd,
-          wachtOpAck,
-          gesloten,
-          onthuld,
-        }),
-      );
-    } catch {
-      // Opslag kan vol zitten. De test werkt dan gewoon door.
-    }
+    const gelukt = standaardOpslag().schrijf(
+      opslagSleutel,
+      JSON.stringify({
+        fase,
+        antwoorden,
+        troeven,
+        hints,
+        weg,
+        feedback,
+        feedbackRegels,
+        index,
+        startTijd,
+        tijd,
+        ingediend,
+        nietVerstuurd,
+        wachtOpAck,
+        gesloten,
+        onthuld,
+      }),
+    );
+    opslagFout = !gelukt;
   }
 
   function laad(): void {
     try {
-      const ruw = localStorage.getItem(opslagSleutel);
+      const ruw = standaardOpslag().lees(opslagSleutel);
       if (!ruw) {
         troeven = standaardTroeven();
         return;
@@ -230,7 +255,15 @@
   }
 
   function standaardTroeven(): Record<TestTroef, number> {
-    return { joker: 0, antwoordweg: 0, tijd: 0, overslaan: 0 };
+    return {
+      joker: 0,
+      antwoordweg: 0,
+      tijd: 0,
+      overslaan: 0,
+      pasvraag: 0,
+      verdubbelaar: 0,
+      inzet: 0,
+    };
   }
 
   function begin(): void {
@@ -262,17 +295,38 @@
   }
 
   function gebruikTroef(troef: TestTroef): void {
+    const uitSpellen =
+      troef === "pasvraag" || troef === "verdubbelaar" || troef === "inzet";
     if (
       !huidige ||
       heeftTroef(troef) ||
       !zichtbareTroeven.includes(troef) ||
-      beschikbareTroeven <= 0
+      (!uitSpellen &&
+        !(troef === "joker" && !test.troeven.includes("joker")) &&
+        beschikbareTroeven <= 0)
     ) {
       return;
     }
     if (antwoorden[huidige.id]?.troef) return;
-    if (troef === "joker" && jokers !== undefined && jokers < 1) {
+    if (troef === "joker" && jokerAantal !== undefined && jokerAantal < 1) {
       melding = t("test.speler.joker.geen");
+      return;
+    }
+    if (troef === "pasvraag" && (test.spellen?.pasvragen ?? 0) < 1) {
+      melding = t("test.speler.spellen.geen");
+      return;
+    }
+    if (troef === "verdubbelaar" && (test.spellen?.verdubbelaars ?? 0) < 1) {
+      melding = t("test.speler.spellen.geen");
+      return;
+    }
+    if (
+      troef === "inzet" &&
+      (!test.spellen ||
+        test.spellen.inzet <= 0 ||
+        test.spellen.geld < test.spellen.inzet)
+    ) {
+      melding = t("test.speler.inzet.geen");
       return;
     }
 
@@ -311,7 +365,12 @@
         troef,
       },
     };
-    troeven = { ...troeven, [troef]: troeven[troef] + 1 };
+    if (
+      !uitSpellen &&
+      !(troef === "joker" && !test.troeven.includes("joker"))
+    ) {
+      troeven = { ...troeven, [troef]: troeven[troef] + 1 };
+    }
     bewaar();
     stuurTroef(troef);
     stuurVoortgang();
@@ -331,7 +390,10 @@
 
   function volgende(): void {
     if (!huidige) return;
-    if (!antwoord.waarde.trim() && !heeftTroef("overslaan")) {
+    const magLeeg =
+      antwoorden[huidige.id]?.troef === "overslaan" ||
+      antwoorden[huidige.id]?.troef === "pasvraag";
+    if (!antwoord.waarde.trim() && !magLeeg) {
       leegWaarschuwing = true;
       return;
     }
@@ -351,9 +413,14 @@
   }
 
   function vraagInleveren(): void {
-    const leeg = vragen.some(
-      (vraag) => !(antwoorden[vraag.id]?.waarde ?? "").trim(),
-    );
+    const leeg = vragen.some((vraag) => {
+      const troef = antwoorden[vraag.id]?.troef;
+      return (
+        !(antwoorden[vraag.id]?.waarde ?? "").trim() &&
+        troef !== "overslaan" &&
+        troef !== "pasvraag"
+      );
+    });
     if (leeg) {
       bevestigLeeg = true;
       return;
@@ -511,6 +578,18 @@
       bewaar();
       return;
     }
+    if (data.actie === "test:spellen" && data.ok === false && huidige) {
+      const bestaand = antwoorden[huidige.id];
+      if (bestaand && bestaand.troef === data.soort) {
+        antwoorden = {
+          ...antwoorden,
+          [huidige.id]: { waarde: bestaand.waarde },
+        };
+      }
+      melding = t("test.speler.spellen.geen");
+      bewaar();
+      return;
+    }
     if (data.actie === "test:gesloten") {
       gesloten = true;
       bewaar();
@@ -567,7 +646,7 @@
 
   onMount(() => {
     laad();
-    if (test.troeven.length && !localStorage.getItem(opslagSleutel)) {
+    if (test.troeven.length && !standaardOpslag().lees(opslagSleutel)) {
       troeven = standaardTroeven();
     }
     if (test.status === "gesloten") gesloten = true;
@@ -632,6 +711,12 @@
   class:scherm-vraag={fase === "bezig"}
   aria-label={t("test.speler.titel")}
 >
+  {#if opslagFout}
+    <p class="opslag-waarschuwing" role="alert">
+      {t("test.speler.opslagfout")}
+    </p>
+  {/if}
+
   {#if zichtbaarOnthuld}
     <div class="paneel uitkomst">
       <p class="boven">Test · resultaat</p>
@@ -891,12 +976,14 @@
       {/if}
     </div>
 
-    {#if zichtbareTroeven.length && test.troefPerSpeler > 0}
+    {#if zichtbareTroeven.length && (test.troefPerSpeler > 0 || spellenTroeven.length > 0)}
       <div class="troefblok" role="group" aria-label={t("test.speler.troevenTitel")}>
         <p class="troef-kop">
           <span>{t("test.speler.troevenTitel")}</span>
           <span>
-            {#if beschikbareTroeven > 0}
+            {#if test.troefPerSpeler <= 0}
+              {t("test.speler.troevenTitel")}
+            {:else if beschikbareTroeven > 0}
               {t("test.speler.troevenOver", {
                 aantal: beschikbareTroeven,
                 totaal: test.troefPerSpeler,
@@ -920,8 +1007,15 @@
                 Boolean(antwoord.troef) ||
                 (troef === "tijd" && !test.maxTijd) ||
                 (troef === "joker" &&
-                  jokers !== undefined &&
-                  jokers < 1) ||
+                  jokerAantal !== undefined &&
+                  jokerAantal < 1) ||
+                (troef === "pasvraag" && (test.spellen?.pasvragen ?? 0) < 1) ||
+                (troef === "verdubbelaar" &&
+                  (test.spellen?.verdubbelaars ?? 0) < 1) ||
+                (troef === "inzet" &&
+                  (!test.spellen ||
+                    test.spellen.inzet <= 0 ||
+                    test.spellen.geld < test.spellen.inzet)) ||
                 (troef === "antwoordweg" && zichtbareOpties.length < 3)}
               onclick={() => gebruikTroef(troef)}
               title={troef === "joker"
@@ -930,7 +1024,15 @@
                   ? t("test.speler.antwoordweg.uitleg")
                   : troef === "tijd"
                     ? t("test.speler.tijd.uitleg", { seconden: troefTijd / 1000 })
-                    : t("test.speler.overslaan.uitleg")}
+                    : troef === "pasvraag"
+                      ? t("test.speler.pasvraag.uitleg")
+                      : troef === "verdubbelaar"
+                        ? t("test.speler.verdubbelaar.uitleg")
+                        : troef === "inzet"
+                          ? t("test.speler.inzet.uitleg", {
+                              bedrag: test.spellen?.inzet ?? 0,
+                            })
+                          : t("test.speler.overslaan.uitleg")}
             >
               <Icoon
                 naam={troef === "joker"
@@ -939,7 +1041,9 @@
                     ? "oog"
                     : troef === "tijd"
                       ? "klok"
-                      : "overslaan"}
+                      : troef === "pasvraag"
+                        ? "overslaan"
+                        : "joker"}
                 maat={16}
               />
               <span>{troefLabel(troef)}</span>
@@ -949,7 +1053,7 @@
             </button>
           {/each}
         </div>
-        {#if jokers === 0}
+        {#if jokerAantal === 0}
           <p class="zacht">{t("test.speler.joker.op")}</p>
         {/if}
       </div>
@@ -1005,6 +1109,15 @@
     padding: calc(1.1rem + env(safe-area-inset-top))
       clamp(1rem, 4vw, 1.75rem)
       calc(2rem + env(safe-area-inset-bottom));
+  }
+
+  .opslag-waarschuwing {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-left: 3px solid #a33b2e;
+    background: #fdeceb;
+    color: #511b14;
+    border-radius: 0.4rem;
   }
 
   .vraag-inhoud {
@@ -1067,7 +1180,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.55rem;
-    min-height: 2.9rem;
+    min-height: 3rem;
     background: var(--thema-accent, #1d5c4d);
     color: var(--thema-accent-tekst);
     border: 0;
@@ -1278,7 +1391,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    min-height: 2.65rem;
+    min-height: 2.75rem;
     border: 0;
     background: var(--thema-paneel-2, #f3f1ec);
     border-radius: 0.75rem;
@@ -1554,7 +1667,7 @@
     }
 
     .navigatie .knop {
-      min-height: 2.75rem;
+      min-height: 3rem;
     }
   }
 

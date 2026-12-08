@@ -232,6 +232,20 @@ describe("score", () => {
     expect(score.fout).toBe(0);
     expect(score.score).toBe(0);
   });
+
+  test("een pasvraag telt als leeg en een verdubbelaar verdubbelt de punten", () => {
+    const score = scoreTest(
+      definitie(),
+      stand({
+        v1: { waarde: "", troef: "pasvraag" },
+        v2: { waarde: "12", troef: "verdubbelaar" },
+      }),
+    );
+    expect(score.leeg).toBe(3);
+    expect(score.goed).toBe(1);
+    expect(score.score).toBe(4);
+    expect(score.troeven).toBe(2);
+  });
 });
 
 describe("uitslag", () => {

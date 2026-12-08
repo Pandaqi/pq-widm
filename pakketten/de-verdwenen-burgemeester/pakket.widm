@@ -81,6 +81,29 @@ PotStap => 100
 Geluid => Ja
 Noodknop => Bevestigen
 
+### Spellen
+Kas => groep
+PotDoel => 5000
+Jokers => Ja
+Vrijstellingen => Groen | Zwart
+Koffers => Ja
+Bommen => Ja
+Penningmeester => Noor
+
+#### Joker: burgemeestersjoker
+Aantal => 1
+Waarde => 1 punt
+Verhandelbaar => Ja
+
+#### Koffer: koffer 3
+Bedrag => 500
+Open => Nee
+
+#### Bom: de kluisbom
+Tijd => 60s
+Geld => 250
+Zichtbaar => Ja
+
 ## De Test
 Intro => >
   Iedereen beantwoordt dezelfde vragen. Wie het minst goed doet,

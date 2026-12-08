@@ -311,7 +311,9 @@ export async function seedSchermenSessie(page: Page): Promise<void> {
     tekst: SCHERMEN_WIDM,
     thema: "basis",
   };
+  // Alleen de eerste keer zaaien, zodat een herlaad de bewaarde stand houdt.
   await page.addInitScript((data) => {
+    if (localStorage.getItem("pqwidm:v1:sessies")) return;
     localStorage.setItem(
       "pqwidm:v1:sessies",
       JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
@@ -360,6 +362,7 @@ export function proefSessie(): WidmSessieBestand {
 export async function seedSessie(page: Page): Promise<void> {
   const sessie = proefSessie();
   await page.addInitScript((data) => {
+    if (localStorage.getItem("pqwidm:v1:sessies")) return;
     localStorage.setItem(
       "pqwidm:v1:sessies",
       JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
@@ -408,6 +411,7 @@ export async function seedTestSessie(
     thema: "basis",
   };
   await page.addInitScript((data) => {
+    if (localStorage.getItem("pqwidm:v1:sessies")) return;
     localStorage.setItem(
       "pqwidm:v1:sessies",
       JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
@@ -730,6 +734,113 @@ Geluid => Ja
 Noodknop => Bevestigen
 Draaiboek => Opening | Het gemeentehuis | De test
 `;
+
+/** Een pakket met jokers, koffers, een veiling en de jury. */
+export const SPELLEN_WIDM = `# Pakket
+Naam => Spellenavond
+Thema => basis
+
+# Spelers
+## Tiamo
+## Noor
+## Bram
+
+# Mol
+## Noor
+
+# Opdrachten
+## De avond
+### Spellen
+Naam => Spellen
+Kas => groep
+PotDoel => 5000
+Jokers => Ja
+Vrijstellingen => Groen | Zwart | Groep
+Pasvragen => Ja
+Verdubbelaars => Ja
+Veiling => Ja
+Koffers => Ja
+Bommen => Ja
+Dilemmas => Ja
+Jury => Afgevallen
+Finale => Ja
+
+#### Joker: eerste joker
+Aantal => 1
+Waarde => 1 punt
+Verhandelbaar => Ja
+
+#### Koffer: koffer 1
+Bedrag => 500
+Open => Nee
+
+#### Veiling: kavel 1
+Kavel => Joker
+Startbod => 100
+Stap => 50
+Gesloten => Nee
+
+### Executie
+Naam => De executie
+Weergave => Projector
+Timing => Handmatig
+Afvallers => 1
+MolRegel => Ja
+Volgorde => Ranglijst
+OnthulMol => AanHetEind
+TijdPerSpeler => 2s
+TijdOnthulling => 1s
+Geluid => Nee
+Bron => Handmatig
+TieBreak => Spelleider
+Vrijstelling => Groen
+Comeback => Nee
+Finale => Nee
+Jury => Nee
+Molbrief => Nee
+`;
+
+/** Een pakket met alleen de kas, zodat elk systeem uit staat. */
+export const SPELLEN_MINIMAAL_WIDM = `# Pakket
+Naam => Stille kas
+Thema => basis
+
+# Spelers
+## Tiamo
+## Noor
+
+# Mol
+## Noor
+
+# Opdrachten
+## De avond
+### Spellen
+Kas => groep
+`;
+
+/** Een sessie met de spellen en drie proefspelers. */
+export async function seedSpellenSessie(
+  page: Page,
+  tekst: string = SPELLEN_WIDM,
+): Promise<void> {
+  const sessie = proefSessie();
+  sessie.naam = "Spellenavond";
+  sessie.spelers = [{ naam: "Tiamo" }, { naam: "Noor" }, { naam: "Bram" }];
+  sessie.mol = "Noor";
+  sessie.pakket = {
+    naam: "Spellenavond",
+    tekst,
+    thema: "basis",
+  };
+  await page.addInitScript((data) => {
+    if (localStorage.getItem("pqwidm:v1:sessies")) return;
+    localStorage.setItem(
+      "pqwidm:v1:sessies",
+      JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
+    );
+  }, sessie);
+  await seedAlleenLokaal(page);
+}
 
 /** Een sessie met de spelleider en drie proefspelers. */
 export async function seedSpelleiderSessie(page: Page): Promise<void> {

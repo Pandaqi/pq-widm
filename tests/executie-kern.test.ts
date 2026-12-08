@@ -317,6 +317,18 @@ describe("de afvaller bepalen", () => {
     expect(plan.afvallers).toEqual(["Sam"]);
   });
 
+  test("een zwarte vrijstelling kan een doelwit vastzetten", () => {
+    const { definitie } = lees(
+      vervang("Vrijstelling => Geen", "Vrijstelling => Zwart"),
+    );
+    const plan = bepaalExecutiePlan(definitie, RIJEN, {
+      mol: MOL,
+      gedwongenAfvaller: "Jada",
+    });
+    expect(plan.afvallers).toEqual(["Jada"]);
+    expect(plan.gedeeld).toBe(false);
+  });
+
   test("een handmatige volgorde bepaalt wie eerst langskomt", () => {
     const { plan } = planVoor(vervang("Volgorde => Ranglijst", "Volgorde => Handmatig"), {
       handmatigeVolgorde: ["Noor", "Tiamo"],

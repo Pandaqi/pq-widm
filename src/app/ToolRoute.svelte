@@ -78,6 +78,15 @@
   );
   let molWaarden = $derived(molTool?.waarden ?? {});
   let molRecords = $derived(molTool?.records ?? []);
+  let spellenTool = $derived(
+    id === "spellen"
+      ? pakketten
+          .map((pakket) => vindTool(pakket, "spellen"))
+          .find((tool) => Boolean(tool))
+      : undefined,
+  );
+  let spellenWaarden = $derived(spellenTool?.waarden ?? {});
+  let spellenRecords = $derived(spellenTool?.records ?? []);
   let codeWaarden = $derived(codeTool?.waarden ?? {});
   let codeRecords = $derived(codeTool?.records ?? []);
 
@@ -97,6 +106,10 @@
     waarden: Record<string, unknown>;
   }> | null>(null);
   let MolView = $state<Component<{
+    waarden: Record<string, unknown>;
+    records: readonly WidmRecord[];
+  }> | null>(null);
+  let SpellenView = $state<Component<{
     waarden: Record<string, unknown>;
     records: readonly WidmRecord[];
   }> | null>(null);
@@ -138,6 +151,11 @@
     if (__PQ_MOL__ && builtin?.id === "mol" && !MolView) {
       void import("./MolView.svelte").then((module) => {
         MolView = module.default;
+      });
+    }
+    if (__PQ_SPELLEN__ && builtin?.id === "spellen" && !SpellenView) {
+      void import("./SpellenView.svelte").then((module) => {
+        SpellenView = module.default;
       });
     }
     if (
@@ -195,6 +213,12 @@
 {:else if __PQ_MOL__ && builtin?.id === "mol"}
   {#if MolView}
     <MolView waarden={molWaarden} records={molRecords} />
+  {:else}
+    <p>{t("app.laden")}</p>
+  {/if}
+{:else if __PQ_SPELLEN__ && builtin?.id === "spellen"}
+  {#if SpellenView}
+    <SpellenView waarden={spellenWaarden} records={spellenRecords} />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}

@@ -36,6 +36,7 @@ export type {
   TestProjectie,
   TestScore,
   TestSessie,
+  TestSpellenBezit,
   TestSpelerStand,
   TestTroef,
   TestUitslag,
@@ -47,4 +48,8 @@ export type {
   TestVraagType,
   TestWinst,
 } from "./types";
-export { legeTestStand } from "./types";
+export {
+  isSpellenTroef,
+  legeTestStand,
+  SPELLEN_TROEVEN,
+} from "./types";

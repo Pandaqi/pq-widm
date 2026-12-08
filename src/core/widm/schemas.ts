@@ -70,7 +70,8 @@ export type FormaatToolId =
   | "portofoon"
   | "hoofdkwartier"
   | "mol"
-  | "spelleider";
+  | "spelleider"
+  | "spellen";
 
 export interface FormaatTool {
   id: FormaatToolId;
@@ -449,6 +450,72 @@ const mol: ToolSchema = {
   },
 };
 
+const spellen: ToolSchema = {
+  sleutels: {
+    naam: tekst("Naam"),
+    munteenheid: tekst("Munteenheid", { default: "euro" }),
+    kas: keuze("Kas", ["groep", "team", "speler"], "groep"),
+    potdoel: getal("PotDoel", { default: 0, min: 0 }),
+    jokers: jaNee("Jokers", false),
+    vrijstellingen: lijst("Vrijstellingen", {
+      help: "Groen, Zwart en Groep, gescheiden door een pijp.",
+    }),
+    pasvragen: jaNee("Pasvragen", false),
+    verdubbelaars: jaNee("Verdubbelaars", false),
+    inzet: getal("Inzet", { default: 0, min: 0 }),
+    veiling: jaNee("Veiling", false),
+    koffers: jaNee("Koffers", false),
+    bommen: jaNee("Bommen", false),
+    dilemmas: jaNee("Dilemmas", false),
+    penningmeester: tekst("Penningmeester"),
+    jury: keuze("Jury", ["Nee", "Afgevallen", "TienMollen"], "Nee"),
+    finale: jaNee("Finale", false),
+  },
+  records: {
+    joker: record("Joker", "Joker", {
+      aantal: getal("Aantal", { default: 1, min: 1 }),
+      waarde: tekst("Waarde", { default: "1 punt" }),
+      verhandelbaar: jaNee("Verhandelbaar", false),
+    }),
+    vrijstelling: record("Vrijstelling", "Vrijstelling", {
+      soort: keuze("Soort", ["Groen", "Zwart", "Groep"], "Groen"),
+      voor: tekst("Voor"),
+      verloopt: jaNee("Verloopt", true),
+    }),
+    koffer: record("Koffer", "Koffer", {
+      bedrag: getal("Bedrag", { default: 0, min: 0 }),
+      open: jaNee("Open", false),
+    }),
+    veiling: record("Veiling", "Veiling", {
+      kavel: tekst("Kavel", { default: "Joker" }),
+      startbod: getal("Startbod", { default: 0, min: 0 }),
+      stap: getal("Stap", { default: 50, min: 1 }),
+      gesloten: jaNee("Gesloten", false),
+    }),
+    bom: record("Bom", "Bom", {
+      tijd: duur("Tijd", { default: 60_000 }),
+      geld: getal("Geld", { default: 0, min: 0 }),
+      zichtbaar: jaNee("Zichtbaar", false),
+    }),
+    dilemma: record("Dilemma", "Dilemma", {
+      optiea: tekst("OptieA", { default: "Optie A" }),
+      optieb: tekst("OptieB", { default: "Optie B" }),
+      gevolga: blok("GevolgA"),
+      gevolgb: blok("GevolgB"),
+    }),
+    schuld: record("Schuld", "Schuld", {
+      speler: tekst("Speler"),
+      bedrag: getal("Bedrag", { default: 0, min: 0 }),
+    }),
+    transactie: record("Transactie", "Transactie", {
+      van: tekst("Van"),
+      naar: tekst("Naar"),
+      bedrag: getal("Bedrag", { default: 0, min: 0 }),
+      reden: tekst("Reden"),
+    }),
+  },
+};
+
 const spelleider: ToolSchema = {
   sleutels: {
     naam: tekst("Naam"),
@@ -478,6 +545,7 @@ export const FORMAAT_TOOLS: readonly FormaatTool[] = [
   { id: "hoofdkwartier", naam: "Hoofdkwartier", schema: hoofdkwartier },
   { id: "mol", naam: "Mol", schema: mol },
   { id: "spelleider", naam: "Spelleider", schema: spelleider },
+  { id: "spellen", naam: "Spellen", schema: spellen },
 ];
 
 export const FORMAAT_SCHEMAS: Record<FormaatToolId, ToolSchema> = {
@@ -490,6 +558,7 @@ export const FORMAAT_SCHEMAS: Record<FormaatToolId, ToolSchema> = {
   hoofdkwartier,
   mol,
   spelleider,
+  spellen,
 };
 
 export const FORMAAT_NAMEN: Record<FormaatToolId, string> = {
@@ -502,6 +571,7 @@ export const FORMAAT_NAMEN: Record<FormaatToolId, string> = {
   hoofdkwartier: "Hoofdkwartier",
   mol: "Mol",
   spelleider: "Spelleider",
+  spellen: "Spellen",
 };
 
 /** Genormaliseerde weergavenaam → tool-id. */

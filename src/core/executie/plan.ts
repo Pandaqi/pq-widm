@@ -12,6 +12,8 @@ export interface ExecutiePlanOpties {
   veilig?: string[];
   /** Keuze van de spelleider bij een gedeelde stand of een zwarte vrijstelling. */
   gekozen?: string[];
+  /** Een doelwit dat vaststaat, bijvoorbeeld door een zwarte vrijstelling. */
+  gedwongenAfvaller?: string;
   /** Volgorde zoals de spelleider hem intypte bij `Volgorde => Handmatig`. */
   handmatigeVolgorde?: string[];
   /** Seed voor een willekeurige volgorde. Dezelfde seed geeft dezelfde volgorde. */
@@ -141,6 +143,17 @@ function bepaalAfvallers(
   const gekozen = [...new Set(opties.gekozen ?? [])].filter((naam) =>
     namen.includes(naam),
   );
+
+  if (
+    opties.gedwongenAfvaller &&
+    namen.includes(opties.gedwongenAfvaller)
+  ) {
+    return {
+      afvallers: [opties.gedwongenAfvaller].slice(0, definitie.afvallers),
+      kandidaten: namen,
+      gedeeld: false,
+    };
+  }
 
   if (definitie.vrijstelling === "zwart") {
     // De eigenaar van de zwarte vrijstelling kiest wie afvalt.

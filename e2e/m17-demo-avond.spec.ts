@@ -1,0 +1,76 @@
+import { expect, test } from "@playwright/test";
+
+/**
+ * De demo-avond uit M17, van hub tot afronden. De test gebruikt het
+ * meegeleverde demopakket, doorloopt de startwizard en draait daarna de
+ * eerste opdracht met de timer en de code. De test- en executiestappen hebben
+ * hun eigen browserflows in m06 en m08.
+ */
+test("de demo-avond start, speelt de eerste opdracht en sluit af", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const galerij = page.getByRole("region", { name: "Galerij" });
+  await galerij
+    .getByRole("article")
+    .filter({ hasText: "De Verdwenen Burgemeester" })
+    .getByRole("button", { name: "Start", exact: true })
+    .click();
+
+  const dialoog = page.getByRole("dialog");
+  await expect(dialoog).toContainText("Dit pakket bevat code");
+  await dialoog.getByRole("button", { name: "Laad pakket" }).click();
+
+  await expect(
+    page.getByRole("heading", { name: "Start de avond" }),
+  ).toBeVisible();
+  for (let stap = 1; stap < 5; stap += 1) {
+    await page.getByRole("button", { name: "Volgende" }).click();
+  }
+  await expect(page.getByText("Alles klopt.")).toBeVisible();
+  await page.getByRole("button", { name: "Start avond" }).click();
+
+  await expect(
+    page.getByRole("heading", { name: "De avond" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Start de spelleider" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Draaiboek", exact: true }),
+  ).toBeVisible();
+
+  const eerste = page.locator(".draaiboek li", {
+    hasText: "Het gemeentehuis",
+  });
+  await eerste.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(eerste).toContainText("Bezig");
+
+  const timerPaneel = page.locator(".timer-paneel");
+  await expect(
+    timerPaneel.getByRole("button", { name: "Stop de timer" }),
+  ).toBeVisible();
+  await timerPaneel.getByRole("button", { name: "Stop de timer" }).click();
+
+  const codePaneel = page.locator(".code-paneel");
+  await codePaneel.getByRole("button", { name: "Start de code" }).click();
+  await expect(
+    codePaneel.getByRole("button", { name: "Stop de code" }),
+  ).toBeVisible();
+  await expect(codePaneel).toContainText("Voer de code van het hek in.");
+
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Rond af" })).toBeVisible();
+  await page.getByRole("button", { name: "Rond af" }).click();
+  await expect(
+    page.locator(".sessie-kop .meta").filter({ hasText: "Afgerond" }).first(),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Heropen" })).toBeVisible();
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  const overloop = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overloop).toBeLessThanOrEqual(1);
+});

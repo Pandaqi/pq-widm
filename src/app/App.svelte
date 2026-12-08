@@ -20,6 +20,7 @@
     heropenSessie,
     maakSessie,
     opnieuwSpelen,
+    pauzeerAndereActieve,
     pauzeerSessie,
     rondSessieAf,
     startSessie,
@@ -44,9 +45,11 @@
     bewaarSessieOpslag,
     leesSessieOpslag,
     legeSessieOpslag,
+    sessieOpslagLaag,
     wisSessies,
     type SessieOpslag,
   } from "./sessie-opslag";
+  import type { OpslagLaag } from "./opslag-lagen";
   import {
     bewaarInstellingen,
     heeftOnboardingGezien,
@@ -57,7 +60,11 @@
     type AppInstellingen,
   } from "./instellingen";
   import { leesRol, rolHeeftToegang, rolUrl, type Rol } from "./rol";
-  import { bouwDeelLink, zorgKamerId } from "./kamer-opslag";
+  import {
+    bouwDeelLink,
+    kamerOpslagMislukt,
+    zorgKamerId,
+  } from "./kamer-opslag";
   import {
     bewaarShowState,
     schermenSessieVanSessie,
@@ -199,6 +206,19 @@
     testSessieVanSessie,
     testenVanSessie,
   } from "./test-sessie";
+  import {
+    beschermdeSpelers,
+    bewaarSpellenState,
+    gebruikSpellenVrijstelling,
+    pasSpellenToe,
+    pasTestTroefToe,
+    rekenSpellenInzettenAf,
+    spellenDefinitiesVanSessie,
+    spellenSessieVanSessie,
+    startSpellenSessie,
+    teamgenotenVanSessie,
+  } from "./spellen-sessie";
+  import type { VrijstellingSoort } from "../core/spellen";
   import { berekenUitslag } from "../core/test";
   import { zetWakker } from "./wakker";
   import { leesConcept, wisConceptOpties } from "./editor-opslag";
@@ -251,6 +271,7 @@
   let sessies = $state.raw<WidmSessieBestand[]>([]);
   let actieveSessieId = $state<string | null>(null);
   let opslag = $state<SessieOpslag>(legeSessieOpslag());
+  let opslagLaag = $state<OpslagLaag>("lokaal");
   let instellingen = $state<AppInstellingen>({ ...STANDAARD_INSTELLINGEN });
   let rol = $state<Rol>("spelleider");
   let onboardingGezien = $state(true);
@@ -259,6 +280,8 @@
   let wachtOpUpdate = $state(false);
   let toonOfflineTip = $state(false);
   let melding = $state("");
+  let opslagFoutSessies = $state(false);
+  let opslagFoutPakketten = $state(false);
   let importBezig = $state(false);
   let importFout = $state<{ naam: string; bericht: string } | null>(null);
   let mislukteFile = $state.raw<File | null>(null);
@@ -307,6 +330,8 @@
   });
   let hostTesten = $derived(testenVanSessie(hostSessie));
   let hostTestSessie = $derived(testSessieVanSessie(hostSessie));
+  let hostSpellen = $derived(spellenDefinitiesVanSessie(hostSessie));
+  let hostSpellenSessie = $derived(spellenSessieVanSessie(hostSessie));
   let hostSchermen = $derived(schermenVanSessie(hostSessie));
   let hostSchermenSessie = $derived(schermenSessieVanSessie(hostSessie));
   let hostExecuties = $derived(executiesVanSessie(hostSessie));
@@ -331,12 +356,22 @@
   let hostMolOpdrachten = $derived(molOpdrachtenVanSessie(hostSessie));
   let hostVrijstellingen = $derived.by(() => {
     const mol = hostMol;
-    if (!mol) return {} as Record<string, number>;
+    const spellen = hostSpellenSessie;
+    const namen =
+      hostSessie?.spelers.map((speler) => speler.naam) ??
+      mol?.state.spelers ??
+      [];
     return Object.fromEntries(
-      mol.state.spelers.map((naam) => [
-        naam,
-        molTeller(mol.state, naam).vrijstellingen,
-      ]),
+      namen.map((naam) => {
+        const uitMol = mol ? molTeller(mol.state, naam).vrijstellingen : 0;
+        const bezit = spellen?.state.bezit[naam];
+        const uitSpellen = bezit
+          ? bezit.vrijstellingen.groen +
+            bezit.vrijstellingen.zwart +
+            bezit.vrijstellingen.groep
+          : 0;
+        return [naam, uitMol + uitSpellen];
+      }),
     );
   });
   let hostHoofdkwartieren = $derived(hoofdkwartierenVanSessie(hostSessie));
@@ -397,6 +432,7 @@
       return;
     }
     const kamer = zorgKamerId(sessie.id, sessie.kamer);
+    if (kamerOpslagMislukt()) opslagFoutSessies = true;
     schermLink = bouwDeelLink({ naam: "scherm" }, "scherm", kamer);
   });
 
@@ -423,6 +459,7 @@
     window.addEventListener("pq:navigatie", sync);
 
     opslag = leesSessieOpslag();
+    opslagLaag = sessieOpslagLaag();
     sessies = opslag.sessies;
     actieveSessieId = opslag.actief;
     void leesBewaardePakketten().then((bewaard) => {
@@ -556,27 +593,17 @@
     resolver?.(antwoord);
   }
 
-  function zonderAndereActieve(
-    nieuw: WidmSessieBestand[],
-    behalve: string,
-    nu: string,
-  ): WidmSessieBestand[] {
-    return nieuw.map((sessie) =>
-      sessie.id !== behalve &&
-      (sessie.status === "actief" || sessie.status === "lobby")
-        ? pauzeerSessie(sessie, nu)
-        : sessie,
-    );
-  }
 
   function bewaarSessies(
     nieuw: WidmSessieBestand[],
     actief: string | null = actieveSessieId,
-  ): void {
+  ): boolean {
     sessies = nieuw;
     actieveSessieId = actief;
     opslag = { versie: 1, sessies: nieuw, actief };
-    if (!bewaarSessieOpslag(opslag)) toonMelding(t("sessie.opslag.fout"));
+    const gelukt = bewaarSessieOpslag(opslag);
+    if (!gelukt) opslagFoutSessies = true;
+    return gelukt;
   }
 
   function vindSessie(id: string | null): WidmSessieBestand | undefined {
@@ -624,7 +651,7 @@
     });
     sessie.log.push({ tijd: nu, regel: t("sessie.log.gestart") });
     bewaarSessies(
-      zonderAndereActieve([...sessies, sessie], sessie.id, nu),
+      pauzeerAndereActieve([...sessies, sessie], sessie.id, nu),
       sessie.id,
     );
     themaId = config.thema;
@@ -642,6 +669,7 @@
     const sessie = hostSessie;
     if (sessie) {
       const kamer = zorgKamerId(sessie.id, sessie.kamer);
+      if (kamerOpslagMislukt()) opslagFoutSessies = true;
       zetKamer(sessie.id, kamer);
       const metKamer = new URL(url);
       metKamer.searchParams.set("kamer", kamer);
@@ -688,7 +716,12 @@
   }
 
   function startTest(definitie: import("../core/test").TestDefinitie): void {
-    wijzigHostSessie((sessie) => startTestSessie(sessie, definitie));
+    wijzigHostSessie((sessie) => {
+      const metSpellen = hostSpellen[0]
+        ? startSpellenSessie(sessie, hostSpellen[0])
+        : sessie;
+      return startTestSessie(metSpellen, definitie);
+    });
   }
 
   async function startSchermen(toolId: string): Promise<void> {
@@ -720,7 +753,15 @@
   }
 
   function sluitTest(): void {
-    wijzigHostSessie(sluitTestSessie);
+    wijzigHostSessie((sessie) => {
+      const gesloten = sluitTestSessie(sessie);
+      const test = testSessieVanSessie(gesloten);
+      const definitie = test
+        ? testenVanSessie(gesloten).find((item) => item.toolId === test.toolId)
+        : undefined;
+      if (!test || !definitie) return gesloten;
+      return rekenSpellenInzettenAf(gesloten, test, definitie);
+    });
   }
 
   function onthulTest(): void {
@@ -752,18 +793,102 @@
     if (!schermOpen) openRol("scherm");
   }
 
+  type VrijstellingKeuze = {
+    speler: string;
+    soort?: VrijstellingSoort;
+  };
+
   function startExecutieCeremonie(
     toolId: string,
     plan: ExecutiePlan,
     veilig: string[],
+    vrijstellingen: VrijstellingKeuze[] = [],
   ): void {
     wijzigHostSessie((sessie) => {
       let volgende = sessie;
-      for (const speler of veilig) {
-        const uitkomst = molVrijstellingSessie(volgende, speler);
-        if (uitkomst.ok) volgende = uitkomst.sessie;
+      const beschermd = new Set(beschermdeSpelers(volgende, veilig));
+      const verwerkt = new Set<string>();
+      for (const keuze of vrijstellingen) {
+        if (!keuze.soort) continue;
+        const doelwit =
+          keuze.soort === "zwart"
+            ? (plan.afvallers[0] ?? plan.volgorde[0])
+            : keuze.soort === "groep"
+              ? keuze.speler
+              : undefined;
+        const vrij = gebruikSpellenVrijstelling(
+          volgende,
+          keuze.speler,
+          keuze.soort,
+          doelwit,
+        );
+        if (!vrij?.ok) continue;
+        volgende = pasSpellenToe(volgende, vrij);
+        verwerkt.add(keuze.speler);
+        if (keuze.soort === "groep") {
+          for (const teamgenoot of teamgenotenVanSessie(
+            volgende,
+            keuze.speler,
+          )) {
+            beschermd.add(teamgenoot);
+          }
+        }
       }
-      return startExecutieSessie(volgende, toolId, plan);
+      for (const speler of veilig) {
+        if (verwerkt.has(speler)) continue;
+        const uitkomst = molVrijstellingSessie(volgende, speler);
+        if (uitkomst.ok) {
+          volgende = uitkomst.sessie;
+          continue;
+        }
+        const spellen = spellenSessieVanSessie(volgende);
+        const bezit = spellen?.state.bezit[speler];
+        if (!spellen || !bezit) continue;
+        const soort =
+          bezit.vrijstellingen.groen > 0
+            ? "groen"
+            : bezit.vrijstellingen.groep > 0
+              ? "groep"
+              : bezit.vrijstellingen.zwart > 0
+                ? "zwart"
+                : null;
+        if (!soort) continue;
+        const doelwit =
+          soort === "zwart"
+            ? (spellen.state.afvaller ?? plan.afvallers[0] ?? plan.volgorde[0])
+            : soort === "groep"
+              ? speler
+              : undefined;
+        const vrij = gebruikSpellenVrijstelling(
+          volgende,
+          speler,
+          soort,
+          doelwit,
+        );
+        if (!vrij?.ok) continue;
+        volgende = pasSpellenToe(volgende, vrij);
+        verwerkt.add(speler);
+        if (soort === "groep") {
+          for (const teamgenoot of teamgenotenVanSessie(volgende, speler)) {
+            beschermd.add(teamgenoot);
+          }
+        }
+      }
+      const afvallers = plan.afvallers;
+      const gestart = startExecutieSessie(volgende, toolId, {
+        ...plan,
+        afvallers,
+        volgorde: [...new Set([...plan.volgorde, ...beschermd, ...afvallers])],
+      });
+      const spellen = spellenSessieVanSessie(gestart);
+      if (!spellen || (!spellen.state.veilig.length && !spellen.state.afvaller)) {
+        return gestart;
+      }
+      return bewaarSpellenState(gestart, {
+        ...spellen.state,
+        veilig: [],
+        afvaller: null,
+      });
     });
   }
 
@@ -1387,6 +1512,25 @@
     );
   }
 
+  function spellenTroef(
+    speler: string,
+    soort: "joker" | "pasvraag" | "verdubbelaar" | "inzet",
+    vraagId: string,
+  ): { ok: boolean; bericht?: string } {
+    const sessie = hostSessie;
+    if (!sessie) return { ok: false, bericht: "Er loopt geen sessie." };
+    const metSpellen = hostSpellenSessie
+      ? sessie
+      : hostSpellen[0]
+        ? startSpellenSessie(sessie, hostSpellen[0])
+        : sessie;
+    const uitkomst = pasTestTroefToe(metSpellen, speler, soort, vraagId);
+    if (uitkomst.ok) {
+      wijzigHostSessie(() => uitkomst.sessie);
+    }
+    return { ok: uitkomst.ok, ...(uitkomst.bericht ? { bericht: uitkomst.bericht } : {}) };
+  }
+
   function sessieActie(actie: SessieActie, id: string): void {
     const sessie = vindSessie(id);
     if (!sessie) return;
@@ -1409,7 +1553,7 @@
           ];
         }
         bewaarSessies(
-          zonderAndereActieve(
+          pauzeerAndereActieve(
             sessies.map((item) => (item.id === id ? bijgewerkt : item)),
             id,
             nu,
@@ -1453,7 +1597,7 @@
           { tijd: nu, regel: t("sessie.log.hervat") },
         ];
         bewaarSessies(
-          zonderAndereActieve(
+          pauzeerAndereActieve(
             sessies.map((item) => (item.id === id ? bijgewerkt : item)),
             id,
             nu,
@@ -1509,7 +1653,7 @@
         const nieuw = opnieuwSpelen(sessie, nu);
         nieuw.log.push({ tijd: nu, regel: t("sessie.log.gestart") });
         bewaarSessies(
-          zonderAndereActieve([...sessies, nieuw], nieuw.id, nu),
+          pauzeerAndereActieve([...sessies, nieuw], nieuw.id, nu),
           nieuw.id,
         );
         toonMelding(t("sessie.opnieuw", { naam: sessie.naam }));
@@ -1657,7 +1801,7 @@
           (sessie) => sessie.id !== geimporteerd.id,
         );
         bewaarSessies(
-          zonderAndereActieve(
+          pauzeerAndereActieve(
             [...zonderDubbel, geimporteerd],
             geimporteerd.id,
             new Date().toISOString(),
@@ -1739,7 +1883,7 @@
           registry.removePackage(botsing.geladen.packageId);
           verwijderCss(botsing.geladen.packageId);
           pakketten = pakketten.filter((item) => item !== botsing);
-          bewaarPakketten(pakketten);
+          if (!bewaarPakketten(pakketten)) opslagFoutPakketten = true;
         }
         registry.addPackage(resultaat.geladen);
         voegCssToe(resultaat.geladen);
@@ -1754,7 +1898,7 @@
         ...(opties.galerijId ? { galerijId: opties.galerijId } : {}),
       };
       pakketten = [...pakketten, record];
-      bewaarPakketten(pakketten);
+      if (!bewaarPakketten(pakketten)) opslagFoutPakketten = true;
       navigeer({
         naam: "pakket",
         id: record.id,
@@ -1912,7 +2056,7 @@
     void verwijderPakketAssets(record.id);
     if (leesConcept() === record.tekst) wisConceptOpties();
     pakketten = pakketten.filter((item) => item.id !== record.id);
-    bewaarPakketten(pakketten);
+    if (!bewaarPakketten(pakketten)) opslagFoutPakketten = true;
   }
 
   function verwijderPakket(id: string): void {
@@ -2048,6 +2192,37 @@
   </header>
 
   <main id="main" tabindex="-1">
+    {#if opslagFoutSessies || opslagFoutPakketten}
+      <section class="melding opslag-fout" role="alert">
+        <strong>{t("sessie.opslag.fout")}</strong>
+        {#if sessies.length > 0}
+          <button class="knop" type="button" onclick={exporteerAlles}>
+            {t("opslag.tip.export")}
+          </button>
+        {/if}
+      </section>
+    {/if}
+
+    {#if opslagLaag !== "lokaal"}
+      <section
+        class="melding opslag-tip"
+        role="status"
+        aria-labelledby="opslag-tip-kop"
+      >
+        <strong id="opslag-tip-kop">{t("opslag.tip.titel")}</strong>
+        <span>
+          {opslagLaag === "tabblad"
+            ? t("opslag.tip.tabblad")
+            : t("opslag.tip.geheugen")}
+        </span>
+        {#if sessies.length > 0}
+          <button class="knop" type="button" onclick={exporteerAlles}>
+            {t("opslag.tip.export")}
+          </button>
+        {/if}
+      </section>
+    {/if}
+
     {#if melding}
       <p class="melding" role="status">{melding}</p>
     {/if}
@@ -2196,6 +2371,8 @@
         alleenLokaal={instellingen.alleenLokaal}
         testen={hostTesten}
         testSessie={hostTestSessie ?? null}
+        spellenSessie={hostSpellenSessie ?? null}
+        onSpellenTroef={spellenTroef}
         schermen={hostSchermen}
         schermenSessie={hostSchermenSessie ?? null}
         schermLink={schermLink}

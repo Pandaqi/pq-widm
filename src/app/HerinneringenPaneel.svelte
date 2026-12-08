@@ -317,7 +317,7 @@
 
   .knop--klein {
     justify-self: start;
-    min-block-size: 2.25rem;
+    min-block-size: 3rem;
     padding: 0.35rem 0.8rem;
     font-size: 0.85rem;
   }

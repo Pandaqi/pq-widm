@@ -161,7 +161,7 @@
   }
 
   .timer-presets button {
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     padding: 0.4rem 0.7rem;
     border: 1px solid var(--thema-lijn);
     border-radius: 0.45rem;

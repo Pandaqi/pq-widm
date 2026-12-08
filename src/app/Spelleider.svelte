@@ -112,6 +112,8 @@
     MolUitslag,
   } from "../core/mol";
   import { molVoorKijker } from "./mol-sessie";
+  import type { SpellenSessie, VrijstellingSoort } from "../core/spellen";
+  import { spellenProjectieVoorSpeler } from "./spellen-sessie";
   import {
     portofoonProjectie,
     type PortofoonDefinitie,
@@ -151,6 +153,12 @@
     onKamer: (sessieId: string, kamer: string) => void;
     testen: TestDefinitie[];
     testSessie: TestSessie | null;
+    spellenSessie?: SpellenSessie | null;
+    onSpellenTroef?: (
+      speler: string,
+      soort: "joker" | "pasvraag" | "verdubbelaar" | "inzet",
+      vraagId: string,
+    ) => { ok: boolean; bericht?: string };
     onTestStart: (definitie: TestDefinitie) => void;
     onTestSluit: () => void;
     onTestOnthul: () => void;
@@ -363,6 +371,8 @@
     onKamer,
     testen,
     testSessie,
+    spellenSessie = null,
+    onSpellenTroef,
     onTestStart,
     onTestSluit,
     onTestOnthul,
@@ -517,6 +527,29 @@
       ? testen.find((test) => test.toolId === testSessie.toolId)?.modus
       : null,
   );
+  const spellenTeams = $derived.by(() => {
+    const teams: Record<string, string[]> = {};
+    if (!sessie) return teams;
+    for (const speler of sessie.spelers) {
+      if (!speler.team) continue;
+      teams[speler.naam] = sessie.spelers
+        .filter((item) => item.team === speler.team && item.naam !== speler.naam)
+        .map((item) => item.naam);
+    }
+    return teams;
+  });
+  const spellenVrijstellingSoorten = $derived.by(() => {
+    const soorten: Record<string, VrijstellingSoort[]> = {};
+    for (const [naam, bezit] of Object.entries(
+      spellenSessie?.state.bezit ?? {},
+    )) {
+      const lijst = (["groen", "zwart", "groep"] as const).filter(
+        (soort) => bezit.vrijstellingen[soort] > 0,
+      );
+      if (lijst.length) soorten[naam] = [...lijst];
+    }
+    return soorten;
+  });
   const losLink = $derived.by(() => {
     if (!sessie || !testSessie || testSessie.status !== "actief") return "";
     const definitie = testen.find((item) => item.toolId === testSessie.toolId);
@@ -583,6 +616,7 @@
       sessie.resultaten.length,
       testSessie,
       testen,
+      spellenSessie,
       schermenSessie,
       schermen,
       geluidVolume,
@@ -1064,6 +1098,33 @@
           return;
         }
         const vraagId = typeof data.vraagId === "string" ? data.vraagId : "";
+        const troef = typeof data.troef === "string" ? data.troef : "";
+        const uitSpellen =
+          troef === "pasvraag" ||
+          troef === "verdubbelaar" ||
+          troef === "inzet" ||
+          (troef === "joker" && !jokerMetGrootboek);
+        if (uitSpellen) {
+          const uitslag = onSpellenTroef?.(
+            deelnemer.naam,
+            troef as "joker" | "pasvraag" | "verdubbelaar" | "inzet",
+            vraagId,
+          );
+          if (!uitslag?.ok) {
+            verbinding?.stuur(
+              "gebeurtenis",
+              {
+                actie: "test:spellen",
+                speler: deelnemer.naam,
+                soort: troef,
+                ok: false,
+                bericht: uitslag?.bericht ?? "Deze troef is niet beschikbaar.",
+              },
+              bericht.van,
+            );
+          }
+          return;
+        }
         if (jokerMetGrootboek && !onMolTestJoker(deelnemer.naam)) {
           verbinding?.stuur(
             "gebeurtenis",
@@ -1132,7 +1193,11 @@
       (item) => item.apparaat !== verzoek.apparaat,
     );
     voorkeurPeers.set(verzoek.apparaat, verzoek.peerId);
-    if (sessie) bewaarToegelaten(sessie.id, toegelaten);
+    if (sessie && !bewaarToegelaten(sessie.id, toegelaten)) {
+      toonSpelleiderMelding(
+        "De lobby kon niet worden bewaard. De deelnemer werkt wel in dit tabblad.",
+      );
+    }
     verbinding?.stuur(
       "welkom",
       {
@@ -1164,7 +1229,11 @@
       (item) => item.apparaat !== deelnemer.apparaat,
     );
     voorkeurPeers.delete(deelnemer.apparaat);
-    if (sessie) bewaarToegelaten(sessie.id, toegelaten);
+    if (sessie && !bewaarToegelaten(sessie.id, toegelaten)) {
+      toonSpelleiderMelding(
+        "De lobby kon niet worden bewaard. De wijziging geldt alleen in dit tabblad.",
+      );
+    }
   }
 
   function koppelPeers(lijst: Deelnemer[]): void {
@@ -1199,7 +1268,13 @@
       ? testen.find((item) => item.toolId === testSessie.toolId)
       : undefined;
     const projectie =
-      testSessie && test ? maakTestProjectie(test, testSessie) : undefined;
+      testSessie && test
+        ? maakTestProjectie(
+            test,
+            testSessie,
+            kijker ? spellenProjectieVoorSpeler(huidig, kijker) : undefined,
+          )
+        : undefined;
     const klaar = testSessie
       ? huidig.spelers.filter(
           (speler) => testSessie.antwoorden[speler.naam]?.klaar,
@@ -1726,6 +1801,9 @@
       onStop={onExecutieStop}
       onOpenScherm={onScherm}
       {vrijstellingen}
+      teams={spellenTeams}
+      vrijstellingSoorten={spellenVrijstellingSoorten}
+      gedwongenAfvaller={spellenSessie?.state.afvaller ?? undefined}
     />
 
     {#if testModus !== "los"}

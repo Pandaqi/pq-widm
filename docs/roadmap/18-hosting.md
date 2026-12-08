@@ -117,7 +117,7 @@ Dit is geen "redirect" maar een echt custom domain. Wil de eigenaar een oude URL
 ### Releaseproces
 
 1. Versie bijwerken in `package.json`, `CHANGELOG.md` en de app.
-2. `bun run check` en de handmatige releasegate (M17).
+2. `bun run check` en de handmatige releasegate (M24).
 3. Tag `vX.Y.Z` en push.
 4. GitHub Release met de artefacten en checksum.
 5. De CI deployt het gecontroleerde `dist/`-artifact naar Cloudflare Pages voor de tag/main.
@@ -185,9 +185,11 @@ Dit is geen "redirect" maar een echt custom domain. Wil de eigenaar een oude URL
 | npm-pakket | Optioneel |
 | Analytics | Nee |
 | `www` | Nee |
+| Shelfgrootte | 182,2 kB gzip gemeten, streefdoel 100 kB. In deze ronde verlagen, het plafond van 200 kB blijft. |
 
 ## Relaties
 
 - [M00 — Fundament](./00-fundament.md): naam, licentie en eigenaarschap.
-- [M17 — Kwaliteit](./17-kwaliteit.md): de releasegate.
+- [M17 — Kwaliteit](./17-kwaliteit.md): de automatische kwaliteitspoort.
+- [M24 — Laatste acceptatie](./24-laatste-acceptatie.md): de handmatige releasegate.
 - [M19 — Community](./19-community-en-lancering.md): aankondiging en onderhoud.

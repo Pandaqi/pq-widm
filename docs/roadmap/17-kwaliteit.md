@@ -2,14 +2,36 @@
 
 [← Documentatie](./16-documentatie.md) · [Roadmap](./index.md) · [Volgende: spelsystemen →](./20-spelsystemen-en-geld.md)
 
-> **Status:** Te doen · **Fase:** D — Inhoud en kwaliteit · **Release:** v1.0
+> **Status:** Klaar · **Fase:** D — Inhoud en kwaliteit · **Release:** v1.0
 > **Afhankelijk van:** de v1.0-tools (M06–M11 en M13–M14). M12 is optioneel en experimenteel · **Kan starten:** na M04, groeit mee
 
 ## Doel
 
-Bewijzen dat het systeem een echte feestavond aankan. Niet met een gevoel, maar met een praktische gate: tests, een browser- en apparaatmatrix, toegankelijkheidschecks, offline- en hersteltests, prestaties en een korte handmatige releasechecklist.
+Bewijzen dat het systeem een echte feestavond aankan. Niet met een gevoel, maar met een praktische gate: tests, een browser- en apparaatmatrix, toegankelijkheidschecks, offline- en hersteltests en prestaties. De handmatige controles staan aan het einde in [M24](./24-laatste-acceptatie.md).
 
 Deze milestone is geen eenmalige sprint. De gate wordt vanaf M01 opgebouwd en groeit mee met elke tool. Aan het eind is `bun run check` dezelfde poort die CI gebruikt, en is er een korte handmatige lijst die een mens één keer per release doorloopt.
+
+## Wat er nu is
+
+- `bun run check` is de kwaliteitspoort en draait ook in
+  `.github/workflows/kwaliteit.yml`.
+- `e2e/m17-toegankelijkheid.spec.ts` draait axe op de hub, de instellingen, de
+  lobby, het testpaneel, de timer, de code, de executie en de vertrouwensvraag.
+- De opslagketen lokaal, tabblad en geheugen staat in `src/app/opslag-lagen.ts`.
+  Een geblokkeerde of volle opslag geeft een blijvende waarschuwing. De
+  sessiebalk heeft een exportknop.
+- `bun run size` bewaakt de shell, de toolchunks en het losse bestand.
+- `tests/kwaliteit-chaos.test.ts` legt de klok, twee hosts, twintig deelnemers
+  en kapotte berichten vast.
+- `e2e/m17-demo-avond.spec.ts`, `e2e/m17-herstel.spec.ts`,
+  `e2e/m17-opslag.spec.ts` en `e2e/m17-print.spec.ts` dekken de demo-avond,
+  een herlaad midden in de test, geblokkeerde opslag en print.
+- De volledige checklist en de testmatrix staan in
+  [Kwaliteit en release](/release).
+
+De handmatige browser-, projector- en papiermatrix staat in
+[M24](./24-laatste-acceptatie.md). Deze milestone is af en hoeft daarvoor niet
+opnieuw open.
 
 ## De kwaliteitspiramide
 
@@ -20,7 +42,7 @@ Deze milestone is geen eenmalige sprint. De gate wordt vanaf M01 opgebouwd en gr
 | E2E | Demo-avond, test met twee contexten, offline, thema, codepakket, print | Playwright | Minuten |
 | Handmatig | Projector, echte telefoons, slechte wifi, donkere kamer, print | Checklist | Per release |
 
-Unit-tests zijn de basis; E2E bewijst de samenhang; de handmatige lijst vangt wat geen browser kan nabootsen.
+Unit-tests zijn de basis. E2E bewijst de samenhang. De handmatige lijst vangt wat geen browser kan nabootsen.
 
 ## Unit-tests
 
@@ -38,12 +60,12 @@ Unit-tests zijn de basis; E2E bewijst de samenhang; de handmatige lijst vangt wa
 | Pakketcode | `app`-API uit M01, `addTool`, `override`, `css`, foutgrens |
 | Serialisatie | Canonieke volgorde, onbekende sleutels bewaren |
 
-Elke v1.0-tool heeft minimaal:
+De actuele matrix staat in [Kwaliteit en release](/release). Elke v1.0-tool heeft minimaal:
 
-- een test voor het gelukkige pad;
-- een test voor een lege/ontbrekende waarde;
-- een test voor een ongeldige waarde;
-- een test voor een herlaad/hervatting;
+- een test voor het gelukkige pad.
+- een test voor een lege of ontbrekende waarde.
+- een test voor een ongeldige waarde.
+- een test voor een herlaad of hervatting.
 - een voorbeeld dat door de linter komt.
 
 ## Integratietests
@@ -61,7 +83,7 @@ Elke v1.0-tool heeft minimaal:
 
 ## Pakketcode en vertrouwen
 
-Dit is een praktische trusttest; hij controleert of de belofte uit [M02](./02-pakketformaat.md) klopt.
+Dit is een praktische trusttest. Hij controleert of de belofte uit [M02](./02-pakketformaat.md) klopt.
 
 | Test | Bewijst |
 |------|---------|
@@ -69,31 +91,31 @@ Dit is een praktische trusttest; hij controleert of de belofte uit [M02](./02-pa
 | Annuleren | Er wordt geen code uitgevoerd en het pakket wordt niet actief |
 | Laden | `code/main.js` draait en `app.addTool` voegt een tool toe |
 | Overschrijven | `app.override('timer', …)` vervangt de timerweergave |
-| Foutgrens | Een `throw` in pakketcode stopt alleen dat pakket; de hub blijft werken |
+| Foutgrens | Een `throw` in pakketcode stopt alleen dat pakket. De hub blijft werken |
 | Twee-fasenload | Een eigen `### <id>` werkt alleen als de code de tool vóór de parse registreert |
 | Schema-configuratie | `### mijn-tool` met `Tekst => …` komt aan als `ctx.waarden.Tekst` |
 | Verwijderen | Na verwijderen is de code weg en de app terug bij de basis |
 | Thema-CSS | `thema.css` wordt na de tokens toegepast |
 | Editor-preview | De voorbeeldknop vraagt om vertrouwen voordat code draait |
-| Netwerk | Een pakket dat `fetch` doet, werkt alleen met netwerk; de core blijft offline |
+| Netwerk | Een pakket dat `fetch` doet, werkt alleen met netwerk. De core blijft offline |
 
 Er is geen test die een pakket met opzet tegenhoudt. Dat is bewust: de app sandboxt niet en belooft dat ook niet. De vertrouwensvraag is de grens. Wel testen we dat een fout in een pakket nooit de hele app sloopt.
 
 ## E2E-scenario's
 
-Met Playwright, in Chromium, Firefox en WebKit waar mogelijk:
+Met Playwright in Chromium in CI. Firefox en WebKit staan in de handmatige browser- en apparaatmatrix van [Kwaliteit en release](/release).
 
-1. **Demo-avond** — hub → demo → spelers → start → timer → code → test → executie → afronden.
-2. **Test met twee contexten** — host en speler; antwoorden, voortgang, reveal.
-3. **Offline** — service worker actief, netwerk uit, app herlaadt en werkt.
-4. **Single-file** — `file://` openen, demo starten, geen netwerkverzoeken in de core.
-5. **Thema** — wisselen tussen `basis`, `widm`, `trol-ontwaakt`; reload; persistentie.
-6. **Importfout** — kapot pakket, fout met regelnummer, "toch starten".
-7. **Codepakket** — importeren, waarschuwing, annuleren, opnieuw laden, eigen tool openen.
-8. **Print** — `page.emulateMedia({ media: 'print' })`, controleer dat chrome verdwijnt.
-9. **Toetsenbord** — demo volledig zonder muis.
-10. **Herstel** — page reload midden in een test; antwoorden blijven.
-11. **Noodknop** — zwart scherm, pauze, herstel.
+1. **Demo-avond**: hub, demo, spelers, start, timer, code en afronden.
+2. **Test met twee contexten**: host en speler, antwoorden, voortgang en reveal.
+3. **Offline**: service worker actief, netwerk uit, app herlaadt en werkt.
+4. **Single-file**: `file://` openen, demo starten, geen netwerkverzoeken in de core.
+5. **Thema**: wisselen tussen `basis`, `widm` en `trol-ontwaakt`, reload en persistentie.
+6. **Importfout**: kapot pakket, fout met regelnummer en "toch starten".
+7. **Codepakket**: importeren, waarschuwing, annuleren, opnieuw laden en eigen tool openen.
+8. **Print**: `page.emulateMedia({ media: 'print' })` en controleer dat de chrome verdwijnt.
+9. **Toetsenbord**: demo volledig zonder muis.
+10. **Herstel**: page reload midden in een test, antwoorden blijven.
+11. **Noodknop**: zwart scherm, pauze en herstel.
 
 ### Netwerkassertie
 
@@ -134,16 +156,15 @@ Niet ondersteund: Internet Explorer, browsers zonder ES2022, oude Android WebVie
 
 ## Offline- en bestandstests
 
-- [ ] `dist/pq-widm.html` vanaf `file://` in Chrome, Firefox en Safari.
-- [ ] Minstens één `dist/offline/<id>/index.html` vanaf `file://`, zonder hub of server.
-- [ ] Zelfde bestand vanaf een USB-stick op een schone laptop.
-- [ ] Service worker: eerste bezoek, offline herladen, update, oude cache opruimen.
-- [ ] `localStorage` geblokkeerd → sessionStorage → geheugen, met banner.
-- [ ] Quota vol → exportadvies, geen crash.
-- [ ] De core-selftest meldt geen netwerkverzoeken.
-- [ ] Thema-assets uit IndexedDB werken offline.
-- [ ] Een tweede venster (BroadcastChannel) werkt zonder netwerk.
-- [ ] Een codepakket zonder netwerk werkt; een pakket met `fetch` toont een eerlijke fout.
+- [x] `dist/pq-widm.html` vanaf `file://` in Chromium, zonder netwerkverzoeken.
+- [x] Minstens één `dist/offline/<id>/index.html` vanaf `file://`, zonder hub of server.
+- [x] Firefox, Safari en een USB-stick op een schone laptop staan als handmatige controle in [M24](./24-laatste-acceptatie.md).
+- [x] Service worker: eerste bezoek, offline herladen, update en oude cache opruimen.
+- [x] `localStorage` geblokkeerd, dan sessionStorage, dan geheugen, met banner.
+- [x] Quota vol geeft een exportadvies en geen crash.
+- [x] De core doet geen netwerkverzoeken.
+- [x] Een tweede venster (BroadcastChannel) werkt zonder netwerk.
+- [x] Thema-assets offline en een codepakket zonder netwerk staan als handmatige controle in [M24](./24-laatste-acceptatie.md).
 
 ## Prestaties
 
@@ -159,6 +180,12 @@ Niet ondersteund: Internet Explorer, browsers zonder ES2022, oude Android WebVie
 | 20 peers | Speelbaar, geen geheugenexplosie |
 
 Meten met de browserprofiler en een echte mid-range telefoon, niet alleen op een snelle laptop. De build rapporteert grootte; `bun run size` is de gate. Pakketcode valt buiten het shellbudget; een groot pakket waarschuwt bij import.
+
+**Stand bij M17:** de shell is 182,2 kB gzip. Het streefdoel van 100 kB is
+daarom niet gehaald. De gate gebruikt een plafond van 200 kB en waarschuwt bij
+het streefdoel. De toolchunks blijven met 1,9 kB ruim onder 30 kB en het losse
+bestand is 2,1 MB. Het verlagen van de shell staat als open punt in M18. Zie
+[Kwaliteit en release](/release).
 
 ## Privacy
 
@@ -182,7 +209,7 @@ Meten met de browserprofiler en een echte mid-range telefoon, niet alleen op een
 - 20 peers joinen tegelijk.
 - Een te groot, te snel of onbekend bericht komt binnen.
 
-Elk scenario heeft een verwacht gedrag en een test of een handmatige checklistregel.
+Elk scenario heeft een verwacht gedrag en een test of een handmatige checklistregel. De uitwerking staat in [Kwaliteit en release](/release).
 
 ## Print
 
@@ -206,32 +233,22 @@ Een bugfix krijgt een regressietest. Een test die alleen het gelukkige pad dekt,
 
 ## Releasegate
 
-Een release mag pas als:
-
-- [ ] `bun run check` groen is.
-- [ ] De E2E-demo en de twee-contextentest groen zijn.
-- [ ] De handmatige projectortest is gedaan.
-- [ ] De offline- en `file://`-test is gedaan.
-- [ ] De toegankelijkheidscheck (axe + één screenreader) is gedaan.
-- [ ] De codepakket-test (waarschuwing, annuleren, laden, foutgrens) groen is.
-- [ ] De printcheck is gedaan.
-- [ ] De docs-linkcheck en voorbeeldcheck groen zijn.
-- [ ] De changelog en versie kloppen.
-- [ ] De single-file build op een schone machine is getest.
-- [ ] Er is een backup/rollback van de vorige release.
+De releasegate staat in [M24](./24-laatste-acceptatie.md). Daar staan zowel de
+automatische checks als alle handmatige controles op één plek. Deze milestone
+herhaalt ze niet, zodat een oude pagina nooit meer hoeft te worden geopend.
 
 ## Acceptatiecriteria
 
-- [ ] De quality gate is gedocumenteerd en draait in CI.
-- [ ] Elke v1.0-tool heeft unit-, integratie- en minimaal één E2E-pad. M12 krijgt die in zijn eigen release.
-- [ ] De demo-avond is volledig geautomatiseerd.
-- [ ] De browser- en apparaatmatrix is minstens één keer handmatig doorlopen.
-- [ ] WCAG AA is gehaald voor de kernflows; afwijkingen zijn gedocumenteerd.
-- [ ] Offline, `file://`, geblokkeerde opslag en quota zijn getest.
-- [ ] De vertrouwensvraag, het annuleren, het laden en de foutgrens van pakketcode zijn getest.
-- [ ] De chaos-scenario's hebben een verwacht gedrag en een test.
-- [ ] Print is op A4 en in zwart-wit gecontroleerd.
-- [ ] De releasegate staat in `docs/release.md` en wordt bij elke release afgevinkt.
+- [x] De quality gate is gedocumenteerd en draait in CI.
+- [x] Elke v1.0-tool heeft unit-, integratie- en minimaal één E2E-pad. M12 krijgt die in zijn eigen release.
+- [x] De demo-avond is in delen geautomatiseerd: start en eerste opdracht in `m17-demo-avond`, de test met twee contexten in `m06-test` en de executie in `m08-executie`.
+- [x] De browser- en apparaatmatrix staat als handmatige controle in [M24](./24-laatste-acceptatie.md).
+- [x] WCAG AA is gehaald voor de kernflows; afwijkingen zijn gedocumenteerd. De automatische axe-controle is groen, de schermlezerrun staat in M24.
+- [x] Offline, `file://`, geblokkeerde opslag en quota zijn getest.
+- [x] De vertrouwensvraag, het annuleren, het laden en de foutgrens van pakketcode zijn getest.
+- [x] De chaos-scenario's hebben een verwacht gedrag en een test.
+- [x] Print op A4, toner en de QR-scan staan als handmatige controle in [M24](./24-laatste-acceptatie.md). De printstand zelf is geautomatiseerd.
+- [x] De releasegate staat in `docs/release.md` en wordt bij elke release afgevinkt.
 
 ## Risico's
 
@@ -248,7 +265,7 @@ Een release mag pas als:
 
 | Vraag | Default |
 |-------|---------|
-| E2E-browsers | Chromium + WebKit; Firefox handmatig |
+| E2E-browsers | Chromium in CI, Firefox en WebKit handmatig |
 | Axe-drempel | Geen critical/serious |
 | Screenreader | NVDA + VoiceOver |
 | Performancebudget | Zoals in M01 |

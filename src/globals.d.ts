@@ -13,4 +13,5 @@ declare const __PQ_EXECUTIE__: boolean;
 declare const __PQ_PORTOFOON__: boolean;
 declare const __PQ_HOOFDKWARTIER__: boolean;
 declare const __PQ_MOL__: boolean;
+declare const __PQ_SPELLEN__: boolean;
 declare const __PQ_PAD_ROUTER__: boolean;

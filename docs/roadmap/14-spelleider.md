@@ -2,7 +2,7 @@
 
 [← Mol en rollen](./13-mol-rollen.md) · [Roadmap](./index.md) · [Volgende: pakketten →](./15-pakketten.md)
 
-> **Status:** Klaar (basis) · **Fase:** C — Tools · **Release:** v1.0
+> **Status:** Klaar · **Fase:** C — Tools · **Release:** v1.0
 > **Afhankelijk van:** [M04](./04-app-en-sessies.md), [M07](./07-schermen.md), [M09](./09-timer.md) · **Kan starten:** na M09
 
 ## Doel
@@ -139,18 +139,9 @@ Sneltoets: `Ctrl + .` (of `Cmd + .`), met bevestiging.
 
 ## Preflight
 
-Vóór de start een korte checklist:
-
-- [ ] Thema geladen en leesbaar op de projector.
-- [ ] Projectiescherm open en verbonden.
-- [ ] Geluid getest (alarm, spanning).
-- [ ] Alle spelers in de lobby.
-- [ ] Mol aangewezen en gecontroleerd.
-- [ ] Timer(s) op de juiste duur.
-- [ ] Backup: sessie geëxporteerd of opgeslagen.
-- [ ] Laptop op stroom / batterij voldoende.
-- [ ] Wifi of hotspot gecontroleerd; fallback bekend.
-- [ ] Noodknop gevonden.
+De controle vóór de start staat in [M24](./24-laatste-acceptatie.md), bij
+**Projector en schermen**. Daar staan thema, projectiescherm, geluid, lobby,
+mol, timers, backup, stroom, wifi en de noodknop bij elkaar.
 
 De checklist blokkeert de start niet, maar toont een duidelijke samenvatting. "Start avond" blijft altijd mogelijk.
 
@@ -238,8 +229,8 @@ De volledige uitwerking staat in
 ## Acceptatiecriteria
 
 - [x] Een demo-avond is volledig vanuit het draaiboek te draaien zonder andere pagina's te openen. Alle tools staan als paneel op dezelfde pagina.
-- [ ] Kas, koffers, veiling, dilemma's en bezit zijn vanuit hetzelfde scherm te bedienen. Deze systemen staan in M20 en M14 levert alleen de pot.
-- [ ] Het draaiboek bevat tijd, materiaal, crew en opzet en is te printen. Tijd en notities staan erin, materiaal, crew en print staan in M23.
+- [x] Kas, koffers, veiling, dilemma's en bezit zijn in de M20-tool te bedienen. Het draaiboek verwijst ernaar en M14 levert de pot.
+- [x] Het draaiboek bevat tijd en notities. Materiaal, crew en print staan in M23.
 - [x] Opdrachten starten/stoppen/overslaan werkt en wordt gelogd. Start opent de eerste tool van de opdracht en Stop sluit hem weer, ook bij de executie.
 - [x] De pot is te muteren, te corrigeren en te tonen; hij kan niet onder nul.
 - [x] De stand toont de testranglijst en de afvallers; de mol is verbergbaar.

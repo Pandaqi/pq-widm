@@ -191,6 +191,19 @@ export const testTeksten = {
     "Je testjoker kost een joker uit het molgrootboek. Je hebt er geen meer.",
   "test.speler.joker.geen":
     "Deze joker is niet ingezet. Je hebt er geen meer in het molgrootboek.",
+  "test.speler.pasvraag": "Pasvraag",
+  "test.speler.pasvraag.uitleg":
+    "Slaat deze vraag over zonder straf. De pasvraag gaat van je bezit af.",
+  "test.speler.verdubbelaar": "Verdubbelaar",
+  "test.speler.verdubbelaar.uitleg":
+    "Laat een goed antwoord dubbel tellen. De verdubbelaar gaat van je bezit af.",
+  "test.speler.inzet": "Inzet",
+  "test.speler.inzet.uitleg":
+    "Zet {bedrag} in op deze vraag. Goed is dubbel terug, fout kost je inzet.",
+  "test.speler.inzet.geen":
+    "Je hebt niet genoeg geld voor een inzet op deze vraag.",
+  "test.speler.spellen.geen":
+    "Deze troef is niet beschikbaar. Je bezit is al gebruikt of je hebt er geen.",
   "test.speler.antwoordweg": "Antwoord weg",
   "test.speler.antwoordweg.uitleg": "Haalt één fout antwoord weg.",
   "test.speler.antwoordweg.alleenMeerkeuze":
@@ -229,6 +242,8 @@ export const testTeksten = {
     "Geen verbinding. Je kunt gewoon verder. Je antwoorden gaan later mee.",
   "test.speler.losOpgeslagen":
     "Losse modus. Je antwoorden blijven op dit apparaat.",
+  "test.speler.opslagfout":
+    "Je browser bewaart je antwoorden niet. Laat deze pagina open tot je klaar bent.",
   "test.speler.correct": "Goed",
   "test.speler.onjuist": "Niet goed",
   "test.speler.uitlegKop": "Uitleg",

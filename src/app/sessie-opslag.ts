@@ -1,9 +1,17 @@
 import type { WidmSessieBestand } from "../core/formaten/sessie";
+import {
+  standaardOpslag,
+  type OpslagLaag,
+  type OpslagLagen,
+} from "./opslag-lagen";
 
 /**
- * Sessies staan in localStorage, niet in IndexedDB: het zijn kleine
+ * Sessies staan in de lokale opslag, niet in IndexedDB: het zijn kleine
  * JSON-bestanden en de app moet ze synchroon kunnen lezen vóór de eerste
  * render. Grote thema-assets blijven in IndexedDB.
+ *
+ * De keten lokaal, tabblad, geheugen staat in `opslag-lagen.ts`. Deze module
+ * kiest niets zelf, zodat een test elke laag kan nabootsen.
  */
 
 const SLEUTEL = "sessies";
@@ -20,6 +28,11 @@ export interface SessieOpslag {
 
 export function legeSessieOpslag(): SessieOpslag {
   return { versie: 1, sessies: [], actief: null };
+}
+
+/** Welke laag de app nu gebruikt. De hub laat dit zien als het niet lokaal is. */
+export function sessieOpslagLaag(): OpslagLaag {
+  return standaardOpslag().laag;
 }
 
 function isSessie(waarde: unknown): waarde is WidmSessieBestand {
@@ -39,9 +52,11 @@ function isSessie(waarde: unknown): waarde is WidmSessieBestand {
 }
 
 /** Leest de bewaarde sessies. Een kapot bestand levert een lege lijst op. */
-export function leesSessieOpslag(): SessieOpslag {
+export function leesSessieOpslag(
+  lagen: OpslagLagen = standaardOpslag(),
+): SessieOpslag {
   try {
-    const ruw = localStorage.getItem(SESSIE_OPSLAG_SLEUTEL);
+    const ruw = lagen.lees(SESSIE_OPSLAG_SLEUTEL);
     if (!ruw) return legeSessieOpslag();
     const gelezen: unknown = JSON.parse(ruw);
     if (!gelezen || typeof gelezen !== "object") return legeSessieOpslag();
@@ -61,23 +76,17 @@ export function leesSessieOpslag(): SessieOpslag {
 }
 
 /** Bewaart de sessies. Geeft `false` als de browseropslag vol of geblokkeerd is. */
-export function bewaarSessieOpslag(opslag: SessieOpslag): boolean {
-  try {
-    localStorage.setItem(
-      SESSIE_OPSLAG_SLEUTEL,
-      JSON.stringify({ ...opslag, versie: 1 }),
-    );
-    return true;
-  } catch {
-    return false;
-  }
+export function bewaarSessieOpslag(
+  opslag: SessieOpslag,
+  lagen: OpslagLagen = standaardOpslag(),
+): boolean {
+  return lagen.schrijf(
+    SESSIE_OPSLAG_SLEUTEL,
+    JSON.stringify({ ...opslag, versie: 1 }),
+  );
 }
 
-export function wisSessies(): void {
-  try {
-    localStorage.removeItem(SESSIE_OPSLAG_SLEUTEL);
-    localStorage.removeItem(ACTIEVE_SESSIE_SLEUTEL);
-  } catch {
-    // Zonder opslag werkt de app nog in dit tabblad.
-  }
+export function wisSessies(lagen: OpslagLagen = standaardOpslag()): void {
+  lagen.verwijder(SESSIE_OPSLAG_SLEUTEL);
+  lagen.verwijder(ACTIEVE_SESSIE_SLEUTEL);
 }

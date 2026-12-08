@@ -178,6 +178,7 @@ function definities(
     __PQ_PORTOFOON__: String(aan.portofoon),
     __PQ_HOOFDKWARTIER__: String(aan.hoofdkwartier),
     __PQ_MOL__: String(aan.mol),
+    __PQ_SPELLEN__: String(aan.spellen),
     __PQ_PAD_ROUTER__: String(padRouter),
   };
 }
@@ -304,19 +305,26 @@ function inlinePagina(
   js: string,
   startRoute?: string,
 ): string {
+  // Een functie als vervanging houdt dollarreeksen in de bundel letterlijk.
+  // Anders leest String.replace een $& in de JS als de gevonden scripttag.
   let pagina = html
     .replace(
       '<link rel="stylesheet" href="./app.css" />',
-      `<style>${css.replace(/<\/style/gi, "<\\/style")}</style>`,
+      () => `<style>${css.replace(/<\/style/gi, "<\\/style")}</style>`,
     )
     .replace(
       '<script type="module" src="./app.js"></script>',
-      `<script type="module">${js.replace(/<\/script/gi, "<\\/script")}</script>`,
+      () =>
+        `<script type="module">${js.replace(/<\/script/gi, "<\\/script")}</script>`,
     );
 
   if (startRoute) pagina = metBody(pagina, `data-start-route="${startRoute}"`);
   if (pagina.includes('src="./app.js"')) {
-    throw new Error("De offline pagina bevat nog een externe module.");
+    const plek = pagina.indexOf('src="./app.js"');
+    throw new Error(
+      "De offline pagina bevat nog een externe module: " +
+        JSON.stringify(pagina.slice(Math.max(0, plek - 120), plek + 120)),
+    );
   }
   return pagina;
 }

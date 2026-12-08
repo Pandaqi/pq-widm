@@ -1,9 +1,11 @@
 import type { WidmResultaatBestand } from "../core/formaten/resultaat";
 import { voegResultaatToe } from "../core/formaten/resultaat";
+import { spellenSessieVanSessie } from "./spellen-sessie";
 import type { WidmSessieBestand } from "../core/formaten/sessie";
 import { parseWidm } from "../core/widm";
 import {
   berekenUitslag,
+  isSpellenTroef,
   isTestSessie,
   legeTestStand,
   maakTestResultaat,
@@ -164,19 +166,44 @@ export function bewaarTestAntwoord(
 
   const schoon: TestSpelerStand["antwoorden"] = {};
   const gebruikteTroeven: Partial<Record<TestTroef, number>> = {};
+  const spellen = spellenSessieVanSessie(sessie);
   let troefTotaal = 0;
   for (const vraag of definitie.vragen) {
     const waarde = antwoorden[vraag.id];
     if (!waarde || typeof waarde !== "object" || Array.isArray(waarde)) continue;
     const invoer = waarde as Record<string, unknown>;
     const tekst = typeof invoer.waarde === "string" ? invoer.waarde.slice(0, 500) : "";
-    const troef =
-      typeof invoer.troef === "string" &&
-      definitie.troeven.includes(invoer.troef as TestTroef)
+    const gevraagd =
+      typeof invoer.troef === "string"
         ? (invoer.troef as TestTroef)
         : undefined;
-    const magTroef = Boolean(troef) && troefTotaal < definitie.troefPerSpeler;
-    if (troef && magTroef) {
+    const troef =
+      gevraagd &&
+      (definitie.troeven.includes(gevraagd) || isSpellenTroef(gevraagd))
+        ? gevraagd
+        : undefined;
+    const spellenOk =
+      troef && spellen
+        ? troef === "pasvraag"
+          ? spellen.state.pasvragenGebruikt.includes(vraag.id)
+          : troef === "verdubbelaar"
+            ? spellen.state.verdubbelaarsIngezet.includes(vraag.id)
+            : troef === "inzet"
+              ? spellen.state.inzetten.some(
+                  (inzet) =>
+                    inzet.speler === canoniek && inzet.vraagId === vraag.id,
+                )
+              : troef === "joker"
+                ? spellen.state.testJokersGebruikt.includes(vraag.id)
+                : true
+        : false;
+    const uitSpellen =
+      Boolean(troef) &&
+      (isSpellenTroef(troef!) || (troef === "joker" && spellenOk));
+    const magTroef =
+      Boolean(troef) &&
+      (uitSpellen ? spellenOk : troefTotaal < definitie.troefPerSpeler);
+    if (troef && magTroef && !uitSpellen) {
       gebruikteTroeven[troef] = (gebruikteTroeven[troef] ?? 0) + 1;
       troefTotaal += 1;
     }

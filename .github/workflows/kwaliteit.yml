@@ -1,0 +1,36 @@
+name: Kwaliteit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kwaliteit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Installeren
+        run: bun install --frozen-lockfile
+
+      - name: Browser
+        run: bunx playwright install --with-deps chrome
+
+      - name: Kwaliteitspoort
+        run: bun run check

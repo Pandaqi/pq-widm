@@ -84,6 +84,16 @@ screenshots uit de echte app, een visiepagina en deze changelog toe. De
 docs-build controleert nu elke link, elk anker, elk volledig voorbeeld en de
 dekking van alle tools.
 
+### Kwaliteit en opslag
+
+Je ziet nu een waarschuwing als je browser je avond niet kan bewaren. De app
+probeert eerst vaste opslag, dan het tabblad en daarna het geheugen. Een volle
+opslag geeft een blijvende melding met een exportknop, zodat er geen avond
+stilletjes verdwijnt. De printstand is A4 en gebruikt altijd het papierpalet.
+De app heeft een kwaliteitspoort die toegankelijkheid, offline, herstel, print
+en de bundelgrootte controleert. De checklist voor een release staat in
+[Kwaliteit en release](/release).
+
 ## Zo lees je de versienummers
 
 - **App-versie** staat in de app en in deze changelog. Hij verandert bij nieuwe

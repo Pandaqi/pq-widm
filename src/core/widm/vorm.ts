@@ -384,6 +384,7 @@ export const TOOL_BESCHRIJVINGEN: Record<string, string> = {
   hoofdkwartier: "Camera's en audio tussen apparaten.",
   mol: "Hints en geheime opdrachten.",
   spelleider: "Draaiboek en bediening.",
+  spellen: "Jokers, kas, veiling, koffers, bommen en de jury.",
 };
 
 export const TOOL_VOORBEELDEN: Record<string, string> = {
@@ -500,6 +501,65 @@ PotStap => 100
 Geluid => Ja
 Noodknop => Bevestigen
 Draaiboek => welkom | test | executie`,
+  spellen: `### Spellen
+Naam => Spellen
+Munteenheid => euro
+Kas => groep
+PotDoel => 5000
+Jokers => Ja
+Vrijstellingen => Groen | Zwart | Groep
+Pasvragen => Ja
+Verdubbelaars => Ja
+Veiling => Ja
+Koffers => Ja
+Bommen => Ja
+Dilemmas => Ja
+Penningmeester => Noor
+Jury => Afgevallen
+Finale => Ja
+
+#### Joker: eerste joker
+Aantal => 1
+Waarde => 1 punt
+Verhandelbaar => Ja
+
+#### Vrijstelling: groene kaart
+Soort => Groen
+Voor => Noor
+Verloopt => Ja
+
+#### Koffer: koffer 3
+Bedrag => 500
+Open => Nee
+
+#### Veiling: kavel 1
+Kavel => Joker
+Startbod => 100
+Stap => 50
+Gesloten => Nee
+
+#### Bom: de rode knop
+Tijd => 60s
+Geld => 250
+Zichtbaar => Ja
+
+#### Dilemma: de deur
+OptieA => De deur links
+OptieB => De deur rechts
+GevolgA => >
+  De groep verliest 100 euro.
+GevolgB => >
+  De groep wint een joker.
+
+#### Schuld: Noor
+Speler => Noor
+Bedrag => 100
+
+#### Transactie: startpot
+Van => bank
+Naar => pot
+Bedrag => 1000
+Reden => Start`,
 };
 
 export function maakReferentie(opties: VormOpties = {}): Referentie {

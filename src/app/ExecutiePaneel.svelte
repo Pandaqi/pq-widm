@@ -23,9 +23,15 @@
     type ExecutieSessie,
     type ExecutieState,
   } from "../core/executie";
+  import type { VrijstellingSoort } from "../core/spellen";
   import type { TestUitslag } from "../core/test";
   import ExecutieWeergave from "./ExecutieWeergave.svelte";
   import "./teksten/executie";
+
+  type VrijstellingKeuze = {
+    speler: string;
+    soort?: VrijstellingSoort;
+  };
 
   interface Props {
     executies: ExecutieDefinitie[];
@@ -36,7 +42,15 @@
     projectieLink: string;
     verbonden: boolean;
     vrijstellingen?: Record<string, number>;
-    onStart: (toolId: string, plan: ExecutiePlan, veilig: string[]) => void;
+    teams?: Record<string, string[]>;
+    vrijstellingSoorten?: Record<string, VrijstellingSoort[]>;
+    gedwongenAfvaller?: string;
+    onStart: (
+      toolId: string,
+      plan: ExecutiePlan,
+      veilig: string[],
+      vrijstellingen: VrijstellingKeuze[],
+    ) => void;
     onState: (ceremonie: ExecutieState) => void;
     onAfronden: () => void;
     onStop: () => void;
@@ -52,6 +66,9 @@
     projectieLink,
     verbonden,
     vrijstellingen = {},
+    teams = {},
+    vrijstellingSoorten = {},
+    gedwongenAfvaller,
     onStart,
     onState,
     onAfronden,
@@ -62,7 +79,8 @@
   let gekozen = $state("");
   let gekozenAfvaller = $state<string[]>([]);
   let veilig = $state<string[]>([]);
-  let vrijstellingGekozen = $state<string[]>([]);
+  let vrijstellingGekozen = $state<VrijstellingKeuze[]>([]);
+  let zwartDoel = $state("");
   let melding = $state("");
 
   /** Een lege definitie houdt de template vrij van null-controles. */
@@ -90,21 +108,45 @@
       ? rijenVanUitslag(testUitslag)
       : spelers.map((naam, index) => ({ speler: naam, rang: index + 1 })),
   );
+  function keuzeSleutel(keuze: VrijstellingKeuze): string {
+    return `${keuze.soort ?? "m13"}:${keuze.speler}`;
+  }
+
+  function isGekozen(naam: string, soort?: VrijstellingSoort): boolean {
+    return vrijstellingGekozen.some(
+      (keuze) => keuzeSleutel(keuze) === keuzeSleutel({ speler: naam, soort }),
+    );
+  }
+
   const veiligSamen = $derived([
-    ...new Set([...veilig, ...vrijstellingGekozen]),
+    ...new Set([
+      ...veilig,
+      ...vrijstellingGekozen.map((keuze) => keuze.speler),
+      ...vrijstellingGekozen
+        .filter((keuze) => keuze.soort === "groep")
+        .flatMap((keuze) => [keuze.speler, ...(teams[keuze.speler] ?? [])]),
+    ]),
   ]);
+  const zwartGekozen = $derived(
+    vrijstellingGekozen.find((keuze) => keuze.soort === "zwart")?.speler ?? "",
+  );
   const plan = $derived(
     bepaalExecutiePlan(definitie, rijen, {
       mol,
       veilig: veiligSamen,
       gekozen: gekozenAfvaller,
+      ...(zwartDoel || gedwongenAfvaller
+        ? { gedwongenAfvaller: zwartDoel || gedwongenAfvaller }
+        : {}),
     }),
   );
   const projectie = $derived(
     actief ? executieProjectie(definitie, actief.state) : null,
   );
-  const startMogelijk = $derived(!plan.gedeeld);
-  const heeftTeams = false;
+  const startMogelijk = $derived(
+    !plan.gedeeld && (!zwartGekozen || Boolean(zwartDoel)),
+  );
+  const heeftTeams = $derived(Object.keys(teams).length > 0);
   const groepZonderTeams = $derived(
     definitie.vrijstelling === "groep" &&
       !vrijstellingMogelijk(definitie, heeftTeams),
@@ -182,13 +224,27 @@
 
   function start(): void {
     if (plan.gedeeld) return;
-    onStart(definitie.toolId, plan, [...vrijstellingGekozen]);
+    onStart(
+      definitie.toolId,
+      plan,
+      vrijstellingGekozen.map((keuze) => keuze.speler),
+      vrijstellingGekozen.map((keuze) => ({ ...keuze })),
+    );
   }
 
-  function wisselVrijstelling(naam: string): void {
-    vrijstellingGekozen = vrijstellingGekozen.includes(naam)
-      ? vrijstellingGekozen.filter((item) => item !== naam)
-      : [...vrijstellingGekozen, naam];
+  function wisselVrijstelling(naam: string, soort?: VrijstellingSoort): void {
+    const keuze: VrijstellingKeuze = { speler: naam, soort };
+    const toevoegen = !isGekozen(naam, soort);
+    vrijstellingGekozen = toevoegen
+      ? [...vrijstellingGekozen, keuze]
+      : vrijstellingGekozen.filter(
+          (item) => keuzeSleutel(item) !== keuzeSleutel(keuze),
+        );
+    if (soort === "zwart") {
+      zwartDoel = toevoegen
+        ? spelers.find((speler) => speler !== naam && speler !== mol) ?? ""
+        : "";
+    }
   }
 
   function volgendeActie(): void {
@@ -438,12 +494,28 @@
           <p class="zacht">{t("executie.vrijstelling.uitleg")}</p>
           <div class="knoppen">
             {#each spelers as naam (naam)}
-              {#if (vrijstellingen[naam] ?? 0) > 0}
+              {#if (vrijstellingSoorten[naam] ?? []).length > 0}
+                {#each [...new Set(vrijstellingSoorten[naam] ?? [])] as soort (soort)}
+                  <button
+                    class="knop"
+                    class:is-aan={isGekozen(naam, soort)}
+                    type="button"
+                    aria-pressed={isGekozen(naam, soort)}
+                    onclick={() => wisselVrijstelling(naam, soort)}
+                  >
+                    {t("executie.vrijstelling.knop", {
+                      naam,
+                      aantal: vrijstellingen[naam] ?? 0,
+                    })}
+                    ({soort})
+                  </button>
+                {/each}
+              {:else if (vrijstellingen[naam] ?? 0) > 0}
                 <button
                   class="knop"
-                  class:is-aan={vrijstellingGekozen.includes(naam)}
+                  class:is-aan={isGekozen(naam)}
                   type="button"
-                  aria-pressed={vrijstellingGekozen.includes(naam)}
+                  aria-pressed={isGekozen(naam)}
                   onclick={() => wisselVrijstelling(naam)}
                 >
                   {t("executie.vrijstelling.knop", {
@@ -455,6 +527,22 @@
             {/each}
           </div>
           <p class="zacht">{t("executie.vrijstelling.note")}</p>
+        </div>
+      {/if}
+
+      {#if zwartGekozen}
+        <div class="kies-blok">
+          <h3>Zwarte vrijstelling</h3>
+          <p class="zacht">
+            {zwartGekozen} wijst een speler aan die deze ronde afvalt.
+          </p>
+          <label>Doelwit
+            <select bind:value={zwartDoel}>
+              {#each spelers.filter((naam) => naam !== zwartGekozen && naam !== mol) as naam}
+                <option>{naam}</option>
+              {/each}
+            </select>
+          </label>
         </div>
       {/if}
 

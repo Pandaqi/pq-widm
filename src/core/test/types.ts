@@ -10,7 +10,25 @@ export type TestWinst = "meesteGoed" | "snelste" | "minsteFouten";
 
 export type TestOnthul = "nooit" | "naElkeVraag" | "aanHetEind";
 
-export type TestTroef = "joker" | "antwoordweg" | "tijd" | "overslaan";
+export type TestTroef =
+  | "joker"
+  | "antwoordweg"
+  | "tijd"
+  | "overslaan"
+  | "pasvraag"
+  | "verdubbelaar"
+  | "inzet";
+
+/** Troeven uit M20. Ze kosten bezit uit de spellenstand, geen testtroef. */
+export const SPELLEN_TROEVEN: readonly TestTroef[] = [
+  "pasvraag",
+  "verdubbelaar",
+  "inzet",
+];
+
+export function isSpellenTroef(troef: TestTroef): boolean {
+  return SPELLEN_TROEVEN.includes(troef);
+}
 
 export type TestModus = "live" | "los" | "gedeeld";
 
@@ -62,6 +80,14 @@ export interface TestVraagProjectie {
   marge: number;
 }
 
+export interface TestSpellenBezit {
+  jokers: number;
+  pasvragen: number;
+  verdubbelaars: number;
+  geld: number;
+  inzet: number;
+}
+
 export interface TestProjectie {
   id: string;
   toolId: string;
@@ -81,6 +107,8 @@ export interface TestProjectie {
   jokerPunten: number;
   troefTijd: number;
   gedeeld: boolean;
+  /** Alleen het eigen M20-bezit van deze speler. */
+  spellen?: TestSpellenBezit;
 }
 
 export interface TestAntwoord {
