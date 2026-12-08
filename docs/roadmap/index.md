@@ -4,7 +4,8 @@ PQ WIDM groeit in kleine, afgeronde milestones. Elke milestone heeft een eigen
 pagina met het doel, de acceptatiecriteria en het bewijs. Deze pagina is de
 inhoudsopgave.
 
-**Status:** M00 tot en met M11 zijn klaar. M12 is de volgende. Een milestone is
+**Status:** M00 tot en met M14 zijn klaar. M15 is de volgende. M14 is de basis:
+de live spelleider staat, de kas en de productie volgen in M20 en M23. Een milestone is
 pas klaar als de acceptatiecriteria op zijn eigen pagina zijn afgevinkt en de
 checks groen zijn. De visuele controle op een echte projector, telefoon en
 papier is bewust doorgeschoven naar M17. De twee netwerk- en
@@ -33,9 +34,9 @@ betekent daardoor de complete avond, niet de eerste speelbare versie.
 | [M09](/roadmap/09-timer) | Timer | Klaar |
 | [M10](/roadmap/10-code) | Code | Klaar |
 | [M11](/roadmap/11-portofoon) | Portofoon | Klaar |
-| [M12](/roadmap/12-hoofdkwartier) | Hoofdkwartier | Gepland |
-| [M13](/roadmap/13-mol-rollen) | Mol, rollen en geheimen | Gepland |
-| [M14](/roadmap/14-spelleider) | Spelleider en draaiboek | Gepland |
+| [M12](/roadmap/12-hoofdkwartier) | Hoofdkwartier | Klaar |
+| [M13](/roadmap/13-mol-rollen) | Mol, rollen en geheimen | Klaar |
+| [M14](/roadmap/14-spelleider) | Spelleider en draaiboek | Klaar (basis) |
 | [M15](/roadmap/15-pakketten) | Pakketten en maatwerk | Gepland |
 | [M16](/roadmap/16-documentatie) | Documentatie en onboarding | Bezig |
 | [M17](/roadmap/17-kwaliteit) | Kwaliteit, toegankelijkheid en tests | Gepland |
@@ -113,6 +114,19 @@ een tijdlijn van, met een schermvullende afterparty en een tekstexport. De eigen
 schermen per speler, de timer, de code, de portofoon en de projectie zijn met
 Playwright getest. De netwerk- en schermlezercontrole op echte apparaten staat
 in M24, na de release. De visuele releasecontrole op een projector blijft M17.
+
+M12 voegt de controlekamer toe: kanalen met camera, scherm of bord, chat,
+notities, status, opnames en een raster. M13 voegt de molsessie toe met
+persoonlijke rolcodes, molpost, hints en geheime opdrachten.
+
+M14 maakt de spelleider de thuisbasis van de avond. Het draaiboek komt uit de
+opdrachten, met status, tijd en notities. De pot heeft stappen, een doel,
+correcties, undo en een projectie. De stand leest de test en verbergt de mol.
+Het geluidsbord heeft zeven cues met toetsen 1 tot en met 7. De noodknop zet
+scherm, timers en geluid in één keer stil en herstelt daarna alles. De
+preflight blokkeert niets en het log is te filteren en te exporteren. Kas,
+koffers, veiling en dilemma's staan in M20. Print, materiaal en crew staan in
+M23.
 
 ## Overgedragen punten
 

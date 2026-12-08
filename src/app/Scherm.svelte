@@ -22,6 +22,7 @@
   import ExecutieWeergave from "./ExecutieWeergave.svelte";
   import TimerWeergave from "./TimerWeergave.svelte";
   import CodeWeergave from "./CodeWeergave.svelte";
+  import SpelleiderWeergave from "./SpelleiderWeergave.svelte";
   import { ontgrendelGeluid, stopGeluid } from "./geluid";
   import "./teksten/sessie";
   import "./teksten/verbinding";
@@ -57,7 +58,14 @@
   let statusLabel = $derived(verbindingsStatusLabel(status));
   let sessieStatus = $derived(sessie ? sessieStatusLabel(sessie.status) : "");
   let inShow = $derived(
-    Boolean(sessie?.show || sessie?.executie || sessie?.timer || sessie?.code),
+    Boolean(
+      sessie?.show ||
+        sessie?.executie ||
+        sessie?.timer ||
+        sessie?.code ||
+        sessie?.codeScherm ||
+        sessie?.spelleider,
+    ),
   );
 
   onMount(() => {
@@ -281,7 +289,35 @@
   aria-labelledby={inShow ? undefined : "scherm-kop"}
 >
   {#if fase === "binnen" && sessie}
-    {#if sessie.executie}
+    {#if sessie.spelleider}
+      <div
+        class="projectie"
+        class:is-volledig={volledig}
+        role="button"
+        tabindex="0"
+        aria-label={t("schermen.volledig")}
+        onclick={projectieKlik}
+        onkeydown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            projectieKlik();
+          }
+        }}
+      >
+        <SpelleiderWeergave projectie={sessie.spelleider} />
+        {#if status === "verbroken" || status === "verzwakt" || status === "offline"}
+          <p class="projectie-wacht" role="status">{t("schermen.wacht")}</p>
+        {/if}
+      </div>
+      {#if !volledig}
+        <div class="projectie-hint">
+          <span>{t("schermen.volledig.hint")}</span>
+          <button class="knop knop--primair" type="button" onclick={startProjectie}>
+            {t("schermen.volledig")}
+          </button>
+        </div>
+      {/if}
+    {:else if sessie.executie}
       <div
         class="projectie"
         class:is-volledig={volledig}

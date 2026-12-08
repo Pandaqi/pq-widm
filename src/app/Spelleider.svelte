@@ -68,6 +68,24 @@
   import MolPaneel from "./MolPaneel.svelte";
   import HerinneringenPaneel from "./HerinneringenPaneel.svelte";
   import HoofdkwartierPaneel from "./HoofdkwartierPaneel.svelte";
+  import SpelleiderPaneel from "./SpelleiderPaneel.svelte";
+  import { stopGeluid } from "./geluid";
+  import { downloadTekst } from "./pakket-import";
+  import {
+    spelleiderExecutieStart,
+    spelleiderProjectieVanSessie,
+    spelleiderToolplan,
+    standVanUitslag,
+    type SpelleiderActie,
+  } from "./spelleider-sessie";
+  import type {
+    NoodstopVorige,
+    SpelleiderDefinitie,
+    SpelleiderSessie,
+    SpelleiderStand,
+    SpelleiderTool,
+    SpelleiderUitslag,
+  } from "../core/spelleider";
   import {
     hoofdkwartierProjectiesVoorSessie,
     type HoofdkwartierOpnameHerinnering,
@@ -324,6 +342,14 @@
     onMolRolBestand: (speler: string) => void;
     onMolPrint: (soort: "rol" | "join" | "joker" | "vrijstelling") => void;
     onMolExportGeheimen: () => void;
+    spelleiders: SpelleiderDefinitie[];
+    spelleider: SpelleiderSessie | null;
+    afvallers: string[];
+    onSpelleiderActie: (actie: SpelleiderActie) => {
+      uitslag: SpelleiderUitslag;
+      bericht?: string;
+      volgende?: string | null;
+    };
   }
 
   let {
@@ -439,6 +465,10 @@
     onMolRolBestand,
     onMolPrint,
     onMolExportGeheimen,
+    spelleiders,
+    spelleider,
+    afvallers,
+    onSpelleiderActie,
   }: Props = $props();
 
   let kamerId = $state("");
@@ -464,6 +494,13 @@
   });
   const uitslagProjectie = $derived(
     testUitslag ? maakUitslagProjectie(testUitslag) : undefined,
+  );
+  const spelleiderStand = $derived(
+    testUitslag ? standVanUitslag(testUitslag, afvallers) : undefined,
+  );
+  const spelleiderDefinitie = $derived(
+    spelleiders.find((item) => item.toolId === spelleider?.toolId) ??
+      spelleiders[0],
   );
   const executieBeeld = $derived.by(() => {
     if (!executie) return undefined;
@@ -504,6 +541,8 @@
   let deelLink = $state("");
   let gekopieerd = $state("");
   let proef = $state("");
+  let spelleiderMelding = $state("");
+  let spelleiderMeldingTimer: ReturnType<typeof setTimeout> | undefined;
   let bestandInvoer = $state<HTMLInputElement | null>(null);
   let feedbackVoor = "";
 
@@ -549,6 +588,7 @@
       geluidVolume,
       code,
       codes,
+      spelleider,
       portofoon,
       portofoons,
       hoofdkwartierSessies
@@ -1239,6 +1279,7 @@
       portofoon: portofoonBeeld,
       hoofdkwartier: hqProjecties,
       mol: molBeeld ?? undefined,
+      spelleider: spelleiderProjectieVanSessie(huidig, spelleiderStand) ?? undefined,
     });
   }
 
@@ -1266,6 +1307,214 @@
     } catch {
       gekopieerd = "fout";
     }
+  }
+
+  /** De tool achter een id, uit het draaiboek van deze spelleider. */
+  function spelleiderTool(toolId: string): SpelleiderTool | undefined {
+    for (const item of spelleiderDefinitie?.draaiboek ?? []) {
+      const tool = item.tools.find((kandidaat) => kandidaat.id === toolId);
+      if (tool) return tool;
+    }
+    return undefined;
+  }
+
+  /**
+   * Start de eerste tool van een opdracht. De executie doet niet mee: die
+   * vraagt eerst om een afvaller en een plan in het eigen paneel.
+   */
+  function startSpelleiderTool(toolId: string): void {
+    const tool = spelleiderTool(toolId);
+    if (!tool) return;
+    switch (tool.type) {
+      case "timer":
+        if (timer?.toolId !== toolId) onTimerStart(toolId);
+        break;
+      case "code":
+        if (code?.toolId !== toolId) onCodeStart(toolId);
+        break;
+      case "schermen":
+        if (schermenSessie?.toolId !== toolId) onSchermenStart(toolId);
+        break;
+      case "test": {
+        if (testSessie?.toolId !== toolId) {
+          const testDefinitie = testen.find((item) => item.toolId === toolId);
+          if (testDefinitie) onTestStart(testDefinitie);
+        }
+        break;
+      }
+      case "mol":
+        if (mol?.toolId !== toolId) onMolStart(toolId);
+        break;
+      case "portofoon":
+        if (portofoon?.toolId !== toolId) onPortofoonStart(toolId);
+        break;
+      case "hoofdkwartier":
+        if (!hoofdkwartierSessies.some((sessie) => sessie.toolId === toolId)) {
+          onHoofdkwartierStart(toolId);
+        }
+        break;
+      case "executie":
+        startExecutieTool(toolId);
+        break;
+    }
+  }
+
+  /**
+   * De executie start alleen met een veilig plan. Bij een gedeelde stand of
+   * een handmatige bron wijst de melding naar het executiepaneel, zodat Start
+   * nooit stil niets doet.
+   */
+  function startExecutieTool(toolId: string): void {
+    const definitie = executies.find((item) => item.toolId === toolId);
+    if (!definitie) return;
+    const start = spelleiderExecutieStart(
+      definitie,
+      testUitslag,
+      sessie?.spelers.map((speler) => speler.naam) ?? [],
+      sessie?.mol,
+      vrijstellingen,
+    );
+    if (!start) {
+      toonSpelleiderMelding(t("spelleider.paneel.executieKies"));
+      document
+        .querySelector(".executie-paneel")
+        ?.scrollIntoView({ block: "start" });
+      return;
+    }
+    onExecutieStart(toolId, start.plan, start.veilig);
+  }
+
+  function toonSpelleiderMelding(tekst: string): void {
+    spelleiderMelding = tekst;
+    if (spelleiderMeldingTimer) clearTimeout(spelleiderMeldingTimer);
+    spelleiderMeldingTimer = setTimeout(() => {
+      spelleiderMelding = "";
+    }, 8000);
+  }
+
+  /** Sluit de tool van een opdracht, maar alleen als die ook echt loopt. */
+  function stopSpelleiderTool(toolId: string): void {
+    const tool = spelleiderTool(toolId);
+    if (!tool) return;
+    switch (tool.type) {
+      case "timer":
+        if (timer?.toolId === toolId) onTimerStop();
+        break;
+      case "code":
+        if (code?.toolId === toolId) onCodeStop();
+        break;
+      case "schermen":
+        if (schermenSessie?.toolId === toolId) onSchermenStop();
+        break;
+      case "test":
+        if (testSessie?.toolId === toolId) onTestSluit();
+        break;
+      case "mol":
+        if (mol?.toolId === toolId) onMolStop();
+        break;
+      case "portofoon":
+        if (portofoon?.toolId === toolId) onPortofoonStop();
+        break;
+      case "hoofdkwartier":
+        onHoofdkwartierStop(toolId);
+        break;
+      case "executie":
+        if (executie?.toolId === toolId) onExecutieStop();
+        break;
+    }
+  }
+
+  /** Het draaiboek bedient niet alleen de stand, maar ook de tools erachter. */
+  function spelleiderActie(actie: SpelleiderActie): {
+    uitslag: SpelleiderUitslag;
+    bericht?: string;
+    volgende?: string | null;
+  } {
+    const vorige = spelleider?.state.actief ?? null;
+    const uitkomst = onSpelleiderActie(actie);
+    if (uitkomst.uitslag !== "ok") return uitkomst;
+    const plan = spelleiderToolplan(
+      spelleiderDefinitie,
+      vorige,
+      actie,
+      uitkomst.volgende ?? null,
+    );
+    for (const toolId of plan.stoppen) stopSpelleiderTool(toolId);
+    if (plan.starten) startSpelleiderTool(plan.starten);
+    return uitkomst;
+  }
+
+  /** De noodknop zet scherm, timer en geluid in één keer stil. */
+  function spelleiderNoodstop(): void {
+    const vorige: NoodstopVorige = {
+      zwart: schermenSessie?.state.zwart ?? false,
+      pauze: schermenSessie?.state.pauze ?? false,
+      geluidAan: spelleider?.state.geluidAan ?? true,
+      timerLoopt: timer?.state.status === "loopt",
+      projectie: spelleider?.state.projectie ?? null,
+    };
+    if (schermenSessie) {
+      onSchermenState({
+        ...schermenSessie.state,
+        zwart: true,
+        revisie: schermenSessie.state.revisie + 1,
+      });
+    }
+    const actieveTimer = timer;
+    if (actieveTimer && vorige.timerLoopt) {
+      const definitie = timers.find(
+        (item) => item.toolId === actieveTimer.toolId,
+      );
+      if (definitie) {
+        onTimerState(
+          bedienTimer(
+            definitie,
+            actieveTimer.state,
+            "pauze",
+            Date.now(),
+            "spelleider",
+          ),
+        );
+      }
+    }
+    stopGeluid();
+    onSpelleiderActie({ soort: "noodstop", vorige });
+  }
+
+  function spelleiderHerstel(): void {
+    const vorige = spelleider?.state.noodstop?.vorige;
+    const uitkomst = onSpelleiderActie({ soort: "herstel" });
+    if (uitkomst.uitslag !== "ok" || !vorige) return;
+    if (schermenSessie) {
+      onSchermenState({
+        ...schermenSessie.state,
+        zwart: vorige.zwart,
+        pauze: vorige.pauze,
+        revisie: schermenSessie.state.revisie + 1,
+      });
+    }
+    const actieveTimer = timer;
+    if (actieveTimer && vorige.timerLoopt) {
+      const definitie = timers.find(
+        (item) => item.toolId === actieveTimer.toolId,
+      );
+      if (definitie) {
+        onTimerState(
+          bedienTimer(
+            definitie,
+            actieveTimer.state,
+            "start",
+            Date.now(),
+            "spelleider",
+          ),
+        );
+      }
+    }
+  }
+
+  function spelleiderLogExport(tekst: string): void {
+    if (!sessie) return;
+    downloadTekst(tekst, `log-${sessie.naam}`, "tekst");
   }
 
   function kopieerDiagnostiek(): void {
@@ -1314,6 +1563,26 @@
       </span>
       <span class="chip">{sessie.naam}</span>
     </div>
+
+    {#if spelleiderMelding}
+      <p class="spelleider-melding" role="status">{spelleiderMelding}</p>
+    {/if}
+
+    <SpelleiderPaneel
+      {sessie}
+      definities={spelleiders}
+      {spelleider}
+      uitslag={testUitslag ?? null}
+      {afvallers}
+      mol={sessie.mol ?? null}
+      verbonden={status === "verbonden" || status === "verzwakt"}
+      volume={geluidVolume}
+      onActie={spelleiderActie}
+      onNoodstop={spelleiderNoodstop}
+      onHerstel={spelleiderHerstel}
+      onProjectieOpen={onScherm}
+      onLogExport={spelleiderLogExport}
+    />
 
     <HoofdkwartierPaneel
       definities={hoofdkwartieren}
@@ -1739,6 +2008,17 @@
   .lobby-diagnose summary {
     cursor: pointer;
     font-weight: 700;
+  }
+
+  .spelleider-melding {
+    margin: 1.75rem 0 0;
+    padding: 0.9rem 1.1rem;
+    border-left: 3px solid var(--thema-waarschuwing);
+    border-radius: 0.5rem;
+    background: var(--thema-paneel);
+    color: var(--thema-tekst);
+    font-weight: 700;
+    line-height: 1.45;
   }
 
   @media (max-width: 420px) {

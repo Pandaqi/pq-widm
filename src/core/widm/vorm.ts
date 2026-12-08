@@ -494,9 +494,12 @@ Voor => Noor
 Na => 10m
 Kosten => 0`,
   spelleider: `### Spelleider
-Draaiboek => welkom | test | executie
-Noodknop => Ja
-Geluid => Ja`,
+Naam => Regie
+PotDoel => 5000
+PotStap => 100
+Geluid => Ja
+Noodknop => Bevestigen
+Draaiboek => welkom | test | executie`,
 };
 
 export function maakReferentie(opties: VormOpties = {}): Referentie {

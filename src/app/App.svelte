@@ -114,6 +114,13 @@
   } from "./portofoon-sessie";
   import type { PortofoonUitslag } from "../core/portofoon";
   import { molTeller } from "../core/mol";
+  import type { SpelleiderUitslag } from "../core/spelleider";
+  import {
+    spelleiderActieSessie,
+    spelleiderDefinitiesVanSessie,
+    spelleiderSessieVanSessie,
+    type SpelleiderActie,
+  } from "./spelleider-sessie";
   import type {
     MolGeheimStatus,
     MolTellerSoort,
@@ -285,6 +292,14 @@
   let hostPortofoonHerinneringen = $derived(portofoonHerinneringen(hostSessie));
   let hostMollen = $derived(molDefinitiesVanSessie(hostSessie));
   let hostMol = $derived(molSessieVanSessie(hostSessie));
+  let hostSpelleiders = $derived(spelleiderDefinitiesVanSessie(hostSessie));
+  let hostSpelleider = $derived(spelleiderSessieVanSessie(hostSessie));
+  let hostAfvallers = $derived.by(() => {
+    const namen = new Set<string>();
+    for (const naam of hostExecutie?.state.afvallers ?? []) namen.add(naam);
+    if (hostTestSessie?.afvaller) namen.add(hostTestSessie.afvaller);
+    return [...namen];
+  });
   let hostMolOpdrachten = $derived(molOpdrachtenVanSessie(hostSessie));
   let hostVrijstellingen = $derived.by(() => {
     const mol = hostMol;
@@ -837,6 +852,31 @@
     if (!tekst) return;
     downloadTekst(tekst, `portofoon-${huidig.naam}`, "tekst");
     toonMelding(t("portofoon.paneel.exportKlaar"));
+  }
+
+  function spelleiderActie(actie: SpelleiderActie): {
+    uitslag: SpelleiderUitslag;
+    bericht?: string;
+    volgende?: string | null;
+  } {
+    const huidig = hostSessie;
+    if (!huidig) return { uitslag: "onbekend" };
+    const uitkomst = spelleiderActieSessie(huidig, actie);
+    if (uitkomst.sessie !== huidig) {
+      bewaarSessies(
+        sessies.map((sessie) =>
+          sessie.id === huidig.id ? uitkomst.sessie : sessie,
+        ),
+        huidig.id,
+      );
+    }
+    return {
+      uitslag: uitkomst.uitslag,
+      ...(uitkomst.bericht ? { bericht: uitkomst.bericht } : {}),
+      ...(uitkomst.volgende !== undefined
+        ? { volgende: uitkomst.volgende }
+        : {}),
+    };
   }
 
   function startMol(toolId: string): void {
@@ -2033,6 +2073,10 @@
         onMolRolBestand={molRolBestand}
         onMolPrint={molPrint}
         onMolExportGeheimen={molExportGeheimen}
+        spelleiders={hostSpelleiders}
+        spelleider={hostSpelleider ?? null}
+        afvallers={hostAfvallers}
+        onSpelleiderActie={spelleiderActie}
         hoofdkwartieren={hostHoofdkwartieren}
         hoofdkwartierSessies={hostHoofdkwartierSessies}
         hoofdkwartierOpnames={hostHoofdkwartierOpnames}

@@ -40,7 +40,7 @@ export const kern = {
   "app.instellingen.titel": "Instellingen",
   "app.instellingen.tekst": "Deze pagina is nog niet af. Je editorconcept en geladen pakketten blijven in dit tabblad.",
   "app.spelleider.titel": "Spelleider",
-  "app.spelleider.tekst": "Het draaiboek is nog niet gebouwd. De timer werkt al.",
+  "app.spelleider.tekst": "Open de spelleider voor het draaiboek, de pot en de noodknop.",
   "app.speler.titel": "Speler",
   "app.speler.tekst": "Er is nog geen lobby of spelerspagina.",
   "app.scherm.titel": "Scherm",

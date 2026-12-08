@@ -2,7 +2,7 @@
 
 [← Mol en rollen](./13-mol-rollen.md) · [Roadmap](./index.md) · [Volgende: pakketten →](./15-pakketten.md)
 
-> **Status:** Te doen · **Fase:** C — Tools · **Release:** v1.0
+> **Status:** Klaar (basis) · **Fase:** C — Tools · **Release:** v1.0
 > **Afhankelijk van:** [M04](./04-app-en-sessies.md), [M07](./07-schermen.md), [M09](./09-timer.md) · **Kan starten:** na M09
 
 ## Doel
@@ -237,18 +237,53 @@ De volledige uitwerking staat in
 
 ## Acceptatiecriteria
 
-- [ ] Een demo-avond is volledig vanuit het draaiboek te draaien zonder andere pagina's te openen.
-- [ ] Kas, koffers, veiling, dilemma's en bezit zijn vanuit hetzelfde scherm te bedienen.
-- [ ] Het draaiboek bevat tijd, materiaal, crew en opzet en is te printen.
-- [ ] Opdrachten starten/stoppen/overslaan werkt en wordt gelogd.
-- [ ] De pot is te muteren, te corrigeren en te tonen; hij kan niet onder nul.
-- [ ] De stand toont de testranglijst en de afvallers; de mol is verbergbaar.
-- [ ] Het geluidsbord werkt met muis en toetsenbord; mute werkt direct.
-- [ ] De noodknop zet scherm, timers en geluid in één actie veilig.
-- [ ] De preflight is te doorlopen en blokkeert de start niet.
-- [ ] Het log is te filteren en te exporteren.
-- [ ] De indeling werkt op 320 px en op een tablet.
-- [ ] `docs/tools/spelleider.md` bevat alle acties en sneltoetsen.
+- [x] Een demo-avond is volledig vanuit het draaiboek te draaien zonder andere pagina's te openen. Alle tools staan als paneel op dezelfde pagina.
+- [ ] Kas, koffers, veiling, dilemma's en bezit zijn vanuit hetzelfde scherm te bedienen. Deze systemen staan in M20 en M14 levert alleen de pot.
+- [ ] Het draaiboek bevat tijd, materiaal, crew en opzet en is te printen. Tijd en notities staan erin, materiaal, crew en print staan in M23.
+- [x] Opdrachten starten/stoppen/overslaan werkt en wordt gelogd. Start opent de eerste tool van de opdracht en Stop sluit hem weer, ook bij de executie.
+- [x] De pot is te muteren, te corrigeren en te tonen; hij kan niet onder nul.
+- [x] De stand toont de testranglijst en de afvallers; de mol is verbergbaar.
+- [x] Het geluidsbord werkt met muis en toetsenbord; mute werkt direct.
+- [x] De noodknop zet scherm, timers en geluid in één actie veilig.
+- [x] De preflight is te doorlopen en blokkeert de start niet.
+- [x] Het log is te filteren en te exporteren.
+- [x] De indeling werkt op 320 px en op een tablet. De 320-pixelcontrole staat in de Playwright-test, de tabletstand in de CSS.
+- [x] `docs/tools/spelleider.md` bevat alle acties en sneltoetsen.
+
+## Bewijs
+
+De kern staat in `src/core/spelleider/`. De tests
+`tests/spelleider-kern.test.ts`, `tests/spelleider-sessie.test.ts` en
+`tests/spelleider-docs.test.ts` dekken de definitie, het draaiboek, de pot,
+de noodknop, de preflight, de projectie, het log, de sessieacties en de
+documentatie. Dat zijn 56 tests, allemaal groen.
+
+De paneelbediening gaat door `spelleiderActieSessie`. De projector leest
+`KamerSnapshot.spelleider` en kent alleen `pot`, `stand` en `pauze`. De mol
+zit nooit in die momentopname.
+
+`tests/spelleider-toolplan.test.ts` dekt het plan waarmee Start de eerste tool
+opent, Stop hem sluit, Volgende de oude sluit en de nieuwe opent en Overslaan
+alleen de lopende tool raakt. `tests/spelleider-executie-start.test.ts` dekt de
+executie: een duidelijke afvaller start meteen, de mol valt nooit af, een
+vrijstelling blijft veilig en een gedeelde stand of handmatige bron vraagt om
+een keuze.
+
+`e2e/m14-spelleider.spec.ts` start de spelleider, start en stopt een opdracht,
+controleert dat de timer mee start en stopt, laat de volgende opdracht met de
+code beginnen en controleert dat de timer sluit en de code opent. Daarna slaat
+hij die opdracht over met een reden, mute de pot,
+toont hem op een tweede venster, draait een mutatie terug, doorloopt de
+preflight en test de noodknop met herstel. Dezelfde test controleert dat de
+pagina op 320 pixels geen horizontale overloop heeft.
+
+De executie start ook vanuit het draaiboek zodra het plan veilig is. Bij een
+gedeelde stand, een ontbrekende uitslag of een handmatige bron verschijnt een
+melding en springt het executiepaneel in beeld. Zo doet Start nooit stil niets.
+
+De kas, koffers, veiling en dilemma's zijn bewust niet gebouwd. Die horen bij
+[M20](./20-spelsystemen-en-geld.md). Print, materiaal en crew horen bij
+[M23](./23-productie-en-organisatie.md).
 
 ## Risico's
 

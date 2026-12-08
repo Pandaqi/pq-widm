@@ -6,7 +6,8 @@
  * niets voordat `ontgrendelGeluid()` is gelukt. De projectie roept dat aan bij
  * de eerste klik, de presentator bij "Geluid testen".
  */
-import { maakCuePlan, type SchermGeluid } from "../core/schermen";
+import { maakCuePlan, type CueRuis, type CueToon, type SchermGeluid } from "../core/schermen";
+import { maakSpelleiderCuePlan, type SpelleiderCue } from "../core/spelleider";
 
 interface WakeAudioContext {
   state: string;
@@ -65,10 +66,22 @@ function bewaar(bron: AudioScheduledSourceNode): void {
 /** Speelt één cue. Zonder ontgrendeld geluid gebeurt er niets. */
 export function speelCue(cue: SchermGeluid, volume = 0.7): void {
   if (!ontgrendeld) return;
+  speelPlan(maakCuePlan(cue), volume);
+}
+
+/** Het geluidsbord van de spelleider gebruikt dezelfde motor. */
+export function speelSpelleiderCue(cue: SpelleiderCue, volume = 0.7): void {
+  if (!ontgrendeld) return;
+  speelPlan(maakSpelleiderCuePlan(cue), volume);
+}
+
+function speelPlan(
+  plan: { tonen: CueToon[]; ruis?: CueRuis },
+  volume: number,
+): void {
   const audio = audioContext();
   if (!audio) return;
 
-  const plan = maakCuePlan(cue);
   const begin = audio.currentTime + 0.02;
   const master = audio.createGain();
   master.gain.value = Math.min(1, Math.max(0, volume));

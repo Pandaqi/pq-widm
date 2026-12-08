@@ -675,3 +675,79 @@ export async function seedHoofdkwartierSessie(page: Page): Promise<void> {
   }, sessie);
   await seedAlleenLokaal(page);
 }
+
+/** Een avond met drie opdrachten en een spelleiderblok in de laatste. */
+export const SPELLEIDER_WIDM = `# Pakket
+Naam => Regieavond
+Thema => basis
+
+# Spelers
+## Tiamo
+## Noor
+## Bram
+
+# Mol
+## Noor
+
+# Opdrachten
+## Opening
+### Timer
+Naam => opening
+Duur => 5m
+
+## Het gemeentehuis
+### Code
+Naam => De kluis
+Volgorde => deur
+
+#### Slot: deur
+Kop => De deur
+Tekst => Voer de code in.
+Code => 1234
+Pogingen => 3
+
+## De test
+### Test
+Naam => De test
+Modus => Live
+Punten => 1
+Straf => 0
+Winst => MeesteGoed
+TroefPerSpeler => 0
+Onthul => AanHetEind
+Feedback => Nee
+Terug => Nee
+
+#### Wie is de mol?
+Antwoorden => Tiamo | Noor | Bram
+Correct => Noor
+
+### Spelleider
+Naam => Regie
+PotDoel => 1000
+PotStap => 100
+Geluid => Ja
+Noodknop => Bevestigen
+Draaiboek => Opening | Het gemeentehuis | De test
+`;
+
+/** Een sessie met de spelleider en drie proefspelers. */
+export async function seedSpelleiderSessie(page: Page): Promise<void> {
+  const sessie = proefSessie();
+  sessie.naam = "Regieavond";
+  sessie.spelers = [{ naam: "Tiamo" }, { naam: "Noor" }, { naam: "Bram" }];
+  sessie.mol = "Noor";
+  sessie.pakket = {
+    naam: "Regieavond",
+    tekst: SPELLEIDER_WIDM,
+    thema: "basis",
+  };
+  await page.addInitScript((data) => {
+    if (localStorage.getItem("pqwidm:v1:sessies")) return;
+    localStorage.setItem(
+      "pqwidm:v1:sessies",
+      JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
+    );
+  }, sessie);
+  await seedAlleenLokaal(page);
+}

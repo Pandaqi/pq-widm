@@ -19,6 +19,10 @@ import {
 } from "../portofoon";
 import { isShowSnapshot, type ShowSnapshot } from "../schermen";
 import {
+  isSpelleiderProjectie,
+  type SpelleiderProjectie,
+} from "../spelleider";
+import {
   isTestProjectie,
   type TestProjectie,
   type TestUitslagProjectie,
@@ -87,6 +91,8 @@ export interface KamerSnapshot {
   hoofdkwartier?: HoofdkwartierProjectie[];
   /** De mol van M13. Alleen de eigen rol en de eigen geheimen. */
   mol?: MolProjectie;
+  /** De pot of de stand van M14. Nooit de mol of een notitie. */
+  spelleider?: SpelleiderProjectie;
 }
 
 /**
@@ -257,6 +263,7 @@ export interface KamerSnapshotDelen {
   portofoon?: PortofoonProjectie;
   hoofdkwartier?: HoofdkwartierProjectie[];
   mol?: MolProjectie;
+  spelleider?: SpelleiderProjectie;
 }
 
 /**
@@ -291,6 +298,7 @@ export function kamerSnapshot(
       ? { hoofdkwartier: delen.hoofdkwartier }
       : {}),
     ...(delen.mol ? { mol: delen.mol } : {}),
+    ...(delen.spelleider ? { spelleider: delen.spelleider } : {}),
   };
 }
 
@@ -326,6 +334,8 @@ export function isKamerSnapshot(
       (Array.isArray(object.hoofdkwartier) &&
         object.hoofdkwartier.every(isHoofdkwartierProjectie))) &&
     (object.mol === undefined || isMolProjectie(object.mol)) &&
+    (object.spelleider === undefined ||
+      isSpelleiderProjectie(object.spelleider)) &&
     (sessieId === undefined || object.sessieId === sessieId)
   );
 }

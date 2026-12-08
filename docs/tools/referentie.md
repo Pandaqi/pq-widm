@@ -482,17 +482,24 @@ Draaiboek en bediening.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Draaiboek` | lijst | nee | geen | geen |
-| `Noodknop` | jaNee | nee | Ja | geen |
+| `Naam` | tekst | nee | geen | geen |
+| `Thema` | tekst | nee | geen | geen |
+| `PotDoel` | getal | nee | 5000 | geen |
+| `PotStap` | keuze | nee | 100 | 50, 100, 250 |
 | `Geluid` | jaNee | nee | Ja | geen |
+| `Noodknop` | keuze | nee | Bevestigen | Direct, Bevestigen |
+| `Draaiboek` | lijst | nee | geen | geen |
 
 Voorbeeld:
 
 ```text
 ### Spelleider
-Draaiboek => welkom | test | executie
-Noodknop => Ja
+Naam => Regie
+PotDoel => 5000
+PotStap => 100
 Geluid => Ja
+Noodknop => Bevestigen
+Draaiboek => welkom | test | executie
 ```
 
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de

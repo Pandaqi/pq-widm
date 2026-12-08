@@ -451,9 +451,19 @@ const mol: ToolSchema = {
 
 const spelleider: ToolSchema = {
   sleutels: {
-    draaiboek: lijst("Draaiboek"),
-    noodknop: jaNee("Noodknop", true),
+    naam: tekst("Naam"),
+    thema: tekst("Thema", {
+      help: "Aanbeveling voor de hele app. Leeg betekent het thema van het pakket.",
+    }),
+    potdoel: getal("PotDoel", {
+      default: 5000,
+      min: 1,
+      help: "Doelbedrag van de pot, in euro's.",
+    }),
+    potstap: keuze("PotStap", ["50", "100", "250"], "100"),
     geluid: jaNee("Geluid", true),
+    noodknop: keuze("Noodknop", ["Direct", "Bevestigen"], "Bevestigen"),
+    draaiboek: lijst("Draaiboek"),
   },
   records: {},
 };
