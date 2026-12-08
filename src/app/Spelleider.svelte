@@ -65,6 +65,7 @@
   import TimerPaneel from "./TimerPaneel.svelte";
   import CodePaneel from "./CodePaneel.svelte";
   import PortofoonPaneel from "./PortofoonPaneel.svelte";
+  import MolPaneel from "./MolPaneel.svelte";
   import HerinneringenPaneel from "./HerinneringenPaneel.svelte";
   import HoofdkwartierPaneel from "./HoofdkwartierPaneel.svelte";
   import {
@@ -85,6 +86,14 @@
     type CodeProjectie,
     type CodeSessie,
   } from "../core/code";
+  import type {
+    MolDefinitie,
+    MolGeheimStatus,
+    MolSessie,
+    MolTellerSoort,
+    MolUitslag,
+  } from "../core/mol";
+  import { molVoorKijker } from "./mol-sessie";
   import {
     portofoonProjectie,
     type PortofoonDefinitie,
@@ -147,7 +156,11 @@
     onSchermenStop: () => void;
     executies: ExecutieDefinitie[];
     executie: ExecutieSessie | null;
-    onExecutieStart: (toolId: string, plan: ExecutiePlan) => void;
+    onExecutieStart: (
+      toolId: string,
+      plan: ExecutiePlan,
+      veilig: string[],
+    ) => void;
     onExecutieState: (state: ExecutieState) => void;
     onExecutieAfronden: () => void;
     onExecutieStop: () => void;
@@ -269,6 +282,48 @@
       toolId: string,
       opnameId: string,
     ) => void;
+    mollen: MolDefinitie[];
+    mol: MolSessie | null;
+    onMolStart: (toolId: string) => void;
+    onMolStop: () => void;
+    onMolCodes: () => void;
+    opdrachten: string[];
+    onMolOpdracht: (opdracht: string) => void;
+    onMolTestJoker: (speler: string) => boolean;
+    vrijstellingen: Record<string, number>;
+    onMolVraag: (
+      speler: string,
+      tekst: string,
+    ) => { uitslag: MolUitslag; bericht?: string };
+    onMolVraagAntwoord: (vraagId: string, tekst: string) => void;
+    onMolVraagVerwijderen: (vraagId: string) => void;
+    onMolHintVrij: (
+      hintId: string,
+      betaler?: string,
+    ) => { uitslag: MolUitslag; bericht?: string };
+    onMolHintOverslaan: (hintId: string) => void;
+    onMolHint: (
+      speler: string,
+      hintId: string,
+    ) => { uitslag: MolUitslag; bericht?: string };
+    onMolGeheimOnthul: (geheimId: string) => void;
+    onMolGeheimMelden: (speler: string, geheimId: string) => void;
+    onMolGeheimStatus: (
+      geheimId: string,
+      status: MolGeheimStatus,
+    ) => void;
+    onMolJoker: (
+      speler: string,
+      soort: MolTellerSoort,
+      aantal: number,
+      reden: string,
+    ) => void;
+    onMolRolcheck: (
+      code: string,
+    ) => { ok: boolean; rol?: "mol" | "kandidaat"; code?: string };
+    onMolRolBestand: (speler: string) => void;
+    onMolPrint: (soort: "rol" | "join" | "joker" | "vrijstelling") => void;
+    onMolExportGeheimen: () => void;
   }
 
   let {
@@ -361,6 +416,29 @@
     onHoofdkwartierOpnameStart,
     onHoofdkwartierOpnameStop,
     onHoofdkwartierOpnameVerwijderen,
+    mollen,
+    mol,
+    onMolStart,
+    onMolStop,
+    onMolCodes,
+    opdrachten,
+    onMolOpdracht,
+    onMolTestJoker,
+    vrijstellingen,
+    onMolVraag,
+    onMolVraagAntwoord,
+    onMolVraagVerwijderen,
+    onMolHintVrij,
+    onMolHintOverslaan,
+    onMolHint,
+    onMolGeheimOnthul,
+    onMolGeheimMelden,
+    onMolGeheimStatus,
+    onMolJoker,
+    onMolRolcheck,
+    onMolRolBestand,
+    onMolPrint,
+    onMolExportGeheimen,
   }: Props = $props();
 
   let kamerId = $state("");
@@ -741,6 +819,22 @@
       const deelnemer = toegelaten.find(
         (item) => item.peerId === bericht.van,
       );
+      // Een rolcheck hoeft geen goedgekeurde speler te zijn: de code zelf is
+      // de toegang. Het antwoord gaat alleen naar de vrager en noemt geen naam.
+      if (data.actie === "mol:rolcheck") {
+        const code =
+          typeof data.code === "string" ? data.code.slice(0, 64) : "";
+        const uitslag = onMolRolcheck(code);
+        // `rol` is al gereserveerd door het transport voor de afzender.
+        verbinding?.stuur(
+          "gebeurtenis",
+          uitslag.ok
+            ? { actie: "mol:rol", molRol: uitslag.rol }
+            : { actie: "mol:rol", fout: uitslag.code ?? "verkeerd" },
+          bericht.van,
+        );
+        return;
+      }
       if (!deelnemer) return;
       if (deelnemer.rol === "speler" && data.actie === "code:antwoord") {
         const invoer = Array.isArray(data.invoer)
@@ -835,6 +929,37 @@
         onPortofoonGezien(deelnemer.naam ?? "", id);
         return;
       }
+      if (deelnemer.rol === "speler" && data.actie === "mol:vraag") {
+        const tekst =
+          typeof data.tekst === "string" ? data.tekst.slice(0, 600) : "";
+        const uitkomst = onMolVraag(deelnemer.naam ?? "", tekst);
+        if (uitkomst.uitslag !== "ok") {
+          verbinding?.stuur(
+            "gebeurtenis",
+            { actie: "mol:uitslag", uitslag: uitkomst.uitslag },
+            bericht.van,
+          );
+        }
+        return;
+      }
+      if (deelnemer.rol === "speler" && data.actie === "mol:hint") {
+        const hintId = typeof data.hintId === "string" ? data.hintId : "";
+        const uitkomst = onMolHint(deelnemer.naam ?? "", hintId);
+        if (uitkomst.uitslag !== "ok") {
+          verbinding?.stuur(
+            "gebeurtenis",
+            { actie: "mol:uitslag", uitslag: uitkomst.uitslag },
+            bericht.van,
+          );
+        }
+        return;
+      }
+      if (deelnemer.rol === "speler" && data.actie === "mol:geheim") {
+        const geheimId =
+          typeof data.geheimId === "string" ? data.geheimId : "";
+        onMolGeheimMelden(deelnemer.naam ?? "", geheimId);
+        return;
+      }
       if (data.actie === "test:antwoord" && deelnemer.naam) {
         const antwoorden =
           data.antwoorden &&
@@ -883,6 +1008,18 @@
       }
       if (data.actie === "test:troef" && deelnemer.naam) {
         const vraagId = typeof data.vraagId === "string" ? data.vraagId : "";
+        if (
+          data.troef === "joker" &&
+          mollen.find((item) => item.toolId === mol?.toolId)?.hulpmiddelen &&
+          !onMolTestJoker(deelnemer.naam)
+        ) {
+          verbinding?.stuur(
+            "gebeurtenis",
+            { actie: "test:joker", speler: deelnemer.naam, ok: false },
+            bericht.van,
+          );
+          return;
+        }
         if (data.troef === "antwoordweg" && testSessie) {
           const definitie = testen.find(
             (test) => test.toolId === testSessie.toolId,
@@ -1075,6 +1212,8 @@
       voorSpeler && apparaat
         ? hoofdkwartierProjectiesVoorSessie(huidig, apparaat)
         : [];
+    const molBeeld =
+      voorSpeler && kijker ? molVoorKijker(huidig, kijker) : undefined;
     return kamerSnapshot(huidig, {
       test: projectie,
       uitslag,
@@ -1087,6 +1226,7 @@
       codeScherm,
       portofoon: portofoonBeeld,
       hoofdkwartier: hqProjecties,
+      mol: molBeeld ?? undefined,
     });
   }
 
@@ -1236,6 +1376,28 @@
       onOpenScherm={onScherm}
     />
 
+    <MolPaneel
+      definities={mollen}
+      {mol}
+      spelers={sessie.spelers.map((speler) => speler.naam)}
+      verbonden={status === "verbonden" || status === "verzwakt"}
+      onStart={onMolStart}
+      onStop={onMolStop}
+      onCodes={onMolCodes}
+      {opdrachten}
+      onOpdracht={onMolOpdracht}
+      onVraagAntwoord={onMolVraagAntwoord}
+      onVraagVerwijderen={onMolVraagVerwijderen}
+      onHintVrij={onMolHintVrij}
+      onHintOverslaan={onMolHintOverslaan}
+      onGeheimOnthul={onMolGeheimOnthul}
+      onGeheimStatus={onMolGeheimStatus}
+      onJoker={onMolJoker}
+      onRolBestand={onMolRolBestand}
+      onPrint={onMolPrint}
+      onExportGeheimen={onMolExportGeheimen}
+    />
+
     <PortofoonPaneel
       {portofoons}
       {portofoon}
@@ -1282,6 +1444,7 @@
       onAfronden={onExecutieAfronden}
       onStop={onExecutieStop}
       onOpenScherm={onScherm}
+      {vrijstellingen}
     />
 
     {#if testModus !== "los"}

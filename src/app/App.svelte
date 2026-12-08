@@ -113,6 +113,38 @@
     stopPortofoonSessie,
   } from "./portofoon-sessie";
   import type { PortofoonUitslag } from "../core/portofoon";
+  import { molTeller } from "../core/mol";
+  import type {
+    MolGeheimStatus,
+    MolTellerSoort,
+    MolUitslag,
+  } from "../core/mol";
+  import {
+    molAutomatischSessie,
+    molDefinitiesVanSessie,
+    molGeheimMeldenSessie,
+    molGeheimOnthulSessie,
+    molGeheimStatusSessie,
+    molHintAccepteerSessie,
+    molHintOverslaanSessie,
+    molHintSessie,
+    molJokerSessie,
+    molOpdrachtSessie,
+    molOpdrachtenVanSessie,
+    molPostSessie,
+    molPrintSessie,
+    molRolBestandSessie,
+    molRolcheckSessie,
+    molSessieVanSessie,
+    molTestJokerSessie,
+    molpostAntwoordSessie,
+    molpostVerwijderSessie,
+    molVrijstellingSessie,
+    startMolSessie,
+    stopMolSessie,
+    vernieuwMolCodesSessie,
+  } from "./mol-sessie";
+  import RolCheck from "./RolCheck.svelte";
   import {
     hoofdkwartierApparaatKanaalSessie,
     hoofdkwartierApparaatSessie,
@@ -251,6 +283,19 @@
   let hostPortofoons = $derived(portofoonsVanSessie(hostSessie));
   let hostPortofoon = $derived(portofoonSessieVanSessie(hostSessie));
   let hostPortofoonHerinneringen = $derived(portofoonHerinneringen(hostSessie));
+  let hostMollen = $derived(molDefinitiesVanSessie(hostSessie));
+  let hostMol = $derived(molSessieVanSessie(hostSessie));
+  let hostMolOpdrachten = $derived(molOpdrachtenVanSessie(hostSessie));
+  let hostVrijstellingen = $derived.by(() => {
+    const mol = hostMol;
+    if (!mol) return {} as Record<string, number>;
+    return Object.fromEntries(
+      mol.state.spelers.map((naam) => [
+        naam,
+        molTeller(mol.state, naam).vrijstellingen,
+      ]),
+    );
+  });
   let hostHoofdkwartieren = $derived(hoofdkwartierenVanSessie(hostSessie));
   let hostHoofdkwartierSessies = $derived(hoofdkwartierSessiesVanSessie(hostSessie));
   let hostHoofdkwartierOpnames = $derived(hoofdkwartierOpnamesVanSessie(hostSessie));
@@ -364,6 +409,21 @@
     window.addEventListener("online", opOnline);
     window.addEventListener("offline", opOffline);
 
+    // Hints met een tijd komen vanzelf vrij. De host is de klok, zodat elk
+    // apparaat dezelfde releasedatum ziet.
+    const molKlok = setInterval(() => {
+      const huidig = hostSessie;
+      if (!huidig) return;
+      const volgende = molAutomatischSessie(huidig, Date.now());
+      if (volgende === huidig) return;
+      bewaarSessies(
+        sessies.map((sessie) =>
+          sessie.id === huidig.id ? volgende : sessie,
+        ),
+        actieveSessieId,
+      );
+    }, 3000);
+
     const appScript = document.querySelector<HTMLScriptElement>(
       'script[type="module"][src$="app.js"]',
     );
@@ -404,6 +464,7 @@
       window.removeEventListener("drop", stopDrag);
       window.removeEventListener("online", opOnline);
       window.removeEventListener("offline", opOffline);
+      clearInterval(molKlok);
       void zetWakker(false);
     };
   });
@@ -611,8 +672,19 @@
     if (!schermOpen) openRol("scherm");
   }
 
-  function startExecutieCeremonie(toolId: string, plan: ExecutiePlan): void {
-    wijzigHostSessie((sessie) => startExecutieSessie(sessie, toolId, plan));
+  function startExecutieCeremonie(
+    toolId: string,
+    plan: ExecutiePlan,
+    veilig: string[],
+  ): void {
+    wijzigHostSessie((sessie) => {
+      let volgende = sessie;
+      for (const speler of veilig) {
+        const uitkomst = molVrijstellingSessie(volgende, speler);
+        if (uitkomst.ok) volgende = uitkomst.sessie;
+      }
+      return startExecutieSessie(volgende, toolId, plan);
+    });
   }
 
   function executieState(state: ExecutieState): void {
@@ -765,6 +837,199 @@
     if (!tekst) return;
     downloadTekst(tekst, `portofoon-${huidig.naam}`, "tekst");
     toonMelding(t("portofoon.paneel.exportKlaar"));
+  }
+
+  function startMol(toolId: string): void {
+    wijzigHostSessie((sessie) => startMolSessie(sessie, toolId));
+  }
+
+  function stopMol(): void {
+    wijzigHostSessie(stopMolSessie);
+  }
+
+  function molCodes(): void {
+    wijzigHostSessie(vernieuwMolCodesSessie);
+  }
+
+  function molOpdracht(opdracht: string): void {
+    wijzigHostSessie((sessie) => molOpdrachtSessie(sessie, opdracht));
+  }
+
+  function molTestJoker(speler: string): boolean {
+    const huidig = hostSessie;
+    if (!huidig) return false;
+    const uitkomst = molTestJokerSessie(huidig, speler);
+    if (!uitkomst.ok) return false;
+    bewaarSessies(
+      sessies.map((sessie) =>
+        sessie.id === huidig.id ? uitkomst.sessie : sessie,
+      ),
+      huidig.id,
+    );
+    return true;
+  }
+
+  function molVraag(
+    speler: string,
+    tekst: string,
+  ): { uitslag: MolUitslag; bericht?: string } {
+    const huidig = hostSessie;
+    if (!huidig) return { uitslag: "onbekend" };
+    const uitkomst = molPostSessie(huidig, speler, tekst);
+    if (uitkomst.uitslag === "ok") {
+      bewaarSessies(
+        sessies.map((sessie) =>
+          sessie.id === huidig.id ? uitkomst.sessie : sessie,
+        ),
+        huidig.id,
+      );
+    }
+    return {
+      uitslag: uitkomst.uitslag,
+      ...(uitkomst.bericht ? { bericht: uitkomst.bericht } : {}),
+    };
+  }
+
+  function molVraagAntwoord(vraagId: string, tekst: string): void {
+    wijzigHostSessie((sessie) =>
+      molpostAntwoordSessie(sessie, vraagId, tekst),
+    );
+  }
+
+  function molVraagVerwijderen(vraagId: string): void {
+    wijzigHostSessie((sessie) => molpostVerwijderSessie(sessie, vraagId));
+  }
+
+  function molHintVrij(
+    hintId: string,
+    betaler?: string,
+  ): { uitslag: MolUitslag; bericht?: string } {
+    const huidig = hostSessie;
+    if (!huidig) return { uitslag: "onbekend" };
+    const uitkomst = molHintSessie(huidig, hintId, betaler);
+    if (uitkomst.uitslag === "ok") {
+      bewaarSessies(
+        sessies.map((sessie) =>
+          sessie.id === huidig.id ? uitkomst.sessie : sessie,
+        ),
+        huidig.id,
+      );
+    }
+    return {
+      uitslag: uitkomst.uitslag,
+      ...(uitkomst.bericht ? { bericht: uitkomst.bericht } : {}),
+    };
+  }
+
+  function molHint(
+    speler: string,
+    hintId: string,
+  ): { uitslag: MolUitslag; bericht?: string } {
+    const huidig = hostSessie;
+    if (!huidig) return { uitslag: "onbekend" };
+    const uitkomst = molHintAccepteerSessie(huidig, speler, hintId);
+    if (uitkomst.uitslag === "ok") {
+      bewaarSessies(
+        sessies.map((sessie) =>
+          sessie.id === huidig.id ? uitkomst.sessie : sessie,
+        ),
+        huidig.id,
+      );
+    }
+    return {
+      uitslag: uitkomst.uitslag,
+      ...(uitkomst.bericht ? { bericht: uitkomst.bericht } : {}),
+    };
+  }
+
+  function molHintOverslaan(hintId: string): void {
+    wijzigHostSessie((sessie) =>
+      molHintOverslaanSessie(sessie, hintId),
+    );
+  }
+
+  function molGeheimOnthul(geheimId: string): void {
+    wijzigHostSessie((sessie) =>
+      molGeheimOnthulSessie(sessie, geheimId),
+    );
+  }
+
+  function molGeheimMelden(speler: string, geheimId: string): void {
+    wijzigHostSessie((sessie) =>
+      molGeheimMeldenSessie(sessie, speler, geheimId),
+    );
+  }
+
+  function molGeheimStatus(
+    geheimId: string,
+    status: MolGeheimStatus,
+  ): void {
+    wijzigHostSessie((sessie) =>
+      molGeheimStatusSessie(sessie, geheimId, status),
+    );
+  }
+
+  function molJoker(
+    speler: string,
+    soort: MolTellerSoort,
+    aantal: number,
+    reden: string,
+  ): void {
+    wijzigHostSessie((sessie) =>
+      molJokerSessie(sessie, speler, soort, aantal, reden),
+    );
+  }
+
+  function molRolcheck(code: string): {
+    ok: boolean;
+    rol?: "mol" | "kandidaat";
+    code?: string;
+  } {
+    const huidig = hostSessie;
+    if (!huidig) return { ok: false, code: "uit" };
+    const uitslag = molRolcheckSessie(huidig, code);
+    return {
+      ok: uitslag.ok,
+      ...(uitslag.rol ? { rol: uitslag.rol } : {}),
+      ...(uitslag.code ? { code: uitslag.code } : {}),
+    };
+  }
+
+  function molRolBestand(speler: string): void {
+    const huidig = hostSessie;
+    if (!huidig) return;
+    const bestand = molRolBestandSessie(huidig, speler);
+    if (!bestand) return;
+    downloadTekst(bestand.tekst, `${huidig.naam}-rol-${speler}`, "rol");
+  }
+
+  function molPrint(
+    soort: "rol" | "join" | "joker" | "vrijstelling",
+  ): void {
+    const huidig = hostSessie;
+    if (!huidig) return;
+    const html = molPrintSessie(huidig, soort);
+    if (!html) return;
+    const venster = window.open("", "_blank");
+    if (!venster) {
+      toonMelding(t("rol.popup"));
+      return;
+    }
+    venster.document.write(html);
+    venster.document.close();
+    venster.focus();
+    venster.print();
+  }
+
+  function molExportGeheimen(): void {
+    const huidig = hostSessie;
+    if (!huidig) return;
+    downloadTekst(
+      serialiseerSessieBestand(huidig, { metGeheimen: true }),
+      huidig.naam,
+      "sessie",
+    );
+    toonMelding(t("mol.paneel.export.klaar"));
   }
 
   function herinneringenExport(tekst: string): void {
@@ -1745,6 +2010,29 @@
         onPortofoonExport={portofoonExport}
         portofoonHerinneringen={hostPortofoonHerinneringen}
         onHerinneringenExport={herinneringenExport}
+        mollen={hostMollen}
+        mol={hostMol ?? null}
+        onMolStart={startMol}
+        onMolStop={stopMol}
+        onMolCodes={molCodes}
+        opdrachten={hostMolOpdrachten}
+        onMolOpdracht={molOpdracht}
+        onMolTestJoker={molTestJoker}
+        vrijstellingen={hostVrijstellingen}
+        onMolVraag={molVraag}
+        onMolVraagAntwoord={molVraagAntwoord}
+        onMolVraagVerwijderen={molVraagVerwijderen}
+        onMolHintVrij={molHintVrij}
+        onMolHintOverslaan={molHintOverslaan}
+        onMolHint={molHint}
+        onMolGeheimOnthul={molGeheimOnthul}
+        onMolGeheimMelden={molGeheimMelden}
+        onMolGeheimStatus={molGeheimStatus}
+        onMolJoker={molJoker}
+        onMolRolcheck={molRolcheck}
+        onMolRolBestand={molRolBestand}
+        onMolPrint={molPrint}
+        onMolExportGeheimen={molExportGeheimen}
         hoofdkwartieren={hostHoofdkwartieren}
         hoofdkwartierSessies={hostHoofdkwartierSessies}
         hoofdkwartierOpnames={hostHoofdkwartierOpnames}
@@ -1782,10 +2070,7 @@
     {:else if route.naam === "scherm"}
       <Scherm alleenLokaal={instellingen.alleenLokaal} />
     {:else if route.naam === "rol"}
-      <Placeholder
-        titel={t("app.rol.titel")}
-        tekst={t("app.rol.tekst")}
-      />
+      <RolCheck alleenLokaal={instellingen.alleenLokaal} />
     {:else}
       <Placeholder
         titel={t("app.onbekend.titel")}

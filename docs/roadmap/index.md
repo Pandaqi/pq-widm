@@ -114,6 +114,20 @@ schermen per speler, de timer, de code, de portofoon en de projectie zijn met
 Playwright getest. De netwerk- en schermlezercontrole op echte apparaten staat
 in M24, na de release. De visuele releasecontrole op een projector blijft M17.
 
+## Overgedragen punten
+
+Deze punten horen niet bij een afgeronde milestone en zijn bewust
+doorgeschoven. Ze staan hier zodat ze niet stil verdwijnen.
+
+| Punt | Van | Naar |
+|------|-----|------|
+| 10-vragen-8-spelers-matrix, 320 px en schermlezer | M06 | M17 |
+| 20/30/40-sets, pasvragen, verdubbelaar, inzet, biecht, jury en finale | M06, M08 | M20 |
+| Testeditor en voorbeeldtest in `src/tools/test/` | M06 | M15 |
+| Twintig minuten timer, verborgen tab en projectieleesbaarheid | M09 | M17 |
+| PWA-installatie, browserzoom, print op papier, twee telefoons en 20 peers | M04, M05 | M17 |
+| Media in de portofoon en de twee-apparaten- en schermlezercontrole | M11 | M22, M24 |
+
 ## Verder lezen
 
 - [Architectuur](/architectuur): hoe de onderdelen samenhangen.

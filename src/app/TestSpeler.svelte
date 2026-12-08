@@ -29,6 +29,8 @@
     speler: string;
     gedeeld?: boolean;
     uitslag?: TestUitslagProjectie;
+    /** Jokers uit het molgrootboek. Onbekend betekent: geen molsessie. */
+    jokers?: number;
     onWissel?: () => void;
     onAfsluiten?: () => void;
   }
@@ -41,6 +43,7 @@
     speler,
     gedeeld = false,
     uitslag,
+    jokers,
     onWissel,
     onAfsluiten,
   }: Props = $props();
@@ -268,6 +271,10 @@
       return;
     }
     if (antwoorden[huidige.id]?.troef) return;
+    if (troef === "joker" && jokers !== undefined && jokers < 1) {
+      melding = t("test.speler.joker.geen");
+      return;
+    }
 
     melding = "";
     if (troef === "antwoordweg") {
@@ -488,6 +495,19 @@
       ackPogingen = 0;
       if (ackTimer) clearTimeout(ackTimer);
       ackTimer = null;
+      bewaar();
+      return;
+    }
+    if (data.actie === "test:joker" && data.ok === false && huidige) {
+      const bestaand = antwoorden[huidige.id];
+      if (bestaand?.troef === "joker") {
+        antwoorden = {
+          ...antwoorden,
+          [huidige.id]: { waarde: bestaand.waarde },
+        };
+        troeven = { ...troeven, joker: Math.max(0, troeven.joker - 1) };
+      }
+      melding = t("test.speler.joker.geen");
       bewaar();
       return;
     }
@@ -899,6 +919,9 @@
                 heeftTroef(troef) ||
                 Boolean(antwoord.troef) ||
                 (troef === "tijd" && !test.maxTijd) ||
+                (troef === "joker" &&
+                  jokers !== undefined &&
+                  jokers < 1) ||
                 (troef === "antwoordweg" && zichtbareOpties.length < 3)}
               onclick={() => gebruikTroef(troef)}
               title={troef === "joker"
@@ -926,6 +949,9 @@
             </button>
           {/each}
         </div>
+        {#if jokers === 0}
+          <p class="zacht">{t("test.speler.joker.op")}</p>
+        {/if}
       </div>
     {/if}
 

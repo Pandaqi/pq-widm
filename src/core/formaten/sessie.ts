@@ -368,10 +368,26 @@ export function parseSessieBestand(tekst: string): SessieBestandResultaat {
   return { sessie, diagnoses };
 }
 
+export interface SessieExportOpties {
+  /**
+   * Standaard blijven rolcodes, molpostvragen en geheime opdrachten buiten
+   * het bestand. De spelleider kan ze er met deze schakelaar bewust bij zetten.
+   */
+  metGeheimen?: boolean;
+}
+
 /** Schrijft een canoniek `.widm-sessie`-bestand. */
 export function serialiseerSessieBestand(
   sessie: WidmSessieBestand,
+  opties: SessieExportOpties = {},
 ): string {
+  const extra = opties.metGeheimen
+    ? sessie.extra
+    : Object.fromEntries(
+        Object.entries(sessie.extra).filter(
+          ([sleutel]) => sleutel !== "molSessie" && sleutel !== "mol",
+        ),
+      );
   const object: Record<string, unknown> = {
     formaat: "widm-sessie",
     versie: sessie.versie,
@@ -406,7 +422,7 @@ export function serialiseerSessieBestand(
       naarResultaatJson(resultaat),
     ),
     log: sessie.log.map((regel) => ({ tijd: regel.tijd, regel: regel.regel })),
-    ...sessie.extra,
+    ...extra,
   };
 
   return `${JSON.stringify(object, null, 2)}\n`;

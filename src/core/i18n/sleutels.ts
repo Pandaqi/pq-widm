@@ -13,6 +13,7 @@ import type { timerPaneelTeksten } from "../../app/teksten/timer";
 import type { codeTeksten } from "../../tools/code/teksten";
 import type { portofoonTeksten } from "../../tools/portofoon/teksten";
 import type { hoofdkwartierTeksten } from "../../tools/hoofdkwartier/teksten";
+import type { molTeksten } from "../../tools/mol/teksten";
 import type { herinneringenTeksten } from "../../app/teksten/herinneringen";
 
 /**
@@ -35,4 +36,5 @@ export type BerichtSleutel =
   | keyof typeof codeTeksten
   | keyof typeof portofoonTeksten
   | keyof typeof hoofdkwartierTeksten
+  | keyof typeof molTeksten
   | keyof typeof herinneringenTeksten;

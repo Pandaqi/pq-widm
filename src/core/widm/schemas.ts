@@ -404,15 +404,47 @@ const hoofdkwartier: ToolSchema = {
 
 const mol: ToolSchema = {
   sleutels: {
-    molpost: jaNee("Molpost", false),
-    hints: getal("Hints", { min: 0 }),
-    geheim: blok("Geheime opdracht"),
+    naam: tekst("Naam"),
+    rolcheck: jaNee("Rolcheck", true),
+    molpost: jaNee("Molpost", true),
+    hints: jaNee("Hints", true),
+    hulpmiddelen: jaNee("Hulpmiddelen", true),
+    codes: getal("Codes", {
+      default: 1,
+      min: 0,
+      help: "Aantal rolcodes per speler.",
+    }),
+    molpostlimiet: getal("MolpostLimiet", {
+      default: 3,
+      min: 1,
+      help: "Maximum aantal molpostvragen per speler per opdracht.",
+    }),
   },
   records: {
     hint: record("Hint", "Hint", {
-      tekst: blok("Tekst"),
-      moment: keuze("Moment", ["Start", "Test", "Executie", "Finale"], "Test"),
-      kosten: getal("Kosten", { min: 0 }),
+      hint: blok("Hint", { verplicht: true }),
+      opdracht: tekst("Opdracht", {
+        help: "De opdracht waarbij de hint hoort. Leeg betekent de huidige.",
+      }),
+      na: duur("Na", {
+        help: "Automatisch na deze tijd. Leeg betekent alleen handmatig.",
+      }),
+      voor: tekst("Voor", { default: "Iedereen" }),
+      kosten: getal("Kosten", { default: 0, min: 0 }),
+      onthul: keuze(
+        "Onthul",
+        ["Automatisch", "Handmatig"],
+        "Automatisch",
+      ),
+      geluid: jaNee("Geluid", false),
+    }),
+    geheim: record("Geheim", "Geheim", {
+      geheim: tekst("Geheim", { verplicht: true }),
+      voor: tekst("Voor", { verplicht: true }),
+      tekst: blok("Tekst", { verplicht: true }),
+      beloning: tekst("Beloning"),
+      straf: tekst("Straf"),
+      onthul: keuze("Onthul", ["Handmatig", "BijStart"], "Handmatig"),
     }),
   },
 };

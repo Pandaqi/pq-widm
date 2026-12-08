@@ -416,6 +416,67 @@ export async function seedTestSessie(
   await seedAlleenLokaal(page);
 }
 
+/** Een molpakket met een hint, een geheim en een molpostlimiet. */
+export const MOL_WIDM = `# Pakket
+Naam => Geheimenavond
+Thema => basis
+
+# Spelers
+## Tiamo
+## Noor
+## Bram
+
+# Mol
+## Noor
+
+# Opdrachten
+## De avond
+### Mol
+Naam => Geheimen
+Rolcheck => Ja
+Molpost => Ja
+Hints => Ja
+Hulpmiddelen => Ja
+Codes => 1
+MolpostLimiet => 2
+
+#### Hint: De kluis
+Hint => De kluis begint met 19.
+Voor => Noor
+Na => 2s
+Kosten => 0
+Onthul => Automatisch
+
+#### Geheim: De klok
+Geheim => De klok
+Voor => Noor
+Tekst => Zorg dat de timer een minuut te vroeg stopt.
+Beloning => Een joker
+Straf => Niets
+Onthul => Handmatig
+`;
+
+/** Een sessie met de mol, een hint en een geheim voor Noor. */
+export async function seedMolSessie(page: Page): Promise<void> {
+  const sessie = proefSessie();
+  sessie.naam = "Geheimenavond";
+  sessie.spelers = [{ naam: "Tiamo" }, { naam: "Noor" }, { naam: "Bram" }];
+  sessie.mol = "Noor";
+  sessie.pakket = {
+    naam: "Geheimenavond",
+    tekst: MOL_WIDM,
+    thema: "basis",
+  };
+  await page.addInitScript((data) => {
+    if (localStorage.getItem("pqwidm:v1:sessies")) return;
+    localStorage.setItem(
+      "pqwidm:v1:sessies",
+      JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
+    );
+  }, sessie);
+  await seedAlleenLokaal(page);
+}
+
 /** Een controlekamer met drie kanalen: camera, scherm en een bord. */
 export const HOOFDKWARTIER_WIDM = `# Pakket
 Naam => Controleavond

@@ -37,6 +37,7 @@ import { timerModule } from "../src/tools/timer";
 // De titel van een offline toolpagina komt uit de tekstmodule van de tool.
 import "../src/tools/code/teksten";
 import "../src/tools/hoofdkwartier/teksten";
+import "../src/tools/mol/teksten";
 import "../src/tools/portofoon/teksten";
 import "../src/tools/timer/teksten";
 import type { BunPlugin } from "bun";
@@ -176,6 +177,7 @@ function definities(
     __PQ_EXECUTIE__: String(aan.executie),
     __PQ_PORTOFOON__: String(aan.portofoon),
     __PQ_HOOFDKWARTIER__: String(aan.hoofdkwartier),
+    __PQ_MOL__: String(aan.mol),
     __PQ_PAD_ROUTER__: String(padRouter),
   };
 }
@@ -262,7 +264,9 @@ function titelVoor(pad: string): string {
               ? t("portofoon.titel")
               : route.id === "hoofdkwartier"
                 ? t("hoofdkwartier.titel")
-                : route.id
+                : route.id === "mol"
+                  ? t("mol.titel")
+                  : route.id
         : t(`route.${route.naam}` as BerichtSleutel);
   return `${BRAND.name} · ${label}`;
 }

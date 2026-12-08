@@ -481,13 +481,18 @@ Audio => Nee
 Opnemen => Ja`,
 
   mol: `### Mol
+Rolcheck => Ja
 Molpost => Ja
-Hints => 2
+Hints => Ja
+Hulpmiddelen => Ja
+Codes => 1
+MolpostLimiet => 3
 
 #### Hint: De kluis
-Tekst => Tel de jaartallen op de poster op.
-Moment => Test
-Kosten => 50`,
+Hint => Tel de jaartallen op de poster op.
+Voor => Noor
+Na => 10m
+Kosten => 0`,
   spelleider: `### Spelleider
 Draaiboek => welkom | test | executie
 Noodknop => Ja

@@ -187,6 +187,10 @@ export const testTeksten = {
   "test.speler.nietWaar": "Niet waar",
   "test.speler.joker": "Joker",
   "test.speler.joker.uitleg": "De joker geeft {punten} extra punt.",
+  "test.speler.joker.op":
+    "Je testjoker kost een joker uit het molgrootboek. Je hebt er geen meer.",
+  "test.speler.joker.geen":
+    "Deze joker is niet ingezet. Je hebt er geen meer in het molgrootboek.",
   "test.speler.antwoordweg": "Antwoord weg",
   "test.speler.antwoordweg.uitleg": "Haalt één fout antwoord weg.",
   "test.speler.antwoordweg.alleenMeerkeuze":

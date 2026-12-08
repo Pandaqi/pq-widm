@@ -424,29 +424,53 @@ Hints en geheime opdrachten.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Molpost` | jaNee | nee | Nee | geen |
-| `Hints` | getal | nee | geen | geen |
-| `GeheimeOpdracht` | tekstblok | nee | geen | geen |
+| `Naam` | tekst | nee | geen | geen |
+| `Rolcheck` | jaNee | nee | Ja | geen |
+| `Molpost` | jaNee | nee | Ja | geen |
+| `Hints` | jaNee | nee | Ja | geen |
+| `Hulpmiddelen` | jaNee | nee | Ja | geen |
+| `Codes` | getal | nee | 1 | geen |
+| `MolpostLimiet` | getal | nee | 3 | geen |
 
 #### Record: Hint
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Tekst` | tekstblok | nee | geen | geen |
-| `Moment` | keuze | nee | Test | Start, Test, Executie, Finale |
-| `Kosten` | getal | nee | geen | geen |
+| `Hint` | tekstblok | ja | geen | geen |
+| `Opdracht` | tekst | nee | geen | geen |
+| `Na` | duur | nee | geen | geen |
+| `Voor` | tekst | nee | Iedereen | geen |
+| `Kosten` | getal | nee | 0 | geen |
+| `Onthul` | keuze | nee | Automatisch | Automatisch, Handmatig |
+| `Geluid` | jaNee | nee | Nee | geen |
+
+#### Record: Geheim
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Geheim` | tekst | ja | geen | geen |
+| `Voor` | tekst | ja | geen | geen |
+| `Tekst` | tekstblok | ja | geen | geen |
+| `Beloning` | tekst | nee | geen | geen |
+| `Straf` | tekst | nee | geen | geen |
+| `Onthul` | keuze | nee | Handmatig | Handmatig, BijStart |
 
 Voorbeeld:
 
 ```text
 ### Mol
+Rolcheck => Ja
 Molpost => Ja
-Hints => 2
+Hints => Ja
+Hulpmiddelen => Ja
+Codes => 1
+MolpostLimiet => 3
 
 #### Hint: De kluis
-Tekst => Tel de jaartallen op de poster op.
-Moment => Test
-Kosten => 50
+Hint => Tel de jaartallen op de poster op.
+Voor => Noor
+Na => 10m
+Kosten => 0
 ```
 
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de

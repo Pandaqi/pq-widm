@@ -12,6 +12,7 @@ import {
   type ExecutieProjectie,
 } from "../executie";
 import type { WidmSessieBestand } from "../formaten/sessie";
+import { isMolProjectie, type MolProjectie } from "../mol";
 import {
   isPortofoonProjectie,
   type PortofoonProjectie,
@@ -84,6 +85,8 @@ export interface KamerSnapshot {
   portofoon?: PortofoonProjectie;
   /** De controlekamers van M12, met alleen wat deze kijker mag zien. */
   hoofdkwartier?: HoofdkwartierProjectie[];
+  /** De mol van M13. Alleen de eigen rol en de eigen geheimen. */
+  mol?: MolProjectie;
 }
 
 /**
@@ -253,6 +256,7 @@ export interface KamerSnapshotDelen {
   codeScherm?: ShowSnapshot;
   portofoon?: PortofoonProjectie;
   hoofdkwartier?: HoofdkwartierProjectie[];
+  mol?: MolProjectie;
 }
 
 /**
@@ -286,6 +290,7 @@ export function kamerSnapshot(
     ...(delen.hoofdkwartier && delen.hoofdkwartier.length > 0
       ? { hoofdkwartier: delen.hoofdkwartier }
       : {}),
+    ...(delen.mol ? { mol: delen.mol } : {}),
   };
 }
 
@@ -320,6 +325,7 @@ export function isKamerSnapshot(
     (object.hoofdkwartier === undefined ||
       (Array.isArray(object.hoofdkwartier) &&
         object.hoofdkwartier.every(isHoofdkwartierProjectie))) &&
+    (object.mol === undefined || isMolProjectie(object.mol)) &&
     (sessieId === undefined || object.sessieId === sessieId)
   );
 }

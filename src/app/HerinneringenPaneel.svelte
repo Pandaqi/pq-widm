@@ -236,14 +236,9 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="afterparty-kop"
-    onclick={sluit}
+    tabindex="-1"
   >
-    <div
-      class="afterparty-inhoud"
-      bind:this={dialoog}
-      tabindex="-1"
-      onclick={(event) => event.stopPropagation()}
-    >
+    <div class="afterparty-inhoud" bind:this={dialoog} tabindex="-1">
       <p class="afterparty-meta">
         {t("herinneringen.afterparty.titel")} · {datum(huidig.tijd)}
       </p>

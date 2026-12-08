@@ -26,6 +26,7 @@
   import TestSpeler from "./TestSpeler.svelte";
   import CodeSpeler from "./CodeSpeler.svelte";
   import PortofoonSpeler from "./PortofoonSpeler.svelte";
+  import MolSpeler from "./MolSpeler.svelte";
   import HoofdkwartierSpeler from "./HoofdkwartierSpeler.svelte";
   import "./teksten/sessie";
   import { klokTekst, type TimerProjectie } from "../core/timer";
@@ -72,6 +73,7 @@
   /** Het eigen beeld van de executie. Alleen dit apparaat ziet het. */
   let executieUitslag = $state<"wacht" | "blijft" | "eruit" | "">("");
   let portofoonMelding = $state("");
+  let molMelding = $state("");
   let portofoonTimer: ReturnType<typeof setTimeout> | null = null;
   let klokNu = $state(Date.now());
   let halloTimer: ReturnType<typeof setInterval> | null = null;
@@ -326,11 +328,41 @@
       return;
     }
 
+    if (bericht.soort === "gebeurtenis" && data.actie === "mol:uitslag") {
+      molMelding = molUitslagTekst(data.uitslag);
+      return;
+    }
+
     if (bericht.soort === "gebeurtenis" && data.actie === "proef") {
       proefKlaar = true;
       proefVerstuurd = false;
       if (proefTimer) clearTimeout(proefTimer);
       proefTimer = null;
+    }
+  }
+
+  function molUitslagTekst(uitslag: unknown): string {
+    switch (uitslag) {
+      case "maximum":
+        return t("mol.uitslag.maximum");
+      case "kosten":
+        return t("mol.uitslag.kosten");
+      case "leeg":
+        return t("mol.uitslag.leeg");
+      case "teLang":
+        return t("mol.uitslag.teLang");
+      case "uit":
+        return t("mol.uitslag.uit");
+      case "nietJouw":
+        return t("mol.uitslag.nietJouw");
+      case "alVrij":
+        return t("mol.uitslag.alVrij");
+      case "overgeslagen":
+        return t("mol.uitslag.overgeslagen");
+      case "alBeantwoord":
+        return t("mol.uitslag.alBeantwoord");
+      default:
+        return t("mol.uitslag.onbekend");
     }
   }
 
@@ -373,6 +405,21 @@
 
   function stuurPortofoon(tekst: string): void {
     verbinding?.stuur("intentie", { actie: "portofoon:bericht", tekst });
+  }
+
+  function stuurMolVraag(tekst: string): void {
+    molMelding = "";
+    verbinding?.stuur("intentie", { actie: "mol:vraag", tekst });
+  }
+
+  function neemMolHint(id: string): void {
+    molMelding = "";
+    verbinding?.stuur("intentie", { actie: "mol:hint", hintId: id });
+  }
+
+  function meldMolGeheim(id: string): void {
+    molMelding = "";
+    verbinding?.stuur("intentie", { actie: "mol:geheim", geheimId: id });
   }
 
   function meldPortofoonGezien(id: string): void {
@@ -568,6 +615,15 @@
         {hostPeer}
       />
     {/if}
+    {#if sessie?.mol}
+      <MolSpeler
+        projectie={sessie.mol}
+        melding={molMelding}
+        onVraag={stuurMolVraag}
+        onHint={neemMolHint}
+        onGeheim={meldMolGeheim}
+      />
+    {/if}
     {#if sessie?.portofoon}
       <PortofoonSpeler
         projectie={sessie.portofoon}
@@ -643,6 +699,7 @@
         speler={gekozen}
         gedeeld={gedeeldActief}
         uitslag={sessie.uitslag}
+        jokers={sessie.mol?.hulpmiddelen ? sessie.mol.jokers : undefined}
         onWissel={wissel}
         onAfsluiten={gedeeldActief ? undefined : () => (testGesloten = true)}
       />

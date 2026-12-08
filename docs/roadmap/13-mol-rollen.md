@@ -2,7 +2,7 @@
 
 [← Hoofdkwartier](./12-hoofdkwartier.md) · [Roadmap](./index.md) · [Volgende: spelleider →](./14-spelleider.md)
 
-> **Status:** Te doen · **Fase:** C — Tools · **Release:** v1.0
+> **Status:** Klaar · **Fase:** C — Tools · **Release:** v1.0
 > **Afhankelijk van:** [M04](./04-app-en-sessies.md), [M06](./06-test.md) · **Kan starten:** na M06
 
 ## Doel
@@ -77,10 +77,12 @@ Er zijn twee routes: online en offline. Beide geven een speler alleen de **eigen
 
 ### Print
 
-Er zijn twee soorten kaarten, met een verschillende functie:
+Er zijn vier soorten kaarten, met een verschillende functie:
 
 - **JoinKaart:** naam, 6-tekencode, korte instructie en scheurrand. Geen rol, geen "mol".
 - **Rolkaart:** dichtgeplakt, met alleen de eigen uitkomst ("Jij bent de mol" of "Jij bent kandidaat"). Nooit een lijst met alle rollen.
+- **Jokerkaart:** één kaart per joker in het grootboek, met de spelersnaam en de soort. Geen rol.
+- **Vrijstellingskaart:** één kaart per vrijstelling, met dezelfde opbouw. Geen rol.
 
 De spelleider kiest bij het printen welke set hij nodig heeft. De joinKaart gaat in de lobby of op tafel; de rolkaart gaat in een dichte envelop. De kaarten zijn A4 met snijlijnen en passen bij de printstijl van [M04](./04-app-en-sessies.md).
 
@@ -173,8 +175,8 @@ De status (`Open`, `Geslaagd`, `Mislukt`) staat **in de sessie**, gekoppeld aan 
 Een eenvoudig grootboek:
 
 - De spelleider kent per speler een aantal jokers en vrijstellingen toe.
-- Een speler kan een joker inzetten bij de test (M06) of voor een hint.
-- Een vrijstelling beschermt één keer tegen executie (M08).
+- Een speler kan een joker inzetten bij de test (M06) of voor een hint. De test vraagt de host om de joker af te boeken.
+- Een vrijstelling beschermt één keer tegen executie (M08). De host kiest de speler veilig en de start van de ceremonie boekt de vrijstelling af.
 - Elke mutatie heeft een reden en een logregel.
 - Printbare kaartjes zijn beschikbaar; digitaal is de admin, papier is de sfeer.
 
@@ -215,22 +217,42 @@ Een eenvoudig grootboek:
   juiste naam of rol noemt. Zie [het rolformaat](/formaten/rol).
 - [x] **JSON-export/import van rollen.** Gebouwd in M02: JSON is een export
   van de tekstvorm; standaard bevat het bestand geen codes of geheimen.
-- [ ] **De rolcheck in de app.** Bovenop het model uit M02: een speler opent
+- [x] **De rolcheck in de app.** Bovenop het model uit M02: een speler opent
   zijn persoonlijke bestand of typt zijn code, ziet alleen zijn eigen rol en
   krijgt bij een verkeerde of verlopen code geen hint over de juiste naam.
 
 ## Acceptatiecriteria
 
-- [ ] Een speler kan met een code privé zien of hij de mol is, zonder dat de naam op de projector komt.
-- [ ] Codes zijn per speler uniek en kunnen opnieuw worden gegenereerd.
-- [ ] De rolcheck werkt online én offline via een persoonlijk bestand of kaart, zonder alle rollen op het spelersapparaat.
-- [ ] Molpost bezorgt vragen en antwoorden zonder de mol te onthullen.
-- [ ] Hints komen op tijd of handmatig vrij, met de juiste ontvanger en kosten.
-- [ ] Geheime opdrachten zijn alleen voor de juiste speler zichtbaar en hebben een status.
-- [ ] Jokers/vrijstellingen zijn te muteren met een logregel.
-- [ ] Het exportbestand bevat standaard geen codes of geheimen.
-- [ ] Alles is met toetsenbord en op 320 px te bedienen.
-- [ ] `docs/tools/mol.md` bevat alle sleutels en printvoorbeelden.
+- [x] Een speler kan met een code privé zien of hij de mol is, zonder dat de naam op de projector komt.
+- [x] Codes zijn per speler uniek en kunnen opnieuw worden gegenereerd.
+- [x] De rolcheck werkt online én offline via een persoonlijk bestand of kaart, zonder alle rollen op het spelersapparaat.
+- [x] Molpost bezorgt vragen en antwoorden zonder de mol te onthullen.
+- [x] Hints komen op tijd of handmatig vrij, met de juiste ontvanger en kosten.
+- [x] Geheime opdrachten zijn alleen voor de juiste speler zichtbaar en hebben een status.
+- [x] Jokers/vrijstellingen zijn te muteren met een logregel.
+- [x] De molpostlimiet telt per speler per opdracht en de host kan de opdracht wisselen.
+- [x] Het paneel legt uit waarom een betaalde hint niet vrijkomt, met de betaler en het tekort.
+- [x] Nieuwe rolcodes vragen eerst om bevestiging.
+- [x] Printbare joker- en vrijstellingskaarten komen uit het grootboek, één kaart per token.
+- [x] Een testjoker kost een joker uit het grootboek en stopt zonder joker.
+- [x] Een vrijstelling in de executie verlaagt de teller bij de start en zet de speler veilig.
+- [x] Het exportbestand bevat standaard geen codes of geheimen.
+- [x] Alles is met toetsenbord en op 320 px te bedienen.
+- [x] `docs/tools/mol.md` bevat alle sleutels en printvoorbeelden.
+
+## Bewijs
+
+De molsessie staat in `extra.molSessie` en heeft een eigen paneel in de
+spelleider. Spelers zien hun rol, hints, geheimen en tellers via de projectie.
+De losse `/rol`-pagina controleert een code online of leest een `.widm-rol`-
+bestand. De gewone sessie-export laat codes en geheimen weg, met een aparte
+knop om ze wel te bewaren.
+
+De acceptatietests staan in `tests/mol-kern.test.ts`, `tests/mol-sessie.test.ts`
+en `tests/mol-docs.test.ts`. Ze dekken de opdrachtwissel, de betaaluitleg, de
+testjoker, de executievrijstelling en de joker- en vrijstellingskaarten. De
+browserflow staat in `e2e/m13-mol.spec.ts` en controleert de rolcheck, de
+molpost en de layout op 320 px.
 
 ## Risico's
 

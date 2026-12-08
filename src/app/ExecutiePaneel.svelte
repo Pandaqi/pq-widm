@@ -35,7 +35,8 @@
     testUitslag?: TestUitslag;
     projectieLink: string;
     verbonden: boolean;
-    onStart: (toolId: string, plan: ExecutiePlan) => void;
+    vrijstellingen?: Record<string, number>;
+    onStart: (toolId: string, plan: ExecutiePlan, veilig: string[]) => void;
     onState: (ceremonie: ExecutieState) => void;
     onAfronden: () => void;
     onStop: () => void;
@@ -50,6 +51,7 @@
     testUitslag,
     projectieLink,
     verbonden,
+    vrijstellingen = {},
     onStart,
     onState,
     onAfronden,
@@ -176,7 +178,7 @@
 
   function start(): void {
     if (plan.gedeeld) return;
-    onStart(definitie.toolId, plan);
+    onStart(definitie.toolId, plan, [...veilig]);
   }
 
   function volgendeActie(): void {
@@ -417,6 +419,32 @@
               {/if}
             {/each}
           </div>
+        </div>
+      {/if}
+
+      {#if Object.values(vrijstellingen).some((aantal) => aantal > 0)}
+        <div class="kies-blok">
+          <h3>{t("executie.vrijstelling.titel")}</h3>
+          <p class="zacht">{t("executie.vrijstelling.uitleg")}</p>
+          <div class="knoppen">
+            {#each spelers as naam (naam)}
+              {#if (vrijstellingen[naam] ?? 0) > 0}
+                <button
+                  class="knop"
+                  class:is-aan={veilig.includes(naam)}
+                  type="button"
+                  aria-pressed={veilig.includes(naam)}
+                  onclick={() => wisselVeilig(naam)}
+                >
+                  {t("executie.vrijstelling.knop", {
+                    naam,
+                    aantal: vrijstellingen[naam] ?? 0,
+                  })}
+                </button>
+              {/if}
+            {/each}
+          </div>
+          <p class="zacht">{t("executie.vrijstelling.note")}</p>
         </div>
       {/if}
 

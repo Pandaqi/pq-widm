@@ -69,6 +69,15 @@
           .find((waarden) => Object.keys(waarden).length > 0) ?? {})
       : {},
   );
+  let molTool = $derived(
+    id === "mol"
+      ? pakketten
+          .map((pakket) => vindTool(pakket, "mol"))
+          .find((tool) => Boolean(tool))
+      : undefined,
+  );
+  let molWaarden = $derived(molTool?.waarden ?? {});
+  let molRecords = $derived(molTool?.records ?? []);
   let codeWaarden = $derived(codeTool?.waarden ?? {});
   let codeRecords = $derived(codeTool?.records ?? []);
 
@@ -86,6 +95,10 @@
   }> | null>(null);
   let HoofdkwartierView = $state<Component<{
     waarden: Record<string, unknown>;
+  }> | null>(null);
+  let MolView = $state<Component<{
+    waarden: Record<string, unknown>;
+    records: readonly WidmRecord[];
   }> | null>(null);
   let CodeOverrideView = $state<Component<CodeOverrideProps> | null>(null);
   $effect(() => {
@@ -120,6 +133,11 @@
     ) {
       void import("./HoofdkwartierView.svelte").then((module) => {
         HoofdkwartierView = module.default;
+      });
+    }
+    if (__PQ_MOL__ && builtin?.id === "mol" && !MolView) {
+      void import("./MolView.svelte").then((module) => {
+        MolView = module.default;
       });
     }
     if (
@@ -171,6 +189,12 @@
 {:else if __PQ_HOOFDKWARTIER__ && builtin?.id === "hoofdkwartier"}
   {#if HoofdkwartierView}
     <HoofdkwartierView waarden={hoofdkwartierWaarden} />
+  {:else}
+    <p>{t("app.laden")}</p>
+  {/if}
+{:else if __PQ_MOL__ && builtin?.id === "mol"}
+  {#if MolView}
+    <MolView waarden={molWaarden} records={molRecords} />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}

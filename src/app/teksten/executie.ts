@@ -61,6 +61,12 @@ export const executieTeksten = {
   "executie.veiligKies.uitleg":
     "Deze speler blijft zeker en komt niet in de uitslag voor. De mol is dat altijd.",
   "executie.start": "Begin de executie",
+  "executie.vrijstelling.titel": "Vrijstellingen",
+  "executie.vrijstelling.uitleg":
+    "Deze spelers hebben een vrijstellingskaart. Kies ze hier veilig. Bij de start gaat één vrijstelling van hun teller af.",
+  "executie.vrijstelling.knop": "{naam} veilig ({aantal})",
+  "executie.vrijstelling.note":
+    "Zonder vrijstelling kun je een speler ook handmatig veilig zetten.",
   "executie.start.uitleg":
     "De namen staan klaar. Jij bepaalt elke onthulling en kunt altijd terug.",
   "executie.start.geblokkeerd":
