@@ -1,0 +1,140 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Soort versie"
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+        default: patch
+      dry_run:
+        description: "Alleen bouwen en de bestanden bewaren"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Installeren
+        run: bun install --frozen-lockfile
+
+      - name: Git instellen
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Versie bumpen
+        id: versie
+        run: |
+          bun run versie:bump "${{ inputs.bump }}"
+          VERSIE=$(node -p "require('./package.json').version")
+          echo "versie=$VERSIE" >> "$GITHUB_OUTPUT"
+          echo "Nieuwe versie: $VERSIE" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Snelle controle
+        run: bun run check:fast
+
+      - name: Site bouwen
+        run: bun run build:site
+
+      - name: Losse tools bouwen
+        run: bun run build:tools
+
+      - name: Documentatie bouwen
+        run: bun run docs:build
+
+      - name: Releasebestanden maken
+        run: bun run release:artifacts
+
+      - name: Proefrun bewaren
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: pq-widm-proefrun-${{ steps.versie.outputs.versie }}
+          path: release/
+          if-no-files-found: error
+
+      - name: Committen en taggen
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git add package.json CHANGELOG.md docs/changelog.md docs/index.md
+          git commit -m "Release v${{ steps.versie.outputs.versie }}"
+          git tag "v${{ steps.versie.outputs.versie }}"
+          git push origin HEAD:main
+          git push origin "v${{ steps.versie.outputs.versie }}"
+
+      - name: GitHub Release maken
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.versie.outputs.versie }}" \
+            release/pq-widm.html \
+            release/pq-widm.zip \
+            release/pq-widm-tools.zip \
+            release/SHA256SUMS.txt \
+            --title "PQ WIDM v${{ steps.versie.outputs.versie }}" \
+            --notes "Release v${{ steps.versie.outputs.versie }}. Zie CHANGELOG.md voor de wijzigingen."
+
+      - name: Publicaties starten
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run deploy.yml --ref main || echo "De deploy starten mislukte. Start de workflow zelf."
+          gh workflow run docs.yml --ref main || echo "De docs starten mislukte. Start de workflow zelf."
+
+      - name: npm controleren
+        id: npm
+        if: ${{ !inputs.dry_run }}
+        env:
+          TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "aanwezig=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "aanwezig=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### NPM_TOKEN ontbreekt"
+              echo ""
+              echo "De npm-publicatie is overgeslagen. Zet NPM_TOKEN als repository-secret om automatisch te publiceren."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Node
+        if: ${{ !inputs.dry_run && steps.npm.outputs.aanwezig == 'true' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: npm publiceren
+        if: ${{ !inputs.dry_run && steps.npm.outputs.aanwezig == 'true' }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public

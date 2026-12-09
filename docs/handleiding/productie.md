@@ -96,8 +96,34 @@ spelleiders neer en geef elk team een vaste plek. Boven 40 spelers waarschuwt
 de app: het scherm wordt minder leesbaar en de test duurt langer. Een tweede
 presentator kan dezelfde sessie in een eigen venster openen.
 
-Een eigen kanaal en stand per groep staan nog niet in deze versie. Die
-controle staat in M24.
+## Groepen en kanalen
+
+Open het tabblad **Groepen en kanalen**. De app maakt per team een groep met
+een eigen kanaalnaam en een eigen stand. De kamercode van de sessie is de basis
+van de naam, dus elke groep krijgt een naam als `4f7k2m-groep-1`.
+
+De kanaalnaam is meteen het portofoonkanaal van de groep. Spelers zien in de
+portofoon alleen hun eigen groepskanaal. De host ziet in het portofoonpaneel
+alle kanalen en kiest er één, of **Alle kanalen**. Zo praat elke groep apart,
+ook als alle groepen tegelijk in dezelfde sessie zitten.
+
+Wijs spelers toe met het keuzemenu **Groep van ...**. Een speler zonder
+groep ziet een melding en kan niet sturen tot je hem bij een groep zet.
+Verplaats je een speler, dan begint hij in het nieuwe kanaal met een lege
+teller. Je kunt groepen toevoegen, hernoemen en aan een andere kanaalnaam
+koppelen. Twee groepen kunnen nooit dezelfde kanaalnaam hebben. De app zegt
+het meteen als je een naam kiest die al in gebruik is.
+
+De stand staat per groep. Geef punten met **+1** en **−1**, of vul een getal in.
+De punten van de ene groep raken de andere nooit. Onder de kaarten zie je de
+ranglijst en de koploper.
+
+Gaat een groep zonder verbinding verder? Kies **Op papier verder**. De groep
+krijgt een markering. Vul later de papieren punten in en kies **Voeg papier
+samen**. De app telt ze bij de stand op en haalt de markering weg.
+
+Alles staat in de sessie. Een herlaad of een tweede venster ziet dezelfde
+groepen, kanaalnamen en standen. Een open tweede venster volgt een wijziging.
 
 De leeftijd is een filter, geen slot. Kies je `8-12`, dan past de app de
 bibliotheek en de standaardwaarden aan. Kies je `familie`, dan blijven de
@@ -156,6 +182,9 @@ tekstbestand dat je kunt bewaren of delen.
   `Crew`, `Opzet`, `Reserve`, `Checklist`, `Print` en `Binnen`.
 - De checklist, taken, proef, aantallen en terugblik staan in de sessie onder
   `extra.productie`.
+- De groepen, kanaalnamen, leden en standen staan in de sessie onder
+  `extra.groepen`. De portofoon bewaart per bericht het kanaal. Elke kanaalnaam
+  is uniek binnen de avond en volgt uit de kamercode.
 - De aantallen groep, teams en presentatoren staan ook in de tekstexport van
   het logboek en de terugblik.
 - De print gebruikt het actieve thema en het papierpalet.

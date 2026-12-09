@@ -18,12 +18,19 @@ import {
   voegPortofoonLidToe,
   wisPortofoon,
   zetPortofoonDemping,
+  zetPortofoonKanalen,
   type PortofoonBijlage,
   type PortofoonDefinitie,
   type PortofoonSessie,
   type PortofoonUitslag,
 } from "../core/portofoon";
 import type { WidmSessieBestand } from "../core/formaten/sessie";
+import {
+  groepVanSpeler,
+  spelersVanGroep,
+  type GroepenState,
+} from "../core/groepen";
+import { groepenStateVanSessie } from "./groepen-sessie";
 import { normaliseer } from "../core/widm/normaliseer";
 import { parseWidm } from "../core/widm";
 
@@ -121,6 +128,49 @@ function canoniekeSpeler(
   )?.naam;
 }
 
+/** De kanalen van alle spelers, op naam. Wie geen groep heeft, houdt leeg. */
+export function kanaalPerSpeler(
+  groepen: GroepenState | undefined,
+): Record<string, string> {
+  const kanalen: Record<string, string> = {};
+  if (!groepen) return kanalen;
+  for (const groep of groepen.groepen) {
+    for (const naam of spelersVanGroep(groepen, groep.id)) {
+      kanalen[naam] = groep.kanaal;
+    }
+  }
+  return kanalen;
+}
+
+/** Het kanaal van één speler, of een leeg kanaal zonder groep. */
+export function kanaalVoorSpeler(
+  sessie: WidmSessieBestand,
+  speler: string,
+): string {
+  const groepen = groepenStateVanSessie(sessie);
+  return groepen ? (groepVanSpeler(groepen, speler)?.kanaal ?? "") : "";
+}
+
+/**
+ * Na een wijziging in de groepen: zet elk lid op het kanaal van zijn groep.
+ * Een speler die van groep wisselt, begint in dat kanaal opnieuw.
+ */
+export function werkPortofoonKanalenBij(
+  sessie: WidmSessieBestand,
+  groepen: GroepenState,
+  nu = Date.now(),
+): WidmSessieBestand {
+  const huidig = portofoonSessieVanSessie(sessie);
+  if (!huidig) return sessie;
+  const state = zetPortofoonKanalen(
+    huidig.state,
+    kanaalPerSpeler(groepen),
+    nu,
+  );
+  if (state === huidig.state) return sessie;
+  return metPortofoon(sessie, { ...huidig, state });
+}
+
 export function startPortofoonSessie(
   sessie: WidmSessieBestand,
   toolId: string,
@@ -131,7 +181,12 @@ export function startPortofoonSessie(
   );
   if (!definitie) return sessie;
   const leden = sessie.spelers.map((speler) => speler.naam);
-  const state = maakPortofoonState(definitie, leden, nu);
+  const state = maakPortofoonState(
+    definitie,
+    leden,
+    nu,
+    kanaalPerSpeler(groepenStateVanSessie(sessie)),
+  );
   const gestart = metPortofoon(archiveerHuidige(sessie), {
     versie: 1,
     toolId,
@@ -288,7 +343,12 @@ export function portofoonLidSessie(
   const huidig = portofoonSessieVanSessie(sessie);
   const canoniek = canoniekeSpeler(sessie, naam);
   if (!huidig || !canoniek) return sessie;
-  const state = voegPortofoonLidToe(huidig.state, canoniek, nu);
+  const state = voegPortofoonLidToe(
+    huidig.state,
+    canoniek,
+    nu,
+    kanaalVoorSpeler(sessie, canoniek),
+  );
   if (state === huidig.state) return sessie;
   return metPortofoon(sessie, { ...huidig, state });
 }
@@ -322,12 +382,13 @@ export function portofoonVerwijderLidSessie(
 export function portofoonWisSessie(
   sessie: WidmSessieBestand,
   nu = Date.now(),
+  kanaal?: string,
 ): WidmSessieBestand {
   const huidig = portofoonSessieVanSessie(sessie);
   if (!huidig) return sessie;
   const definitie = definitieVoor(sessie, huidig);
   if (!definitie) return sessie;
-  const state = wisPortofoon(definitie, huidig.state, nu);
+  const state = wisPortofoon(definitie, huidig.state, nu, kanaal);
   if (state === huidig.state) return sessie;
   return logRegel(
     metPortofoon(sessie, { ...huidig, state }),
@@ -371,5 +432,11 @@ export function portofoonVoorKijker(
   if (!huidig) return undefined;
   const definitie = definitieVoor(sessie, huidig);
   if (!definitie) return undefined;
-  return portofoonProjectie(definitie, huidig.state, kijker);
+  const groepen = groepenStateVanSessie(sessie);
+  const groep = groepen ? groepVanSpeler(groepen, kijker) : undefined;
+  return portofoonProjectie(definitie, huidig.state, kijker, {
+    kanaal: groep?.kanaal ?? "",
+    kanaalNaam: groep?.naam ?? null,
+    kanaalActief: Boolean(groepen && groepen.groepen.length > 0),
+  });
 }

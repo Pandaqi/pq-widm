@@ -50,6 +50,9 @@
   const gesloten = $derived(projectie.status === "gesloten");
   const gedempt = $derived(projectie.jij?.gedempt === true);
   const maxBereikt = $derived(projectie.jij?.magNog === 0);
+  const zonderKanaal = $derived(
+    projectie.kanaalActief && projectie.kanaalNaam === null,
+  );
   const jij = $derived(projectie.jij);
   const tekens = $derived([...concept].length);
   const laatsteEigen = $derived(
@@ -58,6 +61,7 @@
   const kanSturen = $derived(
     !gesloten &&
       !gedempt &&
+      !zonderKanaal &&
       !maxBereikt &&
       wachtOpAantal === null &&
       (concept.trim().length > 0 || bijlage !== null) &&
@@ -319,6 +323,15 @@
         {/if}
       </p>
     {/if}
+    {#if projectie.kanaalNaam}
+      <p class="kanaal">
+        {t("portofoon.speler.kanaal", { naam: projectie.kanaalNaam })}
+      </p>
+    {:else if projectie.kanaalActief}
+      <p class="waarschuwing" role="status">
+        {t("portofoon.speler.geenKanaal")}
+      </p>
+    {/if}
     {#if projectie.maxBerichten > 0 && jij && jij.magNog !== null}
       <p class="teller">
         {jij.magNog === 1
@@ -449,7 +462,7 @@
         rows="2"
         maxlength={MAX_BERICHT_TEKENS}
         placeholder={t("portofoon.speler.placeholder")}
-        disabled={gedempt || maxBereikt}
+        disabled={gedempt || maxBereikt || zonderKanaal}
         onkeydown={toets}
       ></textarea>
       {#if projectie.afbeeldingen || projectie.video || projectie.audio}
@@ -467,7 +480,7 @@
                 .filter(Boolean)
                 .join(",")}
               onchange={kiesBestand}
-              disabled={gedempt || maxBereikt || !verbonden}
+              disabled={gedempt || maxBereikt || zonderKanaal || !verbonden}
             />
           </label>
           {#if bijlage}
@@ -542,6 +555,12 @@
   }
 
   .teller {
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+    font-size: 0.9rem;
+  }
+
+  .kanaal {
     margin: 0;
     color: var(--thema-tekst-zwak);
     font-size: 0.9rem;

@@ -7,7 +7,7 @@
 
 ## Doel
 
-Bewijzen dat het systeem een echte feestavond aankan. Niet met een gevoel, maar met een praktische gate: tests, een browser- en apparaatmatrix, toegankelijkheidschecks, offline- en hersteltests en prestaties. De handmatige controles staan aan het einde in [M24](./24-laatste-acceptatie.md).
+Bewijzen dat het systeem een echte feestavond aankan. Niet met een gevoel, maar met een praktische gate: tests, een browser- en apparaatmatrix, toegankelijkheidschecks, offline- en hersteltests en prestaties. De handmatige controles staan aan het einde in [M25](./25-menselijke-acceptatie.md).
 
 Deze milestone is geen eenmalige sprint. De gate wordt vanaf M01 opgebouwd en groeit mee met elke tool. Aan het eind is `bun run check` dezelfde poort die CI gebruikt, en is er een korte handmatige lijst die een mens één keer per release doorloopt.
 
@@ -30,7 +30,7 @@ Deze milestone is geen eenmalige sprint. De gate wordt vanaf M01 opgebouwd en gr
   [Kwaliteit en release](/release).
 
 De handmatige browser-, projector- en papiermatrix staat in
-[M24](./24-laatste-acceptatie.md). Deze milestone is af en hoeft daarvoor niet
+[M25](./25-menselijke-acceptatie.md). Deze milestone is af en hoeft daarvoor niet
 opnieuw open.
 
 ## De kwaliteitspiramide
@@ -158,13 +158,13 @@ Niet ondersteund: Internet Explorer, browsers zonder ES2022, oude Android WebVie
 
 - [x] `dist/pq-widm.html` vanaf `file://` in Chromium, zonder netwerkverzoeken.
 - [x] Minstens één `dist/offline/<id>/index.html` vanaf `file://`, zonder hub of server.
-- [x] Firefox, Safari en een USB-stick op een schone laptop staan als handmatige controle in [M24](./24-laatste-acceptatie.md).
+- [x] Firefox, Safari en een USB-stick op een schone laptop staan als handmatige controle in [M25](./25-menselijke-acceptatie.md).
 - [x] Service worker: eerste bezoek, offline herladen, update en oude cache opruimen.
 - [x] `localStorage` geblokkeerd, dan sessionStorage, dan geheugen, met banner.
 - [x] Quota vol geeft een exportadvies en geen crash.
 - [x] De core doet geen netwerkverzoeken.
 - [x] Een tweede venster (BroadcastChannel) werkt zonder netwerk.
-- [x] Thema-assets offline en een codepakket zonder netwerk staan als handmatige controle in [M24](./24-laatste-acceptatie.md).
+- [x] Thema-assets offline en een codepakket zonder netwerk staan als handmatige controle in [M25](./25-menselijke-acceptatie.md).
 
 ## Prestaties
 
@@ -184,7 +184,7 @@ Meten met de browserprofiler en een echte mid-range telefoon, niet alleen op een
 **Stand bij M17:** de shell is 182,2 kB gzip. Het streefdoel van 100 kB is
 daarom niet gehaald. De gate gebruikt een plafond van 200 kB en waarschuwt bij
 het streefdoel. De toolchunks blijven met 1,9 kB ruim onder 30 kB en het losse
-bestand is 2,1 MB. Het verlagen van de shell staat als open punt in M18. Zie
+bestand is 2,1 MB. Het verlagen van de shell staat als wens voor v1.1 in M18. Zie
 [Kwaliteit en release](/release).
 
 ## Privacy
@@ -233,7 +233,7 @@ Een bugfix krijgt een regressietest. Een test die alleen het gelukkige pad dekt,
 
 ## Releasegate
 
-De releasegate staat in [M24](./24-laatste-acceptatie.md). Daar staan zowel de
+De releasegate staat in [M25](./25-menselijke-acceptatie.md). Daar staan zowel de
 automatische checks als alle handmatige controles op één plek. Deze milestone
 herhaalt ze niet, zodat een oude pagina nooit meer hoeft te worden geopend.
 
@@ -242,12 +242,12 @@ herhaalt ze niet, zodat een oude pagina nooit meer hoeft te worden geopend.
 - [x] De quality gate is gedocumenteerd en draait in CI.
 - [x] Elke v1.0-tool heeft unit-, integratie- en minimaal één E2E-pad. M12 krijgt die in zijn eigen release.
 - [x] De demo-avond is in delen geautomatiseerd: start en eerste opdracht in `m17-demo-avond`, de test met twee contexten in `m06-test` en de executie in `m08-executie`.
-- [x] De browser- en apparaatmatrix staat als handmatige controle in [M24](./24-laatste-acceptatie.md).
-- [x] WCAG AA is gehaald voor de kernflows; afwijkingen zijn gedocumenteerd. De automatische axe-controle is groen, de schermlezerrun staat in M24.
+- [x] De browser- en apparaatmatrix staat als handmatige controle in [M25](./25-menselijke-acceptatie.md).
+- [x] WCAG AA is gehaald voor de kernflows; afwijkingen zijn gedocumenteerd. De automatische axe-controle is groen, de schermlezerrun staat in M25.
 - [x] Offline, `file://`, geblokkeerde opslag en quota zijn getest.
 - [x] De vertrouwensvraag, het annuleren, het laden en de foutgrens van pakketcode zijn getest.
 - [x] De chaos-scenario's hebben een verwacht gedrag en een test.
-- [x] Print op A4, toner en de QR-scan staan als handmatige controle in [M24](./24-laatste-acceptatie.md). De printstand zelf is geautomatiseerd.
+- [x] Print op A4, toner en de QR-scan staan als handmatige controle in [M25](./25-menselijke-acceptatie.md). De printstand zelf is geautomatiseerd.
 - [x] De releasegate staat in `docs/release.md` en wordt bij elke release afgevinkt.
 
 ## Risico's
@@ -273,7 +273,7 @@ herhaalt ze niet, zodat een oude pagina nooit meer hoeft te worden geopend.
 
 ## Relaties
 
-- [M24 — Laatste acceptatie](./24-laatste-acceptatie.md): de netwerk- en
+- [M25 — Menselijke acceptatie](./25-menselijke-acceptatie.md): de netwerk- en
   schermlezercontrole op echte apparaten, als laatste stap na de release.
 - [M01 — Architectuur](./01-architectuur.md): de gate, de budgetten en de package-runtime.
 - [M02 — Pakketformaat](./02-pakketformaat.md): de bestandsvorm en de vertrouwensvraag; de code-API staat in [M01](./01-architectuur.md#pakketcode).

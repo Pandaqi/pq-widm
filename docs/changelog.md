@@ -125,8 +125,14 @@ leesbaarheid. Een tweede presentator opent dezelfde sessie in een eigen
 venster. Een groep zonder verbinding gaat op papier verder en voegt later
 samen in het logboek.
 
-Een eigen kanaal en stand per groep volgt in M24. M23 levert de planning en de
-papieren route.
+Elke groep krijgt een eigen portofoonkanaal en een eigen stand. De kamercode
+van de sessie is de basis van de kanaalnaam. Spelers zien alleen het kanaal van
+hun eigen groep en de host ziet alle kanalen. Je wijst spelers toe met **Groep
+van ...**. Een speler zonder groep kan niet sturen. Je voegt groepen toe,
+hernoemt ze en koppelt een kanaalnaam. Twee groepen kunnen niet dezelfde
+kanaalnaam hebben. De stand staat per groep, met een ranglijst en een koploper.
+Gaat een groep op papier verder, dan vul je de punten later in en voeg je ze
+samen.
 
 De leeftijd is een filter op de bibliotheek en de standaardwaarden. Kies
 `8-12`, `12-16`, `16+`, `18+` of `familie`. De checklist en de generale

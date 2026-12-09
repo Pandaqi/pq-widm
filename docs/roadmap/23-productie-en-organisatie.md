@@ -99,7 +99,8 @@ Eén pagina waar de organisator alles downloadt en print:
   dezelfde sessie.
 - Groep, teams en presentatoren zijn in de tool instelbaar. De app bewaart de
   keuze in de sessie.
-- Een eigen kanaal en stand per groep staan in [M24](./24-laatste-acceptatie.md).
+- Een eigen portofoonkanaal en stand per groep staan in [M24](./24-laatste-acceptatie.md).
+  M24 heeft die indeling gebouwd, met het tabblad **Groepen en kanalen**.
 - Een groep zonder verbinding kan op papier verder; de host voegt later samen.
 - De app waarschuwt boven 40 spelers voor de leesbaarheid van het scherm en
   de duur van de test.
@@ -185,10 +186,11 @@ Elk record heeft een naam en een status, en waar zinvol een verantwoordelijke.
 
 ## Overgedragen
 
-Het punt "elke groep heeft een eigen kanaal en een eigen stand" is bewust naar
-[M24](./24-laatste-acceptatie.md) verplaatst. Dat punt raakt de live
-sessiestand en de netwerkmatrix. M23 levert de planning, de papieren route en
-de instelbare aantallen. M24 controleert de groepen op meerdere apparaten.
+Het punt "elke groep heeft een eigen portofoonkanaal en een eigen stand" is
+bewust naar [M24](./24-laatste-acceptatie.md) verplaatst en daar gebouwd. M23
+levert de planning, de papieren route en de instelbare aantallen. M24 levert de
+eigen kanalen en standen per groep. De avond met echte groepen staat in
+[M25](./25-menselijke-acceptatie.md).
 
 ## Bronnen
 
@@ -216,6 +218,8 @@ de instelbare aantallen. M24 controleert de groepen op meerdere apparaten.
 - [M20 — Spelsystemen](./20-spelsystemen-en-geld.md): briefgeld, jokers en kas.
 - [M21 — Opdrachtvormen](./21-opdrachtvormen.md): materiaal per opdracht.
 - [M22 — Presentatie](./22-presentatie-en-media.md): print en media.
-- [M24 — Laatste acceptatie](./24-laatste-acceptatie.md): een eigen kanaal en
-  stand per groep, op meerdere apparaten.
+- [M24 — Laatste acceptatie](./24-laatste-acceptatie.md): een eigen
+  portofoonkanaal en stand per groep.
+- [M25 — Menselijke acceptatie](./25-menselijke-acceptatie.md): de test met
+  echte groepen en meerdere apparaten.
 - [M18 — Hosting](./18-hosting.md): delen en downloaden.

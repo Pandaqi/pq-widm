@@ -45,6 +45,8 @@ export interface PortofoonDefinitie {
 export interface PortofoonLid {
   kleur: string;
   symbool: string;
+  /** Het groepskanaal. Leeg betekent het kanaal van de hele sessie. */
+  kanaal?: string;
   aantal: number;
   gedempt: boolean;
   /** Tijdstippen van recente berichten, voor de snelheidslimiet. */
@@ -66,6 +68,8 @@ export interface PortofoonBijlage {
 export interface PortofoonBericht {
   id: string;
   soort: PortofoonSoort;
+  /** Het groepskanaal waarin dit bericht is verstuurd. */
+  kanaal?: string;
   /** De canonieke spelersnaam. Alleen op het spelleiderapparaat. */
   van: string | null;
   tekst: string;
@@ -125,6 +129,12 @@ export interface PortofoonProjectie {
   versie: 1;
   id: string;
   naam: string;
+  /** Het kanaal van deze kijker. Leeg is het kanaal van de hele sessie. */
+  kanaal: string;
+  /** De naam van de groep, als de kijker in een groep zit. */
+  kanaalNaam: string | null;
+  /** Waar: de sessie heeft groepen, dus een speler hoort bij één kanaal. */
+  kanaalActief: boolean;
   anoniem: boolean;
   status: PortofoonStatus;
   berichten: PortofoonBerichtProjectie[];
@@ -182,6 +192,7 @@ export function isPortofoonState(waarde: unknown): waarde is PortofoonState {
     if (
       typeof bericht.id !== "string" ||
       typeof bericht.tekst !== "string" ||
+      (bericht.kanaal !== undefined && typeof bericht.kanaal !== "string") ||
       !isGetal(bericht.tijd) ||
       (bericht.soort !== "speler" && bericht.soort !== "systeem") ||
       (bericht.van !== null && typeof bericht.van !== "string") ||
@@ -195,6 +206,7 @@ export function isPortofoonState(waarde: unknown): waarde is PortofoonState {
     if (
       typeof lid.kleur !== "string" ||
       typeof lid.symbool !== "string" ||
+      (lid.kanaal !== undefined && typeof lid.kanaal !== "string") ||
       !isGetal(lid.aantal) ||
       typeof lid.gedempt !== "boolean" ||
       !Array.isArray(lid.tijden) ||
@@ -216,6 +228,13 @@ export function isPortofoonProjectie(
   if (waarde.status !== "open" && waarde.status !== "gesloten") return false;
   if (!Array.isArray(waarde.berichten)) return false;
   if (!isGetal(waarde.revisie) || typeof waarde.anoniem !== "boolean") {
+    return false;
+  }
+  if (
+    typeof waarde.kanaal !== "string" ||
+    (waarde.kanaalNaam !== null && typeof waarde.kanaalNaam !== "string") ||
+    typeof waarde.kanaalActief !== "boolean"
+  ) {
     return false;
   }
   for (const bericht of waarde.berichten) {

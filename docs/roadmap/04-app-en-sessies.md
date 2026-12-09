@@ -22,7 +22,7 @@ M04 is klaar:
 - een PWA-manifest en serviceworker voor de gehoste build, en een offline-tip in het losse bestand;
 - de toegankelijkheidsbasis: skip-link, landmarks, één `h1` per pagina, focus naar de nieuwe `h1` en printregels.
 
-Handmatig gecontroleerd: de hub, de demo, de startwizard, pauzeren en hervatten na een reload, de instellingen en de rolguard. De Playwright-tests dekken de rol-tabs, **Alles wissen**, de 320- en 640-px-layout, de printmedia, de skip-link, het losse bestand, de PWA offline en update, en de lobbyflow. De PWA installeren op een fysiek toestel, echte browserzoom en print op papier zijn handmatige controles in M24. De lobby en QR staan in M05. De schermstand (M07) en het draaiboek (M14) staan in hun eigen milestone. De brede kwaliteitsmatrix is in M17 gebouwd.
+Handmatig gecontroleerd: de hub, de demo, de startwizard, pauzeren en hervatten na een reload, de instellingen en de rolguard. De Playwright-tests dekken de rol-tabs, **Alles wissen**, de 320- en 640-px-layout, de printmedia, de skip-link, het losse bestand, de PWA offline en update, en de lobbyflow. De PWA installeren op een fysiek toestel, echte browserzoom en print op papier zijn handmatige controles in M25. De lobby en QR staan in M05. De schermstand (M07) en het draaiboek (M14) staan in hun eigen milestone. De brede kwaliteitsmatrix is in M17 gebouwd.
 
 ## Informatiearchitectuur
 
@@ -217,11 +217,11 @@ Daarna: "Probeer de demo" of "Start met een leeg pakket". De uitleg is overslaan
 
 - `manifest.webmanifest`: naam, korte naam, start-URL, display `standalone`, themakleur, achtergrondkleur, 192/512-iconen.
 - De serviceworker cachet de app-shell en statische chunks; de versie zit in de cachenaam.
-- Bij een nieuwe versie: "Er is een update. Herladen?" De app herlaadt nooit stil tijdens een sessie. Een nieuwe serviceworker levert de prompt. Herladen en een echte release zijn handmatige controles in M24.
+- Bij een nieuwe versie: "Er is een update. Herladen?" De app herlaadt nooit stil tijdens een sessie. Een nieuwe serviceworker levert de prompt. Herladen en een echte release zijn handmatige controles in M25.
 - Offline fallback: de app-shell, geen browserfout.
 - De serviceworker wordt niet gebruikt in de single-file build.
 
-De Playwright-test controleert offline herladen en de updateprompt op een lokale statische build. De installatie op een fysiek toestel is een handmatige controle in M24.
+De Playwright-test controleert offline herladen en de updateprompt op een lokale statische build. De installatie op een fysiek toestel is een handmatige controle in M25.
 
 ### Single-file build
 
@@ -230,7 +230,7 @@ De Playwright-test controleert offline herladen en de updateprompt op een lokale
 
 ### Installatie
 
-Er is nog geen eigen installeerknop. De browser kan de gehoste app zelf aanbieden. Een test op een fysiek Android- of desktoptoestel staat in M24. Een aparte iOS-uitleg staat nog niet in de help.
+Er is nog geen eigen installeerknop. De browser kan de gehoste app zelf aanbieden. Een test op een fysiek Android- of desktoptoestel staat in M25. Een aparte iOS-uitleg staat nog niet in de help.
 
 ## Printbasis
 
@@ -240,7 +240,7 @@ De basis staat in `src/app/app.css`:
 - Grote blokken krijgen `break-inside: avoid`.
 - Het draaiboek, de spelerslijst, codekaarten en testvellen krijgen eigen printstijlen in [M14](./14-spelleider.md) en [M15](./15-pakketten.md).
 
-De printmedia-regels zijn in Playwright gecontroleerd. Papier en kleur zijn handmatige controles in M24.
+De printmedia-regels zijn in Playwright gecontroleerd. Papier en kleur zijn handmatige controles in M25.
 
 ## Toegankelijkheid in de shell
 
@@ -253,7 +253,7 @@ De basis staat:
 - `prefers-reduced-motion` en een in-app override.
 - Schermlezers krijgen statusupdates via een live region, niet via een plotselinge focusverplaatsing.
 
-De skip-link, de focus naar de inhoud en Tab zijn getest. De volledige toetsenbordmatrix, de 48px-controle en de schermlezer staan in M24.
+De skip-link, de focus naar de inhoud en Tab zijn getest. De volledige toetsenbordmatrix, de 48px-controle en de schermlezer staan in M25.
 
 ## Copy en toon
 
@@ -283,14 +283,14 @@ De skip-link, de focus naar de inhoud en Tab zijn getest. De volledige toetsenbo
 - [x] Een sessie hervatten werkt na refresh en na het sluiten van de tab. Een codepakket vraagt om dezelfde installatie als de code ontbreekt.
 - [x] "Opnieuw spelen", dupliceren, archiveren en verwijderen werken met de juiste bevestiging.
 - [x] De gehoste build heeft een manifest, een serviceworker en een offline fallback. Lokaal gecontroleerd.
-- [x] De single-file build opent vanaf `file://` (Playwright). De PWA werkt offline en toont de updateprompt (Playwright). Installatie op een fysiek toestel is een handmatige controle in M24.
-- [x] Een nieuwe serviceworker levert de updateprompt en de app herlaadt nooit stil. De prompt is getest. Herladen en een echte release zijn handmatige controles in M24.
+- [x] De single-file build opent vanaf `file://` (Playwright). De PWA werkt offline en toont de updateprompt (Playwright). Installatie op een fysiek toestel is een handmatige controle in M25.
+- [x] Een nieuwe serviceworker levert de updateprompt en de app herlaadt nooit stil. De prompt is getest. Herladen en een echte release zijn handmatige controles in M25.
 - [x] Instellingen blijven bewaard.
 - [x] "Alles wissen" vraagt twee keer om bevestiging en wist alle sessies, concepten, thema's en instellingen. De Playwright-test controleert dit.
-- [x] De skip-link en de focus naar de inhoud werken met het toetsenbord. De volledige matrix en de 48px-controle staan in M24.
+- [x] De skip-link en de focus naar de inhoud werken met het toetsenbord. De volledige matrix en de 48px-controle staan in M25.
 - [x] 320 px geeft geen horizontale scroll op de hub, de instellingen en de lobby.
-- [x] 640 px geeft geen horizontale scroll. Dat dekt de layout van 200% zoom op een breed scherm. Echte browserzoom is een handmatige controle in M24.
-- [x] Print verbergt de navigatie en houdt de inhoud zichtbaar (Playwright). Papier en kleur zijn handmatige controles in M24.
+- [x] 640 px geeft geen horizontale scroll. Dat dekt de layout van 200% zoom op een breed scherm. Echte browserzoom is een handmatige controle in M25.
+- [x] Print verbergt de navigatie en houdt de inhoud zichtbaar (Playwright). Papier en kleur zijn handmatige controles in M25.
 - [x] Alle UI-copy staat in de taalcatalogus. Geen losse strings in views. De app bouwt met één taal en laadt andere talen lazy (zie [docs/i18n.md](../i18n.md)).
 
 ## Risico's

@@ -216,8 +216,13 @@ De aantallen groep, teams en presentatoren zijn in de tool instelbaar. De keuze
 staat in de sessie en blijft na een herlaad staan. De app blokkeert een andere
 keuze niet. Het advies is een richtlijn.
 
-Een eigen kanaal en stand per groep staan in M24. M23 levert de planning en de
-papieren route.
+Elke groep heeft een eigen portofoonkanaal en een eigen stand. Je beheert ze in
+het tabblad **Groepen en kanalen**. De kamercode van de sessie is de basis van
+de kanaalnaam. Spelers zien alleen het kanaal van hun eigen groep. De host ziet
+alle kanalen. Wijs elke speler toe met **Groep van ...**. Zonder groep kan
+een speler niet sturen. De stand staat per groep. Een papieren groep voeg je
+later samen. Zie
+[De avond voorbereiden](/handleiding/productie#groepen-en-kanalen).
 
 ## Leeftijd
 

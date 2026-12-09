@@ -218,4 +218,4 @@ De volgorde in `Volgorde` bepaalt de show. Een scène die niet in de lijst staat
 - [M08 — Executie](./08-executie.md): de ceremonie achter de `Executie`-scène.
 - [M09 — Timer](./09-timer.md): de klok op het scherm.
 - [M14 — Spelleider](./14-spelleider.md): het draaiboek dat de show stuurt.
-- [M24 — Laatste acceptatie](./24-laatste-acceptatie.md): projector-, flits- en contrastcontroles.
+- [M25 — Menselijke acceptatie](./25-menselijke-acceptatie.md): projector-, flits- en contrastcontroles.

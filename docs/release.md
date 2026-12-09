@@ -8,7 +8,7 @@ bun run check
 ```
 
 Is die groen, dan blijven alleen de handmatige controles over. Die staan in
-[M24](/roadmap/24-laatste-acceptatie), samen met de rest van de releasegate. Ze
+[M25](/roadmap/25-menselijke-acceptatie), samen met de rest van de releasegate. Ze
 vragen echte apparaten, papier of een schermlezer en kunnen niet door een
 browser worden nagebootst.
 
@@ -81,7 +81,7 @@ door de linter komt. Deze tabel wijst de plek aan.
 
 Het hoofdkwartier is M12 en experimenteel. Het krijgt zijn eigen tests bij zijn
 eigen release. De twee netwerk- en schermlezercontroles op echte apparaten staan
-in [M24](/roadmap/24-laatste-acceptatie).
+in [M25](/roadmap/25-menselijke-acceptatie).
 
 ## Toegankelijkheid
 
@@ -117,7 +117,7 @@ Deze punten vragen een mens en staan in de releasegate:
 - Pakketcode en `thema.css` zijn eigendom van de maker. De app controleert die
   niet automatisch.
 - De schermlezerrun is nog niet gedaan. Hij staat als handmatige regel in de
-  releasegate en als laatste acceptatie in M24.
+  releasegate en als laatste acceptatie in M25.
 - De fysieke projectortest is nog niet gedaan. Hij staat als handmatige regel in
   de releasegate.
 
@@ -149,7 +149,7 @@ De sitechrome verdwijnt, koppen blijven bij hun tekst en tabelrijen breken niet
 middenin. `e2e/m17-print.spec.ts` controleert A4, het papierpalet, de verborgen
 chrome en 320 pixels.
 
-De controle op papier staat in [M24](/roadmap/24-laatste-acceptatie). Daar staan
+De controle op papier staat in [M25](/roadmap/25-menselijke-acceptatie). Daar staan
 draaiboek, codekaarten, hintkaarten, testvel, QR-poster, toner, pagina-einden en
 printen vanuit drie browsers bij elkaar.
 
@@ -166,11 +166,11 @@ De gate meet na de sitebuild. `bun run size` is dezelfde controle zonder de rest
 De shell is sinds M01 gegroeid tot boven het streefdoel van 100 kB. Dat doel is
 niet gehaald. De gate gebruikt daarom een plafond van 200 kB en waarschuwt bij
 het streefdoel. Zo blijft de groei zichtbaar zonder de release onmogelijk te
-maken. Het verlagen naar 100 kB staat als open punt in
+maken. Het verlagen naar 100 kB is een wens voor v1.1. Zie
 [M18](/roadmap/18-hosting).
 
 Deze metingen vragen nog een echte meting. Ze staan in
-[M24](/roadmap/24-laatste-acceptatie): eerste interactie op een mid-range
+[M25](/roadmap/25-menselijke-acceptatie): eerste interactie op een mid-range
 telefoon met 4G, CLS, frame-drop bij de timer, het parsen van 2.000 regels en
 twintig deelnemers zonder geheugenexplosie.
 
@@ -196,20 +196,20 @@ nodig heeft, staat als handmatige regel in de releasegate.
 ## Browser- en apparaatmatrix
 
 Deze matrix wordt bij elke release minstens één keer met echte apparaten
-doorlopen. De afvinklijst staat in [M24](/roadmap/24-laatste-acceptatie).
+doorlopen. De afvinklijst staat in [M25](/roadmap/25-menselijke-acceptatie).
 
 | Categorie | Minimaal | Afgevinkt |
 |-----------|----------|-----------|
-| Desktop | Chrome en Edge, laatste twee versies | M24 |
-| Desktop | Firefox, laatste twee versies | M24 |
-| Desktop | Safari, laatste twee versies | M24 |
-| Mobiel | iOS Safari 16 en nieuwer | M24 |
-| Mobiel | Android Chrome, laatste twee versies | M24 |
-| Schermen | 320×568, 390×844, 768×1024, 1280×720, 1920×1080 | M24 |
-| Projector | 1280×720 en 1920×1080, leesbaar vanaf drie meter | M24 |
-| Input | Muis, toetsenbord, touch en schermlezer | M24 |
-| Netwerk | Wifi, 4G, vliegtuigmodus, client-isolatie en traag 3G | M24 |
-| Opslag | Normaal, geblokkeerd, vol en privémodus | M24 |
+| Desktop | Chrome en Edge, laatste twee versies | M25 |
+| Desktop | Firefox, laatste twee versies | M25 |
+| Desktop | Safari, laatste twee versies | M25 |
+| Mobiel | iOS Safari 16 en nieuwer | M25 |
+| Mobiel | Android Chrome, laatste twee versies | M25 |
+| Schermen | 320×568, 390×844, 768×1024, 1280×720, 1920×1080 | M25 |
+| Projector | 1280×720 en 1920×1080, leesbaar vanaf drie meter | M25 |
+| Input | Muis, toetsenbord, touch en schermlezer | M25 |
+| Netwerk | Wifi, 4G, vliegtuigmodus, client-isolatie en traag 3G | M25 |
+| Opslag | Normaal, geblokkeerd, vol en privémodus | M25 |
 
 Niet ondersteund: Internet Explorer, browsers zonder ES2022 en oude Android
 WebViews. De app toont een nette melding in plaats van een witte pagina.
@@ -217,14 +217,19 @@ WebViews. De app toont een nette melding in plaats van een witte pagina.
 ## Releasegate
 
 Een release mag pas als alle punten hieronder zijn afgevinkt. De automatische
-checks staan hier. Alle handmatige controles staan in
-[M24](/roadmap/24-laatste-acceptatie) en worden daar afgevinkt.
+checks staan hier en zijn bij het afronden van M24 groen geworden. Alle
+handmatige controles staan in [M25](/roadmap/25-menselijke-acceptatie) en worden
+daar afgevinkt.
 
-- [ ] `bun run check` is groen.
-- [ ] De demo-avond en de twee-contextentest zijn groen.
-- [ ] De codepakket-test is groen: waarschuwing, annuleren, laden en foutgrens.
-- [ ] De docs-linkcheck en de voorbeeldcontrole zijn groen.
-- [ ] De changelog en de versie kloppen.
+- [x] `bun run check` is groen.
+- [x] De demo-avond en de twee-contextentest zijn groen.
+- [x] De codepakket-test is groen: waarschuwing, annuleren, laden en foutgrens.
+- [x] De docs-linkcheck en de voorbeeldcontrole zijn groen.
+- [x] De changelog en de versie kloppen.
+- [x] De release-workflow bouwt de drie artefacten en de checksum.
+
+Het starten van de workflow, het npm-token, de Cloudflare-koppeling en de
+rollback staan in [M25](/roadmap/25-menselijke-acceptatie).
 
 ## Bugclassificatie
 

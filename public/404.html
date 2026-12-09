@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#111411" />
+    <title>PQ WIDM · Deze pagina bestaat niet</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --achtergrond: #111411;
+        --paneel: #1a201b;
+        --tekst: #f4f1e8;
+        --zwak: #c8c4b8;
+        --accent: #d7b45a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-block-size: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        background: var(--achtergrond);
+        color: var(--tekst);
+        font-family: system-ui, sans-serif;
+        line-height: 1.6;
+      }
+
+      main {
+        inline-size: min(100%, 34rem);
+        padding: 2rem;
+        border-inline-start: 4px solid var(--accent);
+        border-radius: 0.8rem;
+        background: var(--paneel);
+        min-inline-size: 0;
+      }
+
+      p {
+        margin: 0.75rem 0 0;
+        color: var(--zwak);
+      }
+
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-block-size: 2.75rem;
+        margin-block-start: 1.5rem;
+        padding: 0.5rem 1.1rem;
+        border-radius: 0.6rem;
+        background: var(--accent);
+        color: #141414;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      a:focus-visible {
+        outline: 3px solid var(--tekst);
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Deze pagina bestaat niet</h1>
+      <p>De link klopt niet meer, of er staat een typefout in het adres.</p>
+      <p>Ga terug naar het begin. Daar kies je je pakket en je avond.</p>
+      <a href="/">Naar de startpagina</a>
+    </main>
+  </body>
+</html>

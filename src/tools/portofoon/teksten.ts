@@ -28,7 +28,11 @@ export const portofoonTeksten = {
   "portofoon.paneel.open": "Kanaal open",
   "portofoon.paneel.gesloten": "Kanaal gesloten",
   "portofoon.paneel.kanaal": "Kanaal",
+  "portofoon.paneel.alleKanalen": "Alle kanalen",
+  "portofoon.paneel.geenGroepKanaal": "Geen groep",
   "portofoon.paneel.kanaalSessie": "de kamercode van deze sessie",
+  "portofoon.paneel.wisKanaalVraag":
+    "Wis de berichten van dit kanaal? De deelnemers blijven in het kanaal.",
   "portofoon.paneel.anoniem": "Anoniem",
   "portofoon.paneel.max": "Maximaal {aantal} berichten per speler",
   "portofoon.paneel.onbeperkt": "Onbeperkt aantal berichten",
@@ -89,6 +93,9 @@ export const portofoonTeksten = {
   "portofoon.speler.meldingenGeweigerd":
     "Meldingen zijn geblokkeerd in je browser.",
   "portofoon.speler.snelheid": "Rustig aan. Probeer het over {seconden} seconden opnieuw.",
+  "portofoon.speler.kanaal": "Jouw kanaal: {naam}",
+  "portofoon.speler.geenKanaal":
+    "Je bent nog niet aan een groep gekoppeld. Vraag de spelleider om je bij een groep te zetten.",
   "portofoon.speler.offline":
     "Geen verbinding. Je bericht blijft als concept staan tot de verbinding terug is.",
   "portofoon.speler.verwijder": "Verwijder",

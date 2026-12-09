@@ -30,7 +30,7 @@ ze. De
 portofoon gebruikt dezelfde mediaregels: een foto, video of audio komt als
 gegeven met een tekstalternatief in de chat, terwijl de bytes op het toestel
 van de speler blijven. De tweede-apparatencontrole en de schermlezercontrole
-staan in [M24](./24-laatste-acceptatie.md).
+staan in [M25](./25-menselijke-acceptatie.md).
 
 ## De onderdelen
 

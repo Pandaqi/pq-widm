@@ -17,7 +17,7 @@ export const kern = {
   "app.nav.thema": "Thema",
   "app.nav.help": "Hulp",
   "app.nav.settings": "Instellingen",
-  "app.footer.version": "{naam} · v0.1",
+  "app.footer.version": "{naam} · v{versie}",
   "app.footer.help": "Hulp",
   "app.footer.source": "Bron",
   "app.import.later": "{bestand}: dit bestandstype kan de app nog niet openen.",

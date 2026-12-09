@@ -1,10 +1,44 @@
 {
-  "name": "pq-widm",
+  "name": "@pandaqi/pq-widm",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
   "type": "module",
   "description": "Hulpmiddel voor een Wie is de Mol?-achtige avond.",
   "license": "MIT",
+  "author": "Tiamo (Pandaqi)",
+  "homepage": "https://widm.pandaqi.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pandaqi/pq-widm.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pandaqi/pq-widm/issues"
+  },
+  "keywords": [
+    "wie is de mol",
+    "mols",
+    "spelshow",
+    "avond",
+    "offline",
+    "pwa"
+  ],
+  "bin": {
+    "pq-widm": "bin/pq-widm.mjs"
+  },
+  "files": [
+    "bin",
+    "dist/pq-widm.html",
+    "dist/offline",
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "dev": "bun run scripts/dev.ts",
     "build": "bun run scripts/build.ts spa",
@@ -17,6 +51,7 @@
     "build:tools": "bun run scripts/build.ts tools",
     "size": "bun run scripts/grootte.ts",
     "lint:pakketten": "bun run scripts/lint-pakketten.ts",
+    "licenties:controleer": "bun run scripts/controleer-licenties.ts",
     "pakketten:genereer": "bun run scripts/genereer-pakketten.ts",
     "pakketten:controleer": "bun run scripts/genereer-pakketten.ts --controleer",
     "thema:assets": "bun run scripts/thema-assets.ts",
@@ -28,6 +63,8 @@
     "test:ui": "playwright test",
     "check:fast": "svelte-check --tsconfig ./tsconfig.json && bun run typecheck && bun run test",
     "typecheck": "tsc --noEmit",
+    "versie:bump": "bun run scripts/versie.ts",
+    "release:artifacts": "bun run scripts/release-artifacts.ts",
     "docs:referentie": "bun run scripts/genereer-toolreferentie.ts",
     "docs:controleer": "bun run scripts/controleer-docs.ts",
     "docs:qr": "bun run scripts/maak-cheatsheet-qr.ts",

@@ -3,20 +3,54 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111411" />
+    <!-- seo -->
+    <title>PQ WIDM</title>
     <meta
       name="description"
-      content="PQ WIDM. Een gratis, offline avond voor wie zelf de mol wil zoeken."
+      content="Een gratis, open source hulpmiddel voor het organiseren van een Wie is de Mol?-achtige avond."
     />
-    <meta name="theme-color" content="#111411" />
-    <title>PQ WIDM</title>
+    <link rel="canonical" href="https://widm.pandaqi.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PQ WIDM" />
+    <meta property="og:locale" content="nl_NL" />
+    <meta property="og:title" content="PQ WIDM" />
+    <meta
+      property="og:description"
+      content="Een gratis, open source hulpmiddel voor het organiseren van een Wie is de Mol?-achtige avond."
+    />
+    <meta property="og:url" content="https://widm.pandaqi.com/" />
+    <meta property="og:image" content="https://widm.pandaqi.com/og.png" />
+    <meta property="og:image:width" content="1392" />
+    <meta property="og:image:height" content="752" />
+    <meta
+      property="og:image:alt"
+      content="PQ WIDM, een avond voor wie zelf de mol zoekt."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PQ WIDM" />
+    <meta
+      name="twitter:description"
+      content="Een gratis, open source hulpmiddel voor het organiseren van een Wie is de Mol?-achtige avond."
+    />
+    <meta name="twitter:image" content="https://widm.pandaqi.com/og.png" />
+    <!-- /seo -->
   </head>
   <body>
+    <noscript>
+      <p>
+        PQ WIDM werkt met JavaScript. Zet JavaScript aan in je browser en
+        herlaad deze pagina.
+      </p>
+      <p>Daarna werkt de app ook zonder internet.</p>
+    </noscript>
     <!-- dev-vlaggen -->
     <script>
       // De dev-server bouwt zonder vaste vlaggen; hier staan alle onderdelen
       // aan. De productiebuild vervangt deze vlaggen en verwijdert dit blok.
       (() => {
         const vlaggen = {
+          __PQ_VERSIE__: "__DEV_VERSIE__",
           __PQ_EDITOR__: true,
           __PQ_THEMA__: true,
           __PQ_WIZARD__: true,

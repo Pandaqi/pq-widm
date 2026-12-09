@@ -76,10 +76,24 @@ function schoneTekst(tekst: string): string {
     .trim();
 }
 
+function kanaalVoor(
+  kanalen: Record<string, string>,
+  naam: string,
+): string {
+  return (
+    kanalen[naam] ??
+    Object.entries(kanalen).find(
+      ([sleutel]) => normaliseer(sleutel) === normaliseer(naam),
+    )?.[1] ??
+    ""
+  );
+}
+
 export function maakPortofoonState(
   _definitie: PortofoonDefinitie,
   leden: readonly string[],
   nu = Date.now(),
+  kanalen: Record<string, string> = {},
 ): PortofoonState {
   const state: PortofoonState = {
     versie: 1,
@@ -97,6 +111,7 @@ export function maakPortofoonState(
     const stijl = portofoonStijl(index);
     state.leden[naam] = {
       ...stijl,
+      kanaal: kanaalVoor(kanalen, naam),
       aantal: 0,
       gedempt: false,
       tijden: [],
@@ -112,6 +127,7 @@ export function voegPortofoonLidToe(
   state: PortofoonState,
   naam: string,
   nu = Date.now(),
+  kanaal = "",
 ): PortofoonState {
   if (vindLidnaam(state, naam)) return state;
   const index =
@@ -123,6 +139,7 @@ export function voegPortofoonLidToe(
       ...state.leden,
       [naam]: {
         ...stijl,
+        kanaal,
         aantal: 0,
         gedempt: false,
         tijden: [],
@@ -145,11 +162,13 @@ export function verwijderPortofoonLid(
   const melding = definitie.anoniem
     ? "Een speler heeft de kamer verlaten."
     : `${lidnaam} heeft de kamer verlaten.`;
+  const kanaal = state.leden[lidnaam]?.kanaal ?? "";
   const berichten = [
     ...state.berichten,
     {
       id: `pf-sys-${nu.toString(36)}-${state.revisie + 1}`,
       soort: "systeem" as const,
+      kanaal,
       van: null,
       tekst: melding,
       tijd: nu,
@@ -226,6 +245,7 @@ function verstuur(
     {
       id: `pf-${nu.toString(36)}-${state.revisie + 1}`,
       soort: "speler" as const,
+      kanaal: lid.kanaal ?? "",
       van: lidnaam,
       tekst: schoon,
       tijd: nu,
@@ -294,6 +314,7 @@ export function markeerPortofoonGezien(
     ? state.berichten.find((item) => item.id === berichtId)
     : state.berichten.at(-1);
   if (!bericht) return state;
+  if ((bericht.kanaal ?? "") !== (lid.kanaal ?? "")) return state;
   if ((lid.gezienTot ?? 0) >= bericht.tijd) return state;
   return metRevisie(state, {
     leden: {
@@ -366,6 +387,7 @@ export function zetPortofoonDemping(
     {
       id: `pf-sys-${nu.toString(36)}-${state.revisie + 1}`,
       soort: "systeem" as const,
+      kanaal: lid.kanaal ?? "",
       van: null,
       tekst: melding,
       tijd: nu,
@@ -387,9 +409,48 @@ export function wisPortofoon(
   _definitie: PortofoonDefinitie,
   state: PortofoonState,
   nu = Date.now(),
+  kanaal?: string,
 ): PortofoonState {
+  if (kanaal !== undefined) {
+    const berichten = state.berichten.filter(
+      (bericht) => (bericht.kanaal ?? "") !== kanaal,
+    );
+    if (berichten.length === state.berichten.length) return state;
+    return metRevisie(state, { berichten, gewistOp: nu });
+  }
   if (state.berichten.length === 0 && state.gewistOp !== null) return state;
   return metRevisie(state, { berichten: [], gewistOp: nu });
+}
+
+/**
+ * Zet de leden op het kanaal van hun groep. Wie van kanaal wisselt, begint in
+ * dat kanaal opnieuw: geen oude geschiedenis en geen oude berichtenteller.
+ */
+export function zetPortofoonKanalen(
+  state: PortofoonState,
+  kanalen: Record<string, string>,
+  nu = Date.now(),
+): PortofoonState {
+  let gewijzigd = false;
+  const leden: Record<string, PortofoonLid> = {};
+  for (const [naam, lid] of Object.entries(state.leden)) {
+    const kanaal = kanaalVoor(kanalen, naam);
+    if ((lid.kanaal ?? "") === kanaal) {
+      leden[naam] = lid;
+      continue;
+    }
+    gewijzigd = true;
+    const { gezienTot: _gezien, ...rest } = lid;
+    leden[naam] = {
+      ...rest,
+      kanaal,
+      aantal: 0,
+      tijden: [],
+      sinds: nu,
+    };
+  }
+  if (!gewijzigd) return state;
+  return metRevisie(state, { leden });
 }
 
 export function sluitPortofoon(

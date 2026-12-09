@@ -23,7 +23,7 @@ De verbindingslaag staat:
 - diagnose, privacyuitleg en de bestandsfallback.
 - herstel na een reload van de spelleider of speler.
 
-De echte test met vragen en resultaten is M06. Twee fysieke telefoons op wifi, een geblokkeerde tracker en een strikte firewall zijn handmatige controles in M24.
+De echte test met vragen en resultaten is M06. Twee fysieke telefoons op wifi, een geblokkeerde tracker en een strikte firewall zijn handmatige controles in M25.
 
 ## Wat wel en niet
 
@@ -168,7 +168,7 @@ offline → zoeken → verbonden → verzwakt → verbroken → opnieuw
 | Spelleider sluit de laptop | Clients tonen "Wacht op spelleider". Er is geen hostmigratie in v1.0. Export blijft mogelijk. |
 | Trackers geblokkeerd | De app toont de fout en de bestandsroute. Er is geen automatische fallback. |
 | Gasten-wifi blokkeert P2P | Deel via bestand. Timer en schermen blijven lokaal werken. |
-| 20 spelers tegelijk | Waarschuwing. Een test met 20 peers staat in M24. |
+| 20 spelers tegelijk | Waarschuwing. Een test met 20 peers staat in M25. |
 | Dubbele naam | Tweede join wordt geweigerd. De host kan de eerste speler verwijderen. |
 
 ### Bestandsfallback
@@ -220,16 +220,16 @@ Bereikbaar via de verbindingsstatus en `#/zelftest`:
 |------|---------|
 | Twee tabs op één machine | BroadcastChannel, scherm volgt presentator |
 | Twee browsers met gescheiden opslag | Trystero basics |
-| Twee telefoons op wifi | Echte P2P en QR-join. Handmatige controle in M24. |
+| Twee telefoons op wifi | Echte P2P en QR-join. Handmatige controle in M25. |
 | Vliegtuigmodus | Offline fallback en lokale tools |
 | Wifi uit tijdens test | Antwoorden blijven lokaal. Hervatten hoort bij M06. |
 | Spelleider reload | Sessie en kamer herstellen |
 | Verkeerde naam | Join wordt geweigerd met uitleg |
-| 20 peers | Grens, waarschuwing en stabiliteit. Handmatige controle in M24. |
+| 20 peers | Grens, waarschuwing en stabiliteit. Handmatige controle in M25. |
 | Tracker geblokkeerd | Duidelijke fout en bestandsroute. Geen automatische fallback. |
 | Vreemde origin | Geen cross-origin toegang tot de kamer |
 
-De automatische tests dekken het protocol, de joinregels, de lobby, het scherm, de speler, het proefbericht en beide reloads. De Trystero-route is met de hand getest met een incognitovenster. De fysieke matrix staat in M24.
+De automatische tests dekken het protocol, de joinregels, de lobby, het scherm, de speler, het proefbericht en beide reloads. De Trystero-route is met de hand getest met een incognitovenster. De fysieke matrix staat in M25.
 
 ## Acceptatiecriteria
 

@@ -139,7 +139,7 @@ Sneltoets: `Ctrl + .` (of `Cmd + .`), met bevestiging.
 
 ## Preflight
 
-De controle vóór de start staat in [M24](./24-laatste-acceptatie.md), bij
+De controle vóór de start staat in [M25](./25-menselijke-acceptatie.md), bij
 **Projector en schermen**. Daar staan thema, projectiescherm, geluid, lobby,
 mol, timers, backup, stroom, wifi en de noodknop bij elkaar.
 

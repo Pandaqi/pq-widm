@@ -10,12 +10,13 @@
   interface Props {
     portofoons: PortofoonDefinitie[];
     portofoon: PortofoonSessie | null;
+    kanalen: Array<{ id: string; naam: string; kanaal: string }>;
     verbonden: boolean;
     onStart: (toolId: string) => void;
     onStop: () => void;
     onDemp: (naam: string, gedempt: boolean) => void;
     onVerwijderLid: (naam: string) => void;
-    onWis: () => void;
+    onWis: (kanaal?: string) => void;
     onSluit: () => void;
     onExport: () => void;
   }
@@ -23,6 +24,7 @@
   let {
     portofoons,
     portofoon,
+    kanalen,
     verbonden,
     onStart,
     onStop,
@@ -38,13 +40,32 @@
       ? (portofoons.find((item) => item.toolId === portofoon.toolId) ?? null)
       : null,
   );
+  let gekozenKanaal = $state("");
   const leden = $derived(
     portofoon
-      ? Object.entries(portofoon.state.leden).sort(
-          (a, b) => b[1].aantal - a[1].aantal || a[0].localeCompare(b[0]),
+      ? Object.entries(portofoon.state.leden)
+          .filter(
+            ([, lid]) =>
+              !gekozenKanaal || (lid.kanaal ?? "") === gekozenKanaal,
+          )
+          .sort(
+            (a, b) => b[1].aantal - a[1].aantal || a[0].localeCompare(b[0]),
+          )
+      : [],
+  );
+  const berichten = $derived(
+    portofoon
+      ? portofoon.state.berichten.filter(
+          (bericht) =>
+            !gekozenKanaal || (bericht.kanaal ?? "") === gekozenKanaal,
         )
       : [],
   );
+
+  function kanaalNaam(waarde: string | undefined): string {
+    if (!waarde) return t("portofoon.paneel.geenGroepKanaal");
+    return kanalen.find((kanaal) => kanaal.kanaal === waarde)?.naam ?? waarde;
+  }
 
   function stijlVan(naam: string | null): { kleur: string; symbool: string } | null {
     if (!naam || !portofoon) return null;
@@ -113,6 +134,17 @@
       {#if actief.anoniem}
         <span class="chip">{t("portofoon.paneel.anoniem")}</span>
       {/if}
+      {#if kanalen.length > 0}
+        <label class="kanaal-keuze">
+          {t("portofoon.paneel.kanaal")}
+          <select bind:value={gekozenKanaal}>
+            <option value="">{t("portofoon.paneel.alleKanalen")}</option>
+            {#each kanalen as kanaal (kanaal.id)}
+              <option value={kanaal.kanaal}>{kanaal.naam}</option>
+            {/each}
+          </select>
+        </label>
+      {/if}
     </div>
 
     {#if !verbonden}
@@ -154,6 +186,9 @@
                   · {t("portofoon.paneel.gedempt")}
                 {/if}
               </span>
+              {#if kanalen.length > 0 && !gekozenKanaal}
+                <span class="kanaal-chip">{kanaalNaam(lid.kanaal)}</span>
+              {/if}
               {#if actief.moderatie}
                 <span class="lidacties">
                   <button
@@ -181,15 +216,21 @@
 
     <div class="deel">
       <h3>{t("portofoon.paneel.berichten")}</h3>
-      {#if portofoon.state.berichten.length === 0}
+      {#if berichten.length === 0}
         <p class="meta">{t("portofoon.paneel.geenBerichten")}</p>
       {:else}
         <ol class="berichten">
-          {#each portofoon.state.berichten as bericht (bericht.id)}
+          {#each berichten as bericht (bericht.id)}
             <li class:systeem={bericht.soort === "systeem"}>
               {#if bericht.soort === "systeem"}
+                {#if kanalen.length > 0 && !gekozenKanaal}
+                  <span class="kanaal-chip">{kanaalNaam(bericht.kanaal)}</span>
+                {/if}
                 <span class="systeemtekst">{bericht.tekst}</span>
               {:else}
+                {#if kanalen.length > 0 && !gekozenKanaal}
+                  <span class="kanaal-chip">{kanaalNaam(bericht.kanaal)}</span>
+                {/if}
                 <span
                   class="stip"
                   style:--kleur={stijlVan(bericht.van)?.kleur ??
@@ -216,8 +257,14 @@
       <button
         class="knop"
         type="button"
-        onclick={() => bevestig(t("portofoon.paneel.wisVraag"), onWis)}
-      >{t("portofoon.paneel.wis")}</button>
+        onclick={() =>
+          bevestig(
+            gekozenKanaal
+              ? t("portofoon.paneel.wisKanaalVraag")
+              : t("portofoon.paneel.wisVraag"),
+            () => onWis(gekozenKanaal || undefined),
+          )}>{t("portofoon.paneel.wis")}</button
+      >
       <button
         class="knop"
         type="button"
@@ -270,7 +317,37 @@
   .statusrij {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.5rem;
+  }
+
+  .kanaal-keuze {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--thema-tekst-zwak);
+    font-size: 0.85rem;
+  }
+
+  .kanaal-keuze select {
+    min-block-size: 2.75rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.5rem;
+    background: var(--thema-veld);
+    color: var(--thema-tekst);
+    font: inherit;
+    padding: 0.4rem 0.6rem;
+  }
+
+  .kanaal-chip {
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--thema-accent-zacht);
+    color: var(--thema-tekst);
+    font-size: 0.75rem;
   }
 
   .chip {

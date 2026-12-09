@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { WidmSessieBestand } from "../src/core/formaten/sessie";
+import { maakGroepenState, wijsSpelerToe } from "../src/core/groepen";
 import { VOORBEELD_WIDM } from "../src/core/widm/voorbeeld";
 
 export const KAMER = "4F7K2M";
@@ -161,6 +162,31 @@ Geschiedenis => 5
 Moderatie => Ja
 Snelheid => 20
 `;
+
+/** Een sessie met de portofoon en drie proefspelers, elk in een eigen groep. */
+export async function seedGroepenPortofoonSessie(page: Page): Promise<void> {
+  const sessie = proefSessie();
+  sessie.naam = "Chatavond";
+  sessie.spelers = [{ naam: "Tiamo" }, { naam: "Noor" }, { naam: "Bram" }];
+  sessie.mol = "Noor";
+  sessie.pakket = {
+    naam: "Chatavond",
+    tekst: PORTOFOON_WIDM,
+    thema: "basis",
+  };
+  let groepen = maakGroepenState(2, KAMER);
+  groepen = wijsSpelerToe(groepen, "Tiamo", "groep-1").state;
+  groepen = wijsSpelerToe(groepen, "Noor", "groep-2").state;
+  sessie.extra = { ...sessie.extra, groepen: { versie: 1, state: groepen } };
+  await page.addInitScript((data) => {
+    if (localStorage.getItem("pqwidm:v1:sessies")) return;
+    localStorage.setItem(
+      "pqwidm:v1:sessies",
+      JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
+    );
+  }, sessie);
+  await seedAlleenLokaal(page);
+}
 
 /** Een sessie met de portofoon en drie proefspelers. */
 export async function seedPortofoonSessie(page: Page): Promise<void> {

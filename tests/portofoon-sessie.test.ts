@@ -18,11 +18,14 @@ import {
   portofoonTranscriptSessie,
   portofoonVerwijderBerichtSessie,
   portofoonVerwijderLidSessie,
+  portofoonVoorKijker,
   portofoonWisSessie,
   portofoonsVanSessie,
   startPortofoonSessie,
   stopPortofoonSessie,
+  werkPortofoonKanalenBij,
 } from "../src/app/portofoon-sessie";
+import { maakGroepenState, wijsSpelerToe } from "../src/core/groepen";
 
 const PORTOFOON_WIDM = `# Pakket
 Naam => Avond
@@ -255,5 +258,82 @@ describe("de portofoon in de sessie", () => {
     expect(tekst).toBeDefined();
     expect(tekst).toContain("Tiamo: Hallo");
     expect(tekst!.toLowerCase()).not.toContain("let op");
+  });
+});
+
+function metGroepen(): WidmSessieBestand {
+  let state = maakGroepenState(2, "4f7k2m");
+  state = wijsSpelerToe(state, "Tiamo", "groep-1").state;
+  state = wijsSpelerToe(state, "Noor", "groep-2").state;
+  const sessie = proefSessie();
+  return {
+    ...sessie,
+    extra: { ...sessie.extra, groepen: { versie: 1, state } },
+  };
+}
+
+describe("de portofoon per groep", () => {
+  test("starten geeft elke speler het kanaal van zijn groep", () => {
+    const sessie = startPortofoonSessie(metGroepen(), "portofoon", 1000);
+    const chat = portofoonSessieVanSessie(sessie)!;
+    expect(chat.state.leden.Tiamo?.kanaal).toBe("4f7k2m-groep-1");
+    expect(chat.state.leden.Noor?.kanaal).toBe("4f7k2m-groep-2");
+    expect(chat.state.leden.Bram?.kanaal).toBe("");
+  });
+
+  test("een speler ziet alleen zijn eigen groepskanaal", () => {
+    let sessie = startPortofoonSessie(metGroepen(), "portofoon", 1000);
+    sessie = portofoonBerichtSessie(sessie, "Tiamo", "Groep een", 2000).sessie;
+    sessie = portofoonBerichtSessie(sessie, "Noor", "Groep twee", 3000).sessie;
+    const tiamo = portofoonVoorKijker(sessie, "Tiamo")!;
+    const noor = portofoonVoorKijker(sessie, "Noor")!;
+    expect(tiamo.kanaal).toBe("4f7k2m-groep-1");
+    expect(tiamo.kanaalNaam).toBe("Groep 1");
+    expect(tiamo.kanaalActief).toBe(true);
+    expect(tiamo.berichten.map((bericht) => bericht.tekst)).toEqual([
+      "Groep een",
+    ]);
+    expect(noor.berichten.map((bericht) => bericht.tekst)).toEqual([
+      "Groep twee",
+    ]);
+  });
+
+  test("een speler zonder groep ziet geen groepschat", () => {
+    let sessie = startPortofoonSessie(metGroepen(), "portofoon", 1000);
+    sessie = portofoonBerichtSessie(sessie, "Tiamo", "Groep een", 2000).sessie;
+    const bram = portofoonVoorKijker(sessie, "Bram")!;
+    expect(bram.kanaalActief).toBe(true);
+    expect(bram.kanaalNaam).toBeNull();
+    expect(bram.berichten).toHaveLength(0);
+  });
+
+  test("zonder groepen blijft de chat van de hele sessie open", () => {
+    const sessie = startPortofoonSessie(proefSessie(), "portofoon", 1000);
+    const tiamo = portofoonVoorKijker(sessie, "Tiamo")!;
+    expect(tiamo.kanaalActief).toBe(false);
+    expect(tiamo.kanaalNaam).toBeNull();
+    expect(tiamo.kanaal).toBe("");
+  });
+
+  test("een groepswijziging werkt het kanaal bij en reset de teller", () => {
+    let sessie = startPortofoonSessie(metGroepen(), "portofoon", 1000);
+    sessie = portofoonBerichtSessie(sessie, "Tiamo", "Groep een", 2000).sessie;
+    const chat = portofoonSessieVanSessie(sessie)!;
+    expect(chat.state.leden.Tiamo?.aantal).toBe(1);
+
+    let groepen = maakGroepenState(2, "4f7k2m");
+    groepen = wijsSpelerToe(groepen, "Tiamo", "groep-2").state;
+    groepen = wijsSpelerToe(groepen, "Noor", "groep-2").state;
+    sessie = werkPortofoonKanalenBij(sessie, groepen);
+    const na = portofoonSessieVanSessie(sessie)!;
+    expect(na.state.leden.Tiamo?.kanaal).toBe("4f7k2m-groep-2");
+    expect(na.state.leden.Tiamo?.aantal).toBe(0);
+
+    sessie = portofoonBerichtSessie(sessie, "Tiamo", "Nu samen", 5000).sessie;
+    expect(
+      portofoonVoorKijker(sessie, "Noor")!.berichten.map(
+        (bericht) => bericht.tekst,
+      ),
+    ).toContain("Nu samen");
   });
 });

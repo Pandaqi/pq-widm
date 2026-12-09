@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick, type Component } from "svelte";
   import { BRAND } from "../brand";
+  import { APP_VERSIE } from "../versie";
   import { bestandsnaamVoor } from "../core/bestandsnamen";
   import type { GeladenPakket } from "../core/package-runtime";
   import { t } from "../core/i18n";
@@ -119,6 +120,7 @@
     startPortofoonSessie,
     stopPortofoonSessie,
   } from "./portofoon-sessie";
+  import { groepenKanalen } from "./groepen-sessie";
   import type { PortofoonBijlage, PortofoonUitslag } from "../core/portofoon";
   import { molTeller } from "../core/mol";
   import type { SpelleiderUitslag } from "../core/spelleider";
@@ -342,6 +344,7 @@
   let hostCode = $derived(codeSessieVanSessie(hostSessie));
   let hostPortofoons = $derived(portofoonsVanSessie(hostSessie));
   let hostPortofoon = $derived(portofoonSessieVanSessie(hostSessie));
+  let hostPortofoonKanalen = $derived(groepenKanalen(hostSessie));
   let hostPortofoonHerinneringen = $derived(portofoonHerinneringen(hostSessie));
   let hostMollen = $derived(molDefinitiesVanSessie(hostSessie));
   let hostMol = $derived(molSessieVanSessie(hostSessie));
@@ -462,6 +465,13 @@
     opslagLaag = sessieOpslagLaag();
     sessies = opslag.sessies;
     actieveSessieId = opslag.actief;
+
+    const herlaadSessies = () => {
+      const opnieuw = leesSessieOpslag();
+      sessies = opnieuw.sessies;
+      actieveSessieId = opnieuw.actief;
+    };
+    window.addEventListener("pq:sessies-bijgewerkt", herlaadSessies);
     void leesBewaardePakketten().then((bewaard) => {
       if (bewaard.length === 0) return;
       const bekend = new Set(pakketten.map((pakket) => pakket.id));
@@ -560,6 +570,7 @@
       window.removeEventListener("hashchange", sync);
       window.removeEventListener("popstate", sync);
       window.removeEventListener("pq:navigatie", sync);
+      window.removeEventListener("pq:sessies-bijgewerkt", herlaadSessies);
       window.removeEventListener("paste", plak);
       window.removeEventListener("dragover", stopDrag);
       window.removeEventListener("drop", stopDrag);
@@ -1034,8 +1045,10 @@
     wijzigHostSessie((sessie) => portofoonLidSessie(sessie, naam));
   }
 
-  function portofoonWis(): void {
-    wijzigHostSessie((sessie) => portofoonWisSessie(sessie));
+  function portofoonWis(kanaal?: string): void {
+    wijzigHostSessie((sessie) =>
+      portofoonWisSessie(sessie, Date.now(), kanaal),
+    );
   }
 
   function portofoonSluit(): void {
@@ -2428,6 +2441,7 @@
         onCodeMaster={codeMaster}
         portofoons={hostPortofoons}
         portofoon={hostPortofoon ?? null}
+        groepenKanalen={hostPortofoonKanalen}
         onPortofoonStart={startPortofoon}
         onPortofoonStop={stopPortofoon}
         onPortofoonBericht={portofoonBericht}
@@ -2519,7 +2533,7 @@
   </main>
 
   <footer class="site-footer">
-    <span>{t("app.footer.version", { naam: BRAND.name })}</span>
+    <span>{t("app.footer.version", { naam: BRAND.name, versie: APP_VERSIE })}</span>
     <span>
       <span class="offline-badge" class:is-offline={!online}>
         {online ? t("hub.status.online") : t("hub.status.offline")}

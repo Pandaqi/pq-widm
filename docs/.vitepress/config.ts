@@ -30,6 +30,7 @@ const roadmap = [
   ["18-hosting", "M18 · Hosting"],
   ["19-community-en-lancering", "M19 · Community"],
   ["24-laatste-acceptatie", "M24 · Laatste acceptatie"],
+  ["25-menselijke-acceptatie", "M25 · Menselijke acceptatie"],
 ] as const;
 
 const adrs = [
@@ -47,6 +48,8 @@ const ontwikkelaar = [
       { text: "Architectuur", link: "/architectuur" },
       { text: "Taal en i18n", link: "/i18n" },
       { text: "Kwaliteit en release", link: "/release" },
+      { text: "Hosting en releases", link: "/hosting" },
+      { text: "Bijdragen", link: "/bijdragen" },
     ],
   },
   {
@@ -106,6 +109,8 @@ export default defineConfig({
           { text: "Visie", link: "/visie" },
           { text: "Roadmap", link: "/roadmap/" },
           { text: "Kwaliteit en release", link: "/release" },
+          { text: "Hosting en releases", link: "/hosting" },
+          { text: "Bijdragen", link: "/bijdragen" },
           { text: "ADR's", link: "/adr/0001-naam-scope-licenties" },
         ],
       },

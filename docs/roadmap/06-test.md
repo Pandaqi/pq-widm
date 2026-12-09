@@ -25,7 +25,7 @@ en de testjoker komen uit de spellenstand. De 20/30/40-sets en de biecht horen
 bij M21, de jury en finale bij M20.
 
 De handmatige matrix met twee telefoons, 320 px, schermlezer, print op papier
-en een volledige 10-vragen-8-spelers-run staat in M24.
+en een volledige 10-vragen-8-spelers-run staat in M25.
 
 ## Het probleem dat deze tool oplost
 
@@ -335,7 +335,7 @@ De documentatie legt uit: spelers kunnen de pagina inspecteren. Spreek sportivit
 
 ## Acceptatiecriteria
 
-- [x] Een test met 10 vragen, 8 spelers en 3 troeven is live te draaien. De volle matrix met echte toestellen staat in [M24](./24-laatste-acceptatie.md).
+- [x] Een test met 10 vragen, 8 spelers en 3 troeven is live te draaien. De volle matrix met echte toestellen staat in [M25](./25-menselijke-acceptatie.md).
 - [x] Pasvragen, verdubbelaar, inzet en tiebreak werken. De presets en de biecht zijn naar M21 overgedragen.
 - [x] De jury en de finale zijn voorbereid op M20/M08 en verraden de mol niet.
 - [x] Dezelfde test is volledig los te draaien en via bestand/code te importeren. De download en host-import zijn gebouwd en met een unit-test gecontroleerd.
@@ -343,7 +343,7 @@ De documentatie legt uit: spelers kunnen de pagina inspecteren. Spreek sportivit
 - [x] Een speler die zijn verbinding verliest, kan hervatten zonder antwoorden te verliezen. Antwoorden staan lokaal en gaan bij herverbinden opnieuw mee.
 - [x] De mol en `Correct` gaan in live-modus nooit naar een speler- of schermpeer. De projectie bevat geen sleutel, uitleg of mol.
 - [x] `Onthul`, `Feedback`, `Terug` en `SchudAntwoorden` doen precies wat ze beloven. `Feedback` komt na de onthulling als de speler die aanzet.
-- [x] De test werkt op 320 px en met het toetsenbord. De schermlezercontrole staat in [M24](./24-laatste-acceptatie.md).
+- [x] De test werkt op 320 px en met het toetsenbord. De schermlezercontrole staat in [M25](./25-menselijke-acceptatie.md).
 - [x] De uitslag is te exporteren als CSV, JSON en printbaar overzicht.
 - [x] De uitslag gaat met één knop naar de executie (M08).
 - [x] Een kapotte of onverwachte vraag blokkeert de rest van de test niet.

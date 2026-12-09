@@ -5,6 +5,8 @@
   import { STANDAARD_IDS, standaardThemaData } from "../core/thema";
   import { linkVoor, volgLink } from "./router";
   import { BRAND } from "../brand";
+  import { APP_VERSIE } from "../versie";
+  import OverProject from "./OverProject.svelte";
   import {
     formatteerBytes,
     zelftest,
@@ -250,23 +252,20 @@
 
   <section class="instellingen-blok" aria-labelledby="info-kop">
     <h2 id="info-kop">{t("instellingen.info")}</h2>
-    <p>{t("instellingen.versie", { versie: "0.1" })} · {BRAND.name}</p>
+    <p>{t("instellingen.versie", { versie: APP_VERSIE })} · {BRAND.name}</p>
     <details>
       <summary>{t("instellingen.changelog")}</summary>
       <p>M04: sessies, startwizard, rollen, instellingen en offline gebruik.</p>
     </details>
-    <details>
-      <summary>{t("instellingen.licenties")}</summary>
-      <p>
-        De app gebruikt vrije lettertypen en eigen illustraties. De volledige
-        licentie staat in de broncode.
-      </p>
-    </details>
+    <OverProject />
     <details>
       <summary>{t("instellingen.privacy")}</summary>
       <p>
-        Je pakketten, sessies en thema's blijven op dit apparaat. De app stuurt
-        niets naar een server en gebruikt geen tracking.
+        Je pakketten, sessies en thema's blijven op dit apparaat. De app heeft
+        geen account, geen tracking en geen analytics. Bij spelen tussen
+        apparaten gaan berichten rechtstreeks van browser naar browser, dus
+        deelnemers kunnen elkaars IP-adres zien. De gehoste site loopt via
+        Cloudflare en die bewaart gewone bezoeklogs.
       </p>
     </details>
     <h3>{t("instellingen.zelftest")}</h3>

@@ -26,6 +26,7 @@ export {
   voegPortofoonLidToe,
   wisPortofoon,
   zetPortofoonDemping,
+  zetPortofoonKanalen,
 } from "./kern";
 export {
   portofoonProjectie,

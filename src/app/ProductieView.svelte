@@ -1,5 +1,5 @@
 ﻿<script lang="ts">
-  import { untrack } from "svelte";
+  import { onMount, untrack } from "svelte";
   import {
     PRODUCTIE_PRINT_SOORTEN,
     PRODUCTIE_TAAK_STATUSSEN,
@@ -41,7 +41,11 @@
     type WidmTool,
   } from "../core/widm";
   import { linkVoor } from "./router";
-  import { leesSessieOpslag, bewaarSessieOpslag } from "./sessie-opslag";
+  import {
+    SESSIE_OPSLAG_SLEUTEL,
+    leesSessieOpslag,
+    bewaarSessieOpslag,
+  } from "./sessie-opslag";
   import { standaardOpslag } from "./opslag-lagen";
   import { downloadTekst } from "./pakket-import";
   import {
@@ -49,6 +53,26 @@
     productieSessieVanSessie,
     startProductieSessie,
   } from "./productie-sessie";
+  import {
+    bewaarGroepenState,
+    groepenStateVanSessie,
+    startGroepenSessie,
+  } from "./groepen-sessie";
+  import { werkPortofoonKanalenBij } from "./portofoon-sessie";
+  import GroepenPaneel from "./GroepenPaneel.svelte";
+  import {
+    MAX_GROEPEN,
+    hernoemGroep,
+    koppelKanaal,
+    markeerPapier,
+    telGroepOp,
+    verwijderGroep,
+    voegGroepToe as voegGroepToeKern,
+    voegPapierSamen,
+    wijsSpelerToe,
+    zetGroepStand,
+    type GroepenState,
+  } from "../core/groepen";
 
   interface Props {
     waarden?: Record<string, unknown>;
@@ -62,6 +86,9 @@
   const sessie =
     opslag.sessies.find((item) => item.id === opslag.actief) ??
     opslag.sessies[0];
+  const spelers = untrack(
+    () => sessie?.spelers.map((speler) => speler.naam) ?? [],
+  );
 
   const leegPakket: WidmPakket = {
     versie: 1,
@@ -129,6 +156,20 @@
   let papierGroep = $state("");
   let papierScore = $state(0);
   let papierNotitie = $state("");
+  let groepen = $state<GroepenState | null>(
+    untrack(() => groepenStateVanSessie(sessie) ?? null),
+  );
+  onMount(() => {
+    function opOpslag(event: StorageEvent): void {
+      if (event.key !== SESSIE_OPSLAG_SLEUTEL) return;
+      const opnieuw = groepenStateVanSessie(
+        leesSessieOpslag().sessies.find((item) => item.id === sessie?.id),
+      );
+      if (opnieuw) groepen = opnieuw;
+    }
+    window.addEventListener("storage", opOpslag);
+    return () => window.removeEventListener("storage", opOpslag);
+  });
 
   const variant = $derived(leeftijdsvariant(leeftijd));
   const bibliotheekAantal = $derived(bibliotheekVoorLeeftijd(leeftijd).length);
@@ -181,6 +222,7 @@
     ["draaiboek", "Draaiboek"],
     ["materiaal", "Materiaal en budget"],
     ["crew", "Crew en groep"],
+    ["groepen", "Groepen en kanalen"],
     ["print", "Printcentrum"],
     ["checklist", "Checklist"],
     ["proef", "Proefdraaien"],
@@ -273,6 +315,185 @@
     }
     zet(samenvoegPapier(stand));
     melding = "De papieren groepen zijn samengevoegd in het logboek.";
+  }
+
+  function bewaarGroepen(nieuw: GroepenState, regel?: string): void {
+    if (!sessie) {
+      melding = "Open eerst een sessie om groepen te bewaren.";
+      return;
+    }
+    const huidig = leesSessieOpslag();
+    const inOpslag = huidig.sessies.find((item) => item.id === sessie.id);
+    if (!inOpslag) {
+      opslagFout = true;
+      melding = "De sessie staat niet meer in de opslag.";
+      return;
+    }
+    const metGroepen = bewaarGroepenState(inOpslag, nieuw, regel);
+    const bijgewerkt = werkPortofoonKanalenBij(metGroepen, nieuw);
+    const gelukt = bewaarSessieOpslag({
+      ...huidig,
+      sessies: huidig.sessies.map((item) =>
+        item.id === bijgewerkt.id ? bijgewerkt : item,
+      ),
+    });
+    opslagFout = !gelukt || opslagFout;
+    groepen = nieuw;
+    window.dispatchEvent(new Event("pq:sessies-bijgewerkt"));
+  }
+
+  function startGroepen(): void {
+    if (!sessie) {
+      melding = "Open eerst een sessie. Zonder sessie heeft een groep geen kanaal.";
+      return;
+    }
+    const huidig = leesSessieOpslag();
+    const inOpslag = huidig.sessies.find((item) => item.id === sessie.id);
+    if (!inOpslag) {
+      opslagFout = true;
+      melding = "De sessie staat niet meer in de opslag.";
+      return;
+    }
+    const gestart = startGroepenSessie(inOpslag, Math.max(1, stand.teams));
+    const state = groepenStateVanSessie(gestart);
+    if (!state) {
+      melding = "De groepen konden niet worden aangemaakt.";
+      return;
+    }
+    const metKanalen = werkPortofoonKanalenBij(gestart, state);
+    bewaarSessieOpslag({
+      ...huidig,
+      sessies: huidig.sessies.map((item) =>
+        item.id === metKanalen.id ? metKanalen : item,
+      ),
+    });
+    groepen = state;
+    window.dispatchEvent(new Event("pq:sessies-bijgewerkt"));
+    melding = `${state.groepen.length} groepen met elk een eigen kanaalnaam.`;
+  }
+
+  function voegGroep(naam: string, kanaal: string): boolean {
+    if (!groepen) return false;
+    const uitkomst = voegGroepToeKern(
+      groepen,
+      { naam, kanaal },
+      sessie?.kamer ?? "pq-widm",
+    );
+    if (uitkomst.uitslag === "kanaalDubbel") {
+      melding = "Die kanaalnaam is al van een andere groep.";
+      return false;
+    }
+    if (uitkomst.uitslag === "vol") {
+      melding = `Er passen maximaal ${MAX_GROEPEN} groepen in één avond.`;
+      return false;
+    }
+    if (!uitkomst.groep) return false;
+    bewaarGroepen(
+      uitkomst.state,
+      `Groep "${uitkomst.groep.naam}" toegevoegd met kanaal ${uitkomst.groep.kanaal}.`,
+    );
+    melding = `${uitkomst.groep.naam} heeft kanaalnaam ${uitkomst.groep.kanaal}.`;
+    return true;
+  }
+
+  function hernoem(id: string, naam: string): boolean {
+    if (!groepen) return false;
+    const uitkomst = hernoemGroep(groepen, id, naam);
+    if (uitkomst.uitslag === "leeg") {
+      melding = "Vul een naam in.";
+      return false;
+    }
+    if (!uitkomst.groep || uitkomst.state === groepen) return true;
+    bewaarGroepen(
+      uitkomst.state,
+      `Groep hernoemd naar "${uitkomst.groep.naam}".`,
+    );
+    melding = `De groep heet nu ${uitkomst.groep.naam}.`;
+    return true;
+  }
+
+  function koppel(id: string, kanaal: string): boolean {
+    if (!groepen) return false;
+    const uitkomst = koppelKanaal(groepen, id, kanaal);
+    if (uitkomst.uitslag === "kanaalDubbel") {
+      melding = "Die kanaalnaam is al van een andere groep.";
+      return false;
+    }
+    if (uitkomst.uitslag === "leeg") {
+      melding = "Vul een kanaal in.";
+      return false;
+    }
+    if (!uitkomst.groep || uitkomst.state === groepen) return true;
+    bewaarGroepen(
+      uitkomst.state,
+      `Groep "${uitkomst.groep.naam}" koppelt aan kanaalnaam ${uitkomst.groep.kanaal}.`,
+    );
+    melding = `De kanaalnaam is nu ${uitkomst.groep.kanaal}.`;
+    return true;
+  }
+
+  function zetStand(id: string, punten: number): void {
+    if (!groepen) return;
+    const nieuw = zetGroepStand(groepen, id, punten);
+    if (nieuw !== groepen) bewaarGroepen(nieuw);
+  }
+
+  function stap(id: string, punten: number): void {
+    if (!groepen) return;
+    bewaarGroepen(telGroepOp(groepen, id, punten));
+  }
+
+  function zetPapier(id: string, opPapier: boolean): void {
+    if (!groepen) return;
+    const nieuw = markeerPapier(groepen, id, opPapier);
+    if (nieuw === groepen) return;
+    const groep = nieuw.groepen.find((item) => item.id === id);
+    bewaarGroepen(
+      nieuw,
+      `Groep "${groep?.naam ?? id}" gaat ${
+        opPapier ? "op papier" : "weer online"
+      } verder.`,
+    );
+    melding = opPapier
+      ? "De groep gaat op papier verder. Voeg de punten later samen."
+      : "De groep is weer online.";
+  }
+
+  function voegSamenMetPapier(id: string, punten: number): boolean {
+    if (!groepen) return false;
+    const nieuw = voegPapierSamen(groepen, id, punten);
+    if (nieuw === groepen) return false;
+    const groep = nieuw.groepen.find((item) => item.id === id);
+    bewaarGroepen(
+      nieuw,
+      `Papier van "${groep?.naam ?? id}" samengevoegd: ${punten} punten.`,
+    );
+    melding = `De papieren punten van ${groep?.naam ?? "de groep"} staan erbij.`;
+    return true;
+  }
+
+  function wijsSpeler(naam: string, groepId: string | null): void {
+    if (!groepen) return;
+    const uitkomst = wijsSpelerToe(groepen, naam, groepId);
+    if (uitkomst.state === groepen) return;
+    bewaarGroepen(
+      uitkomst.state,
+      uitkomst.groep
+        ? `Speler "${naam}" gaat naar ${uitkomst.groep.naam}.`
+        : `Speler "${naam}" heeft geen groep meer.`,
+    );
+    melding = uitkomst.groep
+      ? `${naam} zit in ${uitkomst.groep.naam}.`
+      : `${naam} heeft geen groep.`;
+  }
+
+  function verwijder(id: string): void {
+    if (!groepen) return;
+    const groep = groepen.groepen.find((item) => item.id === id);
+    const nieuw = verwijderGroep(groepen, id);
+    if (nieuw === groepen) return;
+    bewaarGroepen(nieuw, `Groep "${groep?.naam ?? id}" verwijderd.`);
+    melding = "De groep is verwijderd.";
   }
 
   function bewaarTerugblik(
@@ -656,6 +877,24 @@
       <h4>Noodplan</h4>
       <p class="blok">{definitie.noodplan || "Nog niet ingevuld."}</p>
     </section>
+  {/if}
+
+  {#if tab === "groepen"}
+    <GroepenPaneel
+      groepen={groepen}
+      {spelers}
+      teams={stand.teams}
+      onStart={startGroepen}
+      onVoeg={voegGroep}
+      onHernoem={hernoem}
+      onKoppel={koppel}
+      onStand={zetStand}
+      onStap={stap}
+      onPapier={zetPapier}
+      onSamenvoegen={voegSamenMetPapier}
+      onVerwijder={verwijder}
+      onWijsSpeler={wijsSpeler}
+    />
   {/if}
 
   {#if tab === "print"}

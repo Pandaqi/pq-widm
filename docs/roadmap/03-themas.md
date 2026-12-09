@@ -418,7 +418,7 @@ Aanvullend:
 |--------|--------|-----------|
 | Fontlicentie verbiedt herdistributie | Een font moet worden vervangen | OFL-fallback; de theme-ID en layouts blijven werken |
 | Merkgebruik in thema's | Klacht of naamsverandering | "Klassiek", disclaimer, geen logo/tune |
-| Contrast zakt door sfeer | Onleesbaar op projector | Contrastgate in CI; de visuele controle op locatie staat in M24 |
+| Contrast zakt door sfeer | Onleesbaar op projector | Contrastgate in CI; de visuele controle op locatie staat in M25 |
 | Thema-assets blazen de single-file op | Offline bestand te groot | Budgetten, subsetten, q80, alleen benodigde bestanden |
 | `thema.css` breekt de layout | Onleesbare kaarten | Preview, contrastwaarschuwing, makkelijk terug naar `basis` |
 | Thema-assets zijn te groot | Trage opslag | Budgetten, subsetten, q80 |

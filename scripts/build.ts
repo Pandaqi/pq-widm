@@ -21,14 +21,14 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { STATISCHE_ROUTES, routeVanPad, routeVereist } from "../src/app/routes";
-import { BRAND } from "../src/brand";
+import { STATISCHE_ROUTES, routeVereist } from "../src/app/routes";
+import { GEBUNDELDE_PAKKETTEN } from "../src/core/pakketten/pakketten.generated";
 import {
   ALLE_ONDERDELEN,
   ONDERDELEN,
   type Onderdeel,
 } from "../src/core/onderdelen";
-import { t, type BerichtSleutel } from "../src/core/i18n";
+
 import { controleerStandaardThemas } from "../src/core/thema/controle";
 import { STANDAARD_THEMAS as ALLE_THEMAS } from "../src/core/thema/standaard/alles";
 import { STANDAARD_THEMAS as MINIMALE_THEMAS } from "../src/core/thema/standaard/minimaal";
@@ -41,6 +41,7 @@ import "../src/tools/mol/teksten";
 import "../src/tools/portofoon/teksten";
 import "../src/tools/timer/teksten";
 import type { BunPlugin } from "bun";
+import { seoBlok, sitemapXml } from "./seo";
 import { svelteCompile } from "./svelte-compile";
 
 process.env.NODE_ENV = "production";
@@ -49,6 +50,11 @@ type Profiel = "alles" | "minimaal";
 
 const wortel = resolve(import.meta.dir, "..");
 const dist = join(wortel, "dist");
+const VERSIE = (
+  JSON.parse(readFileSync(join(wortel, "package.json"), "utf8")) as {
+    version: string;
+  }
+).version;
 const shellPad = join(wortel, "index.html");
 const scriptTag = /<script\s+type="module"\s+src="\/src\/main\.ts"><\/script>/;
 
@@ -168,6 +174,7 @@ function definities(
 ): Record<string, string> {
   return {
     "process.env.NODE_ENV": '"production"',
+    __PQ_VERSIE__: JSON.stringify(VERSIE),
     __PQ_EDITOR__: String(aan.editor),
     __PQ_THEMA__: String(aan.thema),
     __PQ_WIZARD__: String(aan.wizard),
@@ -261,27 +268,9 @@ function metBody(html: string, attribuut: string): string {
   return html.replace(/<body(\s|>)/, `<body ${attribuut}$1`);
 }
 
-/** De paginatitel hoort bij de route, zodat elke site-pagina zijn eigen titel heeft. */
-function titelVoor(pad: string): string {
-  const route = routeVanPad(pad);
-  if (route.naam === "hub") return BRAND.name;
-      const label =
-      route.naam === "tool"
-        ? route.id === "code"
-          ? t("code.titel")
-          : route.id === "timer"
-            ? t("timer.titel")
-            : route.id === "portofoon"
-              ? t("portofoon.titel")
-              : route.id === "hoofdkwartier"
-                ? t("hoofdkwartier.titel")
-                : route.id === "mol"
-                  ? t("mol.titel")
-                  : route.id
-        : t(`route.${route.naam}` as BerichtSleutel);
-  return `${BRAND.name} · ${label}`;
-}
+const SEO_BLOK = /<!-- seo -->[\s\S]*?<!-- \/seo -->/;
 
+/** Elke pagina krijgt zijn eigen titel, beschrijving, canonical en deelkaart. */
 function sitePagina(html: string, route: string): string {
   const diepte = route.split("/").filter(Boolean).length;
   const voorvoegsel = "../".repeat(diepte);
@@ -291,7 +280,7 @@ function sitePagina(html: string, route: string): string {
     .replaceAll("./manifest.webmanifest", `${voorvoegsel}manifest.webmanifest`)
     .replaceAll("./icon.svg", `${voorvoegsel}icon.svg`)
     .replaceAll("./icon-192.png", `${voorvoegsel}icon-192.png`)
-    .replace(/<title>.*?<\/title>/, `<title>${titelVoor(route)}</title>`);
+    .replace(SEO_BLOK, () => seoBlok(route).trimEnd());
   return metBody(pagina, `data-route="${route}"`);
 }
 
@@ -400,10 +389,13 @@ async function buildSite(bouwProfiel: Profiel): Promise<void> {
   const { js, css, shell } = await bouwApp(bouwProfiel, true);
   writeFileSync(join(dist, "index.html"), sitePagina(shell, "/"));
 
-  const routes = STATISCHE_ROUTES.filter((pad) => {
-    const vereist = routeVereist(pad);
-    return !vereist || aan[vereist];
-  });
+  const routes = [
+    ...STATISCHE_ROUTES.filter((pad) => {
+      const vereist = routeVereist(pad);
+      return !vereist || aan[vereist];
+    }),
+    ...GEBUNDELDE_PAKKETTEN.map((pakket) => `/pakket/${pakket.id}`),
+  ];
   const urls: string[] = ["/"];
   for (const route of routes) {
     if (route === "/") continue;
@@ -418,17 +410,7 @@ async function buildSite(bouwProfiel: Profiel): Promise<void> {
   writeFileSync(join(dist, "pq-widm.html"), single);
   kopieerPublic();
 
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls
-  .map(
-    (route) =>
-      `  <url><loc>https://widm.pandaqi.com${route === "/" ? "/" : `${route}/`}</loc></url>`,
-  )
-  .join("\n")}
-</urlset>
-`;
-  writeFileSync(join(dist, "sitemap.xml"), sitemap);
+  writeFileSync(join(dist, "sitemap.xml"), sitemapXml(urls));
   rapporteer(js, css, single);
   console.log(
     `Site gebouwd (${bouwProfiel}): ${urls.length} pagina's en sitemap.xml.`,

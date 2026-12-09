@@ -12,6 +12,10 @@ import type {
 
 export interface PortofoonProjectieOpties {
   host?: boolean;
+  /** Welk kanaal de kijker ziet. Zonder waarde ziet de host alle kanalen. */
+  kanaal?: string;
+  kanaalNaam?: string | null;
+  kanaalActief?: boolean;
 }
 
 export function portofoonProjectie(
@@ -26,12 +30,18 @@ export function portofoonProjectie(
       (naam) => normaliseer(naam) === normaliseer(kijker),
     ) ?? null;
   const lid = lidnaam ? state.leden[lidnaam] : undefined;
+  const filter = host ? opties.kanaal : (lid?.kanaal ?? "");
+  const alle = filter === undefined
+    ? state.berichten
+    : state.berichten.filter(
+        (bericht) => (bericht.kanaal ?? "") === filter,
+      );
 
-  let zichtbaar = state.berichten;
+  let zichtbaar = alle;
   let ouderSet = new Set<string>();
   if (!host && lid) {
-    const ouder = state.berichten.filter((bericht) => bericht.tijd < lid.sinds);
-    const nieuw = state.berichten.filter((bericht) => bericht.tijd >= lid.sinds);
+    const ouder = alle.filter((bericht) => bericht.tijd < lid.sinds);
+    const nieuw = alle.filter((bericht) => bericht.tijd >= lid.sinds);
     const geschiedenis =
       definitie.geschiedenis === 0 ? [] : ouder.slice(-definitie.geschiedenis);
     ouderSet = new Set(geschiedenis.map((bericht) => bericht.id));
@@ -40,15 +50,17 @@ export function portofoonProjectie(
     zichtbaar =
       definitie.geschiedenis === 0
         ? []
-        : state.berichten.slice(-definitie.geschiedenis);
+        : alle.slice(-definitie.geschiedenis);
     ouderSet = new Set(zichtbaar.map((bericht) => bericht.id));
-  } else if (state.berichten.length > 200) {
-    zichtbaar = state.berichten.slice(-200);
+  } else if (alle.length > 200) {
+    zichtbaar = alle.slice(-200);
   }
 
   const andereLeden = lidnaam
     ? Object.entries(state.leden).filter(
-        ([naam]) => normaliseer(naam) !== normaliseer(lidnaam),
+        ([naam, ander]) =>
+          normaliseer(naam) !== normaliseer(lidnaam) &&
+          (filter === undefined || (ander.kanaal ?? "") === filter),
       )
     : [];
 
@@ -100,10 +112,13 @@ export function portofoonProjectie(
     versie: 1,
     id: definitie.toolId,
     naam: definitie.naam,
+    kanaal: filter ?? "",
+    kanaalNaam: opties.kanaalNaam ?? null,
+    kanaalActief: opties.kanaalActief ?? false,
     anoniem: definitie.anoniem,
     status: state.status,
     berichten,
-    aantal: state.berichten.length,
+    aantal: alle.length,
     maxBerichten: definitie.maximaleBerichten,
     snelheid: definitie.snelheid,
     moderatie: definitie.moderatie,

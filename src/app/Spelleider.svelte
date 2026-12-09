@@ -127,11 +127,11 @@
     MolUitslag,
   } from "../core/mol";
   import { molVoorKijker } from "./mol-sessie";
+  import { portofoonVoorKijker } from "./portofoon-sessie";
   import type { SpellenSessie, VrijstellingSoort } from "../core/spellen";
   import { spellenProjectieVoorSpeler } from "./spellen-sessie";
   import {
     isPortofoonBijlage,
-    portofoonProjectie,
     type PortofoonBijlage,
     type PortofoonDefinitie,
     type PortofoonProjectie,
@@ -224,6 +224,7 @@
     onCodeMaster: (waarde: string) => boolean;
     portofoons: PortofoonDefinitie[];
     portofoon: PortofoonSessie | null;
+    groepenKanalen: Array<{ id: string; naam: string; kanaal: string }>;
     onPortofoonStart: (toolId: string) => void;
     onPortofoonStop: () => void;
     onPortofoonBericht: (
@@ -236,7 +237,7 @@
     onPortofoonDemp: (naam: string, gedempt: boolean) => void;
     onPortofoonVerwijderLid: (naam: string) => void;
     onPortofoonLid: (naam: string) => void;
-    onPortofoonWis: () => void;
+    onPortofoonWis: (kanaal?: string) => void;
     onPortofoonSluit: () => void;
     onPortofoonExport: () => void;
     portofoonHerinneringen: PortofoonSessie[];
@@ -430,6 +431,7 @@
     onCodeMaster,
     portofoons,
     portofoon,
+    groepenKanalen,
     onPortofoonStart,
     onPortofoonStop,
     onPortofoonBericht,
@@ -1433,9 +1435,7 @@
       ? portofoons.find((item) => item.toolId === portofoon.toolId)
       : undefined;
     const portofoonBeeld: PortofoonProjectie | undefined =
-      voorSpeler && kijker && portofoon && chatDefinitie
-        ? portofoonProjectie(chatDefinitie, portofoon.state, kijker)
-        : undefined;
+      voorSpeler && kijker ? portofoonVoorKijker(huidig, kijker) : undefined;
     const codeScène = voorSpeler
       ? undefined
       : codeSchermVan(codes, code, schermen);
@@ -1896,6 +1896,7 @@
     <PortofoonPaneel
       {portofoons}
       {portofoon}
+      kanalen={groepenKanalen}
       verbonden={status === "verbonden" || status === "verzwakt"}
       onStart={onPortofoonStart}
       onStop={onPortofoonStop}

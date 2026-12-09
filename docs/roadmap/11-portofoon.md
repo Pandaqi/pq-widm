@@ -62,6 +62,11 @@ Snelheid => 10
 
 - De chat gebruikt de kamer van de sessie. De kamercode en de goedkeuring van
   de spelleider zijn de echte toegang.
+- Elke groep uit de productie heeft daarbinnen een eigen kanaal. Een speler
+  ziet alleen zijn eigen kanaal en de leden daarvan. De host ziet alle kanalen
+  en kiest er één of **Alle kanalen**.
+- Een speler zonder groep ziet een melding en kan niet sturen. Zonder groepen
+  blijft de portofoon één kanaal voor de hele sessie.
 - `Kanaal` is een label en een waarschuwing, geen tweede transportsleutel. Een
   korte naam levert een waarschuwing op, want hij is makkelijk te raden.
 - De host bewaart de berichten en beoordeelt elke actie. Een speler stuurt
@@ -99,8 +104,8 @@ beperkte geschiedenis.
 - De host bewaart de laatste `Geschiedenis` berichten voor een nieuwe deelnemer.
 - Die berichten krijgen de markering **Eerdere berichten**.
 - `Geschiedenis => 0` betekent dat een late joiner alleen nieuwe berichten ziet.
-- De host bewaart maximaal 200 berichten per chat. Een speler ziet hooguit de
-  laatste 40.
+- De host bewaart maximaal 200 berichten per kanaal. Een speler ziet hooguit
+  de laatste 40.
 - De chat staat in de opgeslagen sessie. Na een herlaad van de host staan de
   berichten er dus nog. Stoppen verplaatst de chat naar het archief in
   `extra.portofoonArchief`.
@@ -174,7 +179,7 @@ chat anoniem was. Start hem dus pas als de namen geen geheim meer zijn.
 - Een test met een echte schermlezer en een netwerktest met twee fysieke
   telefoons. De live region, labels en de reconnect-logica zijn aanwezig. De
   controle op echte apparaten staat aan het einde van de roadmap in
-  [M24](./24-laatste-acceptatie.md).
+  [M25](./25-menselijke-acceptatie.md).
 
 Browsernotificaties, de status **Verzonden** en **Bij X van Y**, en de lokale
 wachtrij bij een korte storing zijn nu wel gebouwd.
@@ -197,6 +202,8 @@ wachtrij bij een korte storing zijn nu wel gebouwd.
 ## Acceptatiecriteria
 
 - [x] Twee spelers kunnen chatten via de kamer en de volgorde klopt.
+- [x] Elke groep heeft een eigen kanaal en een speler ziet alleen zijn eigen
+  groepskanaal.
 - [x] Anonieme modus verbergt namen en houdt kleur en symbool stabiel.
 - [x] `MaximaleBerichten` en `Snelheid` worden op de host gehandhaafd en de
   client toont de grens.
@@ -205,9 +212,9 @@ wachtrij bij een korte storing zijn nu wel gebouwd.
 - [x] De host kan dempen, verwijderen, wissen en sluiten.
 - [x] Een verbroken verbinding herstelt zonder dubbele berichten. De
   momentopname vervangt de hele stand en een offline bericht wacht in de
-  wachtrij. De echte netwerktest met twee telefoons staat in M24.
+  wachtrij. De echte netwerktest met twee telefoons staat in M25.
 - [x] De chat werkt op 320 pixels en met het toetsenbord. De schermlezercontrole
-  op een echt apparaat staat in M24 en telt daarom niet mee voor dit punt.
+  op een echt apparaat staat in M25 en telt daarom niet mee voor dit punt.
 - [x] De chat blijft in de sessie bewaard, stoppen archiveert hem en exporteren
   waarschuwt over namen.
 - [x] Zonder netwerk zegt de tool eerlijk dat chat tussen apparaten niet kan.
@@ -227,6 +234,8 @@ wachtrij bij een korte storing zijn nu wel gebouwd.
 - `e2e/m11-portofoon.spec.ts` speelt de flow met een host en een speler. Het
   test starten, chatten, de afleverstatus, dempen, weer meedoen, sluiten, 320
   pixels, het archief en de afterparty.
+- `e2e/m24-groepen-kanaal.spec.ts` test twee spelers in verschillende groepen:
+  elk ziet alleen zijn eigen kanaal en de host ziet beide.
 - `bun run check:fast` is de gewone controle. De volledige `bun run check` is
   alleen na een grote mijlpaal nodig.
 
@@ -259,7 +268,7 @@ wachtrij bij een korte storing zijn nu wel gebouwd.
 - [M13 — Mol en rollen](./13-mol-rollen.md): de molpost als gerichte variant.
 - [M17 — Kwaliteit](./17-kwaliteit.md): de kwaliteitsgate en de
   toegankelijkheidsbasis.
-- [M24 — Laatste acceptatie](./24-laatste-acceptatie.md): de netwerk- en
+- [M25 — Menselijke acceptatie](./25-menselijke-acceptatie.md): de netwerk- en
   schermlezercontrole op echte apparaten, na de release.
 - [M22 — Presentatie en media](./22-presentatie-en-media.md): afbeeldingen,
   video en audio in de portofoon.

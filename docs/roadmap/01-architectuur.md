@@ -405,7 +405,7 @@ CI (GitHub Actions) draait op elke push en pull request:
 4. `dist/` (inclusief `pq-widm.html` en `offline/`) als artifact bewaren.
 5. De bredere Playwright-matrix toevoegen in M17; de M01-trust/importtest draait al mee in `bun run check`.
 
-Geen deployment in deze milestone; die komt in [M18](./18-hosting.md).
+Geen deployment in deze milestone; die staat in [M18](./18-hosting.md).
 
 ## Pakketcode en vertrouwen
 

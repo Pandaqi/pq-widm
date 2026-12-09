@@ -29,6 +29,19 @@ chat dan op zijn telefoon.
 De chat werkt op de telefoon en op een computer. Je hebt geen account nodig en
 er is geen app om te installeren.
 
+## Een kanaal per groep
+
+Heb je groepen in de productie? Dan is elke groep een eigen portofoonkanaal.
+Een speler ziet alleen de berichten en de leden van zijn eigen groep. De host
+ziet in het paneel alle kanalen en kiest er één, of **Alle kanalen**.
+
+Wijs spelers eerst toe in het tabblad **Groepen en kanalen** van de productie.
+Een speler zonder groep ziet geen kanaalnaam en krijgt een melding. Hij kan dan
+niet sturen. Zodra je hem bij een groep zet, ziet hij dat kanaal meteen.
+
+**Wis kanaal** wist alleen het gekozen kanaal. De deelnemers blijven. Zonder
+groepen blijft de portofoon één kanaal voor de hele sessie.
+
 ## Anoniem meedoen
 
 Met `Anoniem => Ja` ziet niemand de naam van een ander. Iedereen krijgt een
@@ -58,7 +71,7 @@ De spelleider bewaart de chat in de sessie. Met `Geschiedenis => 10` krijgt een
 late joiner de laatste tien berichten, met de markering **Eerdere berichten**.
 
 Zet je `Geschiedenis => 0`, dan ziet een late joiner alleen wat er vanaf dat
-moment gezegd wordt. De host bewaart maximaal 200 berichten per chat.
+moment gezegd wordt. De host bewaart maximaal 200 berichten per kanaal.
 
 ## Moderatie
 
@@ -69,7 +82,7 @@ ook in de app, zodat niemand denkt dat de tool het werk doet.
 |-------|----------------|
 | Dempen | Deze speler kan niet meer sturen en ziet een melding. |
 | Verwijderen | De speler gaat uit het kanaal en moet opnieuw goedgekeurd worden. |
-| Wissen | Alle berichten verdwijnen. De deelnemers blijven. |
+| Wissen | Alle berichten van het gekozen kanaal verdwijnen. De deelnemers blijven. |
 | Sluiten | Niemand kan meer sturen. De berichten blijven staan. |
 | Stoppen | De chat gaat naar het archief en blijft als herinnering bewaard. |
 

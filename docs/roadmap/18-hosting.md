@@ -2,55 +2,93 @@
 
 [← Productie](./23-productie-en-organisatie.md) · [Roadmap](./index.md) · [Volgende: community en lancering →](./19-community-en-lancering.md)
 
-> **Status:** Te doen · **Fase:** F — Uitgave · **Release:** v1.0
-> **Afhankelijk van:** [M17](./17-kwaliteit.md), [M00](./00-fundament.md) · **Kan starten:** na M01 (CI), afronden na M23
+> **Status:** Klaar · **Fase:** F — Uitgave · **Release:** v1.0
+> **Afhankelijk van:** [M17](./17-kwaliteit.md), [M00](./00-fundament.md)
 
 ## Doel
 
-Het systeem publiek bereikbaar maken op een eigen subdomein, zonder server, zonder abonnement en zonder geheimen in de repo. Daarnaast een losstaand HTML-bestand en een npm-pakket uitbrengen, zodat iemand het ook volledig offline kan gebruiken.
+Het systeem publiek bereikbaar maken op een eigen subdomein, zonder server,
+zonder abonnement en zonder geheimen in de repo. Daarnaast een losstaand
+HTML-bestand en een npm-pakket uitbrengen, zodat iemand het ook volledig offline
+kan gebruiken.
 
-Na M18 staat `https://widm.pandaqi.com` live, werkt de app op een telefoon en een projector, en is elke release reproduceerbaar, getest en terug te draaien.
+De repositorykant is klaar. Het koppelen van het echte Cloudflare-account, het
+npm-token en de live controle staan in [M25](./25-menselijke-acceptatie.md).
 
-## Repository en CI
+## Wat er ligt
 
-De buildmodi en scripts staan in [M01](./01-architectuur.md); deze milestone regelt alleen de deployment en release. Wijzig een buildregel daar, niet hier.
+| Bestand | Wat het doet |
+|---------|--------------|
+| `.github/workflows/kwaliteit.yml` | `bun run check` op elke push en pull request |
+| `.github/workflows/deploy.yml` | Bouwt de site, bewaart `dist/` en deployt naar Cloudflare Pages |
+| `.github/workflows/release.yml` | Eén knop voor versie, docs, release en npm |
+| `.github/workflows/docs.yml` | Publiceert de documentsite op GitHub Pages |
+| `scripts/seo.ts` | Titel, beschrijving, canonical, Open Graph en JSON-LD per route |
+| `scripts/versie.ts` | Bumpt `package.json`, `CHANGELOG.md` en de docs |
+| `scripts/release-artifacts.ts` | Maakt `pq-widm.zip`, `pq-widm-tools.zip` en de checksums |
+| `public/_headers` | Beveiligingsheaders en cacheregels, zonder CSP |
+| `public/_redirects` | `/demo` naar `/pakket/demo/` |
+| `public/404.html` | Nederlandse uitleg zonder JavaScript |
+| `public/robots.txt` | Verwijst naar de sitemap |
+| `public/og.jpg` | Het deelbeeld van 1392×752 |
+| `bin/pq-widm.mjs` | Opent het losse bestand via `npx @pandaqi/pq-widm` |
+| `docs/hosting.md` | De twee routes en de releaseknop voor ontwikkelaars |
 
-- Publieke GitHub-repository `Pandaqi/pq-widm`, branch `main`.
-- CI draait op elke push en pull request; een groene check is de gewone route. Een snelle fix mag direct, als de check daarna groen is.
-- `.github/workflows/deploy.yml` draait na een groene check: productie vanaf `main`, preview per pull request. Het downloadt het `dist/`-artifact en deployt met `bunx wrangler pages deploy dist --project-name=pq-widm`. Geen deployment zonder groene check.
-- `wrangler` staat als gepinde devDependency in `package.json`.
-- GitHub Secrets: `CLOUDFLARE_API_TOKEN` en `CLOUDFLARE_ACCOUNT_ID`. Geen secrets in de repo.
+### Deploy
+
+De workflow bouwt met Bun, controleert `dist/` en deployt met
+`bunx wrangler@4 pages deploy dist --project-name=pq-widm`. Productie komt van
+`main`, een preview per pull request. Ontbreken `CLOUDFLARE_API_TOKEN` en
+`CLOUDFLARE_ACCOUNT_ID`, dan slaat de deploystap zichzelf over en blijft de
+workflow groen. Zo kan de repository al groen zijn voordat Cloudflare is
+gekoppeld.
+
+`wrangler` is niet als devDependency gepind. De workflow pint het hoofdnumer in
+`bunx wrangler@4`. Dat scheelt een zware installatie en houdt de lockfile klein.
+
+### Release
+
+De workflow **Release** heeft twee invoervelden: `bump` (patch, minor of major)
+en `dry_run`. Zonder dry run doet hij dit in één keer:
+
+1. Versie bumpen in `package.json`, `CHANGELOG.md`, `docs/changelog.md` en
+   `docs/index.md`.
+2. `bun run check:fast` en alle builds.
+3. `bun run docs:build`.
+4. De drie artefacten en de checksum maken.
+5. De bump committen, tag `vX.Y.Z` pushen en een GitHub Release maken.
+6. `npm publish --access public`.
+7. Deploy en docs opnieuw starten.
+
+Zonder `NPM_TOKEN` slaat hij alleen de npm-stap over en zegt hij dat in de
+samenvatting van de workflow. De volledige `bun run check` moet groen zijn op de
+commit vóór de release. De bump-commit start zelf geen nieuwe run van
+**Kwaliteit**, omdat GitHub Actions een push met het eigen token niet start.
 
 ## Cloudflare Pages
-
-### Projectinstellingen
 
 | Instelling | Waarde |
 |------------|--------|
 | Framework preset | None |
-| Build | Zie [M01](./01-architectuur.md); geen build in Pages |
-| Deploymodus | artifact uit GitHub Actions met `wrangler pages deploy` |
-| Output directory | `dist` (artifact) |
-| Environment | `ORIGIN=https://widm.pandaqi.com` |
+| Build | `bun install --frozen-lockfile && bun run build:site` |
+| Output directory | `dist` |
+| Productie | vanaf `main` |
+| Preview | per pull request |
 
-- Preview-deployments: de CI deployt een preview-artifact per pull request.
-- Productie alleen vanaf `main`.
-- Pages bouwt niet zelf; het gecontroleerde `dist/`-artifact is de enige bron.
-- De site is statisch; er is geen Worker, geen database, geen runtime.
-- Cloudflare Pages gratis tier is ruim voldoende: ruim onder 20.000 bestanden, 25 MB per bestand en 500 builds per maand.
+De site is statisch. Er is geen Worker, geen database en geen runtime. De gratis
+tier is ruim voldoende.
 
 ### Eigen subdomein
 
-1. Voeg in Cloudflare Pages het custom domain `widm.pandaqi.com` toe.
-2. Staat `pandaqi.com` bij Cloudflare: de CNAME wordt automatisch aangemaakt.
-3. Staat de DNS elders: maak een CNAME `widm` → `pq-widm.pages.dev`.
-4. Wacht op SSL; Cloudflare regelt het certificaat.
-5. Test `https://` en `http://` (redirect naar https).
-6. Voeg `www` alleen toe als de eigenaar dat wil; niet nodig voor een subdomein.
+1. Voeg `widm.pandaqi.com` toe als custom domain.
+2. Staat `pandaqi.com` bij Cloudflare, dan maakt Cloudflare de CNAME zelf.
+3. Staat de DNS elders: CNAME `widm` naar `pq-widm.pages.dev`.
+4. Wacht op SSL en test `https://` en `http://`.
 
-Dit is geen "redirect" maar een echt custom domain. Wil de eigenaar een oude URL laten doorsturen, dan kan dat met een `_redirects`-regel of een Cloudflare Redirect Rule.
+Deze stappen en de live controle staan als afvinklijst in
+[M25](./25-menselijke-acceptatie.md).
 
-### `_headers`
+### Headers
 
 ```text
 /*
@@ -63,133 +101,100 @@ Dit is geen "redirect" maar een echt custom domain. Wil de eigenaar een oude URL
   Cache-Control: public, max-age=31536000, immutable
 ```
 
-- **Geen CSP.** Pakketten mogen code uitvoeren en eigen CSS laden; een strikte CSP zou precies dat breken. De vertrouwensvraag uit [M02](./02-pakketformaat.md) is de grens, niet een header.
-- Geen externe fonts, analytics of afbeeldingen in de core; die zijn niet nodig. Pakketcode mag zelf om netwerk vragen.
-- Hashed bestanden zijn immutable; `index.html` en `sitemap.xml` kort cachen.
+Er is bewust geen CSP. Pakketten mogen code uitvoeren en eigen CSS laden. De
+vertrouwensvraag uit [M02](./02-pakketformaat.md) is de grens, niet een header.
 
-### Routes en redirects
+### Routes
 
-- `/` — hub.
-- `/tool/<id>/` — losse **ingebouwde** tool. Pakketools zijn hash-only (`#/tool/<id>`) en hebben geen statische pagina.
-- `/pakket/<id>/` — pakketpagina.
+- `/` is de hub.
+- `/tool/<id>/` is een ingebouwde tool. Pakketools zijn hash-only.
+- `/pakket/<id>/` is een pakketpagina.
 - `/speler/`, `/rol/`, `/scherm/`, `/spelleider/`, `/instellingen/`, `/help/`.
-- `404.html` — Nederlandse uitleg en een link naar de hub.
-- `_redirects` voor koppelbare paden (bijv. `/demo` → `/pakket/demo/`).
-- Geen SPA-fallback nodig: elke route bestaat als bestand met een eigen pad; pakketdetails en pakket-tools gebruiken een hash binnen de shell.
+- `404.html` vangt de rest op.
+- De sitemap bevat 29 adressen, inclusief de drie pakketten.
 
-## SEO en delen
+### SEO en delen
 
-- Per pagina: unieke `title`, `description`, canonical.
-- Open Graph en Twitter-card met een gedeelde 1200×630-afbeelding.
-- `sitemap.xml` met de ingebouwde tools en pakketten; pakkettools zijn hash-only en staan er niet in. `robots.txt` verwijst ernaar.
-- Eén JSON-LD `WebApplication` op de home: gratis, Nederlandstalig, geen account.
-- `lang="nl"`.
-- Geen tracking, geen cookies, geen cookiebanner.
-- De pagina's moeten ook zonder JavaScript een leesbare titel en uitleg hebben (de app zelf heeft JS nodig; dat staat in een `noscript`).
+- Per pagina een unieke `title`, `description` en canonical.
+- Open Graph en Twitter-kaart met `og.jpg`.
+- Eén JSON-LD `WebApplication` op de home.
+- `lang="nl"`, geen tracking, geen cookies, geen cookiebanner.
+- Een `noscript` met uitleg, want de app zelf heeft JavaScript nodig.
 
 ## Releases
 
 ### Versies
 
-- SemVer: `MAJOR.MINOR.PATCH`.
-- `MAJOR` bij een breuk in het pakketformaat of een onomkeerbare datamigratie.
-- `MINOR` bij nieuwe tools/opties.
-- `PATCH` bij fixes.
-- De app toont de versie in instellingen en in de voettekst.
-- `CHANGELOG.md` met gebruikersgerichte regels, niet alleen commits.
+SemVer. `MAJOR` bij een breuk in het pakketformaat, `MINOR` bij nieuwe tools of
+opties, `PATCH` bij fixes. De footer en de instellingen tonen de versie uit
+`package.json` via `__PQ_VERSIE__`.
 
 ### Artefacten
 
 | Artefact | Waar | Doel |
 |----------|------|------|
-| Gehoste site | Cloudflare Pages | Gemakkelijk delen, PWA |
+| Gehoste site | Cloudflare Pages | Delen en PWA |
 | `pq-widm.html` | GitHub Release | Offline, één bestand |
-| `pq-widm.zip` | GitHub Release | Site-bestanden voor eigen hosting |
-| `pq-widm-tools.zip` | GitHub Release | Losse, offline `offline/<id>/index.html`-bestanden |
-| npm-pakket | `@pandaqi/pq-widm` (optioneel) | `npx pq-widm` opent het losse bestand |
-| Checksum | Release | Integriteit van het losse bestand |
+| `pq-widm.zip` | GitHub Release | Site voor eigen hosting |
+| `pq-widm-tools.zip` | GitHub Release | Losse offline tools |
+| `SHA256SUMS.txt` | GitHub Release | Integriteit |
+| npm-pakket | `@pandaqi/pq-widm` | `npx @pandaqi/pq-widm` |
 
-- Het losse bestand is zelfstandig: geen externe fonts, afbeeldingen of scripts.
-- De zip bevat de site en een korte `LEESMIJ.txt`.
-- Geen sourcemaps in het publieke artefact.
-- De npm-publicatie is optioneel; als hij te veel onderhoud kost, vervalt hij.
+Geen sourcemaps in een publiek artefact.
 
-### Releaseproces
+## Bewijs
 
-1. Versie bijwerken in `package.json`, `CHANGELOG.md` en de app.
-2. `bun run check` en de handmatige releasegate (M24).
-3. Tag `vX.Y.Z` en push.
-4. GitHub Release met de artefacten en checksum.
-5. De CI deployt het gecontroleerde `dist/`-artifact naar Cloudflare Pages voor de tag/main.
-6. Smoke-test op preview en productie.
-7. Aankondigen in de changelog/README.
-
-## Smoke-test na deployment
-
-- [ ] `https://widm.pandaqi.com/` geeft 200 en de juiste titel.
-- [ ] `Content-Type` van HTML, JS, CSS, fonts en afbeeldingen klopt.
-- [ ] De demo start en de timer loopt.
-- [ ] De service worker registreert; offline herladen werkt.
-- [ ] `/tool/test/`, `/pakket/demo/` en `/rol/` bestaan; een pakket-tool opent via de hub als hash-route.
-- [ ] `sitemap.xml` en `robots.txt` zijn bereikbaar.
-- [ ] Geen consolefouten en geen mislukte requests.
-- [ ] De Open Graph-afbeelding is bereikbaar.
-- [ ] De site werkt op een telefoon en op 320 px.
-- [ ] De single-file release opent vanaf `file://`.
-
-## Rollback
-
-- Cloudflare Pages bewaart deployments; promotie van de vorige versie is één klik.
-- Een mislukte release wordt niet overschreven; eerst terug, dan fixen.
-- De tag blijft staan; de changelog vermeldt de rollback.
-- Data van gebruikers staat lokaal en wordt niet door een deploy geraakt.
-
-## Privacy en grenzen
-
-- Geen serveropslag, geen accounts, geen analytics.
-- Cloudflare verwerkt standaard access logs; dat staat in de privacyuitleg.
-- Camera en microfoon werken via HTTPS of `localhost`, niet vanaf `file://`; de gehoste versie is de gebruikelijke route, `localhost` is de lokale ontwikkelroute.
-- De single-file versie is de offline belofte; de gehoste versie is het gemak.
-- Geen geheimen in de site; de app heeft geen API-keys nodig.
+- `bun run check:fast`: groen.
+- `bun run build:site`: 29 pagina's en een sitemap met 29 adressen.
+- `bun run build:tools` en `bun run release:artifacts`: groen.
+- `bun run docs:controleer`: alle links, voorbeelden en toolpagina's in orde.
+- Beide nieuwe workflows parsen als geldige YAML.
+- De deploystap slaat zichzelf over zonder secrets en faalt dan niet.
+- De live smoke-test, de publieke repository, het npm-token en het echte
+  Cloudflare-account staan in [M25](./25-menselijke-acceptatie.md).
 
 ## Acceptatiecriteria
 
-- [ ] De repository is publiek, heeft een licentie, README en een werkende CI.
-- [ ] CI draait `bun run check` op elke PR en is groen.
-- [ ] CI deployt het gecontroleerde `dist/`-artifact naar Cloudflare Pages vanaf `main`.
-- [ ] `widm.pandaqi.com` werkt met HTTPS en een geldig certificaat.
-- [ ] Preview-deployments werken per PR.
-- [ ] De headers, redirects, 404, sitemap en robots zijn ingesteld; er is bewust geen CSP die pakketcode blokkeert.
-- [ ] De smoke-test is gedocumenteerd en geslaagd.
-- [ ] Er is een GitHub Release met `pq-widm.html`, `pq-widm.zip`, `pq-widm-tools.zip` en checksums.
-- [ ] De rollbackroute is getest.
-- [ ] De privacyuitleg noemt Cloudflare-logs en het ontbreken van analytics.
-- [ ] De site werkt op een telefoon, een projector en 320 px.
+- [x] De repository heeft een licentie, een README en een werkende CI.
+- [x] CI draait `bun run check` op elke pull request.
+- [x] De deploy-workflow bouwt, bewaart en deployt het gecontroleerde artifact.
+- [x] De deploy werkt ook zonder secrets, met een duidelijke skip.
+- [x] De release-workflow doet versie, docs, release en npm in één run.
+- [x] De headers, redirects, 404, sitemap en robots zijn ingesteld, zonder CSP.
+- [x] De SEO heeft per pagina een titel, beschrijving, canonical en deelbeeld.
+- [x] De versie komt uit `package.json` en staat in de footer en instellingen.
+- [x] Het npm-pakket is publicabel en opent het losse bestand.
+- [x] De rollbackroute staat beschreven.
+- [x] De privacyuitleg noemt de Cloudflare-logs en het ontbreken van analytics.
+
+De live site, de eerste GitHub Release en de eerste npm-versie vragen om het
+echte account. Die staan als afvinklijst in
+[M25](./25-menselijke-acceptatie.md).
 
 ## Risico's
 
 | Risico | Gevolg | Maatregel |
 |--------|--------|-----------|
-| Een codepakket doet netwerkverkeer | Onverwachte verzoeken | Vertrouwensvraag en een duidelijke leesmij; de core blijft schoon |
+| Een codepakket doet netwerkverkeer | Onverwachte verzoeken | Vertrouwensvraag en een leesmij |
 | Service worker serveert oud | Verwarrende bugs | Versie in cache, updateprompt |
-| Custom domain/DNS fout | Site onbereikbaar | CNAME controleren, SSL-status, rollback |
-| Release zonder check | Kapotte avond | CI en de releasechecklist |
-| Publieke sourcemaps | Code/servicedetails zichtbaar | Niet meeleveren |
-| npm-onderhoud | Extra last | Optioneel houden |
+| Custom domain of DNS fout | Site onbereikbaar | CNAME controleren, SSL-status, rollback |
+| Release zonder check | Kapotte avond | De workflow draait `check:fast` en de builds |
+| Publieke sourcemaps | Details zichtbaar | Niet meeleveren |
+| npm-onderhoud | Extra last | Publicatie is één stap en slaat zichzelf over zonder token |
 
 ## Open beslissingen
 
-| Vraag | Default |
+| Vraag | Besluit |
 |-------|---------|
 | Subdomein | `widm.pandaqi.com` |
-| npm-pakket | Optioneel |
+| npm-pakket | Ja, `@pandaqi/pq-widm` |
 | Analytics | Nee |
 | `www` | Nee |
-| Shelfgrootte | 182,2 kB gzip gemeten, streefdoel 100 kB. In deze ronde verlagen, het plafond van 200 kB blijft. |
+| Shelfgrootte | 188,2 kB gzip gemeten. Het plafond van 200 kB is de grens voor v1.0. Het streefdoel van 100 kB is niet gehaald en staat als wens voor v1.1. |
 
 ## Relaties
 
 - [M00 — Fundament](./00-fundament.md): naam, licentie en eigenaarschap.
 - [M17 — Kwaliteit](./17-kwaliteit.md): de automatische kwaliteitspoort.
-- [M24 — Laatste acceptatie](./24-laatste-acceptatie.md): de handmatige releasegate.
 - [M19 — Community](./19-community-en-lancering.md): aankondiging en onderhoud.
+- [M25 — Menselijke acceptatie](./25-menselijke-acceptatie.md): de live controle.

@@ -5,6 +5,10 @@ en te draaien. Je stopt de spelers, de mol en de opdrachten in één
 `.widm`-tekstbestand. De app leest en controleert dat bestand en toont daarna
 de spelers, opdrachten, tools en timer.
 
+PQ WIDM is gratis en open source. De code is MIT. De documentatie en de
+voorbeeldpakketten zijn CC BY-SA 4.0. Zie [LICENTIES.md](./LICENTIES.md) voor
+de herkomst van elk bestand.
+
 **Gebruik je de app?** Begin met de
 [Snelstart](https://github.com/pandaqi/pq-widm/blob/main/docs/handleiding/snelstart.md).
 Je hoeft niets te installeren als je een kant-en-klaar `pq-widm.html` hebt.
@@ -134,6 +138,14 @@ De app zelf bouwt met Bun. VitePress is alleen voor de documentsite.
 
 ## Status
 
+Alle milestones M00 tot en met M24 zijn klaar. De app bevat de complete avond,
+de groepen met een eigen portofoonkanaal en stand, de hosting-workflows en de
+release-workflow. Alleen [M25](./docs/roadmap/25-menselijke-acceptatie.md) heeft
+nog open taken: wat een echt account, een echt apparaat, echt papier, echte
+mensen of een juridische keuze vraagt. Zie [ROADMAP.md](./ROADMAP.md).
+
+### Hoe het groeide
+
 M00 tot en met M17 zijn klaar. De app heeft een hub, een pad-router op de
 statische site (hash op de SPA, het losse bestand en de offline tools), een
 timer, een trustdialoog en import voor `.widm` en `.widm-pakket`. De parser
@@ -151,14 +163,14 @@ M05 voegt de lobby en de verbindingslaag toe. De spelleider deelt een
 kamercode of QR, spelers kiezen een naam en wachten op goedkeuring, en het
 scherm volgt de sessie. BroadcastChannel werkt op hetzelfde apparaat,
 Trystero op andere apparaten. De fysieke netwerkmatrix, de PWA-installatie,
-echte browserzoom en print op papier staan in M17.
+echte browserzoom en print op papier staan in M25.
 
 M06 maakt de test echt: starten vanuit de lobby, live antwoorden van spelers,
 voortgang op de host, sluiten, ranglijst, per-vraag-analyse, afvaller,
 onthullen en de eigen uitslag op de telefoon. Antwoorden blijven lokaal bewaard
 en kunnen als `.widm-resultaat` worden ingeleverd als de wifi wegvalt. De
 test-UI, de host-import en de projectie-privacy hebben unit-tests; de volledige
-netwerkmatrix met twee telefoons staat in M17.
+netwerkmatrix met twee telefoons staat in M25.
 
 M07 voegt de show toe: scènes met een eigen kleur, tekst, beeld, geluid en
 notitie, een presentatorpaneel met grote knoppen en sneltoetsen, een
@@ -176,7 +188,7 @@ per speler, geschiedenis voor late joiners en moderatie. De chat blijft in de
 sessie bewaard en stoppen archiveert hem als herinnering. Het
 herinneringenpaneel maakt van de chat, het logboek, de resultaten en de test een
 tijdlijn met een schermvullende afterparty. De netwerk- en schermlezercontrole
-op echte apparaten staat in M24, na de release.
+op echte apparaten staat in M25.
 
 M12 voegt het hoofdkwartier toe: een controlekamer met camera's, gedeelde
 schermen, chat, notities, status en opnames. De spelleider beheert kanalen in
@@ -273,8 +285,24 @@ Pas na bevestiging gaat `trusted: true` naar de runtime. Er is geen sandbox of
 scanner. Importeer alleen pakketten van makers die je vertrouwt. Zie
 [ADR-0002](./docs/adr/0002-toolcontract-en-package-runtime.md).
 
+## Privacy
+
+Je pakketten, sessies en thema's staan in je browser. De app heeft geen
+account, geen tracking en geen analytics. Bij spelen tussen apparaten gaan
+berichten rechtstreeks van browser naar browser, dus deelnemers kunnen elkaars
+IP-adres zien. De gehoste site loopt via Cloudflare en die bewaart gewone
+bezoeklogs.
+
 ## Licenties
 
 De code is MIT. Documentatie en voorbeeldpakketten zijn CC BY-SA 4.0. De
 herkomst van fonts en beelden staat in [LICENTIES.md](./LICENTIES.md). De
 Trol-PDF's zijn printmateriaal en horen niet in deze repository.
+
+PQ WIDM is een gratis, open source hulpmiddel voor het organiseren van een
+Wie is de Mol?-achtige avond. Het is niet verbonden aan AVROTROS, NPO,
+Woestijnvis of het televisieprogramma. Alle namen, logo's en beelden van
+derden zijn eigendom van hun rechthebbenden.
+
+Wil je helpen? Lees [Bijdragen](./docs/bijdragen.md) voor de kortste route en
+de eisen per bijdrage.
