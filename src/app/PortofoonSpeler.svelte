@@ -3,8 +3,10 @@
   import {
     MAX_BERICHT_TEKENS,
     VERWIJDER_VENSTER_MS,
+    type PortofoonBijlage,
     type PortofoonProjectie,
   } from "../core/portofoon";
+  import { MEDIA_MAX_BYTES, mediaSoort } from "../core/media";
   import type { Verbindingsstatus } from "../core/verbinding";
   import "../tools/portofoon/teksten";
 
@@ -12,7 +14,7 @@
     projectie: PortofoonProjectie;
     status: Verbindingsstatus;
     melding?: string;
-    onStuur: (tekst: string) => void;
+    onStuur: (tekst: string, bijlage?: PortofoonBijlage) => void;
     onVerwijder: (id: string) => void;
     onGezien: (id: string) => void;
   }
@@ -29,8 +31,12 @@
   const MELDINGEN_SLEUTEL = "pqwidm:v1:portofoon-meldingen";
 
   let concept = $state("");
+  let bijlage = $state<PortofoonBijlage | null>(null);
+  let bijlageAlt = $state("");
+  let bestandFout = $state("");
   let wachtOpAantal = $state<number | null>(null);
   let wachtendeTekst = $state("");
+  let wachtendeBijlage = $state("");
   let wachtTimer: ReturnType<typeof setTimeout> | null = null;
   let wachtrij = $state<Array<{ tekst: string; tijd: number }>>([]);
   let nu = $state(Date.now());
@@ -54,8 +60,9 @@
       !gedempt &&
       !maxBereikt &&
       wachtOpAantal === null &&
-      concept.trim().length > 0 &&
-      tekens <= MAX_BERICHT_TEKENS,
+      (concept.trim().length > 0 || bijlage !== null) &&
+      tekens <= MAX_BERICHT_TEKENS &&
+      (!bijlage || bijlageAlt.trim().length > 0),
   );
   const eersteEerder = $derived(
     projectie.berichten.findIndex((bericht) => bericht.eerder),
@@ -100,7 +107,12 @@
     if (wachtOpAantal === null) return;
     if ((jij?.aantal ?? 0) >= wachtOpAantal) {
       if (concept.trim() === wachtendeTekst.trim()) concept = "";
+      if (wachtendeBijlage) {
+        bijlage = null;
+        bijlageAlt = "";
+      }
       wachtendeTekst = "";
+      wachtendeBijlage = "";
       wachtOpAantal = null;
       if (wachtTimer) clearTimeout(wachtTimer);
       wachtTimer = null;
@@ -111,6 +123,7 @@
     if (melding) {
       wachtOpAantal = null;
       wachtendeTekst = "";
+      wachtendeBijlage = "";
       if (wachtTimer) clearTimeout(wachtTimer);
       wachtTimer = null;
     }
@@ -167,14 +180,68 @@
     }, 8000);
   }
 
+  function kiesBestand(event: Event): void {
+    bestandFout = "";
+    const input = event.currentTarget as HTMLInputElement;
+    const bestand = input.files?.[0];
+    input.value = "";
+    if (!bestand) return;
+    const soort = mediaSoort(bestand.name);
+    if (!soort || soort === "ondertitel") {
+      bestandFout = "Kies een foto, een video of een geluidsbestand.";
+      return;
+    }
+    if (soort === "beeld" && !projectie.afbeeldingen) {
+      bestandFout = "Foto's sturen staat uit voor deze chat.";
+      return;
+    }
+    if (soort === "video" && !projectie.video) {
+      bestandFout = "Video's sturen staat uit voor deze chat.";
+      return;
+    }
+    if (soort === "audio" && !projectie.audio) {
+      bestandFout = "Audio sturen staat uit voor deze chat.";
+      return;
+    }
+    if (bestand.size <= 0) {
+      bestandFout = "Dit bestand is leeg.";
+      return;
+    }
+    if (bestand.size > MEDIA_MAX_BYTES) {
+      bestandFout = "Dit bestand is groter dan 50 MB. Verklein het eerst.";
+      return;
+    }
+    bijlage = {
+      bestandsnaam: bestand.name,
+      type: bestand.type || "",
+      bytes: bestand.size,
+      alt: "",
+    };
+    bijlageAlt = "";
+  }
+
+  function wisBestand(): void {
+    bijlage = null;
+    bijlageAlt = "";
+    bestandFout = "";
+  }
+
   function verstuur(): void {
+    if (bijlage && !bijlageAlt.trim()) {
+      live = "Geef eerst een korte beschrijving van het bestand.";
+      return;
+    }
     if (!kanSturen) {
-      if (concept.trim().length === 0) {
+      if (concept.trim().length === 0 && !bijlage) {
         live = t("portofoon.speler.leeg");
       }
       return;
     }
     if (!verbonden) {
+      if (bijlage) {
+        live = "Een bestand sturen kan pas als je verbonden bent.";
+        return;
+      }
       wachtrij = [
         ...wachtrij.slice(-9),
         { tekst: concept.trim(), tijd: Date.now() },
@@ -183,9 +250,12 @@
       live = t("portofoon.speler.inWachtrij");
       return;
     }
-    wachtendeTekst = concept.trim();
+    const tekst = concept.trim();
+    const mee = bijlage ? { ...bijlage, alt: bijlageAlt.trim() } : undefined;
+    wachtendeTekst = tekst;
+    wachtendeBijlage = mee?.bestandsnaam ?? "";
     wachtOpAantal = (jij?.aantal ?? 0) + 1;
-    onStuur(concept);
+    onStuur(tekst, mee);
     startWachtTimer();
   }
 
@@ -332,7 +402,15 @@
                   >×</button>
                 {/if}
               </p>
-              <p class="tekst">{bericht.tekst}</p>
+              {#if bericht.tekst}<p class="tekst">{bericht.tekst}</p>{/if}
+              {#if bericht.bijlage}
+                <p class="bijlage">
+                  <span class="bijlage-label">Bestand</span>
+                  <strong>{bericht.bijlage.bestandsnaam}</strong>
+                  <span>{Math.max(1, Math.ceil(bericht.bijlage.bytes / 1024))} kB</span>
+                  <span>{bericht.bijlage.alt}</span>
+                </p>
+              {/if}
             </div>
           {/if}
         </li>
@@ -344,7 +422,10 @@
               <span class="naam">{t("portofoon.speler.jij")}</span>
               <span class="status">{t("portofoon.speler.verzonden")}</span>
             </p>
-            <p class="tekst">{wachtendeTekst}</p>
+            {#if wachtendeTekst}<p class="tekst">{wachtendeTekst}</p>{/if}
+            {#if wachtendeBijlage}
+              <p class="bijlage">Bestand: {wachtendeBijlage}</p>
+            {/if}
           </div>
         </li>
       {/if}
@@ -371,6 +452,45 @@
         disabled={gedempt || maxBereikt}
         onkeydown={toets}
       ></textarea>
+      {#if projectie.afbeeldingen || projectie.video || projectie.audio}
+        <div class="bestand">
+          <label class="knop bestand-knop">
+            Bestand kiezen
+            <input
+              class="visueel-verborgen"
+              type="file"
+              accept={[
+                projectie.afbeeldingen ? "image/*" : "",
+                projectie.video ? "video/*" : "",
+                projectie.audio ? "audio/*" : "",
+              ]
+                .filter(Boolean)
+                .join(",")}
+              onchange={kiesBestand}
+              disabled={gedempt || maxBereikt || !verbonden}
+            />
+          </label>
+          {#if bijlage}
+            <div class="bestand-kaart">
+              <p>
+                <strong>{bijlage.bestandsnaam}</strong>
+                <span>{Math.max(1, Math.ceil(bijlage.bytes / 1024))} kB</span>
+              </p>
+              <label for="portofoon-bijlage-alt">Beschrijving voor wie het niet ziet of hoort</label>
+              <input
+                id="portofoon-bijlage-alt"
+                bind:value={bijlageAlt}
+                maxlength="200"
+                placeholder="Bijvoorbeeld: de blauwe deur met het nummer 12"
+              />
+              <button class="knop" type="button" onclick={wisBestand}>Bestand weghalen</button>
+            </div>
+          {/if}
+          {#if bestandFout}
+            <p class="bestand-fout" role="alert">{bestandFout}</p>
+          {/if}
+        </div>
+      {/if}
       <div class="invoer-rij">
         <span class="tegenteller" class:bijna={tekens > MAX_BERICHT_TEKENS - 50}>
           {tekens}/{MAX_BERICHT_TEKENS}
@@ -541,6 +661,98 @@
     line-height: 1.5;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
+  }
+
+  .bijlage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem;
+    margin: 0.4rem 0 0;
+    padding: 0.45rem 0.6rem;
+    border-left: 3px solid var(--thema-accent);
+    border-radius: 0.35rem;
+    background: var(--thema-paneel-2);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+  }
+
+  .bijlage-label {
+    color: var(--thema-accent);
+    font-family: var(--thema-font-cijfers);
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .bestand {
+    display: grid;
+    gap: 0.6rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--thema-lijn);
+  }
+
+  .bestand-knop {
+    position: relative;
+    justify-self: start;
+    overflow: hidden;
+  }
+
+  .visueel-verborgen {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    opacity: 0;
+  }
+
+  .bestand-knop:focus-within {
+    outline: 2px solid var(--thema-accent);
+    outline-offset: 2px;
+  }
+
+  .bestand-kaart {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border-radius: 0.55rem;
+    background: var(--thema-paneel-2);
+  }
+
+  .bestand-kaart p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .bestand-kaart label {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--thema-tekst-zwak);
+  }
+
+  .bestand-kaart input {
+    inline-size: 100%;
+    min-width: 0;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.4rem;
+    background: var(--thema-achtergrond);
+    color: var(--thema-tekst);
+    font: inherit;
+  }
+
+  .bestand-kaart .knop {
+    justify-self: start;
+    min-height: 2.4rem;
+  }
+
+  .bestand-fout {
+    margin: 0;
+    color: var(--thema-gevaar, #b91c1c);
+    font-weight: 700;
   }
 
   .systeemtekst {

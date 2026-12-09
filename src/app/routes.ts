@@ -39,6 +39,7 @@ export const STATISCHE_ROUTES = [
   "/tool/biecht",
   "/tool/molboekje",
   "/tool/hints",
+  "/tool/media",
   "/tool/opdrachten",
 ] as const;
 
@@ -103,6 +104,8 @@ export function routeVereist(pad: string): Onderdeel | null {
       return "molboekje";
     case "/tool/hints":
       return "hints";
+    case "/tool/media":
+      return "media";
     case "/tool/opdrachten":
       return "opdrachten";
     default:

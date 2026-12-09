@@ -2,8 +2,10 @@
  * De portofoonkern. Elke actie is een pure functie van de definitie en de
  * stand. De host bewaart de berichten, de spelers sturen alleen tekst.
  */
+import { MEDIA_MAX_BYTES, mediaSoort } from "../media/formaten";
 import { normaliseer } from "../widm/normaliseer";
 import type {
+  PortofoonBijlage,
   PortofoonDefinitie,
   PortofoonLid,
   PortofoonState,
@@ -156,12 +158,13 @@ export function verwijderPortofoonLid(
   return metRevisie(state, { leden: rest, berichten });
 }
 
-export function stuurPortofoonBericht(
+function verstuur(
   definitie: PortofoonDefinitie,
   state: PortofoonState,
   afzender: string,
   tekst: string,
-  nu = Date.now(),
+  nu: number,
+  bijlage?: PortofoonBijlage,
 ): PortofoonVerstuurUitkomst {
   if (state.status !== "open") return { state, uitslag: "gesloten" };
   const lidnaam = vindLidnaam(state, afzender);
@@ -170,7 +173,37 @@ export function stuurPortofoonBericht(
   if (lid.gedempt) return { state, uitslag: "gedempt" };
 
   const schoon = schoneTekst(tekst);
-  if (!schoon) return { state, uitslag: "leeg" };
+  let veiligeBijlage: PortofoonBijlage | undefined;
+  if (bijlage) {
+    const soort = mediaSoort(bijlage.bestandsnaam);
+    if (!soort || soort === "ondertitel") {
+      return { state, uitslag: "geenMedia" };
+    }
+    if (soort === "beeld" && !definitie.afbeeldingen) {
+      return { state, uitslag: "nietToegestaan" };
+    }
+    if (soort === "video" && !definitie.video) {
+      return { state, uitslag: "nietToegestaan" };
+    }
+    if (soort === "audio" && !definitie.audio) {
+      return { state, uitslag: "nietToegestaan" };
+    }
+    if (!Number.isFinite(bijlage.bytes) || bijlage.bytes <= 0) {
+      return { state, uitslag: "geenMedia" };
+    }
+    if (bijlage.bytes > MEDIA_MAX_BYTES) {
+      return { state, uitslag: "teGroot" };
+    }
+    if (!bijlage.alt.trim()) return { state, uitslag: "geenAlt" };
+    veiligeBijlage = {
+      bestandsnaam: bijlage.bestandsnaam.trim(),
+      type: bijlage.type.trim(),
+      bytes: Math.trunc(bijlage.bytes),
+      alt: bijlage.alt.trim(),
+    };
+  }
+
+  if (!schoon && !veiligeBijlage) return { state, uitslag: "leeg" };
   if ([...schoon].length > MAX_BERICHT_TEKENS) {
     return { state, uitslag: "teLang" };
   }
@@ -196,6 +229,7 @@ export function stuurPortofoonBericht(
       van: lidnaam,
       tekst: schoon,
       tijd: nu,
+      ...(veiligeBijlage ? { bijlage: veiligeBijlage } : {}),
     },
   ].slice(-MAX_BERICHTEN_IN_GEHEUGEN);
 
@@ -213,6 +247,32 @@ export function stuurPortofoonBericht(
     }),
     uitslag: "ok",
   };
+}
+
+export function stuurPortofoonBericht(
+  definitie: PortofoonDefinitie,
+  state: PortofoonState,
+  afzender: string,
+  tekst: string,
+  nu = Date.now(),
+): PortofoonVerstuurUitkomst {
+  return verstuur(definitie, state, afzender, tekst, nu);
+}
+
+/**
+ * Een foto, video of audio gaat door dezelfde mediaregels als het
+ * presentatiescherm. Alleen de gegevens komen in de chat, de bytes blijven op
+ * het toestel van de afzender.
+ */
+export function stuurPortofoonBijlage(
+  definitie: PortofoonDefinitie,
+  state: PortofoonState,
+  afzender: string,
+  bijlage: PortofoonBijlage,
+  tekst = "",
+  nu = Date.now(),
+): PortofoonVerstuurUitkomst {
+  return verstuur(definitie, state, afzender, tekst, nu, bijlage);
 }
 
 /**
@@ -357,10 +417,15 @@ export function portofoonTranscript(
     const tijd = `${String(datum.getHours()).padStart(2, "0")}:${String(
       datum.getMinutes(),
     ).padStart(2, "0")}`;
+    const bijlage = bericht.bijlage
+      ? ` [Bestand: ${bericht.bijlage.bestandsnaam}, ${bericht.bijlage.alt}]`
+      : "";
     if (bericht.soort === "systeem") {
       regels.push(`${tijd} · ${bericht.tekst}`);
     } else {
-      regels.push(`${tijd} · ${bericht.van ?? "Anoniem"}: ${bericht.tekst}`);
+      regels.push(
+        `${tijd} · ${bericht.van ?? "Anoniem"}: ${bericht.tekst}${bijlage}`,
+      );
     }
   }
   return `${regels.join("\n")}\n`;

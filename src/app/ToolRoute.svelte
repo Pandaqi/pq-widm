@@ -97,6 +97,7 @@
   let biechtTool = $derived(toolVoor("biecht"));
   let molboekjeTool = $derived(toolVoor("molboekje"));
   let hintsTool = $derived(toolVoor("hints"));
+  let mediaTool = $derived(toolVoor("media"));
   let speurtochtWaarden = $derived(speurtochtTool?.waarden ?? {});
   let speurtochtRecords = $derived(speurtochtTool?.records ?? []);
   let inzendingWaarden = $derived(inzendingTool?.waarden ?? {});
@@ -109,6 +110,8 @@
   let molboekjeRecords = $derived(molboekjeTool?.records ?? []);
   let hintsWaarden = $derived(hintsTool?.waarden ?? {});
   let hintsRecords = $derived(hintsTool?.records ?? []);
+  let mediaWaarden = $derived(mediaTool?.waarden ?? {});
+  let mediaRecords = $derived(mediaTool?.records ?? []);
   let codeWaarden = $derived(codeTool?.waarden ?? {});
   let codeRecords = $derived(codeTool?.records ?? []);
 
@@ -157,6 +160,10 @@
     records: readonly WidmRecord[];
   }> | null>(null);
   let HintsView = $state<Component<{
+    waarden: Record<string, unknown>;
+    records: readonly WidmRecord[];
+  }> | null>(null);
+  let MediaView = $state<Component<{
     waarden: Record<string, unknown>;
     records: readonly WidmRecord[];
   }> | null>(null);
@@ -239,6 +246,11 @@
     if (__PQ_HINTS__ && builtin?.id === "hints" && !HintsView) {
       void import("./HintsView.svelte").then((module) => {
         HintsView = module.default;
+      });
+    }
+    if (__PQ_MEDIA__ && builtin?.id === "media" && !MediaView) {
+      void import("./MediaView.svelte").then((module) => {
+        MediaView = module.default;
       });
     }
     if (__PQ_OPDRACHTEN__ && builtin?.id === "opdrachten" && !OpdrachtenView) {
@@ -355,6 +367,12 @@
 {:else if __PQ_HINTS__ && builtin?.id === "hints"}
   {#if HintsView}
     <HintsView waarden={hintsWaarden} records={hintsRecords} />
+  {:else}
+    <p>{t("app.laden")}</p>
+  {/if}
+{:else if __PQ_MEDIA__ && builtin?.id === "media"}
+  {#if MediaView}
+    <MediaView waarden={mediaWaarden} records={mediaRecords} />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}

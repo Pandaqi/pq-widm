@@ -197,6 +197,13 @@
                   aria-hidden="true">{stijlVan(bericht.van)?.symbool ?? "•"}</span>
                 <span class="naam">{bericht.van ?? t("portofoon.speler.anoniem")}</span>
                 <span class="tekst">{bericht.tekst}</span>
+                {#if bericht.bijlage}
+                  <span class="bijlage"
+                    >Bestand: {bericht.bijlage.bestandsnaam} ·
+                    {Math.max(1, Math.ceil(bericht.bijlage.bytes / 1024))} kB ·
+                    {bericht.bijlage.alt}</span
+                  >
+                {/if}
                 <time datetime={new Date(bericht.tijd).toISOString()}>{tijd(bericht.tijd)}</time>
               {/if}
             </li>

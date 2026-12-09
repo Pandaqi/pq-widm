@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import type { WidmSessieBestand } from "../src/core/formaten";
 import {
+  MAX_BERICHT_BYTES,
   beoordeelJoin,
+  bytesVan,
   isKamerSnapshot,
   kamerSnapshot,
   kiesPeer,
@@ -12,6 +14,14 @@ import {
   type PeerKandidaat,
 } from "../src/core/verbinding";
 import { maakSessie } from "../src/core/sessie/cyclus";
+import {
+  MEDIA_PROJECTIE_MAX_BYTES,
+  begrensMediaProjectie,
+  isMediaProjectie,
+  maakMediaProjectie,
+  maakMediaState,
+  mediaDefinitieVanWaarden,
+} from "../src/core/media";
 import {
   maakPortofoonState,
   portofoonDefinitieVanWaarden,
@@ -251,6 +261,55 @@ describe("veilige momentopname", () => {
     expect(isKamerSnapshot({ ...snapshot, portofoon: { versie: 1 } })).toBe(
       false,
     );
+  });
+
+  test("een mediaprojectie past in de momentopname en een kapotte niet", () => {
+    const definitie = mediaDefinitieVanWaarden(
+      { naam: "De opening", leader: "media/leader.mp4" },
+      [],
+      { toolId: "media", naam: "Media" },
+    );
+    const projectie = maakMediaProjectie(definitie, maakMediaState(definitie));
+    expect(isMediaProjectie(projectie)).toBe(true);
+    expect(isMediaProjectie({ ...projectie, versie: 2 })).toBe(false);
+    const snapshot = kamerSnapshot(maakSessieVoorTest(), {
+      media: projectie,
+    });
+    expect(isKamerSnapshot(snapshot)).toBe(true);
+    expect(snapshot.media?.definitie.leader).toBe("media/leader.mp4");
+    expect(isKamerSnapshot({ ...snapshot, media: { versie: 1 } })).toBe(false);
+  });
+
+  test("een grote fotomuur past in één kamerbericht", () => {
+    const definitie = mediaDefinitieVanWaarden(
+      { naam: "De opening" },
+      [],
+      { toolId: "media", naam: "Media" },
+    );
+    const fotomuur = Array.from({ length: 500 }, (_, index) => ({
+      id: `inzending-${index}`,
+      speler: "Tiamo",
+      bestandsnaam: `foto-${index}.jpg`,
+      soort: "beeld" as const,
+      alt: `Foto van Tiamo: foto-${index}.jpg`,
+      bron: "inzending",
+    }));
+    const bestanden = fotomuur.map((item, index) => ({
+      id: `inzending:${item.id}`,
+      naam: item.bestandsnaam,
+      mime: "image/jpeg",
+      bytes: 1000 + index,
+    }));
+    const media = begrensMediaProjectie(
+      maakMediaProjectie(definitie, maakMediaState(definitie), {
+        fotomuur,
+        bestanden,
+      }),
+      MEDIA_PROJECTIE_MAX_BYTES,
+    );
+    const snapshot = kamerSnapshot(maakSessieVoorTest(), { media });
+    expect(bytesVan(snapshot)).toBeLessThanOrEqual(MAX_BERICHT_BYTES);
+    expect(media.fotomuurTotaal).toBe(500);
   });
 
   test("vindt een spelersnaam zonder hoofdletters of spaties", () => {

@@ -6,6 +6,7 @@ import { fotoModule } from "./foto";
 import { hintsModule } from "./hints";
 import { hoofdkwartierModule } from "./hoofdkwartier";
 import { knopModule } from "./knop";
+import { mediaModule } from "./media";
 import { molModule } from "./mol";
 import { molboekjeModule } from "./molboekje";
 import { opdrachtenModule } from "./opdrachten";
@@ -29,6 +30,7 @@ declare const __PQ_KNOP__: boolean;
 declare const __PQ_BIECHT__: boolean;
 declare const __PQ_MOLBOEKJE__: boolean;
 declare const __PQ_HINTS__: boolean;
+declare const __PQ_MEDIA__: boolean;
 declare const __PQ_OPDRACHTEN__: boolean;
 
 /**
@@ -52,6 +54,7 @@ export function ingebouwdeTools(): ToolModule[] {
     ...(__PQ_BIECHT__ ? [biechtModule] : []),
     ...(__PQ_MOLBOEKJE__ ? [molboekjeModule] : []),
     ...(__PQ_HINTS__ ? [hintsModule] : []),
+    ...(__PQ_MEDIA__ ? [mediaModule] : []),
     ...(__PQ_OPDRACHTEN__ ? [opdrachtenModule] : []),
   ];
 }

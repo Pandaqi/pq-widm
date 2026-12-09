@@ -143,6 +143,9 @@ vertrouwensvraag.
 
 - Toegestane beelden zijn png, jpeg, webp, gif en svg. Een beeld mag maximaal
   10 MB zijn. Een pakket mag maximaal 40 MB zijn.
+- Een pakket mag een map `media/` hebben met video, audio, ondertitels en
+  foto's. Een mediabestand mag maximaal 50 MB zijn. Zie
+  [Media](/tools/media) voor de formaten en de rechtenregels.
 - Paden met `..`, een schijfletter of een absoluut pad worden geweigerd.
 - De app bewaart beelden lokaal in IndexedDB. De projectie krijgt een data-URL,
   nooit het hele pakket.

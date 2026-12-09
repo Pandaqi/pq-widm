@@ -19,6 +19,7 @@ export interface AppInstellingen {
   wakeLock: boolean;
   projectorVeilig: boolean;
   alleenLokaal: boolean;
+  mediaVanSpelers: boolean;
 }
 
 export const STANDAARD_INSTELLINGEN: AppInstellingen = {
@@ -29,6 +30,7 @@ export const STANDAARD_INSTELLINGEN: AppInstellingen = {
   wakeLock: false,
   projectorVeilig: false,
   alleenLokaal: false,
+  mediaVanSpelers: false,
 };
 
 function isBeweging(waarde: unknown): waarde is Beweging {
@@ -76,6 +78,10 @@ export function leesInstellingen(): AppInstellingen {
         typeof object.alleenLokaal === "boolean"
           ? object.alleenLokaal
           : STANDAARD_INSTELLINGEN.alleenLokaal,
+      mediaVanSpelers:
+        typeof object.mediaVanSpelers === "boolean"
+          ? object.mediaVanSpelers
+          : STANDAARD_INSTELLINGEN.mediaVanSpelers,
     };
   } catch {
     return { ...STANDAARD_INSTELLINGEN };

@@ -95,6 +95,24 @@ describe("de portofoon in de sessie", () => {
     expect(sessie.log.at(-1)?.regel).toContain("gestart");
   });
 
+  test("een foto met een tekstalternatief gaat door de sessie", () => {
+    const tekst = PORTOFOON_WIDM.replace(
+      "Snelheid => 20",
+      "Snelheid => 20\nAfbeeldingen => Ja",
+    );
+    const sessie = startPortofoonSessie(proefSessie(tekst), "portofoon", 1000);
+    const uitkomst = portofoonBerichtSessie(sessie, "Tiamo", "Kijk", 2000, {
+      bestandsnaam: "deur.jpg",
+      type: "image/jpeg",
+      bytes: 2048,
+      alt: "De blauwe deur",
+    });
+    expect(uitkomst.uitslag).toBe("ok");
+    const bericht = portofoonSessieVanSessie(uitkomst.sessie)?.state.berichten.at(-1);
+    expect(bericht?.bijlage?.bestandsnaam).toBe("deur.jpg");
+    expect(bericht?.bijlage?.alt).toBe("De blauwe deur");
+  });
+
   test("een bericht van een speler komt in de sessie", () => {
     const uitkomst = portofoonBerichtSessie(gestart(), "Tiamo", "Hallo", 2000);
     expect(uitkomst.uitslag).toBe("ok");

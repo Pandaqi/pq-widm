@@ -4,7 +4,9 @@ PQ WIDM groeit in kleine, afgeronde milestones. Elke milestone heeft een eigen
 pagina met het doel, de acceptatiecriteria en het bewijs. Deze pagina is de
 inhoudsopgave.
 
-**Status:** M00 tot en met M17, M20 en M21 zijn klaar. M21 voegt de zeven
+**Status:** M00 tot en met M17 en M20 tot en met M22 zijn klaar. M22 voegt de
+presentatielaag toe: leader, muziek, ondertitels, molbrief, rood/groen scherm,
+fotomuur, aftelling, sfeer en de gedeelde mediaregels. M21 voegt de zeven
 opdrachtvormen en de bibliotheek met 36 kaarten toe. M20 koppelt de spellenstand
 aan de sessie, de test en de executie, met een veilingklok en een
 penningmeesterwissel. M17 voegt de kwaliteitspoort toe:
@@ -51,7 +53,7 @@ betekent daardoor de complete avond, niet de eerste speelbare versie.
 | [M17](/roadmap/17-kwaliteit) | Kwaliteit, toegankelijkheid en tests | Klaar |
 | [M20](/roadmap/20-spelsystemen-en-geld) | Spelsystemen en geld | Klaar |
 | [M21](/roadmap/21-opdrachtvormen) | Opdrachtvormen en bibliotheek | Klaar |
-| [M22](/roadmap/22-presentatie-en-media) | Presentatie, media en sfeer | Gepland |
+| [M22](/roadmap/22-presentatie-en-media) | Presentatie, media en sfeer | Klaar |
 | [M23](/roadmap/23-productie-en-organisatie) | Productie en organisatie | Gepland |
 | [M18](/roadmap/18-hosting) | Hosting en releases | Gepland |
 | [M19](/roadmap/19-community-en-lancering) | Community en lancering | Gepland |
@@ -159,6 +161,13 @@ in [Kwaliteit en release](/release). De chaosscenario's hebben een verwacht
 gedrag en een test. De handmatige browser-, projector- en papiermatrix staat
 in [M24](./24-laatste-acceptatie.md).
 
+M22 voegt de presentatielaag toe. Een `### Media`-blok noemt een leader, muziek,
+een geluid, ondertitels, de sfeer en de duur. Momenten openen op hun tijd: de
+molbrief blijft dicht tot het moment, het rood/groene scherm vult de beamer en
+de fotomuur toont inzendingen zonder upload. Media staat in `media/` in het
+pakket, met maximaal 50 MB per bestand en een bron en licentie in
+`media/LEESMIJ.txt`. De portofoon gebruikt dezelfde pijplijn.
+
 ## Overgedragen punten
 
 Deze punten horen niet bij een afgeronde milestone en zijn bewust
@@ -172,7 +181,7 @@ doorgeschoven. Ze staan hier zodat ze niet stil verdwijnen.
 | Testeditor en voorbeeldtest | M06 | M15, klaar |
 | Twintig minuten timer, verborgen tab en projectieleesbaarheid | M09 | M24 |
 | PWA-installatie, browserzoom, print op papier, twee telefoons en 20 peers | M04, M05 | M24 |
-| Media in de portofoon en de twee-apparaten- en schermlezercontrole | M11 | M22, M24 |
+| Media in de portofoon en de twee-apparaten- en schermlezercontrole | M11 | M22 klaar, M24 |
 
 ## Verder lezen
 

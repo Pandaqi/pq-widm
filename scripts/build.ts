@@ -186,6 +186,7 @@ function definities(
     __PQ_BIECHT__: String(aan.biecht),
     __PQ_MOLBOEKJE__: String(aan.molboekje),
     __PQ_HINTS__: String(aan.hints),
+    __PQ_MEDIA__: String(aan.media),
     __PQ_OPDRACHTEN__: String(aan.opdrachten),
     __PQ_PAD_ROUTER__: String(padRouter),
   };

@@ -12,11 +12,13 @@ import {
   portofoonsUitPakket,
   sluitPortofoon,
   stuurPortofoonBericht,
+  stuurPortofoonBijlage,
   verwijderEigenBericht,
   verwijderPortofoonLid,
   voegPortofoonLidToe,
   wisPortofoon,
   zetPortofoonDemping,
+  type PortofoonBijlage,
   type PortofoonDefinitie,
   type PortofoonSessie,
   type PortofoonUitslag,
@@ -166,6 +168,7 @@ export function portofoonBerichtSessie(
   speler: string,
   tekst: string,
   nu = Date.now(),
+  bijlage?: PortofoonBijlage,
 ): PortofoonBerichtUitkomst {
   const huidig = portofoonSessieVanSessie(sessie);
   if (!huidig) return { sessie, uitslag: "onbekend" };
@@ -174,13 +177,16 @@ export function portofoonBerichtSessie(
   const canoniek = canoniekeSpeler(sessie, speler);
   if (!canoniek) return { sessie, uitslag: "onbekend" };
 
-  const uitkomst = stuurPortofoonBericht(
-    definitie,
-    huidig.state,
-    canoniek,
-    tekst,
-    nu,
-  );
+  const uitkomst = bijlage
+    ? stuurPortofoonBijlage(
+        definitie,
+        huidig.state,
+        canoniek,
+        bijlage,
+        tekst,
+        nu,
+      )
+    : stuurPortofoonBericht(definitie, huidig.state, canoniek, tekst, nu);
   if (uitkomst.uitslag !== "ok") {
     return {
       sessie,

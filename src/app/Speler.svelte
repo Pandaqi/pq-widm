@@ -30,6 +30,7 @@
   import HoofdkwartierSpeler from "./HoofdkwartierSpeler.svelte";
   import "./teksten/sessie";
   import { klokTekst, type TimerProjectie } from "../core/timer";
+  import type { PortofoonBijlage } from "../core/portofoon";
   import "./teksten/timer";
   import "./teksten/verbinding";
   import "./teksten/executie";
@@ -403,8 +404,12 @@
     }, 6000);
   }
 
-  function stuurPortofoon(tekst: string): void {
-    verbinding?.stuur("intentie", { actie: "portofoon:bericht", tekst });
+  function stuurPortofoon(tekst: string, bijlage?: PortofoonBijlage): void {
+    verbinding?.stuur("intentie", {
+      actie: "portofoon:bericht",
+      tekst,
+      ...(bijlage ? { bijlage } : {}),
+    });
   }
 
   function stuurMolVraag(tekst: string): void {

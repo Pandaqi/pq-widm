@@ -43,6 +43,7 @@ export const TOOL_PAGINAS: Record<string, string> = {
   biecht: "docs/tools/biecht.md",
   molboekje: "docs/tools/molboekje.md",
   hints: "docs/tools/hints.md",
+  media: "docs/tools/media.md",
   opdrachten: "docs/tools/opdrachten.md",
 };
 

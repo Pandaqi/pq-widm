@@ -20,6 +20,7 @@ export {
   portofoonTranscript,
   sluitPortofoon,
   stuurPortofoonBericht,
+  stuurPortofoonBijlage,
   verwijderEigenBericht,
   verwijderPortofoonLid,
   voegPortofoonLidToe,
@@ -31,9 +32,11 @@ export {
   type PortofoonProjectieOpties,
 } from "./projectie";
 export {
+  isPortofoonBijlage,
   isPortofoonProjectie,
   isPortofoonSessie,
   isPortofoonState,
+  type PortofoonBijlage,
   type PortofoonBericht,
   type PortofoonBerichtProjectie,
   type PortofoonDefinitie,

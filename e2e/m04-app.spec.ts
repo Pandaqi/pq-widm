@@ -34,6 +34,19 @@ test("een speler of scherm ziet de spelleiderspagina niet", async ({ page }) => 
   ).toBeVisible();
 });
 
+test("de instelling voor media van spelers staat standaard uit", async ({
+  page,
+}) => {
+  await page.goto("/instellingen");
+  const vak = page.getByLabel("Bestanden van spelers accepteren");
+  await expect(vak).not.toBeChecked();
+  await vak.check();
+  await page.reload();
+  await expect(
+    page.getByLabel("Bestanden van spelers accepteren"),
+  ).toBeChecked();
+});
+
 test("grote tekst blijft bewaard na een herlaad", async ({ page }) => {
   await page.goto("/instellingen");
   const vak = page.getByLabel("Grote tekst");

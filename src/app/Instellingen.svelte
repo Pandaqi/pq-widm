@@ -205,6 +205,18 @@
       />
     </label>
     <p class="meta">{t("instellingen.alleenLokaal.uitleg")}</p>
+    <label class="instelling-rij">
+      <span>{t("instellingen.mediaVanSpelers")}</span>
+      <input
+        type="checkbox"
+        checked={instellingen.mediaVanSpelers}
+        onchange={(event) =>
+          wijzig({
+            mediaVanSpelers: (event.currentTarget as HTMLInputElement).checked,
+          })}
+      />
+    </label>
+    <p class="meta">{t("instellingen.mediaVanSpelers.uitleg")}</p>
   </section>
 
   <section class="instellingen-blok" aria-labelledby="data-kop">

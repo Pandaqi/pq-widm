@@ -86,6 +86,25 @@ in een pakket plakt. De hoststand van het molboekje en de verborgen uitslag van
 de knop vragen om een hostcode. Zet `Hostcode => 1234` in je pakket. Een
 opdracht met `Voor` accepteert alleen de genoemde speler.
 
+### Presentatie en media (M22)
+
+Een leader met muziek en ondertitels, een molbrief die op het juiste moment
+opengaat, een rood of groen scherm, een fotomuur en een aftelling. De tool
+`Media` leest video, audio, ondertitels en foto's uit de map `media/` van je
+pakket. Alles blijft lokaal. Een ontbrekend bestand geeft een plaatsaanduiding
+met de bestandsnaam. De app waarschuwt bij media zonder bron of licentie in
+`media/LEESMIJ.txt`. Met **Open tweede venster** staan de bediening en de
+presentatie apart, elk met een eigen volledig scherm. `Doel` kiest waar de
+presentatie verschijnt. Een tweede apparaat volgt via de schermrol en de
+kamercode, met hetzelfde volledig scherm en dezelfde momenten. De
+mediabestanden en de ingeleverde foto's gaan in kleine delen over de kamer,
+zonder dat je daar het pakket installeert. Het scherm neemt standaard alleen
+bestanden van de spelleider aan. Een instelling laat spelers toe. Bij heel
+veel inzendingen toont het scherm een deel met een melding. Een moment met
+`Duur` sluit vanzelf. Na een loop sluit een open moment en opent het pas weer op zijn
+tijd. Een mislukte video geeft een plaatsaanduiding. De portofoon gebruikt dezelfde mediaregels voor
+foto's, video en audio.
+
 ### Documentatie
 
 Deze release voegt een printbare cheatsheet, een pagina met noodoplossingen,

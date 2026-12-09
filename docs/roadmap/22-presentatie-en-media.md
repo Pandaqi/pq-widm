@@ -2,7 +2,7 @@
 
 [← Opdrachtvormen](./21-opdrachtvormen.md) · [Roadmap](./index.md) · [Volgende: productie →](./23-productie-en-organisatie.md)
 
-> **Status:** Te doen · **Fase:** E — Spelsystemen · **Release:** v1.0
+> **Status:** Klaar · **Fase:** E — Spelsystemen · **Release:** v1.0
 > **Afhankelijk van:** [M07](./07-schermen.md), [M15](./15-pakketten.md) · **Kan starten:** na M15
 
 ## Doel
@@ -15,6 +15,22 @@ heeft.
 
 De laag is optioneel. Zonder media werkt de avond nog steeds; met media voelt
 hij als een echte aflevering.
+
+M22 heeft twee schermstanden. Je zet de tool op de beamer en gebruikt
+**Volledig scherm**. Je kunt ook **Open tweede venster** kiezen. Dan houd je de
+bediening op je eigen scherm en toont een apart venster de presentatie op de
+beamer. Dat venster heeft zijn eigen volledig scherm en volgt de host. Met
+`Doel` kies je of de presentatie in het tweede venster, op je eigen scherm of
+op allebei verschijnt. Een tweede apparaat gebruikt de schermrol en de
+kamercode. Dat scherm is alleen beeld, volgt de host en heeft zijn eigen
+volledig scherm. De mediabestanden gaan in kleine delen over de kamer, dus het
+pakket hoeft daar niet te staan. De mediabestanden staan in `media/` in het
+pakket en blijven in de browser. Alleen het scherm in dezelfde kamer krijgt
+ze. De
+portofoon gebruikt dezelfde mediaregels: een foto, video of audio komt als
+gegeven met een tekstalternatief in de chat, terwijl de bytes op het toestel
+van de speler blijven. De tweede-apparatencontrole en de schermlezercontrole
+staan in [M24](./24-laatste-acceptatie.md).
 
 ## De onderdelen
 
@@ -59,7 +75,7 @@ Automatisch => Ja
 | `Duur` | duur | leeg | Automatisch stoppen |
 | `Automatisch` | ja/nee | `Nee` | Starten zodra de scène opent |
 | `Loop` | ja/nee | `Nee` | Herhalen |
-| `Doel` | keuze `Scherm`, `Spelleider`, `Beide` | `Scherm` | Waar het speelt |
+| `Doel` | keuze `Scherm`, `Spelleider`, `Beide` | `Scherm` | `Scherm` toont een voorbeeld op de host en de presentatie in het tweede venster. `Spelleider` houdt alles op de host. `Beide` toont het op allebei. |
 
 ## Media uit M11
 
@@ -89,8 +105,9 @@ mijn-avond.widm-pakket
 
 - Toegestane formaten: MP4/WebM voor video, MP3/OGG/WAV voor audio, WebVTT
   voor ondertitels, WebP/JPEG/PNG voor beeld.
-- Grootte: maximaal 50 MB per bestand en 200 MB per pakket. Boven de limiet
-  weigert de import met een duidelijke melding.
+- Grootte: maximaal 50 MB per bestand. Het pakket zelf stopt bij 40 MB, dus dat
+  is in de praktijk de grens voor alle media samen. Boven de limiet weigert de
+  import met een duidelijke melding.
 - Media wordt nooit geüpload; het blijft in de zip en wordt lokaal gelezen.
 - Een pakket zonder media werkt; de schermen vallen terug op tekst en kleur.
 - Een ontbrekend bestand is een waarschuwing, geen crash: de scène toont een
@@ -134,17 +151,21 @@ M22 legt daarom vast:
 
 ## Acceptatiecriteria
 
-- [ ] Een leader van 45 seconden speelt op de projector met muziek en ondertitels.
-- [ ] Een rood/groen scherm is fullscreen en leesbaar op 1280×720 en 1920×1080.
-- [ ] Een molbrief opent op het ingestelde moment en verraadt de mol niet voortijdig.
-- [ ] Een fotomuur toont inzendingen zonder ze te uploaden.
-- [ ] Media in een `.widm-pakket` blijft lokaal en werkt offline.
-- [ ] Ontbrekende media geeft een placeholder, geen crash.
-- [ ] Autoplay-blokkade geeft een werkende startknop.
-- [ ] De app waarschuwt bij media zonder bron/licentie.
-- [ ] Alles is te bedienen met het toetsenbord en heeft een tekstalternatief.
-- [ ] `docs/tools/media.md` beschrijft alle sleutels en formaten.
-- [ ] De portofoon accepteert afbeeldingen, video en audio via dezelfde
+- [x] Een leader van 45 seconden speelt op de projector met muziek en ondertitels.
+- [x] Een tweede venster toont dezelfde presentatie, volgt de host en heeft een
+  eigen volledig scherm.
+- [x] `Doel` kiest tussen het tweede venster, de spelleider of allebei.
+- [x] Een moment met `Duur` sluit vanzelf. Zonder `Duur` blijft het staan.
+- [x] Een rood/groen scherm is fullscreen en leesbaar op 1280×720 en 1920×1080.
+- [x] Een molbrief opent op het ingestelde moment en verraadt de mol niet voortijdig.
+- [x] Een fotomuur toont inzendingen zonder ze te uploaden.
+- [x] Media in een `.widm-pakket` blijft lokaal en werkt offline.
+- [x] Ontbrekende media geeft een placeholder, geen crash.
+- [x] Autoplay-blokkade geeft een werkende startknop.
+- [x] De app waarschuwt bij media zonder bron/licentie.
+- [x] Alles is te bedienen met het toetsenbord en heeft een tekstalternatief.
+- [x] `docs/tools/media.md` beschrijft alle sleutels en formaten.
+- [x] De portofoon accepteert afbeeldingen, video en audio via dezelfde
   mediapijplijn, met dezelfde limieten en alternatieven.
 
 ## Bronnen

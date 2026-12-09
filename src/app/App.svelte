@@ -119,7 +119,7 @@
     startPortofoonSessie,
     stopPortofoonSessie,
   } from "./portofoon-sessie";
-  import type { PortofoonUitslag } from "../core/portofoon";
+  import type { PortofoonBijlage, PortofoonUitslag } from "../core/portofoon";
   import { molTeller } from "../core/mol";
   import type { SpelleiderUitslag } from "../core/spelleider";
   import {
@@ -957,10 +957,17 @@
   function portofoonBericht(
     speler: string,
     tekst: string,
+    bijlage?: PortofoonBijlage,
   ): { uitslag: PortofoonUitslag; wachtMs?: number } {
     const huidig = hostSessie;
     if (!huidig) return { uitslag: "onbekend" };
-    const uitkomst = portofoonBerichtSessie(huidig, speler, tekst);
+    const uitkomst = portofoonBerichtSessie(
+      huidig,
+      speler,
+      tekst,
+      Date.now(),
+      bijlage,
+    );
     if (uitkomst.uitslag === "ok") {
       bewaarSessies(
         sessies.map((sessie) =>
@@ -2101,7 +2108,10 @@
 
 <div
   class="app-shell"
-  class:is-projectie={rol === "scherm" && route.naam === "scherm"}
+  class:is-projectie={(rol === "scherm" && route.naam === "scherm") ||
+    (route.naam === "tool" &&
+      route.id === "media" &&
+      new URLSearchParams(window.location.search).get("scherm") === "1")}
 >
   <header class="site-header">
     <a
@@ -2493,7 +2503,11 @@
         <Speler alleenLokaal={instellingen.alleenLokaal} />
       {/if}
     {:else if route.naam === "scherm"}
-      <Scherm alleenLokaal={instellingen.alleenLokaal} />
+      <Scherm
+        alleenLokaal={instellingen.alleenLokaal}
+        mediaVanSpelers={instellingen.mediaVanSpelers}
+        {pakketten}
+      />
     {:else if route.naam === "rol"}
       <RolCheck alleenLokaal={instellingen.alleenLokaal} />
     {:else}

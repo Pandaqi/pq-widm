@@ -115,9 +115,9 @@ later kunt terugkijken.
 | `Anoniem` | ja/nee | `Nee` | Toon alleen kleur en symbool aan andere spelers. |
 | `MaximaleBerichten` | getal | `0` | Maximum per speler. Nul betekent onbeperkt. |
 | `Geschiedenis` | getal | `10` | Aantal eerdere berichten voor een late joiner. Nul betekent niets. |
-| `Afbeeldingen` | ja/nee | `Nee` | Afbeeldingen toestaan. Nog niet gebouwd. |
-| `Video` | ja/nee | `Nee` | Videoboodschappen. Nog niet gebouwd. |
-| `Audio` | ja/nee | `Nee` | Spraakberichten. Nog niet gebouwd. |
+| `Afbeeldingen` | ja/nee | `Nee` | Foto's toestaan via de mediaregels. |
+| `Video` | ja/nee | `Nee` | Korte video's toestaan via de mediaregels. |
+| `Audio` | ja/nee | `Nee` | Spraakberichten toestaan via de mediaregels. |
 | `Moderatie` | ja/nee | `Ja` | Demp- en verwijderknoppen tonen. |
 | `Snelheid` | getal | `10` | Maximum aantal berichten per minuut per speler. |
 
@@ -162,6 +162,9 @@ Een speler kan zijn eigen laatste bericht binnen zestig seconden verwijderen.
 De host controleert dat opnieuw. Een ouder bericht of een bericht van iemand
 anders wordt geweigerd, ook als een aangepaste client iets anders beweert.
 
-Afbeeldingen, video en audio staan in het formaat, maar zijn nog niet gebouwd.
+Afbeeldingen, video en audio gaan sinds M22 door dezelfde mediaregels als het
+presentatiescherm. Elk bestand mag maximaal 50 MB zijn en heeft een
+tekstalternatief nodig. De bytes blijven op het toestel van de speler. De chat
+toont de bestandsnaam, de omvang en het tekstalternatief.
 Ze horen bij [M22](/roadmap/22-presentatie-en-media). De chat is tekst-only,
 zodat er geen bestanden of links automatisch worden geopend.

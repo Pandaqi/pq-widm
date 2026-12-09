@@ -84,6 +84,7 @@ export function portofoonProjectie(
       tijd: bericht.tijd,
       eigen,
       eerder: ouderSet.has(bericht.id),
+      ...(bericht.bijlage ? { bijlage: { ...bericht.bijlage } } : {}),
       ...(eigen && bericht.soort === "speler"
         ? {
             afgeleverd: andereLeden.filter(

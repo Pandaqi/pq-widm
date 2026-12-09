@@ -1,3 +1,4 @@
+import { mediaMime } from "../core/media/formaten";
 import {
   PAKKET_MAX_BYTES,
   kiesPakketBeelden,
@@ -134,6 +135,17 @@ export async function bewaarPakketBestanden(
   });
 }
 
+export async function lijstPakketBestanden(
+  installatieId: string,
+): Promise<Array<{ pad: string; bytes: number }>> {
+  const records = await metStore<PakketAssetRecord[]>("readonly", (store) =>
+    vraag<PakketAssetRecord[]>(store.getAll()),
+  ).catch(() => [] as PakketAssetRecord[]);
+  return records
+    .filter((record) => record.installatieId === installatieId)
+    .map((record) => ({ pad: record.pad, bytes: record.bytes.byteLength }));
+}
+
 export async function leesPakketBestanden(
   installatieId: string,
   paden: readonly string[],
@@ -201,6 +213,35 @@ export async function pakketBeeldDataUrl(
   const url = `data:${mime};base64,${naarBase64(bytes)}`;
   dataUrls.set(key, url);
   return url;
+}
+
+/** Een lokaal adres voor een mediabestand uit het pakket. */
+export async function pakketMediaUrl(
+  installatieId: string,
+  pad: string,
+): Promise<string | undefined> {
+  const key = sleutel(installatieId, pad);
+  const bestaand = objectUrls.get(key);
+  if (bestaand) return bestaand;
+
+  const bytes = await leesPakketBeeld(installatieId, pad).catch(() => null);
+  const mime = mediaMime(pad);
+  if (!bytes || !mime) return undefined;
+  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: mime }));
+  objectUrls.set(key, url);
+  return url;
+}
+
+export async function pakketMediaAdressen(
+  installatieId: string,
+  paden: readonly string[],
+): Promise<Record<string, string>> {
+  const adressen: Record<string, string> = {};
+  for (const pad of paden) {
+    const url = await pakketMediaUrl(installatieId, pad);
+    if (url) adressen[pad] = url;
+  }
+  return adressen;
 }
 
 export async function pakketBeeldAdressen(

@@ -78,7 +78,8 @@ export type FormaatToolId =
   | "knop"
   | "biecht"
   | "molboekje"
-  | "hints";
+  | "hints"
+  | "media";
 
 export interface FormaatTool {
   id: FormaatToolId;
@@ -687,6 +688,61 @@ const hints: ToolSchema = {
   },
 };
 
+const media: ToolSchema = {
+  sleutels: {
+    naam: tekst("Naam"),
+    leader: tekst("Leader", {
+      help: "Een video of animatie in de map media/, bijvoorbeeld media/leader.mp4.",
+    }),
+    muziek: tekst("Muziek", {
+      help: "Achtergrondmuziek, bijvoorbeeld media/intro.mp3.",
+    }),
+    geluid: tekst("Geluid", {
+      help: "Een geluidseffect bij de start, bijvoorbeeld media/gong.mp3.",
+    }),
+    volume: getal("Volume", { default: 70, min: 0, max: 100 }),
+    ondertitels: tekst("Ondertitels", {
+      help: "Een WebVTT-bestand, bijvoorbeeld media/leader.vtt.",
+    }),
+    sfeer: keuze(
+      "Sfeer",
+      ["donker", "neutraal", "fel", "rood", "groen"],
+      "donker",
+    ),
+    duur: duur("Duur", {
+      help: "Stopt de media vanzelf na deze tijd. Leeg betekent handmatig.",
+    }),
+    automatisch: jaNee("Automatisch", false),
+    loop: jaNee("Loop", false),
+    doel: keuze("Doel", ["Scherm", "Spelleider", "Beide"], "Scherm"),
+  },
+  records: {
+    moment: record("Moment", "Moment", {
+      soort: keuze(
+        "Soort",
+        ["Molbrief", "Fotomuur", "RoodGroen", "Countdown"],
+        "Molbrief",
+      ),
+      beeld: tekst("Beeld", {
+        help: "Een foto in de map media/, bijvoorbeeld media/foto/molbrief.webp.",
+      }),
+      video: tekst("Video", {
+        help: "Een korte video in de map media/, bijvoorbeeld media/brief.mp4.",
+      }),
+      tekst: blok("Tekst"),
+      alt: tekst("Alt", {
+        help: "Korte beschrijving voor wie het beeld of de video niet ziet.",
+      }),
+      op: duur("Op", {
+        help: "Opent automatisch na deze tijd vanaf de start. Leeg is handmatig.",
+      }),
+      duur: duur("Duur", {
+        help: "Blijft staan tot de host sluit, tenzij je hier een tijd zet.",
+      }),
+    }),
+  },
+};
+
 const spelleider: ToolSchema = {
   sleutels: {
     naam: tekst("Naam"),
@@ -724,6 +780,7 @@ export const FORMAAT_TOOLS: readonly FormaatTool[] = [
   { id: "biecht", naam: "Biecht", schema: biecht },
   { id: "molboekje", naam: "Molboekje", schema: molboekje },
   { id: "hints", naam: "Hints", schema: hints },
+  { id: "media", naam: "Media", schema: media },
 ];
 
 export const FORMAAT_SCHEMAS: Record<FormaatToolId, ToolSchema> = {
@@ -744,6 +801,7 @@ export const FORMAAT_SCHEMAS: Record<FormaatToolId, ToolSchema> = {
   biecht,
   molboekje,
   hints,
+  media,
 };
 
 export const FORMAAT_NAMEN: Record<FormaatToolId, string> = {
@@ -764,6 +822,7 @@ export const FORMAAT_NAMEN: Record<FormaatToolId, string> = {
   biecht: "Biecht",
   molboekje: "Molboekje",
   hints: "Hints",
+  media: "Media",
 };
 
 /** Genormaliseerde weergavenaam → tool-id. */

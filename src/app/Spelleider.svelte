@@ -6,8 +6,10 @@
   import {
     beoordeelJoin,
     kamerSnapshot,
+    bytesVan,
     koppelPeer,
     maakKamer,
+    MAX_BERICHT_BYTES,
     type Bericht,
     type Deelnemer,
     type JoinVerzoek,
@@ -43,6 +45,19 @@
     type ExecutieState,
   } from "../core/executie";
   import { schermenSessieVanSessie } from "./schermen-sessie";
+  import {
+    begrensMediaProjectie,
+    isMediaState,
+    leesMediaState,
+    maakMediaProjectie,
+    maakMediaState,
+    MEDIA_PROJECTIE_MAX_BYTES,
+    mediaDefinitieVanWaarden,
+    type MediaProjectie,
+  } from "../core/media";
+  import { actieveSessie, toolUitSessie } from "./opdrachten-hulp";
+  import { leesOpdrachtSessie } from "./opdrachten-sessie";
+  import { bouwMediaPayload, stuurMediaBestanden } from "./media-kamer";
   import {
     berekenUitslag,
     codeerLosTest,
@@ -115,7 +130,9 @@
   import type { SpellenSessie, VrijstellingSoort } from "../core/spellen";
   import { spellenProjectieVoorSpeler } from "./spellen-sessie";
   import {
+    isPortofoonBijlage,
     portofoonProjectie,
+    type PortofoonBijlage,
     type PortofoonDefinitie,
     type PortofoonProjectie,
     type PortofoonSessie,
@@ -212,6 +229,7 @@
     onPortofoonBericht: (
       speler: string,
       tekst: string,
+      bijlage?: PortofoonBijlage,
     ) => { uitslag: PortofoonUitslag; wachtMs?: number };
     onPortofoonVerwijderBericht: (speler: string, id: string) => void;
     onPortofoonGezien: (speler: string, id: string) => void;
@@ -482,6 +500,7 @@
   }: Props = $props();
 
   let kamerId = $state("");
+  let mediaProjectie = $state.raw<MediaProjectie | undefined>(undefined);
   let actieveId = "";
   let verbinding = $state.raw<Kamer | null>(null);
   let opschonen: Array<() => void> = [];
@@ -727,6 +746,93 @@
   });
 
   onMount(() => () => stopKamer());
+
+  onMount(() => {
+    const id = setInterval(() => void syncMedia(), 750);
+    return () => clearInterval(id);
+  });
+
+  let mediaSynchroniseert = false;
+  const mediaGestuurd = new Map<string, Set<string>>();
+
+  async function syncMedia(): Promise<void> {
+    if (mediaSynchroniseert) return;
+    if (!sessie || !verbinding) return;
+    mediaSynchroniseert = true;
+    try {
+      const vers = actieveSessie();
+      if (!vers || vers.id !== sessie.id) return;
+      const bron = toolUitSessie(vers, "media");
+      const bewaard = leesOpdrachtSessie(vers, "media", isMediaState);
+      if (!bron || !bewaard) {
+        stopMediaProjectie();
+        return;
+      }
+      const definitie = mediaDefinitieVanWaarden(bron.waarden, bron.records, {
+        toolId: "media",
+        naam: "Media",
+      });
+      const stand = leesMediaState(maakMediaState(definitie), bewaard.state);
+      const toon =
+        stand.wachtOpStart ||
+        stand.bezig ||
+        stand.zwart ||
+        stand.actief !== null;
+      if (!toon) {
+        stopMediaProjectie();
+        return;
+      }
+      if (mediaProjectie?.stand.revisie === stand.revisie) return;
+
+      const installatieId = vers.pakket.installatieId;
+      const { fotomuur, bestanden } = await bouwMediaPayload(vers, definitie);
+      mediaProjectie = begrensMediaProjectie(
+        maakMediaProjectie(definitie, stand, {
+          ...(installatieId ? { installatieId } : {}),
+          ...(vers.pakket.codeHash
+            ? { pakketId: vers.pakket.codeHash }
+            : {}),
+          fotomuur,
+          bestanden,
+        }),
+      );
+      stuurStand(true);
+      stuurMediaBestandenNaarSchermen();
+    } finally {
+      mediaSynchroniseert = false;
+    }
+  }
+
+  function stopMediaProjectie(): void {
+    if (!mediaProjectie) return;
+    mediaProjectie = undefined;
+    mediaGestuurd.clear();
+    stuurStand(true);
+  }
+
+  function mediaSetVoor(peerId: string): Set<string> {
+    let gedaan = mediaGestuurd.get(peerId);
+    if (!gedaan) {
+      gedaan = new Set<string>();
+      mediaGestuurd.set(peerId, gedaan);
+    }
+    return gedaan;
+  }
+
+  function stuurMediaBestandenNaarSchermen(): void {
+    const projectie = mediaProjectie;
+    const kamer = verbinding;
+    if (!projectie || !kamer) return;
+    for (const deelnemer of toegelaten) {
+      if (deelnemer.rol !== "scherm") continue;
+      void stuurMediaBestanden(
+        kamer,
+        projectie,
+        deelnemer.peerId,
+        mediaSetVoor(deelnemer.peerId),
+      );
+    }
+  }
 
   function startKamer(id: string): void {
     stopKamer();
@@ -977,7 +1083,14 @@
       if (deelnemer.rol === "speler" && data.actie === "portofoon:bericht") {
         const tekst =
           typeof data.tekst === "string" ? data.tekst.slice(0, 600) : "";
-        const uitkomst = onPortofoonBericht(deelnemer.naam ?? "", tekst);
+        const bijlage = isPortofoonBijlage(data.bijlage)
+          ? data.bijlage
+          : undefined;
+        const uitkomst = onPortofoonBericht(
+          deelnemer.naam ?? "",
+          tekst,
+          bijlage,
+        );
         if (uitkomst.uitslag !== "ok") {
           verbinding?.stuur(
             "gebeurtenis",
@@ -1209,6 +1322,14 @@
     );
     if (speler) onPortofoonLid(speler);
     if (sessie) stuurStand();
+    if (deelnemer.rol === "scherm" && verbinding && mediaProjectie) {
+      void stuurMediaBestanden(
+        verbinding,
+        mediaProjectie,
+        verzoek.peerId,
+        mediaSetVoor(verzoek.peerId),
+      );
+    }
   }
 
   function weiger(verzoek: JoinVerzoek): void {
@@ -1224,6 +1345,7 @@
 
   function verwijder(deelnemer: LobbyDeelnemer): void {
     if (deelnemer.naam) onPortofoonVerwijderLid(deelnemer.naam);
+    mediaGestuurd.delete(deelnemer.peerId);
     verbinding?.stuur("weg", {}, deelnemer.peerId);
     toegelaten = toegelaten.filter(
       (item) => item.apparaat !== deelnemer.apparaat,
@@ -1341,21 +1463,38 @@
         : [];
     const molBeeld =
       voorSpeler && kijker ? molVoorKijker(huidig, kijker) : undefined;
-    return kamerSnapshot(huidig, {
-      test: projectie,
-      uitslag,
-      testKlaar: klaar,
-      testExecutie: Boolean(testSessie?.executie),
-      show,
-      executie: executieBeeld,
-      timer: timerBeeld,
-      code: codeBeeld,
-      codeScherm,
-      portofoon: portofoonBeeld,
-      hoofdkwartier: hqProjecties,
-      mol: molBeeld ?? undefined,
-      spelleider: spelleiderProjectieVanSessie(huidig, spelleiderStand) ?? undefined,
-    });
+    const media = voorSpeler ? undefined : mediaProjectie;
+    const bouw = (gekozen: MediaProjectie | undefined): KamerSnapshot =>
+      kamerSnapshot(huidig, {
+        test: projectie,
+        uitslag,
+        testKlaar: klaar,
+        testExecutie: Boolean(testSessie?.executie),
+        show,
+        executie: executieBeeld,
+        timer: timerBeeld,
+        code: codeBeeld,
+        codeScherm,
+        portofoon: portofoonBeeld,
+        hoofdkwartier: hqProjecties,
+        mol: molBeeld ?? undefined,
+        spelleider:
+          spelleiderProjectieVanSessie(huidig, spelleiderStand) ?? undefined,
+        media: gekozen,
+      });
+
+    let snapshot = bouw(media);
+    if (media) {
+      let budget = MEDIA_PROJECTIE_MAX_BYTES;
+      while (
+        bytesVan(snapshot) > MAX_BERICHT_BYTES - 2048 &&
+        budget > 4096
+      ) {
+        budget = Math.floor(budget / 2);
+        snapshot = bouw(begrensMediaProjectie(media, budget));
+      }
+    }
+    return snapshot;
   }
 
   function stuurStand(alleenScherm = false): void {

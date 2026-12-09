@@ -2,6 +2,11 @@
   import { onMount } from "svelte";
   import { t } from "../core/i18n";
   import {
+    MediaOntvanger,
+    isMediaChunk,
+    magMediaBestandVan,
+  } from "../core/media";
+  import {
     isKamerId,
     isKamerSnapshot,
     maakKamer,
@@ -23,6 +28,8 @@
   import TimerWeergave from "./TimerWeergave.svelte";
   import CodeWeergave from "./CodeWeergave.svelte";
   import SpelleiderWeergave from "./SpelleiderWeergave.svelte";
+  import MediaWeergave from "./MediaWeergave.svelte";
+  import type { PakketRecord } from "./types";
   import { ontgrendelGeluid, stopGeluid } from "./geluid";
   import "./teksten/sessie";
   import "./teksten/verbinding";
@@ -31,9 +38,15 @@
 
   interface Props {
     alleenLokaal: boolean;
+    mediaVanSpelers?: boolean;
+    pakketten?: PakketRecord[];
   }
 
-  let { alleenLokaal }: Props = $props();
+  let {
+    alleenLokaal,
+    mediaVanSpelers = false,
+    pakketten = [],
+  }: Props = $props();
 
   type Fase = "code" | "verbinden" | "wacht" | "binnen" | "fout";
 
@@ -54,6 +67,9 @@
   let executieQuery = $state(false);
   const toonExecutie = $derived(executieQuery || sessie?.testExecutie === true);
   let wakker: { release(): Promise<void> } | null = null;
+  let bestandUrls = $state<Record<string, string>>({});
+  let hostPeerId = $state("");
+  const mediaOntvanger = new MediaOntvanger();
 
   let statusLabel = $derived(verbindingsStatusLabel(status));
   let sessieStatus = $derived(sessie ? sessieStatusLabel(sessie.status) : "");
@@ -64,8 +80,15 @@
         sessie?.timer ||
         sessie?.code ||
         sessie?.codeScherm ||
-        sessie?.spelleider,
+        sessie?.spelleider ||
+        sessie?.media,
     ),
+  );
+
+  const mediaPakket = $derived(
+    sessie?.media
+      ? pakketten.find((pakket) => pakket.naam === sessie?.pakketNaam)
+      : undefined,
   );
 
   onMount(() => {
@@ -107,6 +130,10 @@
     verbinding?.sluit();
     verbinding = null;
     status = "offline";
+    hostPeerId = "";
+    for (const url of Object.values(bestandUrls)) URL.revokeObjectURL(url);
+    bestandUrls = {};
+    mediaOntvanger.wis();
     stopGeluid();
     void laatWakker();
   }
@@ -197,6 +224,16 @@
   function verwerk(bericht: Bericht): void {
     const data = berichtData(bericht);
 
+    if (bericht.soort === "gebeurtenis") {
+      if (data.actie === "media:bestand") {
+        if (!magMediaBestandVan(bericht.van, hostPeerId, mediaVanSpelers)) {
+          return;
+        }
+        ontvangMediaBestand(data);
+      }
+      return;
+    }
+
     if (bericht.soort === "welkom") {
       if (data.ok === false) {
         stopHalloHerhaling();
@@ -214,7 +251,10 @@
       }
       if (data.ok === true) {
         stopHalloHerhaling();
-        if (isKamerSnapshot(data.sessie)) sessie = data.sessie;
+        if (isKamerSnapshot(data.sessie)) {
+          sessie = data.sessie;
+          hostPeerId = bericht.van;
+        }
         if (timer) clearTimeout(timer);
         timer = null;
         fase = "binnen";
@@ -271,6 +311,25 @@
     }
   }
 
+  function ontvangMediaBestand(data: Record<string, unknown>): void {
+    if (!isMediaChunk(data)) return;
+    if (bestandUrls[data.id]) return;
+    const bytes = mediaOntvanger.voegToe(data);
+    if (!bytes) return;
+    const url = URL.createObjectURL(
+      new Blob([bytes as BlobPart], { type: data.mime }),
+    );
+    bestandUrls = { ...bestandUrls, [data.id]: url };
+  }
+
+  $effect(() => {
+    if (sessie?.media) return;
+    if (Object.keys(bestandUrls).length === 0) return;
+    for (const url of Object.values(bestandUrls)) URL.revokeObjectURL(url);
+    bestandUrls = {};
+    mediaOntvanger.wis();
+  });
+
   function projectieKlik(): void {
     // De eerste klik ontgrendelt geluid en zet het scherm in volledig beeld.
     void ontgrendelGeluid();
@@ -289,7 +348,39 @@
   aria-labelledby={inShow ? undefined : "scherm-kop"}
 >
   {#if fase === "binnen" && sessie}
-    {#if sessie.spelleider}
+    {#if sessie.media}
+      <div
+        class="projectie"
+        class:is-volledig={volledig}
+        role="button"
+        tabindex="0"
+        aria-label={t("schermen.volledig")}
+        onclick={projectieKlik}
+        onkeydown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            projectieKlik();
+          }
+        }}
+      >
+        <MediaWeergave
+          projectie={sessie.media}
+          installatieId={mediaPakket?.id}
+          bestanden={bestandUrls}
+        />
+        {#if status === "verbroken" || status === "verzwakt" || status === "offline"}
+          <p class="projectie-wacht" role="status">{t("schermen.wacht")}</p>
+        {/if}
+      </div>
+      {#if !volledig}
+        <div class="projectie-hint">
+          <span>{t("schermen.volledig.hint")}</span>
+          <button class="knop knop--primair" type="button" onclick={startProjectie}>
+            {t("schermen.volledig")}
+          </button>
+        </div>
+      {/if}
+    {:else if sessie.spelleider}
       <div
         class="projectie"
         class:is-volledig={volledig}

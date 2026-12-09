@@ -24,6 +24,7 @@ export const ONDERDELEN = [
   "biecht",
   "molboekje",
   "hints",
+  "media",
   "opdrachten",
 ] as const;
 
@@ -48,5 +49,6 @@ export const ALLE_ONDERDELEN: Readonly<Record<Onderdeel, boolean>> = {
   biecht: true,
   molboekje: true,
   hints: true,
+  media: true,
   opdrachten: true,
 };

@@ -392,6 +392,7 @@ export const TOOL_BESCHRIJVINGEN: Record<string, string> = {
   biecht: "Vragen aan de mol, zonder dat de mol verraden wordt.",
   molboekje: "Een privéboekje per speler dat de finale voedt.",
   hints: "Hints kopen met punten, geld of een joker.",
+  media: "Een leader, muziek, ondertitels en sfeer op het scherm.",
 };
 
 export const TOOL_VOORBEELDEN: Record<string, string> = {
@@ -719,6 +720,29 @@ Prijs => 1
 Betaal => Punten
 Max => 1
 Categorie => code`,
+  media: `### Media
+Naam => De opening
+Leader => media/leader.mp4
+Muziek => media/intro.mp3
+Geluid => media/gong.mp3
+Volume => 70
+Ondertitels => media/leader.vtt
+Sfeer => donker
+Duur => 45s
+Automatisch => Nee
+Loop => Nee
+Doel => Scherm
+
+#### Moment: de brief
+Soort => Molbrief
+Beeld => media/foto/molbrief.webp
+Alt => Een gesloten envelop
+Op => 30s
+
+#### Moment: de uitslag
+Soort => RoodGroen
+Tekst => De uitslag
+Op => 40s`,
 };
 
 export function maakReferentie(opties: VormOpties = {}): Referentie {

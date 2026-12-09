@@ -12,6 +12,7 @@ import {
   type ExecutieProjectie,
 } from "../executie";
 import type { WidmSessieBestand } from "../formaten/sessie";
+import { isMediaProjectie, type MediaProjectie } from "../media";
 import { isMolProjectie, type MolProjectie } from "../mol";
 import {
   isPortofoonProjectie,
@@ -93,6 +94,8 @@ export interface KamerSnapshot {
   mol?: MolProjectie;
   /** De pot of de stand van M14. Nooit de mol of een notitie. */
   spelleider?: SpelleiderProjectie;
+  /** De presentatie van M22. De beelden laadt het scherm lokaal. */
+  media?: MediaProjectie;
 }
 
 /**
@@ -264,6 +267,7 @@ export interface KamerSnapshotDelen {
   hoofdkwartier?: HoofdkwartierProjectie[];
   mol?: MolProjectie;
   spelleider?: SpelleiderProjectie;
+  media?: MediaProjectie;
 }
 
 /**
@@ -299,6 +303,7 @@ export function kamerSnapshot(
       : {}),
     ...(delen.mol ? { mol: delen.mol } : {}),
     ...(delen.spelleider ? { spelleider: delen.spelleider } : {}),
+    ...(delen.media ? { media: delen.media } : {}),
   };
 }
 
@@ -336,6 +341,7 @@ export function isKamerSnapshot(
     (object.mol === undefined || isMolProjectie(object.mol)) &&
     (object.spelleider === undefined ||
       isSpelleiderProjectie(object.spelleider)) &&
+    (object.media === undefined || isMediaProjectie(object.media)) &&
     (sessieId === undefined || object.sessieId === sessieId)
   );
 }

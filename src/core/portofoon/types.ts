@@ -18,7 +18,11 @@ export type PortofoonUitslag =
   | "onbekend"
   | "nietJouw"
   | "nietLaatste"
-  | "teLaat";
+  | "teLaat"
+  | "teGroot"
+  | "geenAlt"
+  | "geenMedia"
+  | "nietToegestaan";
 
 export interface PortofoonDefinitie {
   toolId: string;
@@ -51,6 +55,14 @@ export interface PortofoonLid {
   gezienTot?: number;
 }
 
+export interface PortofoonBijlage {
+  bestandsnaam: string;
+  type: string;
+  bytes: number;
+  /** Verplicht: zonder tekstalternatief is het bestand niet te begrijpen. */
+  alt: string;
+}
+
 export interface PortofoonBericht {
   id: string;
   soort: PortofoonSoort;
@@ -58,6 +70,8 @@ export interface PortofoonBericht {
   van: string | null;
   tekst: string;
   tijd: number;
+  /** Alleen de gegevens van een foto, video of audio. De bytes blijven lokaal. */
+  bijlage?: PortofoonBijlage;
 }
 
 export interface PortofoonState {
@@ -94,6 +108,7 @@ export interface PortofoonBerichtProjectie {
   afgeleverd?: number;
   /** Alleen bij een eigen bericht: hoeveel andere leden er zijn. */
   ontvangers?: number;
+  bijlage?: PortofoonBijlage;
 }
 
 export interface PortofoonJij {
@@ -144,6 +159,16 @@ function isGetal(waarde: unknown): waarde is number {
   return typeof waarde === "number" && Number.isFinite(waarde);
 }
 
+export function isPortofoonBijlage(waarde: unknown): waarde is PortofoonBijlage {
+  if (!isRecord(waarde)) return false;
+  return (
+    typeof waarde.bestandsnaam === "string" &&
+    typeof waarde.type === "string" &&
+    isGetal(waarde.bytes) &&
+    typeof waarde.alt === "string"
+  );
+}
+
 export function isPortofoonState(waarde: unknown): waarde is PortofoonState {
   if (!isRecord(waarde)) return false;
   if (waarde.versie !== 1) return false;
@@ -159,7 +184,8 @@ export function isPortofoonState(waarde: unknown): waarde is PortofoonState {
       typeof bericht.tekst !== "string" ||
       !isGetal(bericht.tijd) ||
       (bericht.soort !== "speler" && bericht.soort !== "systeem") ||
-      (bericht.van !== null && typeof bericht.van !== "string")
+      (bericht.van !== null && typeof bericht.van !== "string") ||
+      (bericht.bijlage !== undefined && !isPortofoonBijlage(bericht.bijlage))
     ) {
       return false;
     }
@@ -204,7 +230,8 @@ export function isPortofoonProjectie(
       (bericht.kleur !== null && typeof bericht.kleur !== "string") ||
       (bericht.symbool !== null && typeof bericht.symbool !== "string") ||
       (bericht.afgeleverd !== undefined && !isGetal(bericht.afgeleverd)) ||
-      (bericht.ontvangers !== undefined && !isGetal(bericht.ontvangers))
+      (bericht.ontvangers !== undefined && !isGetal(bericht.ontvangers)) ||
+      (bericht.bijlage !== undefined && !isPortofoonBijlage(bericht.bijlage))
     ) {
       return false;
     }

@@ -143,9 +143,8 @@ bestandsnaam. De show stopt daar niet van.
   herlaad van de presentator.
 - Het scherm vraagt een wake lock aan. Weigert de browser, dan blijft de show
   werken. In het presentatorpaneel staat dan een kleine tip.
-- Een afbeelding uit een `.widm-pakket` meeladen werkt nog niet. Gebruik een
-  webadres of een bestand dat de app zelf kan openen. Beelden rechtstreeks in
-  een pakket opslaan staat gepland in [M15](/roadmap/15-pakketten).
+- Een afbeelding uit een `.widm-pakket` werkt via de pakketbeelden. Voor
+  video, muziek en ondertitels gebruik je de tool [Media](/tools/media).
 - Geluid komt uit de Web Audio API. De plannen staan in
   `src/core/schermen/geluid.ts` en zijn puur data.
 - Overgangen en beweging volgen `prefers-reduced-motion` en de instelling voor

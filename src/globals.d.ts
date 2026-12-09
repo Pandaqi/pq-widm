@@ -21,5 +21,6 @@ declare const __PQ_KNOP__: boolean;
 declare const __PQ_BIECHT__: boolean;
 declare const __PQ_MOLBOEKJE__: boolean;
 declare const __PQ_HINTS__: boolean;
+declare const __PQ_MEDIA__: boolean;
 declare const __PQ_OPDRACHTEN__: boolean;
 declare const __PQ_PAD_ROUTER__: boolean;

@@ -1028,6 +1028,67 @@ Categorie => code
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de
 melding staat in de [formaatreferentie](/formaten/widm).
 
+### Media
+
+Een leader, muziek, ondertitels en sfeer op het scherm.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Leader` | tekst | nee | geen | geen |
+| `Muziek` | tekst | nee | geen | geen |
+| `Geluid` | tekst | nee | geen | geen |
+| `Volume` | getal | nee | 70 | geen |
+| `Ondertitels` | tekst | nee | geen | geen |
+| `Sfeer` | keuze | nee | donker | donker, neutraal, fel, rood, groen |
+| `Duur` | duur | nee | geen | geen |
+| `Automatisch` | jaNee | nee | Nee | geen |
+| `Loop` | jaNee | nee | Nee | geen |
+| `Doel` | keuze | nee | Scherm | Scherm, Spelleider, Beide |
+
+#### Record: Moment
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Soort` | keuze | nee | Molbrief | Molbrief, Fotomuur, RoodGroen, Countdown |
+| `Beeld` | tekst | nee | geen | geen |
+| `Video` | tekst | nee | geen | geen |
+| `Tekst` | tekstblok | nee | geen | geen |
+| `Alt` | tekst | nee | geen | geen |
+| `Op` | duur | nee | geen | geen |
+| `Duur` | duur | nee | geen | geen |
+
+Voorbeeld:
+
+```text
+### Media
+Naam => De opening
+Leader => media/leader.mp4
+Muziek => media/intro.mp3
+Geluid => media/gong.mp3
+Volume => 70
+Ondertitels => media/leader.vtt
+Sfeer => donker
+Duur => 45s
+Automatisch => Nee
+Loop => Nee
+Doel => Scherm
+
+#### Moment: de brief
+Soort => Molbrief
+Beeld => media/foto/molbrief.webp
+Alt => Een gesloten envelop
+Op => 30s
+
+#### Moment: de uitslag
+Soort => RoodGroen
+Tekst => De uitslag
+Op => 40s
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
 ## Voor ontwikkelaars
 
 Deze pagina wordt gegenereerd uit `src/core/widm/schemas.ts`. Dezelfde

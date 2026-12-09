@@ -160,6 +160,8 @@ export const sessieTeksten = {
   "instellingen.projectorVeilig": "Projectorveilige modus",
   "instellingen.alleenLokaal": "Alleen op dit apparaat",
   "instellingen.alleenLokaal.uitleg": "Zet dit aan als het netwerk andere apparaten blokkeert. Spelers kunnen dan alleen op dit apparaat meedoen.",
+  "instellingen.mediaVanSpelers": "Bestanden van spelers accepteren",
+  "instellingen.mediaVanSpelers.uitleg": "Een speler kan dan een foto of video naar het scherm sturen. Standaard mag dat alleen de spelleider.",
   "instellingen.data": "Data",
   "instellingen.sessies": "Sessies op dit apparaat: {aantal}",
   "instellingen.opslag": "Opslaggebruik: {gebruikt} van {totaal}",

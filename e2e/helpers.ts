@@ -925,6 +925,127 @@ export async function seedM21Sessie(
   await seedAlleenLokaal(page);
 }
 
+/** Een pakket met een leader, muziek en twee momenten. */
+export const MEDIA_WIDM = `# Pakket
+Naam => Media-avond
+Thema => basis
+
+# Spelers
+## Tiamo
+## Noor
+## Bram
+
+# Mol
+## Noor
+
+# Opdrachten
+## De opening
+### Media
+Naam => De opening
+Leader => media/leader.mp4
+Muziek => media/intro.mp3
+Volume => 70
+Ondertitels => media/leader.vtt
+Sfeer => donker
+Duur => 45s
+Automatisch => Nee
+Loop => Nee
+Doel => Scherm
+
+#### Moment: de brief
+Soort => Molbrief
+Beeld => media/foto/brief.webp
+Alt => Een gesloten envelop
+Op => 5s
+
+#### Moment: de uitslag
+Soort => RoodGroen
+Tekst => De uitslag
+Op => 40s
+`;
+
+/** Een sessie met de media-tool en drie proefspelers. */
+export async function seedMediaSessie(
+  page: Page,
+  tekst: string = MEDIA_WIDM,
+  opties: { foto?: boolean } = {},
+): Promise<void> {
+  const sessie = proefSessie();
+  sessie.naam = "Media-avond";
+  sessie.spelers = [{ naam: "Tiamo" }, { naam: "Noor" }, { naam: "Bram" }];
+  sessie.mol = "Noor";
+  sessie.pakket = {
+    naam: "Media-avond",
+    tekst,
+    thema: "basis",
+    installatieId: "media-proef",
+  };
+  if (opties.foto) {
+    sessie.extra = {
+      ...sessie.extra,
+      opdrachten: {
+        foto: {
+          versie: 1,
+          toolId: "foto",
+          state: {
+            versie: 1,
+            toolId: "foto",
+            inzendingen: [
+              {
+                id: "inzending-1",
+                opdrachtId: "deur",
+                speler: "Tiamo",
+                bestandsnaam: "deur.jpg",
+                type: "image/png",
+                bytes: 68,
+                tijd: 1796772984000,
+                cijfer: null,
+                winnaar: false,
+                notitie: "",
+              },
+            ],
+            log: [],
+            revisie: 1,
+          },
+        },
+      },
+    };
+    await page.addInitScript(async () => {
+      const png = Uint8Array.from(
+        atob(
+          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+        ),
+        (teken) => teken.charCodeAt(0),
+      );
+      const open = indexedDB.open("pqwidm-inzendingen:v1", 1);
+      open.onupgradeneeded = () => {
+        if (!open.result.objectStoreNames.contains("inzendingen")) {
+          open.result.createObjectStore("inzendingen", { keyPath: "id" });
+        }
+      };
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        open.onsuccess = () => resolve(open.result);
+        open.onerror = () => reject(open.error);
+      });
+      const transactie = db.transaction("inzendingen", "readwrite");
+      transactie
+        .objectStore("inzendingen")
+        .put({ id: "inzending-1", blob: new Blob([png], { type: "image/png" }) });
+      await new Promise<void>((resolve) => {
+        transactie.oncomplete = () => resolve();
+      });
+    });
+  }
+  await page.addInitScript((data) => {
+    if (localStorage.getItem("pqwidm:v1:sessies")) return;
+    localStorage.setItem(
+      "pqwidm:v1:sessies",
+      JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
+    );
+  }, sessie);
+  await seedAlleenLokaal(page);
+}
+
 /** Een sessie met de spellen en drie proefspelers. */
 export async function seedSpellenSessie(
   page: Page,
