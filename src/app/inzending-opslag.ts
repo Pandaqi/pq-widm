@@ -83,3 +83,15 @@ export async function leesInzendingBytes(
 export async function verwijderInzendingBytes(id: string): Promise<void> {
   await metStore("readwrite", (store) => vraag(store.delete(id)));
 }
+
+/** Sluit de open verbinding, zodat de database gewist kan worden. */
+export async function sluitInzendingOpslag(): Promise<void> {
+  const belofte = dbBelofte;
+  dbBelofte = null;
+  if (!belofte) return;
+  try {
+    (await belofte).close();
+  } catch {
+    // De database was nooit open.
+  }
+}

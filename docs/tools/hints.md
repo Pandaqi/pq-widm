@@ -20,8 +20,8 @@ tool en kies een speler. Daarna koop je een hint met wat die speler heeft.
 7. De spelleider kan een aankoop met **Terugbetalen** ongedaan maken. Ook dat
    vraagt om bevestiging.
 
-De app gebruikt de spellenstand van M20. Zonder sessie of zonder spellenstand is
-er geen geld en geen joker. Punten komen uit de resultaten van de sessie.
+De app gebruikt de spellenstand. Zonder sessie of zonder spellenstand is er
+geen geld en geen joker. Punten komen uit de resultaten van de sessie.
 
 ## Voorbeeld
 

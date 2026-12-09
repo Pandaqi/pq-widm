@@ -3,8 +3,9 @@ dist/
 .build-single/
 .build-tool/
 coverage/
-test-results/
-playwright-report/
+tests/test-results/
+tests/test-results-docs/
+tests/playwright-report/
 docs/.vitepress/dist/
 docs/.vitepress/cache/
 .DS_Store
@@ -13,4 +14,3 @@ Thumbs.db
 .env
 .env.*
 !.env.example
-release/

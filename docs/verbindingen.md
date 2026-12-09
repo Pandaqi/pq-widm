@@ -93,5 +93,5 @@ De app stuurt berichten rechtstreeks tussen de browsers. De spelleider is de baa
 - Transporten: `src/core/verbinding/kamer.ts`
 - Kamer-id en deelname: `src/app/kamer-opslag.ts`
 - Schermen: `src/app/Spelleider.svelte`, `src/app/Speler.svelte`, `src/app/Scherm.svelte`
-- Tests: `tests/verbinding-protocol.test.ts`, `tests/verbinding-lobby.test.ts`, `e2e/m05-verbinding.spec.ts`
+- Tests: `tests/verbinding-protocol.test.ts`, `tests/verbinding-lobby.test.ts`, `tests/e2e/m05-verbinding.spec.ts`
 - Controle: `bun run check`

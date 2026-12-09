@@ -432,7 +432,7 @@ export function laadPakket(opties: PakketRuntimeOpties): GeladenPakket {
   );
 
   try {
-    const uitvoeren = new Function("app", opties.code);
+    const uitvoeren = new Function("app", `"use strict";\n${opties.code}`);
     uitvoeren(app);
   } catch (fout) {
     throw new PakketCodeError(

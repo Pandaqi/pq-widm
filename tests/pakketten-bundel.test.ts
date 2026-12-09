@@ -114,7 +114,7 @@ describe("gebundelde pakketten als bestand", () => {
       ui: maakUi(true),
     });
     expect(geladen.toolIds).toEqual(["hallo-tool"]);
-    expect(geladen.metaFor("hallo-tool").naam).toBe("Hallo-tool");
+    expect(geladen.metaFor("hallo-tool").naam).toBe("Hallo-hulpmiddel");
     geladen.stop();
   });
 
@@ -123,7 +123,7 @@ describe("gebundelde pakketten als bestand", () => {
     const opSchijf = await leesWidmpakket(
       readFileSync(
         new URL(
-          "../pakketten/de-verdwenen-burgemeester/demo.widm-pakket",
+          "../examples/pakketten/de-verdwenen-burgemeester/demo.widm-pakket",
           import.meta.url,
         ),
       ),

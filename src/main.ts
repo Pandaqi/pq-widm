@@ -1,3 +1,4 @@
+import "./app/dev-vlaggen";
 import { mount } from "svelte";
 import App from "./app/App.svelte";
 import { startRouteToepassen } from "./app/router";

@@ -23,10 +23,10 @@
     "pwa"
   ],
   "bin": {
-    "pq-widm": "bin/pq-widm.mjs"
+    "pq-widm": "scripts/pq-widm.mjs"
   },
   "files": [
-    "bin",
+    "scripts/pq-widm.mjs",
     "dist/pq-widm.html",
     "dist/offline",
     "CHANGELOG.md",
@@ -49,18 +49,18 @@
     "build:single": "bun run scripts/build.ts single",
     "build:tool": "bun run scripts/build.ts tool",
     "build:tools": "bun run scripts/build.ts tools",
+    "build:controleer": "bun run scripts/controleer-build.ts",
     "size": "bun run scripts/grootte.ts",
     "lint:pakketten": "bun run scripts/lint-pakketten.ts",
-    "licenties:controleer": "bun run scripts/controleer-licenties.ts",
     "pakketten:genereer": "bun run scripts/genereer-pakketten.ts",
     "pakketten:controleer": "bun run scripts/genereer-pakketten.ts --controleer",
     "thema:assets": "bun run scripts/thema-assets.ts",
     "thema:genereer": "bun run scripts/genereer-themas.ts",
     "thema:controleer": "bun run scripts/genereer-themas.ts --controleer",
     "contrast": "bun run scripts/contrast.ts",
-    "test": "bun test tests",
+    "test": "bun test tests/*.test.ts",
     "test:focus": "bun test",
-    "test:ui": "playwright test",
+    "test:ui": "playwright test --config tests/playwright.config.ts",
     "check:fast": "svelte-check --tsconfig ./tsconfig.json && bun run typecheck && bun run test",
     "typecheck": "tsc --noEmit",
     "versie:bump": "bun run scripts/versie.ts",
@@ -68,12 +68,12 @@
     "docs:referentie": "bun run scripts/genereer-toolreferentie.ts",
     "docs:controleer": "bun run scripts/controleer-docs.ts",
     "docs:qr": "bun run scripts/maak-cheatsheet-qr.ts",
-    "docs:screenshots": "MAAK_SCREENSHOTS=1 bunx playwright test e2e/m16-screenshots.spec.ts",
+    "docs:screenshots": "MAAK_SCREENSHOTS=1 bunx playwright test --config tests/playwright.config.ts m16-screenshots.spec.ts",
     "docs:dev": "bun run docs:referentie && vitepress dev docs",
     "docs:build": "bun run docs:referentie && bun run docs:qr && bun run docs:controleer && vitepress build docs",
     "docs:preview": "vitepress preview docs",
-    "test:docs": "playwright test --config playwright.docs.config.ts",
-    "check": "bun run thema:controleer && bun run contrast && svelte-check --tsconfig ./tsconfig.json && bun run typecheck && bun run test && bun run lint:pakketten && bun run build:site:minimaal && bun run build:single && bun run build:tools && bun run build:site && bun run size && bun run docs:build && bun run test:ui && bun run test:docs"
+    "test:docs": "playwright test --config tests/playwright.docs.config.ts",
+    "check": "bun run thema:controleer && bun run contrast && svelte-check --tsconfig ./tsconfig.json && bun run typecheck && bun run test && bun run lint:pakketten && bun run build:controleer && bun run build:site:minimaal && bun run build:single && bun run build:site && bun run build:tools && bun run size && bun run docs:build && bun run test:ui && bun run test:docs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

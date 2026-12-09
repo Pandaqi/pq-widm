@@ -1,9 +1,10 @@
 /**
- * Leest de pakketten uit `pakketten/` en schrijft:
+ * Leest de pakketten uit `examples/pakketten/` en schrijft:
  *   - src/core/pakketten/pakketten.generated.ts (de galerij, offline in de app)
- *   - pakketten/de-verdwenen-burgemeester/demo.widm-pakket (de demo met code,
- *     thema en beeld)
- *   - pakketten/de-verdwenen-burgemeester/demo.en.widm-pakket (de Engelse demo)
+ *   - examples/pakketten/de-verdwenen-burgemeester/demo.widm-pakket (de demo
+ *     met code, thema en beeld)
+ *   - examples/pakketten/de-verdwenen-burgemeester/demo.en.widm-pakket (de
+ *     Engelse demo)
  *
  *   bun run scripts/genereer-pakketten.ts
  *   bun run scripts/genereer-pakketten.ts --controleer
@@ -18,7 +19,7 @@ import { parseWidm } from "../src/core/widm";
 import { schrijfWidmpakket } from "../src/core/widmpakket-schrijven";
 
 const wortel = resolve(import.meta.dir, "..");
-const pakkettenMap = join(wortel, "pakketten");
+const pakkettenMap = join(wortel, "examples", "pakketten");
 const doel = join(wortel, "src", "core", "pakketten", "pakketten.generated.ts");
 const PAKKET_MAPPEN: Record<string, string> = {
   demo: "de-verdwenen-burgemeester",
@@ -172,8 +173,11 @@ function maakBron(): string {
     }),
   );
 
+  const nl = items.filter((item) => item.taal === "nl");
+  const en = items.filter((item) => item.taal === "en");
+
   return `// Dit bestand is gegenereerd door scripts/genereer-pakketten.ts.
-// Bewerk de pakketten in pakketten/ en draai:
+// Bewerk de pakketten in examples/pakketten/ en draai:
 //   bun run pakketten:genereer
 // Niet met de hand aanpassen.
 
@@ -196,7 +200,16 @@ export interface GebundeldPakket {
   bestanden: Record<string, string>;
 }
 
-export const GEBUNDELDE_PAKKETTEN: readonly GebundeldPakket[] = ${JSON.stringify(items, null, 2)};
+declare const __PQ_HEEFT_EN__: boolean | undefined;
+
+const PAKKETTEN_NL: readonly GebundeldPakket[] = ${JSON.stringify(nl, null, 2)};
+
+const PAKKETTEN_EN: readonly GebundeldPakket[] = ${JSON.stringify(en, null, 2)};
+
+export const GEBUNDELDE_PAKKETTEN: readonly GebundeldPakket[] =
+  typeof __PQ_HEEFT_EN__ === "undefined" || __PQ_HEEFT_EN__
+    ? [...PAKKETTEN_NL, ...PAKKETTEN_EN]
+    : PAKKETTEN_NL;
 `;
 }
 

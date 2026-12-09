@@ -79,12 +79,11 @@ dan wint de laatste deploy.
 
 De workflow doet daarna het volgende:
 
-- De versie in `package.json` gaat omhoog. `CHANGELOG.md`, `docs/changelog.md`
-  en de versie op de docs-startpagina gaan mee.
+- De versie in `package.json` gaat omhoog. `CHANGELOG.md` gaat mee.
 - De snelle controle en alle builds draaien. De volledige `bun run check`
   draait al op dezelfde commit in **Kwaliteit**.
 - De documentatie wordt opnieuw gebouwd.
-- De releasebestanden en checksums komen in `release/`.
+- De releasebestanden en checksums komen in `dist/`.
 - De bump gaat als commit naar `main`, met een tag `vX.Y.Z`.
 - Er komt een GitHub Release met de bestanden.
 - De site en de docs krijgen een nieuwe publicatie.
@@ -122,7 +121,8 @@ cookies en er is geen cookiebanner.
   `/pq-widm/`.
 - De npm-versie opent met `npx @pandaqi/pq-widm`. Het commando opent
   `dist/pq-widm.html` in je browser en print het pad als dat niet lukt.
-- De checksums maak je lokaal opnieuw met `bun run release:artifacts`.
+- De checksums maak je lokaal opnieuw met `bun run release:artifacts`. De
+  bestanden komen dan in `dist/`.
 - De versie bumpen zonder GitHub kan met `bun run versie:bump patch`.
 
 Zie ook [Kwaliteit en release](/release) voor de volledige controle en

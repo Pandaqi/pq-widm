@@ -116,7 +116,7 @@ Dat is handig bij een verrassing of een examenachtige opdracht.
 | `BodStap` | getal | `50` | Seconden die een bod toevoegt. |
 | `Synchroniseer` | ja/nee | `Nee` | Alle apparaten rekenen met dezelfde tijdstempels. |
 | `Verborgen` | ja/nee | `Nee` | Spelers zien de cijfers niet. |
-| `TijdAlsGeld` | ja/nee | `Nee` | Seconden zijn bezit. De spelsystemen van M20 bouwen hierop. |
+| `TijdAlsGeld` | ja/nee | `Nee` | Seconden zijn bezit voor de spelsystemen. |
 | `Straf` | duur | `0s` | Tijdstraf bij een fout. |
 
 Een duur schrijf je als `90s`, `5m`, `2u` of als een kaal getal. Een kaal getal
@@ -172,4 +172,4 @@ slaapstand is niet gegarandeerd. Houd het scherm open tijdens een lange
 opdracht.
 
 De timer werkt volledig offline. Het geluid gebruikt dezelfde ontgrendeling als
-de schermen van M07: pas na de eerste tik in de app mag er audio spelen.
+de schermen: pas na de eerste tik in de app mag er audio spelen.

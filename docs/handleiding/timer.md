@@ -67,7 +67,7 @@ blijft de start en de stop in het sessielog staan.
 
 - Meerdere timers tegelijk naast elkaar.
 - Een gesproken tijdwaarschuwing.
-- Seconden als bezit, met de spelsystemen van M20.
+- Seconden als bezit voor de spelsystemen.
 
 ## Technische details
 
@@ -79,9 +79,7 @@ blijft de start en de stop in het sessielog staan.
   seconde over de verbinding.
 - De losse toolpagina is `#/tool/timer`. De sessietimer staat in de spelleider
   en op de schermroute.
-- De timer hoort bij M09. De presentatie hoort bij M07 en de synchronisatie bij M05.
 
 ## Verder lezen
 
 - [Snelstart](/handleiding/snelstart)
-- [Roadmap M09: Timer](/roadmap/09-timer)

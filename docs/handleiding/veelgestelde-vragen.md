@@ -75,14 +75,13 @@ natuurlijk ook zelf een zip maken met een tekstprogramma. De afspraken staan in
 ## Welke tools werken al?
 
 Alle tools uit het formaat werken: de timer, de test, de schermen, de executie,
-de code, de portofoon, het hoofdkwartier, de mol en de spelleider. De
-spelsystemen van M20, zoals de kas en de koffers, volgen later. Zie de
-[roadmap](/roadmap/).
+de code, de portofoon, het hoofdkwartier, de mol, de spelleider, de spellen,
+de opdrachten, de media en de productie.
 
 ## Kan ik meerdere pakketten tegelijk openen?
 
 Ja, de hub kan meerdere pakketten in één sessie tonen. Ze staan naast elkaar in
-de lijst. Na een herlaad is de lijst leeg. Er is één actieve sessie per tab;
+de lijst. Na een herlaad staan ze er nog. Er is één actieve sessie per tab;
 start of hervat je een andere, dan pauzeert de vorige.
 
 ## Werkt het op een telefoon?
@@ -90,8 +89,8 @@ start of hervat je een andere, dan pauzeert de vorige.
 De app past zich aan je scherm aan en de timer is groot genoeg voor een
 telefoon. Voor een avond met spelers is een groter scherm prettiger. De
 gehoste versie heeft een webapp-manifest en een serviceworker, zodat je hem op
-een telefoon als app kunt openen. De spelerstools en rolverdeling zijn nog niet
-gebouwd.
+een telefoon als app kunt openen. De spelerstools en de rolverdeling werken ook
+op een telefoon.
 
 ## Wat kost het?
 
@@ -152,15 +151,5 @@ VitePress is alleen voor de documentsite.
 
 De repository staat op
 [github.com/pandaqi/pq-widm](https://github.com/pandaqi/pq-widm). Draai
-`bun run check` voordat je een wijziging instuurt. De roadmap en de ADR's
-leggen de gemaakte keuzes vast.
-
-### Waar horen de nog niet gebouwde onderdelen?
-
-- De themamotor, preview en het activeren van een thema zijn M03 en staan.
-- Het `.widm-sessie`-formaat, de startwizard, het hervatten en de rollen
-  staan in M04. De lobby en QR-join zijn M05; de schermstand is M07.
-- Het `.widm-resultaat`-formaat en de JSON-export zijn klaar; de test-UI en het
-  volledige samenvoegen op de host zijn M06.
-- Het `.widm-rol`-formaat is klaar; de rolcheck en molpost zijn M13.
-- De galerij, print en versiebeheer van pakketten: M15.
+`bun run check` voordat je een wijziging instuurt. De [architectuur](/architectuur)
+legt de gemaakte keuzes vast.

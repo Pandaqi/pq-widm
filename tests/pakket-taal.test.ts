@@ -3,6 +3,7 @@ import { GEBUNDELDE_PAKKETTEN } from "../src/core/pakketten/pakketten.generated"
 import {
   groepeerGebundeld,
   kiesGebundeldVoorTaal,
+  kiesGebundeldeVoorTalen,
 } from "../src/core/pakketten/galerij";
 import {
   groepeerPakketten,
@@ -99,6 +100,16 @@ describe("meegeleverde pakketten in twee talen", () => {
         gelezen.diagnoses.filter((diagnose) => diagnose.ernst === "fout"),
       ).toEqual([]);
     }
+  });
+
+  test("een build met alleen Nederlands laat de Engelse demo's weg", () => {
+    const nl = kiesGebundeldeVoorTalen(GEBUNDELDE_PAKKETTEN, ["nl"]);
+    expect(nl.map((pakket) => pakket.id)).toEqual(["demo", "klassiek", "leeg"]);
+    expect(nl.some((pakket) => pakket.naam === "The Missing Mayor")).toBe(false);
+    expect(nl.every((pakket) => pakket.taal === "nl")).toBe(true);
+    expect(
+      kiesGebundeldeVoorTalen(GEBUNDELDE_PAKKETTEN, ["nl", "en"]),
+    ).toHaveLength(6);
   });
 
   test("kiest per groep de taal en valt terug op Nederlands", () => {

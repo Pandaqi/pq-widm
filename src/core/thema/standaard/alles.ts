@@ -1,7 +1,7 @@
 /*
  * De volledige set: alle ingebouwde thema's, in de vaste volgorde.
  *
- * Gegenereerd door scripts/genereer-themas.ts. Bewerk de map in themas/ en
+ * Gegenereerd door scripts/genereer-themas.ts. Bewerk de map in examples/themas/ en
  * draai `bun run thema:genereer`; niet met de hand aanpassen.
  */
 import { BASIS } from "./basis";

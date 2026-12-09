@@ -15,6 +15,7 @@ op je laptop de volgorde bedient. Dat regel je met de schermen-tool.
 
 De presentator ziet de huidige scène, de volgende scène en je eigen notitie.
 Het projectievenster ziet alleen het beeld. Notities blijven dus bij jou.
+Er is geen presentatortimer. De scène blijft staan tot jij op **Volgende** klikt.
 
 ## De knoppen
 
@@ -149,13 +150,10 @@ bestandsnaam. De show stopt daar niet van.
   `src/core/schermen/geluid.ts` en zijn puur data.
 - Overgangen en beweging volgen `prefers-reduced-motion` en de instelling voor
   minder beweging. Een zwart beeld is gewoon zwart, zonder animatie.
-- De schermen-tool hoort bij M07. De timer-scène krijgt zijn klok in M09 en de
-  executie-scène zijn ceremonie in M08.
-- Ook de kleine presentatortimer komt met M09. Tot dan staat er geen aftelling
-  in het presentatorpaneel.
+- De timer-scène en de executie-scène gebruiken dezelfde kamer als de lobby.
+- Het presentatorpaneel heeft nog geen presentatortimer of eigen aftelling.
 
 ## Verder lezen
 
 - [Samen spelen](/verbindingen)
 - [Timer](/handleiding/timer)
-- [Roadmap M07 — Schermen](/roadmap/07-schermen)

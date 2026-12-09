@@ -27,7 +27,7 @@ volgorde waarin de spelleider ze opent. Staat de tool in een opdracht, dan
 verschijnt bij de actieve opdracht in het spelleiderdraaiboek een knop **Open
 ...** naar de tool.
 
-De zeven M21-vormen mogen maar één keer in een pakket staan. Zet je twee
+De zeven opdrachtvormen mogen maar één keer in een pakket staan. Zet je twee
 `### Speurtocht`-blokken in hetzelfde bestand, dan meldt de editor
 **DUBBELE_TOOL**. Gebruik één blok met meerdere checkpoints of opdrachten.
 

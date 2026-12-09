@@ -11,7 +11,8 @@ export interface WidmpakketInhoud {
   bestanden: Record<string, Uint8Array>;
 }
 
-const MAX_BYTES = 40 * 1024 * 1024;
+const MAX_BYTES = 200 * 1024 * 1024;
+const MAX_MB = 200;
 const MAX_CODE_BYTES = 2 * 1024 * 1024;
 const MAX_BESTANDEN = 512;
 
@@ -122,6 +123,14 @@ function leesCentraleMap(data: Uint8Array): ZipBestand[] {
     offset = naamStart + naamLengte + extraLengte + commentaarLengte;
   }
 
+  const uitgepakt = bestanden.reduce(
+    (som, bestand) => som + bestand.uitgepakt,
+    0,
+  );
+  if (uitgepakt > MAX_BYTES) {
+    throw new PakketZipError(`Het pakket is groter dan ${MAX_MB} MB.`);
+  }
+
   return bestanden;
 }
 
@@ -131,6 +140,9 @@ async function pakUit(
 ): Promise<Uint8Array> {
   if (bestand.flags & ENCRYPTED) {
     throw new PakketZipError("Het pakket is versleuteld.");
+  }
+  if (bestand.uitgepakt > MAX_BYTES) {
+    throw new PakketZipError(`Het pakket is groter dan ${MAX_MB} MB.`);
   }
   if (bestand.methode !== 0 && bestand.methode !== 8) {
     throw new PakketZipError(
@@ -167,13 +179,32 @@ async function pakUit(
     const stroom = new Blob([kopie.buffer])
       .stream()
       .pipeThrough(new DecompressionStream("deflate-raw"));
-    uitgepakt = new Uint8Array(await new Response(stroom).arrayBuffer());
-  } catch {
+    const lezer = stroom.getReader();
+    const delen: Uint8Array[] = [];
+    let totaal = 0;
+    for (;;) {
+      const { done, value } = await lezer.read();
+      if (done) break;
+      totaal += value.byteLength;
+      if (totaal > bestand.uitgepakt) {
+        await lezer.cancel();
+        throw new PakketZipError(`Het bestand "${bestand.naam}" is beschadigd.`);
+      }
+      delen.push(value);
+    }
+    uitgepakt = new Uint8Array(totaal);
+    let offset = 0;
+    for (const deel of delen) {
+      uitgepakt.set(deel, offset);
+      offset += deel.byteLength;
+    }
+  } catch (fout) {
+    if (fout instanceof PakketZipError) throw fout;
     throw new PakketZipError(`Het bestand "${bestand.naam}" is beschadigd.`);
   }
 
-  if (uitgepakt.byteLength > MAX_BYTES) {
-    throw new PakketZipError("Het pakket is groter dan 40 MB.");
+  if (uitgepakt.byteLength !== bestand.uitgepakt) {
+    throw new PakketZipError(`Het bestand "${bestand.naam}" is beschadigd.`);
   }
   return uitgepakt;
 }
@@ -195,7 +226,7 @@ async function leesZip(
     const bytes = await pakUit(data, bestand);
     totaal += bytes.byteLength;
     if (totaal > MAX_BYTES) {
-      throw new PakketZipError("Het pakket is groter dan 40 MB.");
+      throw new PakketZipError(`Het pakket is groter dan ${MAX_MB} MB.`);
     }
     bestanden[bestand.naam] = bytes;
   }
@@ -214,7 +245,7 @@ export async function leesZipBestanden(
     throw new PakketZipError("Het pakket is leeg.");
   }
   if (data.byteLength > MAX_BYTES) {
-    throw new PakketZipError("Het pakket is groter dan 40 MB.");
+    throw new PakketZipError(`Het pakket is groter dan ${MAX_MB} MB.`);
   }
   return leesZip(data);
 }

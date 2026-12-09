@@ -5,8 +5,8 @@
  *   bun run versie:bump minor
  *   bun run versie:bump major
  *
- * Het script past package.json, CHANGELOG.md, docs/changelog.md en
- * docs/index.md aan. De release-workflow draait het daarna in één knop.
+ * Het script past package.json en CHANGELOG.md aan. De release-workflow draait
+ * het daarna in één knop.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -54,12 +54,12 @@ const datum = new Date().toISOString().slice(0, 10);
 
 const changelogPad = join(wortel, "CHANGELOG.md");
 const leegChangelog =
-  "# Changelog\n\nElke release van PQ WIDM staat hier. De uitleg per versie voor gebruikers staat in `docs/changelog.md`.\n\n";
+  "# Changelog\n\nElke release van PQ WIDM staat hier.\n\n";
 const changelog = existsSync(changelogPad)
   ? readFileSync(changelogPad, "utf8")
   : leegChangelog;
 if (!changelog.includes(`## v${nieuw}`)) {
-  const anker = "in `docs/changelog.md`.\n\n";
+  const anker = "Elke release van PQ WIDM staat hier.\n\n";
   const basis = changelog.includes(anker) ? anker : "# Changelog\n\n";
   writeFileSync(
     changelogPad,
@@ -67,30 +67,6 @@ if (!changelog.includes(`## v${nieuw}`)) {
       basis,
       `${basis}## v${nieuw} - ${datum}\n\n- Release v${nieuw}.\n\n`,
     ),
-  );
-}
-
-const docsChangelogPad = join(wortel, "docs", "changelog.md");
-if (existsSync(docsChangelogPad)) {
-  let docs = readFileSync(docsChangelogPad, "utf8");
-  docs = docs
-    .split(`**App-versie ${oud} · Formaatversie 1**`)
-    .join(`**App-versie ${nieuw} · Formaatversie 1**`);
-  if (!docs.includes(`## ${nieuw}`)) {
-    const sectie =
-      `## ${nieuw}\n\n### Onderhoud\n\nDeze versie lost kleine problemen op en maakt de app iets beter. ` +
-      "De grote onderdelen zijn hetzelfde gebleven.\n\n";
-    docs = docs.replace(`## ${oud}`, `${sectie}## ${oud}`);
-  }
-  writeFileSync(docsChangelogPad, docs);
-}
-
-const docsIndexPad = join(wortel, "docs", "index.md");
-if (existsSync(docsIndexPad)) {
-  const index = readFileSync(docsIndexPad, "utf8");
-  writeFileSync(
-    docsIndexPad,
-    index.split(`app-versie ${oud}`).join(`app-versie ${nieuw}`),
   );
 }
 

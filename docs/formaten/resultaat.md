@@ -15,8 +15,8 @@ programma of een spreadsheetscript.
 3. De spelleider opent het bestand op de host.
 4. De app controleert het en voegt het toe aan de juiste sessie en speler.
 
-Het samenvoegen in de test-UI komt in M06. Het model, de controle en de
-samenvoegregels staan al in M02.
+Het model, de controle en de samenvoegregels staan in
+`src/core/formaten/resultaat.ts`.
 
 ## De tekstvorm
 
@@ -127,5 +127,3 @@ hij dat met `vervang: true` vragen.
   `resultaatNaarJson()`, `resultaatVanJson()` en `voegResultaatToe()`.
 - **Schema:** `RESULTAAT_JSON_SCHEMA`.
 - **Tests:** `tests/formaten-resultaat.test.ts`.
-- **Volgende stap:** M06 verzamelt de resultaten tijdens de test en toont de
-  uitslag.

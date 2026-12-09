@@ -114,8 +114,8 @@ vervangend pakket: bewaar belangrijke bestanden altijd op je computer.
 
 - **Ik zie geen bestand.** Controleer of je het juiste bestand hebt gekozen.
   Op Windows kun je in de bestandskiezer bij **Alle bestanden** kijken.
-- **Mijn pakket is weg na herladen.** De hub bewaart pakketten nog niet. Bewaar
-  je bron als bestand en open het opnieuw.
+- **Mijn pakket is weg na herladen.** De hub bewaart pakketten op dit apparaat.
+  Staat je pakket er niet? Open je bronbestand opnieuw.
 - **De app vraagt om code en ik weet het niet.** Klik op **Annuleer**. Een
   pakket zonder code is veiliger om te openen.
 - **De timer staat stil.** Controleer of je op **Start** hebt gedrukt. De timer

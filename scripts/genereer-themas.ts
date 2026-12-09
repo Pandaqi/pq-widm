@@ -1,5 +1,5 @@
 /**
- * Leest `themas/` en schrijft `src/core/thema/standaard/`.
+ * Leest `examples/themas/` en schrijft `src/core/thema/standaard/`.
  *
  * De themamappen zijn de bron: daar pas je een kleur of een font aan. Dit
  * script zet elk thema om naar een eigen TypeScript-bestand met de tekst en de
@@ -27,7 +27,7 @@ import { join, resolve } from "node:path";
 import { parseThema } from "../src/core/formaten/thema";
 
 const wortel = resolve(import.meta.dir, "..");
-const bronMap = join(wortel, "themas");
+const bronMap = join(wortel, "examples", "themas");
 const doelMap = join(wortel, "src", "core", "thema", "standaard");
 const typePad = join(doelMap, "types.ts");
 const controleer = process.argv.includes("--controleer");
@@ -81,7 +81,7 @@ function constNaam(id: string): string {
 }
 
 function kop(regel: string): string {
-  return `/*\n * ${regel}\n *\n * Gegenereerd door scripts/genereer-themas.ts. Bewerk de map in themas/ en\n * draai \`bun run thema:genereer\`; niet met de hand aanpassen.\n */`;
+  return `/*\n * ${regel}\n *\n * Gegenereerd door scripts/genereer-themas.ts. Bewerk de map in examples/themas/ en\n * draai \`bun run thema:genereer\`; niet met de hand aanpassen.\n */`;
 }
 
 const themas: ThemaData[] = [];
@@ -93,7 +93,7 @@ for (const id of ids) {
   const map = join(bronMap, id);
   const themaTekst = tekst(join(map, "thema.txt"));
   if (themaTekst === undefined) {
-    throw new Error(`themas/${id}/thema.txt ontbreekt.`);
+    throw new Error(`examples/themas/${id}/thema.txt ontbreekt.`);
   }
 
   const paden = leesMap(map).filter(
@@ -104,7 +104,7 @@ for (const id of ids) {
   const fouten = diagnoses.filter((diagnose) => diagnose.ernst === "fout");
   if (fouten.length > 0) {
     throw new Error(
-      `themas/${id}/thema.txt heeft fouten:\n` +
+      `examples/themas/${id}/thema.txt heeft fouten:\n` +
         fouten.map((fout) => `  regel ${fout.regel}: ${fout.bericht}`).join("\n"),
     );
   }
@@ -138,7 +138,7 @@ for (const id of ids) {
 
 for (const id of MINIMAAL) {
   if (!themas.some((thema) => thema.id === id)) {
-    throw new Error(`Het minimale profiel verwijst naar themas/${id}, maar die map bestaat niet.`);
+    throw new Error(`Het minimale profiel verwijst naar examples/themas/${id}, maar die map bestaat niet.`);
   }
 }
 

@@ -5,6 +5,7 @@
   import type { ToolMeta } from "../core/types";
   import type { ToolRegistry } from "../core/tool-registry";
   import type { WidmRecord } from "../core/widm";
+  import { focusKop } from "./focus-kop";
   import { vindTool, vindToolWaarden } from "./pakket-import";
   import PackageToolView from "./PackageToolView.svelte";
   import Placeholder from "./Placeholder.svelte";
@@ -181,10 +182,27 @@
     pakketTekst: string;
   }> | null>(null);
   let CodeOverrideView = $state<Component<CodeOverrideProps> | null>(null);
+  let laadFout = $state("");
+
+  function laad<T>(
+    lader: () => Promise<{ default: T }>,
+    zet: (component: T) => void,
+  ): void {
+    void lader()
+      .then((module) => {
+        zet(module.default);
+        focusKop();
+      })
+      .catch(() => {
+        laadFout = t("app.laden.fout");
+      });
+  }
+
   $effect(() => {
+    laadFout = "";
     if (__PQ_TIMER__ && builtin?.id === "timer" && !TimerView) {
-      void import("./TimerView.svelte").then((module) => {
-        TimerView = module.default;
+      laad(() => import("./TimerView.svelte"), (component) => {
+        TimerView = component;
       });
     }
     if (
@@ -193,8 +211,8 @@
       !codeOverridePakket &&
       !CodeView
     ) {
-      void import("./CodeView.svelte").then((module) => {
-        CodeView = module.default;
+      laad(() => import("./CodeView.svelte"), (component) => {
+        CodeView = component;
       });
     }
     if (
@@ -202,8 +220,8 @@
       builtin?.id === "portofoon" &&
       !PortofoonView
     ) {
-      void import("./PortofoonView.svelte").then((module) => {
-        PortofoonView = module.default;
+      laad(() => import("./PortofoonView.svelte"), (component) => {
+        PortofoonView = component;
       });
     }
     if (
@@ -211,23 +229,23 @@
       builtin?.id === "hoofdkwartier" &&
       !HoofdkwartierView
     ) {
-      void import("./HoofdkwartierView.svelte").then((module) => {
-        HoofdkwartierView = module.default;
+      laad(() => import("./HoofdkwartierView.svelte"), (component) => {
+        HoofdkwartierView = component;
       });
     }
     if (__PQ_MOL__ && builtin?.id === "mol" && !MolView) {
-      void import("./MolView.svelte").then((module) => {
-        MolView = module.default;
+      laad(() => import("./MolView.svelte"), (component) => {
+        MolView = component;
       });
     }
     if (__PQ_SPELLEN__ && builtin?.id === "spellen" && !SpellenView) {
-      void import("./SpellenView.svelte").then((module) => {
-        SpellenView = module.default;
+      laad(() => import("./SpellenView.svelte"), (component) => {
+        SpellenView = component;
       });
     }
     if (__PQ_SPEURTOCHT__ && builtin?.id === "speurtocht" && !SpeurtochtView) {
-      void import("./SpeurtochtView.svelte").then((module) => {
-        SpeurtochtView = module.default;
+      laad(() => import("./SpeurtochtView.svelte"), (component) => {
+        SpeurtochtView = component;
       });
     }
     if (
@@ -235,44 +253,44 @@
       (__PQ_VIDEO__ && builtin?.id === "video")
     ) {
       if (!InzendingView) {
-        void import("./InzendingView.svelte").then((module) => {
-          InzendingView = module.default;
+        laad(() => import("./InzendingView.svelte"), (component) => {
+          InzendingView = component;
         });
       }
     }
     if (__PQ_KNOP__ && builtin?.id === "knop" && !KnopView) {
-      void import("./KnopView.svelte").then((module) => {
-        KnopView = module.default;
+      laad(() => import("./KnopView.svelte"), (component) => {
+        KnopView = component;
       });
     }
     if (__PQ_BIECHT__ && builtin?.id === "biecht" && !BiechtView) {
-      void import("./BiechtView.svelte").then((module) => {
-        BiechtView = module.default;
+      laad(() => import("./BiechtView.svelte"), (component) => {
+        BiechtView = component;
       });
     }
     if (__PQ_MOLBOEKJE__ && builtin?.id === "molboekje" && !MolboekjeView) {
-      void import("./MolboekjeView.svelte").then((module) => {
-        MolboekjeView = module.default;
+      laad(() => import("./MolboekjeView.svelte"), (component) => {
+        MolboekjeView = component;
       });
     }
     if (__PQ_HINTS__ && builtin?.id === "hints" && !HintsView) {
-      void import("./HintsView.svelte").then((module) => {
-        HintsView = module.default;
+      laad(() => import("./HintsView.svelte"), (component) => {
+        HintsView = component;
       });
     }
     if (__PQ_MEDIA__ && builtin?.id === "media" && !MediaView) {
-      void import("./MediaView.svelte").then((module) => {
-        MediaView = module.default;
+      laad(() => import("./MediaView.svelte"), (component) => {
+        MediaView = component;
       });
     }
     if (__PQ_OPDRACHTEN__ && builtin?.id === "opdrachten" && !OpdrachtenView) {
-      void import("./OpdrachtenView.svelte").then((module) => {
-        OpdrachtenView = module.default;
+      laad(() => import("./OpdrachtenView.svelte"), (component) => {
+        OpdrachtenView = component;
       });
     }
     if (__PQ_PRODUCTIE__ && builtin?.id === "productie" && !ProductieView) {
-      void import("./ProductieView.svelte").then((module) => {
-        ProductieView = module.default;
+      laad(() => import("./ProductieView.svelte"), (component) => {
+        ProductieView = component;
       });
     }
     if (
@@ -281,13 +299,16 @@
       codeOverridePakket &&
       !CodeOverrideView
     ) {
-      void import("./CodeOverrideView.svelte").then((module) => {
-        CodeOverrideView = module.default;
+      laad(() => import("./CodeOverrideView.svelte"), (component) => {
+        CodeOverrideView = component;
       });
     }
   });
 </script>
 
+{#if laadFout}
+  <p class="fout" role="alert">{laadFout}</p>
+{:else}
 {#if __PQ_CODE__ && builtin?.id === "code" && codeOverridePakket}
   {@const pakket = codeOverridePakket}
   {#if CodeOverrideView}
@@ -426,4 +447,5 @@
     titel={t("tool.nietGevonden.titel")}
     tekst={t("tool.nietGevonden.tekst")}
   />
+{/if}
 {/if}

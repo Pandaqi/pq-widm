@@ -130,3 +130,15 @@ export function bewaarActiefThemaId(id: string): void {
     // Zonder localStorage werkt het thema nog tot de pagina sluit.
   }
 }
+
+/** Sluit de open verbinding, zodat de database gewist kan worden. */
+export async function sluitThemaOpslag(): Promise<void> {
+  const belofte = dbBelofte;
+  dbBelofte = null;
+  if (!belofte) return;
+  try {
+    (await belofte).close();
+  } catch {
+    // De database was nooit open.
+  }
+}

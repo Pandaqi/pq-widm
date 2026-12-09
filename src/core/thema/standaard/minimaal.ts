@@ -1,7 +1,7 @@
 /*
  * De minimale set: alleen het thema van de minimalistische build.
  *
- * Gegenereerd door scripts/genereer-themas.ts. Bewerk de map in themas/ en
+ * Gegenereerd door scripts/genereer-themas.ts. Bewerk de map in examples/themas/ en
  * draai `bun run thema:genereer`; niet met de hand aanpassen.
  */
 import { WIDM } from "./widm";

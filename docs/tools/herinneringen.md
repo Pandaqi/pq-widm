@@ -46,8 +46,7 @@ computer. In de tijdlijn staat de naam, het kanaal en de duur.
 
 - Een opname opnieuw downloaden vanuit de tijdlijn. Het bestand staat al op de
   computer zodra de opname stopt.
-- Foto's en video's bewerken in een herinnering. Die horen bij
-  [M22](/roadmap/22-presentatie-en-media).
+- Foto's en video's bewerken in een herinnering.
 - Een herinnering bewerken of verwijderen. De tijdlijn is een weergave van wat
   er is gebeurd.
 - De afterparty op een tweede scherm openen. Gebruik de projectorweergave van de

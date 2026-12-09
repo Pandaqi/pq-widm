@@ -4,43 +4,6 @@ const ruweBasis = process.env.DOCS_BASE ?? "/pq-widm/";
 const metSlash = ruweBasis.endsWith("/") ? ruweBasis : `${ruweBasis}/`;
 const base = metSlash.startsWith("/") ? metSlash : `/${metSlash}`;
 
-const roadmap = [
-  ["00-fundament", "M00 · Fundament"],
-  ["01-architectuur", "M01 · Architectuur"],
-  ["02-pakketformaat", "M02 · Pakketformaat"],
-  ["03-themas", "M03 · Thema's"],
-  ["04-app-en-sessies", "M04 · App en sessies"],
-  ["05-verbindingen", "M05 · Verbindingen"],
-  ["06-test", "M06 · Test"],
-  ["07-schermen", "M07 · Schermen"],
-  ["08-executie", "M08 · Executie"],
-  ["09-timer", "M09 · Timer"],
-  ["10-code", "M10 · Code"],
-  ["11-portofoon", "M11 · Portofoon"],
-  ["12-hoofdkwartier", "M12 · Hoofdkwartier"],
-  ["13-mol-rollen", "M13 · Mol en rollen"],
-  ["14-spelleider", "M14 · Spelleider"],
-  ["15-pakketten", "M15 · Pakketten"],
-  ["16-documentatie", "M16 · Documentatie"],
-  ["17-kwaliteit", "M17 · Kwaliteit"],
-  ["20-spelsystemen-en-geld", "M20 · Spelsystemen"],
-  ["21-opdrachtvormen", "M21 · Opdrachtvormen"],
-  ["22-presentatie-en-media", "M22 · Presentatie"],
-  ["23-productie-en-organisatie", "M23 · Productie"],
-  ["18-hosting", "M18 · Hosting"],
-  ["19-community-en-lancering", "M19 · Community"],
-  ["24-laatste-acceptatie", "M24 · Laatste acceptatie"],
-  ["25-menselijke-acceptatie", "M25 · Menselijke acceptatie"],
-] as const;
-
-const adrs = [
-  ["0001-naam-scope-licenties", "ADR-0001 · Naam, scope en licenties"],
-  ["0002-toolcontract-en-package-runtime", "ADR-0002 · Toolcontract en runtime"],
-  ["0003-stack-en-buildmodi", "ADR-0003 · Stack en buildmodi"],
-  ["0004-opslag-en-sessiegrens", "ADR-0004 · Opslag en sessiegrens"],
-  ["0005-widm-syntax-en-extensies", "ADR-0005 · Syntax en extensies"],
-] as const;
-
 const ontwikkelaar = [
   {
     text: "Ontwikkelaar",
@@ -52,17 +15,13 @@ const ontwikkelaar = [
       { text: "Bijdragen", link: "/bijdragen" },
     ],
   },
-  {
-    text: "ADR's",
-    items: adrs.map(([slug, text]) => ({ text, link: `/adr/${slug}` })),
-  },
 ];
 
 export default defineConfig({
   lang: "nl-NL",
   title: "PQ WIDM",
   description:
-    "Hulpmiddel voor een Wie is de Mol?-achtige avond. Handleiding, pakketformaat en roadmap.",
+    "Hulpmiddel voor een Wie is de Mol?-achtige avond. Handleiding, pakketformaat en release.",
   base,
   cleanUrls: true,
   lastUpdated: true,
@@ -98,7 +57,6 @@ export default defineConfig({
           },
           { text: "Noodoplossingen", link: "/handleiding/noodoplossingen" },
           { text: "Cheatsheet", link: "/handleiding/cheatsheet" },
-          { text: "Wat is nieuw", link: "/changelog" },
         ],
       },
       {
@@ -107,11 +65,9 @@ export default defineConfig({
           { text: "Architectuur", link: "/architectuur" },
           { text: "Taal en i18n", link: "/i18n" },
           { text: "Visie", link: "/visie" },
-          { text: "Roadmap", link: "/roadmap/" },
           { text: "Kwaliteit en release", link: "/release" },
           { text: "Hosting en releases", link: "/hosting" },
           { text: "Bijdragen", link: "/bijdragen" },
-          { text: "ADR's", link: "/adr/0001-naam-scope-licenties" },
         ],
       },
     ],
@@ -191,7 +147,7 @@ export default defineConfig({
             { text: "Pakketten en code", link: "/pakketten" },
             { text: "Het .widm-formaat", link: "/formaten/widm" },
             { text: "Thema", link: "/formaten/thema" },
-            { text: "Pakketcode", link: "/roadmap/01-architectuur#pakketcode" },
+            { text: "Pakketcode", link: "/architectuur#toolcontract" },
           ],
         },
       ],
@@ -240,19 +196,6 @@ export default defineConfig({
           ],
         },
       ],
-      "/roadmap/": [
-        {
-          text: "Roadmap",
-          items: [
-            { text: "Overzicht", link: "/roadmap/" },
-            ...roadmap.map(([slug, text]) => ({
-              text,
-              link: `/roadmap/${slug}`,
-            })),
-          ],
-        },
-      ],
-      "/adr/": ontwikkelaar,
       "/architectuur": ontwikkelaar,
       "/i18n": ontwikkelaar,
     },

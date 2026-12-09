@@ -14,8 +14,8 @@ schrijven. Standaard laat een JSON-export de code en de geheimen weg.
 3. De app controleert de sessie, de geldigheidsduur en eventueel de code.
 4. De speler ziet alleen zijn eigen rol.
 
-De rolcheck in de app komt in M13. Het bestand, de controle en de
-voorzichtigheidsregels staan al in M02.
+De app controleert het bestand, de sessie en de geldigheidsduur. De
+voorzichtigheidsregels staan in `src/core/formaten/rol.ts`.
 
 ## De tekstvorm
 
@@ -82,4 +82,3 @@ meenemen, dan moet je dat expliciet vragen met `metCode: true` en
   `rolNaarJson()`, `rolVanJson()` en `controleerRol()`.
 - **Veilige export:** `naarRolJson()` laat codes en geheimen standaard weg.
 - **Tests:** `tests/formaten-rol.test.ts`.
-- **Volgende stap:** M13 bouwt de rolcheck en de molpost.

@@ -63,18 +63,6 @@ describe("de M21-documentatie", () => {
     expect(lees("handleiding/pakket-maken.md")).toContain("/tools/opdrachten");
   });
 
-  test("de roadmap staat op Klaar en alle criteria zijn afgevinkt", () => {
-    const roadmap = lees("roadmap/21-opdrachtvormen.md");
-    expect(roadmap).toContain("**Status:** Klaar");
-    const criteria = roadmap
-      .split("## Acceptatiecriteria")[1]!
-      .split("##")[0]!;
-    const open = criteria
-      .split(/\r?\n/)
-      .filter((regel) => regel.trim().startsWith("- [ ]"));
-    expect(open).toEqual([]);
-    expect(criteria).toContain("- [x]");
-  });
 
   test("de docs noemen de hostcode en de Voor-regel", () => {
     const molboekje = lees("tools/molboekje.md").toLowerCase();
@@ -92,9 +80,4 @@ describe("de M21-documentatie", () => {
     );
   });
 
-  test("de changelog noemt M21 en de hostcode", () => {
-    const changelog = lees("changelog.md");
-    expect(changelog).toContain("M21");
-    expect(changelog.toLowerCase()).toContain("hostcode");
-  });
 });

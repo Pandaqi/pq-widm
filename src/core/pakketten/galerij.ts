@@ -122,6 +122,14 @@ export function groepeerVarianten<T extends Taalvariant>(
   });
 }
 
+/** Alleen de varianten in de talen van deze build. */
+export function kiesGebundeldeVoorTalen<T extends Taalvariant>(
+  alle: readonly T[],
+  talen: readonly string[],
+): T[] {
+  return alle.filter((item) => talen.includes(item.taal));
+}
+
 /** De gekozen variant per groep, bijvoorbeeld voor de galerij. */
 export function kiesGebundeldVoorTaal<T extends Taalvariant>(
   alle: readonly T[],

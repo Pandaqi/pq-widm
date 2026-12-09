@@ -8,11 +8,6 @@ const pagina = readFileSync(
   "utf8",
 ).toLowerCase();
 
-const roadmap = readFileSync(
-  join(import.meta.dir, "../docs/roadmap/07-schermen.md"),
-  "utf8",
-).toLowerCase();
-
 const schermen = FORMAAT_SCHEMAS.schermen;
 const schermrecord = schermen.records.scherm;
 if (!schermrecord) throw new Error("Het schermrecord hoort te bestaan");
@@ -50,21 +45,11 @@ describe("schermendocumentatie", () => {
     expect(pagina).toContain("soort =>");
   });
 
-  test("de toolpagina noemt de presentatortimer bij M09", () => {
+  test("de toolpagina noemt de ontbrekende presentatortimer", () => {
     const regel = pagina
       .split("\n")
       .find((tekst) => tekst.includes("presentatortimer"));
     expect(regel).toBeDefined();
-    expect(regel).toContain("m09");
-  });
-});
-
-describe("M07 belooft niets buiten de milestone", () => {
-  test("de presentatortimer uit de specificatie staat bij M09", () => {
-    const regels = roadmap
-      .split("\n")
-      .filter((tekst) => tekst.includes("presentatortimer"));
-    expect(regels.length).toBeGreaterThan(0);
-    expect(regels.some((tekst) => tekst.includes("m09"))).toBe(true);
+    expect(regel).toContain("geen presentatortimer");
   });
 });

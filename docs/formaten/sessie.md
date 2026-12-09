@@ -111,5 +111,3 @@ browseropslag kan worden gewist.
 - **UI:** `src/app/SessiePaneel.svelte` toont de sessie en haar acties;
   `src/app/SessieStart.svelte` is de startwizard.
 - **Tests:** `tests/formaten-sessie.test.ts` en `tests/sessie-cyclus.test.ts`.
-- **Volgende stap:** de lobby en QR-join volgen in M05, de schermstand in M07
-  en het draaiboek in M14.

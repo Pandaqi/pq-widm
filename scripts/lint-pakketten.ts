@@ -11,7 +11,7 @@ import { bouwPakketOpties } from "../src/app/pakket-import";
 import type { Opslag, PakketUi } from "../src/core/types";
 
 const wortel = fileURLToPath(new URL("../", import.meta.url));
-const pakkettenMap = join(wortel, "pakketten");
+const pakkettenMap = join(wortel, "examples", "pakketten");
 
 const opslag: Opslag = {
   lees: () => null,

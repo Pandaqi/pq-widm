@@ -64,18 +64,12 @@ code vraagt eerst of je de maker vertrouwt.
 De app bouwt met Bun. De documentatie gebruikt VitePress. Wil je de broncode
 draaien of de docs bouwen? Kijk op [Architectuur](/architectuur) en in de
 [README](https://github.com/pandaqi/pq-widm#readme). Het voorbeeldpakket staat
-in `pakketten/de-verdwenen-burgemeester/demo.widm-pakket`.
+in `examples/pakketten/de-verdwenen-burgemeester/demo.widm-pakket`.
 
-Deze documentatie beschrijft de app zoals hij nu is. Het pakketformaat, de vier
-editorstanden, import/export, de wizard, de thema's, de sessies, de lobby, de
-spelerstools, de timer, de schermen, de executie, de code en de portofoon zijn
-klaar. De portofoon bewaart de chat als herinnering en het
-[herinneringenpaneel](/tools/herinneringen) maakt daar een tijdlijn en
-afterparty van. De productie, het draaiboek en de spelsystemen zijn ook klaar.
-Zie de [roadmap](/roadmap/).
-
-Deze documentatie hoort bij **app-versie 0.1.0** en **formaatversie 1**. Wat er
-aan veranderd is, staat in [Wat er nieuw is](/changelog).
+Deze documentatie beschrijft de app zoals hij nu is. Het pakketformaat, de
+editor, de wizard, de thema's, de sessies, de spelerstools, de timer, de
+schermen, de executie, de code, de portofoon, de spellen, de opdrachten, de
+media en de productie zijn klaar.
 
 PQ WIDM is niet verbonden aan AVROTROS, NPO, Woestijnvis of het
 televisieprogramma. Namen, logo's en beelden van derden blijven eigendom van

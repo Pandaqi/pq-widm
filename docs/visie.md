@@ -88,18 +88,7 @@ meestal een laptop en de projectie een groot scherm.
 
 Wil je dat spelers alleen een link hoeven te openen? Zet de app dan op een
 (sub)domein. Dat is één keer werk en daarna kan iedereen meedoen zonder iets te
-installeren. De hosting staat in [M18](/roadmap/18-hosting).
-
-## Wat er nog komt
-
-De spelsystemen voor jokers, koffers en de kas staan in
-[M20](/roadmap/20-spelsystemen-en-geld). De opdrachtvormen en de bibliotheek
-staan in [M21](/roadmap/21-opdrachtvormen). Presentatie, muziek en sfeer staan
-in [M22](/roadmap/22-presentatie-en-media). De productie, het printcentrum en de
-crew staan in [M23](/roadmap/23-productie-en-organisatie).
-
-De volgorde staat in de [roadmap](/roadmap/). Daar zie je ook wat al klaar is
-en wat nog niet.
+installeren. De hosting staat in [Online zetten](/hosting).
 
 ## Verder lezen
 

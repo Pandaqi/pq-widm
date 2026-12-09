@@ -1,5 +1,5 @@
 /**
- * Maakt de bestanden voor een GitHub Release in `release/`:
+ * Maakt de bestanden voor een GitHub Release in `dist/`:
  *   pq-widm.html        de losse app, één bestand
  *   pq-widm.zip         de site voor eigen hosting, met LEESMIJ.txt
  *   pq-widm-tools.zip   de losse offline tools
@@ -9,9 +9,7 @@
  */
 import { createHash } from "node:crypto";
 import {
-  copyFileSync,
   existsSync,
-  mkdirSync,
   readFileSync,
   readdirSync,
   rmSync,
@@ -23,12 +21,16 @@ import { maakZip } from "./zip";
 
 const wortel = resolve(import.meta.dir, "..");
 const dist = join(wortel, "dist");
-const uit = join(wortel, "release");
 const enkel = join(dist, "pq-widm.html");
 
 if (!existsSync(join(dist, "index.html")) || !existsSync(enkel)) {
   console.error("dist/ is niet compleet.");
   console.error("Draai eerst: bun run build:site en bun run build:tools");
+  process.exit(1);
+}
+if (!existsSync(join(dist, "offline"))) {
+  console.error("dist/offline ontbreekt.");
+  console.error("Draai eerst: bun run build:tools");
   process.exit(1);
 }
 
@@ -47,6 +49,7 @@ De broncode staat op https://github.com/pandaqi/pq-widm.
 function leesMap(map: string): Record<string, Uint8Array> {
   const bestanden: Record<string, Uint8Array> = {};
   for (const naam of readdirSync(map).sort()) {
+    if (naam === ".gitkeep") continue;
     const pad = join(map, naam);
     if (statSync(pad).isDirectory()) {
       for (const [binnen, data] of Object.entries(leesMap(pad))) {
@@ -59,9 +62,10 @@ function leesMap(map: string): Record<string, Uint8Array> {
   return bestanden;
 }
 
-rmSync(uit, { recursive: true, force: true });
-mkdirSync(uit, { recursive: true });
-copyFileSync(enkel, join(uit, "pq-widm.html"));
+// Oude artefacten mogen niet in de nieuwe site-zip belanden.
+for (const naam of ["pq-widm.zip", "pq-widm-tools.zip", "SHA256SUMS.txt"]) {
+  rmSync(join(dist, naam), { force: true });
+}
 
 const site = leesMap(dist);
 delete site["pq-widm.html"];
@@ -70,25 +74,21 @@ for (const sleutel of Object.keys(site)) {
   if (sleutel.startsWith("offline/")) delete site[sleutel];
 }
 site["LEESMIJ.txt"] = new TextEncoder().encode(LEESMIJ);
-writeFileSync(join(uit, "pq-widm.zip"), maakZip(site));
+writeFileSync(join(dist, "pq-widm.zip"), maakZip(site));
 
 const offline = join(dist, "offline");
-const tools = existsSync(offline) ? leesMap(offline) : {};
-if (Object.keys(tools).length > 0) {
-  writeFileSync(join(uit, "pq-widm-tools.zip"), maakZip(tools));
-}
+const tools = leesMap(offline);
+writeFileSync(join(dist, "pq-widm-tools.zip"), maakZip(tools));
 
-const namen = [
-  "pq-widm.html",
-  "pq-widm.zip",
-  "pq-widm-tools.zip",
-].filter((naam) => existsSync(join(uit, naam)));
+const namen = ["pq-widm.html", "pq-widm.zip", "pq-widm-tools.zip"].filter(
+  (naam) => existsSync(join(dist, naam)),
+);
 const regels = namen.map((naam) => {
   const hash = createHash("sha256")
-    .update(readFileSync(join(uit, naam)))
+    .update(readFileSync(join(dist, naam)))
     .digest("hex");
   return `${hash}  ${naam}`;
 });
-writeFileSync(join(uit, "SHA256SUMS.txt"), `${regels.join("\n")}\n`);
+writeFileSync(join(dist, "SHA256SUMS.txt"), `${regels.join("\n")}\n`);
 
-console.log(`Releasebestanden staan in release/: ${namen.join(", ")}.`);
+console.log(`Releasebestanden staan in dist/: ${namen.join(", ")}.`);

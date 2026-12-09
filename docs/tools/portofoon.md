@@ -175,9 +175,8 @@ Een speler kan zijn eigen laatste bericht binnen zestig seconden verwijderen.
 De host controleert dat opnieuw. Een ouder bericht of een bericht van iemand
 anders wordt geweigerd, ook als een aangepaste client iets anders beweert.
 
-Afbeeldingen, video en audio gaan sinds M22 door dezelfde mediaregels als het
+Afbeeldingen, video en audio gaan door dezelfde mediaregels als het
 presentatiescherm. Elk bestand mag maximaal 50 MB zijn en heeft een
 tekstalternatief nodig. De bytes blijven op het toestel van de speler. De chat
-toont de bestandsnaam, de omvang en het tekstalternatief.
-Ze horen bij [M22](/roadmap/22-presentatie-en-media). De chat is tekst-only,
-zodat er geen bestanden of links automatisch worden geopend.
+toont de bestandsnaam, de omvang en het tekstalternatief. Er worden geen
+bestanden of links automatisch geopend.

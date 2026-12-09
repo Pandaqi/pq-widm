@@ -1,6 +1,7 @@
 /* PQ WIDM service worker. De build vervangt __PQ_BUILD__ door een versie. */
 const VERSIE = "pq-widm-__PQ_BUILD__";
 const CACHE = `pq-widm-${VERSIE}`;
+const CHUNKS = [];
 const SHELL = [
   "./",
   "./index.html",
@@ -9,6 +10,7 @@ const SHELL = [
   "./manifest.webmanifest",
   "./icon.svg",
   "./pq-widm.html",
+  ...CHUNKS,
 ];
 
 self.addEventListener("install", (event) => {

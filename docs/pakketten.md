@@ -99,7 +99,7 @@ app.css(`
 
 `app.addTool` voegt een tool toe. `app.override` vervangt de weergave van een
 bestaande tool. `app.css` voegt stijl toe. De volledige afspraak staat in
-[de pakketcode in de architectuur](./roadmap/01-architectuur#pakketcode).
+[het toolcontract](/architectuur#toolcontract).
 
 ## De vertrouwensvraag
 
@@ -142,20 +142,21 @@ vertrouwensvraag.
 ## Technische details
 
 - Toegestane beelden zijn png, jpeg, webp, gif en svg. Een beeld mag maximaal
-  10 MB zijn. Een pakket mag maximaal 40 MB zijn.
+  10 MB zijn. De beelden samen mogen maximaal 40 MB zijn en het hele pakket
+maximaal 200 MB, inclusief media.
 - Een pakket mag een map `media/` hebben met video, audio, ondertitels en
   foto's. Een mediabestand mag maximaal 50 MB zijn. Zie
   [Media](/tools/media) voor de formaten en de rechtenregels.
 - Paden met `..`, een schijfletter of een absoluut pad worden geweigerd.
 - De app bewaart beelden lokaal in IndexedDB. De projectie krijgt een data-URL,
   nooit het hele pakket.
-- De drie meegeleverde pakketten staan in `pakketten/`. De app leest ze uit
-  `src/core/pakketten/pakketten.generated.ts`.
-- Na een wijziging in `pakketten/` draai je `bun run pakketten:genereer`.
+- De drie meegeleverde pakketten staan in `examples/pakketten/`. De app leest
+  ze uit `src/core/pakketten/pakketten.generated.ts`.
+- Na een wijziging in `examples/pakketten/` draai je `bun run pakketten:genereer`.
   Met `bun run pakketten:controleer` zie je of de gegenereerde bestanden nog
   kloppen.
 - `bun run lint:pakketten` controleert de tekst, de code, de beelden en het
   thema van elk pakket.
 - De demo heeft een eigen `.widm-pakket` op schijf:
-  `pakketten/de-verdwenen-burgemeester/demo.widm-pakket`. De golden subset
-  staat apart in `tests/golden/demo.widm`.
+  `examples/pakketten/de-verdwenen-burgemeester/demo.widm-pakket`. De golden
+  subset staat apart in `tests/golden/demo.widm`.

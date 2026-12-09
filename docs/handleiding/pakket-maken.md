@@ -335,9 +335,7 @@ maar die vraag is geen beveiligingsgrens.
 :::
 
 Je kunt de code bekijken en aanpassen in de codestand van de editor. De
-technische afspraken staan in
-[ADR-0002](https://github.com/pandaqi/pq-widm/blob/main/docs/adr/0002-toolcontract-en-package-runtime.md)
-en in [Architectuur](/architectuur).
+technische afspraken staan in [het toolcontract](/architectuur#toolcontract).
 
 ## Controleren en bewaren
 

@@ -52,6 +52,10 @@ describe("sessielevenscyclus", () => {
 
   test("dupliceren en opnieuw spelen maken een nieuwe id en lege resultaten", () => {
     const sessie = maak();
+    sessie.extra = {
+      test: { status: "actief", antwoorden: {} },
+      timer: { state: 1 },
+    };
     sessie.resultaten.push({
       versie: 1,
       sessieId: sessie.id,
@@ -65,6 +69,7 @@ describe("sessielevenscyclus", () => {
     expect(kopie.id).toBe("kopie-1");
     expect(kopie.status).toBe("nieuw");
     expect(kopie.resultaten).toEqual([]);
+    expect(kopie.extra).toEqual({});
     expect(kopie.naam).toContain("kopie");
     expect(kopie.kamer).not.toBe(sessie.kamer);
     expect(kopie.kamer).toMatch(/^[2-9A-HJ-NP-Z]{6}$/);
@@ -73,6 +78,7 @@ describe("sessielevenscyclus", () => {
     expect(opnieuw.id).toBe("opnieuw-1");
     expect(opnieuw.status).toBe("actief");
     expect(opnieuw.resultaten).toEqual([]);
+    expect(opnieuw.extra).toEqual({});
     expect(opnieuw.spelers).toHaveLength(4);
     expect(opnieuw.kamer).not.toBe(sessie.kamer);
   });

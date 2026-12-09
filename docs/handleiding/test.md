@@ -199,7 +199,6 @@ De volledige sleutellijst staat in de
 ## Wat er nog niet in zit
 
 De test uit deze versie is de basis: vragen, antwoorden, scores, tijd, troeven,
-ranglijst, analyse, afvaller, export en de drie modi. De grotere spelsystemen
-komen later: vaste sets van 20, 30 of 40 vragen, pasvragen, de verdubbelaar,
-inzet, de biecht, de jury en de finale. De API is er al op voorbereid. Zie
-[M20](/roadmap/20-spelsystemen-en-geld).
+ranglijst, analyse, afvaller, export en de drie modi. Vaste sets van 20, 30 of
+40 vragen, pasvragen, de verdubbelaar, inzet, de biecht, de jury en de finale
+zitten er nog niet in.

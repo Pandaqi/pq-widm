@@ -145,7 +145,7 @@ describe("gebundelde pakketten", () => {
         "test",
         "executie",
         "spelleider",
-        "hallo-tool",
+        "hallo-hulpmiddel",
       ]),
     );
     expect(demo?.heeftCode).toBe(true);
@@ -254,7 +254,7 @@ describe("filteren en zoeken", () => {
       "Startpakket",
     ]);
     expect(uniekeTools(alle)).toContain("timer");
-    expect(uniekeTools(alle)).toContain("hallo-tool");
+    expect(uniekeTools(alle)).toContain("hallo-hulpmiddel");
     expect(uniekeTags(alle)).toEqual(expect.arrayContaining(["demo", "klassiek"]));
   });
 });

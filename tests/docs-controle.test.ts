@@ -145,14 +145,12 @@ describe("noodoplossingen", () => {
   });
 });
 
-describe("docs.md is opgesplitst", () => {
-  const stub = readFileSync(join(wortel, "docs.md"), "utf8");
-
-  test("de stub is kort en verwijst naar de nieuwe startpagina", () => {
-    expect(stub.length).toBeLessThan(1200);
-    expect(stub).toContain("docs/index.md");
-    expect(stub).toContain("docs/visie.md");
-    expect(stub).not.toContain("@TODO");
+describe("de startpagina", () => {
+  test("de startpagina staat in docs/index.md", () => {
+    const start = lees("index.md");
+    expect(start).toContain("layout: home");
+    expect(start).toContain("/handleiding/snelstart");
+    expect(start).not.toContain("@TODO");
   });
 
   test("de visie staat in een eigen pagina", () => {
@@ -165,18 +163,13 @@ describe("docs.md is opgesplitst", () => {
 });
 
 describe("versie en changelog", () => {
-  const changelog = lees("changelog.md");
+  const changelog = readFileSync(join(wortel, "CHANGELOG.md"), "utf8");
   const pakket = JSON.parse(
     readFileSync(join(wortel, "package.json"), "utf8"),
   ) as { version: string };
 
-  test("de changelog noemt de app-versie en de formaatversie", () => {
+  test("de changelog noemt de app-versie", () => {
     expect(changelog).toContain(pakket.version);
-    expect(changelog).toContain("Formaatversie 1");
-  });
-
-  test("de changelog is gebruikersgericht", () => {
-    expect(changelog.toLowerCase()).toContain("wat er nieuw is");
     expect(changelog).not.toContain("@TODO");
   });
 });
@@ -237,7 +230,6 @@ describe("vitepress-navigatie", () => {
       "/handleiding/cheatsheet",
       "/handleiding/noodoplossingen",
       "/handleiding/eigen-code",
-      "/changelog",
       "/visie",
     ]) {
       expect(config).toContain(link);

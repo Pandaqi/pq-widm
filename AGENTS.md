@@ -9,7 +9,7 @@
 
 ## Snel controleren
 
-De volledige `bun run check` duurt lang. Gebruik die alleen na een milestone of
+De volledige `bun run check` duurt lang. Gebruik die alleen na een grote wijziging of
 na een grote wijziging die builds, documentatie en alle browserflows raakt.
 
 Standaard na elke wijziging:
@@ -30,7 +30,7 @@ bun run test:focus tests/portofoon-kern.test.ts tests/portofoon-sessie.test.ts t
 Gerichte browserflow:
 
 ```bash
-bunx playwright test e2e/m11-portofoon.spec.ts
+bun run test:ui -- m11-portofoon.spec.ts
 ```
 
 Alleen als je documentatie hebt gewijzigd:

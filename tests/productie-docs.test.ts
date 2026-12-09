@@ -134,33 +134,10 @@ describe("de productiepagina", () => {
     expect(problemen).toEqual([]);
   });
 
-  test("de roadmap noemt M23 klaar en alle criteria zijn afgevinkt", () => {
-    const tekst = lees("roadmap/23-productie-en-organisatie.md");
-    expect(tekst).toContain("**Status:** Klaar");
-    const criteria = tekst.split("## Acceptatiecriteria")[1]!.split("##")[0]!;
-    const open = criteria
-      .split(/\r?\n/)
-      .filter((regel) => regel.trim().startsWith("- [ ]"));
-    expect(open).toEqual([]);
-    expect(criteria).toContain("- [x]");
-  });
-
-  test("het punt per groep staat expliciet in M24", () => {
-    const m23 = lees("roadmap/23-productie-en-organisatie.md").toLowerCase();
-    const m24 = lees("roadmap/24-laatste-acceptatie.md").toLowerCase();
-    expect(m23).toContain("overgedragen");
-    expect(m24).toContain("eigen kanaal");
-    expect(m24).toContain("eigen stand");
-  });
 
   test("de startpagina en de handleiding verwijzen naar productie", () => {
     expect(lees("handleiding/index.md")).toContain("/handleiding/productie");
     expect(lees("index.md")).toContain("/handleiding/productie");
   });
 
-  test("de changelog noemt M23 en printcentrum", () => {
-    const changelog = lees("changelog.md");
-    expect(changelog).toContain("M23");
-    expect(changelog.toLowerCase()).toContain("printcentrum");
-  });
 });

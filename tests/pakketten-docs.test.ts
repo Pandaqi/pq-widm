@@ -20,8 +20,8 @@ describe("documentatie over pakketten", () => {
     expect(docs).toContain("app.addtool");
     expect(docs).toContain("app.override");
     expect(docs).toContain("app.css");
-    expect(docs).toContain("01-architectuur");
-    expect(docs).toContain("pakketcode");
+    expect(docs).toContain("architectuur");
+    expect(docs).toContain("toolcontract");
   });
 
   test("legt de vertrouwensvraag en de grenzen uit", () => {

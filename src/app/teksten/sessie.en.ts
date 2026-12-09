@@ -176,6 +176,7 @@ export const sessieTekstenEn = {
   "instellingen.wisAlles.eerste": "Are you sure? All sessions and settings on this device will be gone.",
   "instellingen.wisAlles.tweede": "Last check: this cannot be undone. Erase anyway?",
   "instellingen.wisAlles.klaar": "Everything is erased. The app reloads.",
+  "instellingen.wisAlles.geblokkeerd": "Not everything could be erased. Close other tabs of the app and try again.",
   "instellingen.info": "Info",
   "instellingen.versie": "Version {versie}",
   "instellingen.changelog": "Changes",

@@ -75,12 +75,4 @@ describe("de mediapagina", () => {
     expect(problemen).toEqual([]);
   });
 
-  test("de roadmap noemt M22 klaar", () => {
-    const tekst = readFileSync(
-      resolve(wortel, "docs/roadmap/22-presentatie-en-media.md"),
-      "utf8",
-    );
-    expect(tekst).toContain("**Status:** Klaar");
-    expect(tekst).not.toContain("- [ ]");
-  });
 });

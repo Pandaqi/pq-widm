@@ -19,6 +19,7 @@
 <script lang="ts">
   import { onMount, tick, type Component } from "svelte";
   import { BRAND } from "../brand";
+  import { pasPaginaMetaToe } from "./pagina";
   import { APP_VERSIE } from "../versie";
   import { bestandsnaamVoor } from "../core/bestandsnamen";
   import type { GeladenPakket } from "../core/package-runtime";
@@ -253,7 +254,14 @@
   import { pakketKaart } from "../core/pakketten/meta";
   import { groepeerGebundeld } from "../core/pakketten/galerij";
   import { schrijfWidmpakket } from "../core/widmpakket-schrijven";
-  import { pakketBeeldDataUrl, verwijderPakketAssets } from "./pakket-assets";
+    import { focusKop } from "./focus-kop";
+  import {
+    pakketBeeldDataUrl,
+    sluitPakketAssets,
+    verwijderPakketAssets,
+  } from "./pakket-assets";
+  import { sluitInzendingOpslag } from "./inzending-opslag";
+  import { sluitThemaOpslag } from "../core/thema/opslag";
   import {
     bewaarPakketten,
     leesPakketten as leesBewaardePakketten,
@@ -426,32 +434,50 @@
   $effect(() => {
     if (__PQ_EDITOR__ && route.naam === "editor" && !Editor) {
       void import("./Editor.svelte")
-        .then((module) => (Editor = module.default))
+        .then((module) => {
+          Editor = module.default;
+          focusKop();
+        })
         .catch(() => (laadFout = t("app.laden.fout")));
     }
     if (route.naam === "pakket" && !PakketView) {
       void import("./PakketView.svelte")
-        .then((module) => (PakketView = module.default))
+        .then((module) => {
+          PakketView = module.default;
+          focusKop();
+        })
         .catch(() => (laadFout = t("app.laden.fout")));
     }
     if (route.naam === "tool" && !ToolRoute) {
       void import("./ToolRoute.svelte")
-        .then((module) => (ToolRoute = module.default))
+        .then((module) => {
+          ToolRoute = module.default;
+          focusKop();
+        })
         .catch(() => (laadFout = t("app.laden.fout")));
     }
     if (__PQ_WIZARD__ && route.naam === "nieuw" && !Wizard) {
       void import("./Wizard.svelte")
-        .then((module) => (Wizard = module.default))
+        .then((module) => {
+          Wizard = module.default;
+          focusKop();
+        })
         .catch(() => (laadFout = t("app.laden.fout")));
     }
     if (__PQ_THEMA__ && route.naam === "thema" && !Thema) {
       void import("./Thema.svelte")
-        .then((module) => (Thema = module.default))
+        .then((module) => {
+          Thema = module.default;
+          focusKop();
+        })
         .catch(() => (laadFout = t("app.laden.fout")));
     }
     if (__PQ_HELP__ && route.naam === "help" && !Help) {
       void import("./Help.svelte")
-        .then((module) => (Help = module.default))
+        .then((module) => {
+          Help = module.default;
+          focusKop();
+        })
         .catch(() => (laadFout = t("app.laden.fout")));
     }
   });
@@ -463,7 +489,7 @@
   });
 
   $effect(() => {
-    document.title = titelVoorRoute(route);
+    pasPaginaMetaToe(route);
   });
 
   $effect(() => {
@@ -480,14 +506,7 @@
   let vorigeRoute = $state("");
   $effect(() => {
     const huidig = routePad(route);
-    if (vorigeRoute && vorigeRoute !== huidig) {
-      void tick().then(() => {
-        const kop = document.querySelector<HTMLElement>("#main h1");
-        if (!kop) return;
-        kop.tabIndex = -1;
-        kop.focus({ preventScroll: true });
-      });
-    }
+    if (vorigeRoute && vorigeRoute !== huidig) focusKop();
     vorigeRoute = huidig;
   });
 
@@ -1780,6 +1799,18 @@
     }
   }
 
+  function verwijderDatabase(naam: string): Promise<void> {
+    if (typeof indexedDB === "undefined") return Promise.resolve();
+    return new Promise<void>((resolve, reject) => {
+      const verzoek = indexedDB.deleteDatabase(naam);
+      verzoek.onsuccess = () => resolve();
+      verzoek.onerror = () =>
+        reject(new Error("De database kon niet worden gewist."));
+      verzoek.onblocked = () =>
+        reject(new Error("Een ander tabblad houdt de database open."));
+    });
+  }
+
   async function wisAlles(): Promise<void> {
     wisSessies();
     wisConceptOpties();
@@ -1791,10 +1822,19 @@
     } catch {
       // De pagina herlaadt zo toch.
     }
+    await Promise.all([
+      sluitInzendingOpslag(),
+      sluitPakketAssets(),
+      sluitThemaOpslag(),
+    ]);
     try {
-      indexedDB.deleteDatabase("pqwidm:v1");
+      await Promise.all([
+        verwijderDatabase("pqwidm:v1"),
+        verwijderDatabase("pqwidm-inzendingen:v1"),
+      ]);
     } catch {
-      // Zonder IndexedDB is er ook niets te wissen.
+      toonMelding(t("instellingen.wisAlles.geblokkeerd"));
+      return;
     }
     toonMelding(t("instellingen.wisAlles.klaar"));
     setTimeout(() => window.location.reload(), 400);
@@ -2152,11 +2192,6 @@
     importFout = null;
     mislukteFile = null;
     if (bestand) void importeer(bestand);
-  }
-
-  function titelVoorRoute(pad: Route): string {
-    if (pad.naam === "hub") return BRAND.name;
-    return `${BRAND.name} · ${t(`route.${pad.naam}`)}`;
   }
 
   function volgLinkEnSluit(event: MouseEvent, doel: Route): void {

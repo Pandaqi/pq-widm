@@ -9,7 +9,7 @@ import { maakOpslag, maakUi } from "./helpers";
 import { maakZip } from "../scripts/zip";
 
 const fixture = new URL(
-  "../pakketten/de-verdwenen-burgemeester/demo.widm-pakket",
+  "../examples/pakketten/de-verdwenen-burgemeester/demo.widm-pakket",
   import.meta.url,
 );
 
@@ -31,8 +31,8 @@ describe("echte .widm-pakket-fixture", () => {
     );
     const tool = resultaat.pakket.opdrachten
       .flatMap((opdracht) => opdracht.tools)
-      .find((item) => item.type === "hallo-tool");
-    expect(tool?.type).toBe("hallo-tool");
+      .find((item) => item.typeNaam === "Hallo-hulpmiddel");
+    expect(tool?.type).toBe("hallo-hulpmiddel");
     expect(tool?.extra.Tekst).toBe("Hallo vanaf de pakketcode.");
   });
 
@@ -112,7 +112,7 @@ describe("fixture end-to-end door de trustloader", () => {
       null,
       waarden,
     );
-    expect(started.summary()).toBe("Hallo-tool uit code");
+    expect(started.summary()).toBe("Hallo-hulpmiddel uit code");
     expect(root.textContent).toBe("Hallo vanaf de pakketcode.");
     expect(pakket.css[0]).toContain(".hallo-tool");
 

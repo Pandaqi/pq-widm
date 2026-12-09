@@ -177,6 +177,7 @@ export const sessieTeksten = {
   "instellingen.wisAlles.eerste": "Weet je het zeker? Alle sessies en instellingen van dit apparaat verdwijnen.",
   "instellingen.wisAlles.tweede": "Laatste bevestiging: dit kan niet ongedaan worden gemaakt. Toch wissen?",
   "instellingen.wisAlles.klaar": "Alles is gewist. De app wordt opnieuw geladen.",
+  "instellingen.wisAlles.geblokkeerd": "Niet alles kon worden gewist. Sluit andere tabbladen van de app en probeer opnieuw.",
   "instellingen.info": "Info",
   "instellingen.versie": "Versie {versie}",
   "instellingen.changelog": "Wijzigingen",

@@ -365,19 +365,18 @@ Waarden, records, verwijzingen en onbekende delen niet.
 De canonieke extensies hebben een streepje tussen `widm` en het soort. De oude
 aaneengeschreven namen blijven importeerbaar als alias.
 
-| Extensie | Inhoud | Formaat | Import | Export |
-|----------|--------|---------|--------|--------|
-| `.widm` | Eén tekstpakket | M02 | Openen, valideren, starten of bewerken | Canoniek tekstbestand |
-| `.widm-pakket` | Zip met `pakket.widm`, optioneel `code/`, thema en assets | M02 | Pakket openen; bij code eerst de vertrouwensvraag | Ja, uit de codestand van de editor |
-| `.widm-thema` | Zip met `thema.txt`, optioneel `thema.css`, fonts en beelden | M02 | Lezen, valideren, toepassen en bewaren | Zip uit de thema-editor |
-| `.widm-sessie` | JSON met pakkettekst, spelers, mol, thema, resultaten en log | M02 | Lezen, valideren, openen en hervatten; bewaren in `localStorage` | Ja, zonder thema-assets en code |
-| `.widm-resultaat` | Tekst met antwoorden, score en tijd; JSON is een export | M02 | Lezen, valideren en aan de passende sessie toevoegen; de test-UI is M06 | Ja, vanuit de spelerstool |
-| `.widm-rol` | Tekst met één persoonlijke rol; JSON is een export | M02 | Lezen en op sessie, verloop en code controleren; de rolcheck is M13 | Ja, door de host gegenereerd |
+| Extensie | Inhoud | Import | Export |
+|----------|--------|--------|--------|
+| `.widm` | Eén tekstpakket | Openen, valideren, starten of bewerken | Canoniek tekstbestand |
+| `.widm-pakket` | Zip met `pakket.widm`, optioneel `code/`, thema en assets | Pakket openen; bij code eerst de vertrouwensvraag | Ja, uit de codestand van de editor |
+| `.widm-thema` | Zip met `thema.txt`, optioneel `thema.css`, fonts en beelden | Lezen, valideren, toepassen en bewaren | Zip uit de thema-editor |
+| `.widm-sessie` | JSON met pakkettekst, spelers, mol, thema, resultaten en log | Lezen, valideren, openen en hervatten; bewaren in `localStorage` | Ja, zonder thema-assets en code |
+| `.widm-resultaat` | Tekst met antwoorden, score en tijd; JSON is een export | Lezen, valideren en aan de passende sessie toevoegen | Ja, vanuit de spelerstool |
+| `.widm-rol` | Tekst met één persoonlijke rol; JSON is een export | Lezen en op sessie, verloop en code controleren | Ja, door de host gegenereerd |
 
 De vijf uitwisselingsformaten hebben allemaal een model, parser, schrijver en
 round-trip. De import leest en controleert ze en toont een samenvatting of de
-eerste fout met regelnummer. De themamotor en de sessiecyclus staan; de
-test-UI (M06) en de rolcheck (M13) volgen. Zie [het thema](/formaten/thema),
+eerste fout met regelnummer. Zie [het thema](/formaten/thema),
 [de sessie](/formaten/sessie), [het resultaat](/formaten/resultaat) en
 [de rol](/formaten/rol).
 
@@ -468,7 +467,7 @@ Het voorbeeld hierboven is een compacte variant met dezelfde grammar.
 
 ## Voor ontwikkelaars
 
-- **Versie:** 1, vastgelegd in M02.
+- **Versie:** 1.
 - **Parser en serializer:** `src/core/widm/`.
 - **Schema's:** `src/core/widm/schemas.ts` zijn de enige bron voor validatie,
   serialisatie, de vormstand en de [toolreferentie](/tools/referentie).
@@ -480,9 +479,6 @@ Het voorbeeld hierboven is een compacte variant met dezelfde grammar.
 
 ## Relaties
 
-- [ADR-0005](../adr/0005-widm-syntax-en-extensies.md): waarom koppen geen
-  pijl hebben en extensies een streepje.
-- [M02 — Pakketformaat](../roadmap/02-pakketformaat.md): de parser, editor en
-  tests.
-- [M01 — Architectuur](../roadmap/01-architectuur.md): het toolcontract en de
-  twee-fasenload voor pakketcode.
+- [Architectuur](/architectuur#toolcontract): het toolcontract en de twee-fasenload
+  voor pakketcode.
+- [Toolreferentie](/tools/referentie): alle sleutels per tool.

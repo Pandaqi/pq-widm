@@ -275,3 +275,18 @@ export async function verwijderPakketAssets(installatieId: string): Promise<void
     if (key.startsWith(prefix)) dataUrls.delete(key);
   }
 }
+
+/** Sluit de verbinding en ruim tijdelijke URL's op voor een volledige wisactie. */
+export async function sluitPakketAssets(): Promise<void> {
+  for (const url of objectUrls.values()) URL.revokeObjectURL(url);
+  objectUrls.clear();
+  dataUrls.clear();
+  const belofte = dbBelofte;
+  dbBelofte = null;
+  if (!belofte) return;
+  try {
+    (await belofte).close();
+  } catch {
+    // De database was nooit open.
+  }
+}

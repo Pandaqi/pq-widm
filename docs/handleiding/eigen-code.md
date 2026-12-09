@@ -228,5 +228,5 @@ andere pakketten blijven werken.
 - [Pakketten](/pakketten): importeren, delen en printen.
 - [Het `.widm`-formaat](/formaten/widm): de tekst van je avond.
 - [Het themaformaat](/formaten/thema): kleuren, letters en contrast.
-- [Pakketcode in de architectuur](/roadmap/01-architectuur#pakketcode): het
-  volledige contract voor ontwikkelaars.
+- [Het toolcontract](/architectuur#toolcontract): de volledige afspraak voor
+  ontwikkelaars.

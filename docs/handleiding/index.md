@@ -71,5 +71,3 @@ de app staan in de [README](https://github.com/pandaqi/pq-widm#readme) en op
 ```bash
 bun run docs:build
 ```
-
-De status van de milestones staat in de [roadmap](/roadmap/).

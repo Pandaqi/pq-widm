@@ -139,7 +139,7 @@ zip en bewaart ze in de browser.
 | Beeld | WebP, JPEG en PNG |
 
 - Maximaal 50 MB per bestand.
-- Het pakket zelf stopt bij 40 MB. Dat is in de praktijk de grens voor alle
+- Het pakket zelf stopt bij 200 MB. Dat is in de praktijk de grens voor alle
   media samen.
 - Boven de limiet weigert de import het bestand met een melding.
 - Een pad dat met `http://` of `https://` begint, werkt alleen met internet.
@@ -288,4 +288,3 @@ De tests staan in `tests/media-kern.test.ts`, `tests/media-formaat.test.ts` en
 - [Schermen](/tools/schermen)
 - [Mol](/tools/mol)
 - [Foto](/tools/foto)
-- [Roadmap M22: presentatie](/roadmap/22-presentatie-en-media)

@@ -1,7 +1,6 @@
 # Changelog
 
-Elke release van PQ WIDM staat hier. De uitleg per versie voor gebruikers staat
-in `docs/changelog.md`.
+Elke release van PQ WIDM staat hier.
 
 ## v0.1.0
 

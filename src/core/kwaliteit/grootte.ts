@@ -1,11 +1,10 @@
 /**
- * De prestatiebudgetten uit M17. Deze module is puur, zodat de buildgate en
- * de unit-tests dezelfde regels gebruiken.
+ * De prestatiebudgetten. Deze module is puur, zodat de buildgate en de
+ * unit-tests dezelfde regels gebruiken.
  *
- * `BUDGETTEN` zijn de streefdoelen uit de roadmap. `PLAFONDS` zijn de harde
- * grenzen van de gate. Ze liggen hoger omdat de app sinds M01 is gegroeid.
- * De docs noemen dat verschil eerlijk. Een build boven het plafond haalt de
- * gate niet, een build boven het streefdoel krijgt een waarschuwing.
+ * `BUDGETTEN` zijn de streefdoelen. `PLAFONDS` zijn de harde grenzen van de
+ * gate. Een build boven het plafond haalt de gate niet, een build boven het
+ * streefdoel krijgt een waarschuwing.
  */
 
 export const BUDGETTEN = {
@@ -18,14 +17,13 @@ export const BUDGETTEN = {
 } as const;
 
 export const PLAFONDS = {
-  /** Gemeten rond M17: 182 kB. Ruimte voor kleine groei, geen grote sprong. */
+  /** Ruimte voor kleine groei, geen grote sprong. */
   shellGzip: 200 * 1024,
   toolChunkGzip: 30 * 1024,
   /**
    * Het losse bestand draagt alle schermen en alle teksten inline. Een volledige
    * tweede taal kost ongeveer 150 kB, want elke tekst staat er dan twee keer in.
-   * De shell zelf werd juist kleiner. Een build met alleen Nederlands blijft
-   * onder het oude plafond van 2,6 MB.
+   * Een build met alleen Nederlands blijft daar ruim onder.
    */
   single: 2.8 * 1024 * 1024,
 } as const;

@@ -168,12 +168,12 @@ describe("documentatie", () => {
     }
   });
 
-  test("het voorbeeld in de roadmap leest zonder waarschuwing", async () => {
-    const roadmap = await Bun.file("docs/roadmap/03-themas.md").text();
-    const blok = roadmap.match(/```text\n(# Thema[\s\S]*?)```/);
-    expect(blok).not.toBeNull();
+  test("het voorbeeldthema Trol Ontwaakt leest zonder waarschuwing", async () => {
+    const tekst = await Bun.file(
+      "examples/themas/trol-ontwaakt/thema.txt",
+    ).text();
 
-    const { thema, diagnoses } = parseThema(blok?.[1] ?? "", {
+    const { thema, diagnoses } = parseThema(tekst, {
       bestanden: [
         "fonts/HVDPoster.woff2",
         "fonts/Recursive-Regular.woff2",

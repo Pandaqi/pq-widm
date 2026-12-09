@@ -1,0 +1,32 @@
+Klassiek (thema-id: widm)
+=========================
+
+Dit thema is eigen werk van Tiamo Pastoor.
+
+Fonts
+-----
+
+Xband Rough
+  Bron: freefontdownload.org
+  Bewerkt: gesubset naar de Nederlandse tekenset en omgezet naar WOFF2.
+
+OCR-A Extended
+  Bron: freefontdownload.org
+  Bewerkt: gesubset naar de Nederlandse tekenset en omgezet naar WOFF2.
+
+Recursive
+  Bron: Google Fonts
+  Bewerkt: gesubset naar de Nederlandse tekenset en omgezet naar WOFF2.
+  Licentie: SIL Open Font License 1.1. Zie fonts/OFL-Recursive.txt.
+
+Beeld
+-----
+
+beelden/vingerafdruk.webp
+  Eigen werk.
+
+Opmerking
+---------
+
+Dit is een fan-thema. Het is niet verbonden aan AVROTROS, NPO of het
+televisieprogramma Wie is de Mol?.

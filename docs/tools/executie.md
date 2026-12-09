@@ -138,8 +138,8 @@ veilig is.
 
 ## Technische details
 
-- De tool hoort bij M08. De ranglijst komt uit de test van M06, de projector
-  deelt de kamer met de lobby van M05 en de show van M07.
+- De ranglijst komt uit de test. De projector deelt de kamer met de lobby en de
+  show.
 - De stand staat in de sessie onder `extra.executie`. Een herlaad van de
   spelleider hervat dus op dezelfde stap.
 - `Ongedaan maken` bewaart één stap. Zodra de volgende kandidaat start, is de
@@ -158,4 +158,3 @@ veilig is.
 
 - [De test](/handleiding/test)
 - [Schermen](/tools/schermen)
-- [Roadmap M08 — Executie](/roadmap/08-executie)

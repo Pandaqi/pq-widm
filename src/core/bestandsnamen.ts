@@ -16,7 +16,7 @@ export interface Bestandsdefinitie {
 /**
  * De canonieke bestandsnamen hebben een streepje tussen `widm` en het soort.
  * De oude aaneengeschreven namen blijven importeerbaar; exporteren doet altijd
- * de canonieke naam. Zie docs/roadmap/02-pakketformaat.md.
+ * de canonieke naam. Zie docs/formaten/widm.md.
  */
 export const BESTANDSNAMEN: readonly Bestandsdefinitie[] = [
   { soort: "tekst", canoniek: ".widm", aliassen: [] },

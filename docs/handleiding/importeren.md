@@ -56,8 +56,8 @@ niets uitgevoerd en er is geen toestemmingsvraag.
 | `.zip` | Zelfde als een pakketmap | Lezen |
 | `.widm-thema` | Een thema | Lezen, controleren, toepassen en bewaren |
 | `.widm-sessie` | Een bewaarde sessie | Lezen, controleren, openen en hervatten; vraagt bevestiging bij een bestaande sessie |
-| `.widm-resultaat` | Het resultaat van één speler | Lezen en toevoegen aan de passende sessie; de test-UI volgt in M06 |
-| `.widm-rol` | De persoonlijke rol van één speler | Lezen en controleren op dit apparaat; de rolcheck volgt in M13 |
+| `.widm-resultaat` | Het resultaat van één speler | Lezen en toevoegen aan de passende sessie |
+| `.widm-rol` | De persoonlijke rol van één speler | Lezen en controleren op dit apparaat |
 
 Oude namen zonder streepje blijven herkenbaar. Een onbekende extensie wordt als
 tekst geprobeerd, met een waarschuwing. Zo leest de app niets stilzwijgend
@@ -81,7 +81,7 @@ sluiten ruimt de melding op.
 ## Een voorbeeld proberen
 
 Bij de app zit een voorbeeldpakket met code. Het staat in
-`pakketten/de-verdwenen-burgemeester/demo.widm-pakket` en wordt ook door de
+`examples/pakketten/de-verdwenen-burgemeester/demo.widm-pakket` en wordt ook door de
 tests gebruikt. Open het via de hub of de galerij; de vraag over code hoort
 erbij.
 

@@ -17,6 +17,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -42,7 +43,7 @@ import "../src/tools/mol/teksten";
 import "../src/tools/portofoon/teksten";
 import "../src/tools/timer/teksten";
 import type { BunPlugin } from "bun";
-import { seoBlok, sitemapXml } from "./seo";
+import { sitemapXml } from "../src/app/pagina";
 import { svelteCompile } from "./svelte-compile";
 
 process.env.NODE_ENV = "production";
@@ -56,7 +57,7 @@ const VERSIE = (
     version: string;
   }
 ).version;
-const shellPad = join(wortel, "index.html");
+const shellPad = join(wortel, "src", "index.html");
 const scriptTag = /<script\s+type="module"\s+src="\/src\/main\.ts"><\/script>/;
 
 const argumenten = process.argv.slice(2);
@@ -243,7 +244,7 @@ function leesShell(): string {
     "",
   );
   if (!scriptTag.test(html)) {
-    throw new Error("index.html mist het script van src/main.ts.");
+    throw new Error("src/index.html mist het script van src/main.ts.");
   }
   return html;
 }
@@ -305,19 +306,13 @@ function metBody(html: string, attribuut: string): string {
   return html.replace(/<body(\s|>)/, `<body ${attribuut}$1`);
 }
 
-const SEO_BLOK = /<!-- seo -->[\s\S]*?<!-- \/seo -->/;
-
-/** Elke pagina krijgt zijn eigen titel, beschrijving, canonical en deelkaart. */
+/** Een diepe pagina verwijst met `../` naar de bestanden in de sitehoofdmap. */
 function sitePagina(html: string, route: string): string {
   const diepte = route.split("/").filter(Boolean).length;
   const voorvoegsel = "../".repeat(diepte);
   const pagina = html
     .replaceAll("./app.css", `${voorvoegsel}app.css`)
-    .replaceAll("./app.js", `${voorvoegsel}app.js`)
-    .replaceAll("./manifest.webmanifest", `${voorvoegsel}manifest.webmanifest`)
-    .replaceAll("./icon.svg", `${voorvoegsel}icon.svg`)
-    .replaceAll("./icon-192.png", `${voorvoegsel}icon-192.png`)
-    .replace(SEO_BLOK, () => seoBlok(route).trimEnd());
+    .replaceAll("./app.js", `${voorvoegsel}app.js`);
   return metBody(pagina, `data-route="${route}"`);
 }
 
@@ -328,10 +323,17 @@ function kopieerPublic(): void {
   cpSync(bron, dist, { recursive: true });
   const sw = join(dist, "sw.js");
   if (existsSync(sw)) {
-    writeFileSync(
-      sw,
-      readFileSync(sw, "utf8").replaceAll("__PQ_BUILD__", Date.now().toString(36)),
-    );
+    const chunkMap = join(dist, "chunks");
+    const chunks = existsSync(chunkMap)
+      ? readdirSync(chunkMap)
+          .filter((naam) => naam.endsWith(".js"))
+          .sort()
+          .map((naam) => `./chunks/${naam}`)
+      : [];
+    const inhoud = readFileSync(sw, "utf8")
+      .replaceAll("__PQ_BUILD__", Date.now().toString(36))
+      .replace("const CHUNKS = [];", `const CHUNKS = ${JSON.stringify(chunks)};`);
+    writeFileSync(sw, inhoud);
   }
 }
 
@@ -366,16 +368,9 @@ function inlinePagina(
 }
 
 function hostedHtml(shell: string): string {
-  const html = shell.replace(
+  return shell.replace(
     scriptTag,
     '<link rel="stylesheet" href="./app.css" />\n    <script type="module" src="./app.js"></script>',
-  );
-  return html.replace(
-    "</head>",
-    '    <link rel="manifest" href="./manifest.webmanifest" />\n' +
-      '    <link rel="icon" href="./icon.svg" type="image/svg+xml" />\n' +
-      '    <link rel="apple-touch-icon" href="./icon-192.png" />\n' +
-      "  </head>",
   );
 }
 
@@ -412,6 +407,8 @@ async function bouwApp(
 }
 
 async function buildSpa(bouwProfiel: Profiel): Promise<void> {
+  rmSync(dist, { recursive: true, force: true });
+  mkdirSync(dist, { recursive: true });
   const { js, css, shell } = await bouwApp(bouwProfiel, false);
   writeFileSync(join(dist, "index.html"), sitePagina(shell, "/"));
 
@@ -423,15 +420,20 @@ async function buildSpa(bouwProfiel: Profiel): Promise<void> {
 }
 
 async function buildSite(bouwProfiel: Profiel): Promise<void> {
+  rmSync(dist, { recursive: true, force: true });
+  mkdirSync(dist, { recursive: true });
   const { js, css, shell } = await bouwApp(bouwProfiel, true);
   writeFileSync(join(dist, "index.html"), sitePagina(shell, "/"));
 
+  const pakketten = GEBUNDELDE_PAKKETTEN.filter((pakket) =>
+    talen.includes(pakket.taal),
+  );
   const routes = [
     ...STATISCHE_ROUTES.filter((pad) => {
       const vereist = routeVereist(pad);
       return !vereist || aan[vereist];
     }),
-    ...GEBUNDELDE_PAKKETTEN.map((pakket) => `/pakket/${pakket.id}`),
+    ...pakketten.map((pakket) => `/pakket/${pakket.id}`),
   ];
   const urls: string[] = ["/"];
   for (const route of routes) {

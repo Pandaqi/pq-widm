@@ -142,7 +142,7 @@ export function kanSessieWijzigen(sessie: WidmSessieBestand): boolean {
   return sessie.status !== "afgerond" && sessie.status !== "gearchiveerd";
 }
 
-/** Een kopie om te testen; resultaten en log blijven leeg. */
+/** Een kopie om te testen; resultaten, log en live toolstate blijven leeg. */
 export function dupliceerSessie(
   sessie: WidmSessieBestand,
   nu?: string,
@@ -162,7 +162,7 @@ export function dupliceerSessie(
     resultaten: [],
     log: [],
     spelers: sessie.spelers.map((speler) => ({ ...speler })),
-    extra: { ...sessie.extra },
+    extra: {},
   };
 }
 
@@ -186,7 +186,7 @@ export function opnieuwSpelen(
     resultaten: [],
     log: [],
     spelers: sessie.spelers.map((speler) => ({ ...speler })),
-    extra: { ...sessie.extra },
+    extra: {},
   };
 }
 
