@@ -1,21 +1,28 @@
-# PQ WIDM
+# (Pandaqi) Wie is de Mol?
 
-PQ WIDM helpt je een avond in de trant van *Wie is de Mol?* voor te bereiden
-en te draaien. Je stopt de spelers, de mol en de opdrachten in één
-`.widm`-tekstbestand. De app leest en controleert dat bestand en toont daarna
-de spelers, opdrachten, tools en timer.
+**Deze tools helpen je een avond of activiteit in de trant van _Wie is de Mol?_ voorbereiden en draaien!** 
 
-PQ WIDM is gratis en open source. De code is MIT. De documentatie en de
-voorbeeldpakketten zijn CC BY-SA 4.0. Zie [LICENTIES.md](./LICENTIES.md) voor
-de herkomst van elk bestand.
+* Je stopt de spelers, de mol, en de opdrachten in één `.widm`-tekstbestand. 
+* De "app" (gewoon een webpagina die je opent in de browser) leest en controleert dat bestand.
+* Het tovert je plan om in een uitgewerkt, interactief hoofdkwartier die je helpt je droomactiviteit uit te voeren :)
 
-**Gebruik je de app?** Begin met de
-[Snelstart](https://github.com/pandaqi/pq-widm/blob/main/docs/handleiding/snelstart.md).
-Je hoeft niets te installeren als je een kant-en-klaar `pq-widm.html` hebt.
+Gebruik het voor een custom test en executie. Gebruik het slechts voor een timer bij een opdracht en jokers bijhouden. Of gebruik de volledige kracht om gave opdrachten te maken, zoals bewakingscamera's, hoofdkwartier, privéchats, en escaperoom-achtige sloten.
+
+De meeste mensen kunnen **direct aan de slag** met de [Snelstart](https://github.com/pandaqi/pq-widm/blob/main/docs/handleiding/snelstart.md).
+
+Ik heb een artikel geschreven [op mijn blog (TiamoPastoor)](https://tiamopastoor.com/blog/2026/12) met **details, achtergrondinformatie, en andere opmerkingen** die je misschien interessant vindt.
+
+Je hoeft dit systeem niet perse zelf te downloaden. Ik **host altijd de laatste versie** op [widm.pandaqi.com](https://widm.pandaqi.com). Deze is natuurlijk "leeg", want je moet je eigen activiteit naar wens samenstellen, of een pakket uploaden.
 
 ## Voor gebruikers
 
-### Je hebt de app gekregen
+De documentatie noemt het systeem vaak een "app". In werkelijkheid is het gewoon een webpagina (`pq-widm.html` + `pq-widm.js`). Je kan deze openen in elke browser. Geen internet nodig, geen installatie nodig.
+
+> Dubbelklik het bestand. Of rechtermuisklik + "Openen met" en kies je browser naar keuze.
+
+Je kan dit bestand downloaden van de [laatste release](https://github.com/Pandaqi/pq-widm/releases/latest/). Elke release bevat ook de andere scripts of bestanden die het nodig heeft, zoals een `.js` bestand voor functionaliteit, of plaatjes en lettertypes voor een mooie weergave.
+
+### Je hebt een pakket gekregen
 
 1. Zet `pq-widm.html` in een map die je terugvindt.
 2. Dubbelklik op het bestand. De app opent in je browser.
@@ -26,19 +33,26 @@ de maker vertrouwt. Weet je het niet? Klik op **Annuleer**.
 
 ### Je wilt zelf een avond maken
 
-Open **Editor** in de app. Daar typ je de avond of vul je de formulieren in.
-De app controleert je tekst en je kunt een schoon `.widm`-bestand downloaden.
+1. Open **Editor** in de app. 
+2. Daar typ je de avond of vul je de formulieren in.
+3. De app controleert je tekst en je kunt een schoon `.widm`-bestand downloaden.
+
 Wil je snel beginnen? Op **Home** staat **Nieuwe avond maken**. De uitleg staat
 in [Een pakket maken](https://github.com/pandaqi/pq-widm/blob/main/docs/handleiding/pakket-maken.md).
 
 ### Je zoekt hulp
 
-De [handleiding](https://github.com/pandaqi/pq-widm/tree/main/docs/handleiding)
-begint bij de snelstart en gaat daarna verder met importeren, de editor en de
-timer. Wil je met meerdere apparaten spelen? Lees
-[Samen spelen](https://github.com/pandaqi/pq-widm/blob/main/docs/verbindingen.md).
-Korte antwoorden staan in de
-[veelgestelde vragen](https://github.com/pandaqi/pq-widm/blob/main/docs/handleiding/veelgestelde-vragen.md).
+* De [handleiding](https://github.com/pandaqi/pq-widm/tree/main/docs/handleiding) begint bij de snelstart en gaat daarna verder met importeren, de editor en de timer. 
+* Wil je met meerdere apparaten spelen? Lees [Samen spelen](https://github.com/pandaqi/pq-widm/blob/main/docs/verbindingen.md).
+* Korte antwoorden staan in de [veelgestelde vragen](https://github.com/pandaqi/pq-widm/blob/main/docs/handleiding/veelgestelde-vragen.md).
+
+### Let op: online spelen
+
+Een krachtig onderdeel van deze hulpmiddelen is dat je **apparaten met elkaar kan verbinden**. 
+
+Zo kan je spelers "portofoons" geven, of camerabeelden laten doorsturen, of als spelleider alles in een digitaal hoofdkwartier managen. Supergaaf! Maar het systeem dat hiervoor nodig is werkt niet op héle oude apparaten, en sommige Wi-Fi routers verbieden "directe connecties tussen apparaten". Test van tevoren of deze online/digitale gereedschappen werken voor jouw opzet.
+
+> Dit systeem (WebRTC) heeft geen tussenserver. Zo kan ik deze hulpmiddelen gratis aanbieden, want het kost mij niks. Het betekent ook dat er géén data wordt opgeslagen of naar een server gestuurd, dus alles is volledig privé.
 
 ## Voor ontwikkelaars
 
@@ -79,7 +93,7 @@ Zie [Architectuur](docs/architectuur.md) voor de namen en de routegevolgen.
 bun run check:fast
 ```
 
-Dat draait `svelte-check`, `tsc --noEmit` en de unit-tests. Het duurt seconden.
+Dat draait `svelte-check`, `tsc --noEmit`, en de unit-tests. Het duurt enkele seconden.
 
 Een gerichte test of browserflow:
 
@@ -129,82 +143,23 @@ GitHub Actions publiceert de site via `.github/workflows/docs.yml` naar GitHub
 Pages. De base is standaard `/pq-widm/`. Zet de repositoryvariabele `DOCS_BASE`
 op `/` als de site op een eigen domein draait.
 
-## Opbouw
-
-```text
-src/
-├─ index.html               # de enige HTML: container en startscript
-├─ brand.ts                 # naam, domein en disclaimer
-├─ main.ts                  # Svelte mount en starttaal
-├─ app/                     # shell, routes, hub, editor, wizard, timer
-│  ├─ pagina.ts             # titel, metadata en sitemap
-│  ├─ router.ts             # echte paden op de site, hash elders
-│  ├─ routes.ts             # routes, sitepaden en feature-eisen
-│  ├─ Editor.svelte         # tekst, vorm, code en naslag
-│  └─ teksten/              # teksten per optioneel scherm
-├─ core/
-│  ├─ types.ts              # tool-, sessie- en pakketcontract
-│  ├─ verbinding/           # protocol, lobbyregels en transporten
-│  ├─ tool-registry.ts      # ingebouwde tools en geladen pakketten
-│  ├─ package-runtime.ts    # lifecycle, start/stop en rollback
-│  ├─ trust.ts              # trustvraag, trustfout en codehash
-│  ├─ widmpakket.ts         # zip lezen en pakketbestanden valideren
-│  ├─ formaten/             # thema, sessie, resultaat en rol
-│  ├─ i18n/                 # kern, register en formatteren
-│  ├─ onderdelen.ts         # onderdelen die een build aan of uit zet
-│  └─ widm/                 # parser, schema's, serialisatie en vormmodel
-├─ tools/                   # ingebouwde tools met eigen code en view
-└─ index.ts                 # publieke exports
-scripts/                    # dev, build, generatoren en controles
-assets/bron/                # originele bronbestanden, buiten de build
-examples/
-├─ pakketten/               # demo, klassiek en leeg pakket
-├─ themas/                  # bron voor de ingebouwde thema's
-├─ widm-theme/              # originele bronbestanden
-└─ trol-ontwaakt-theme/     # originele bronbestanden
-tests/
-├─ *.test.ts                # unit- en contracttests
-└─ e2e/                     # browserflows
-vault/                      # oude versies, buiten de build
-public/                     # manifest, serviceworker en iconen
-docs/                       # VitePress-site
-```
-
-De app heeft twee runtime-dependencies: `qrcode` voor de lobby en `trystero`
-voor verbindingen tussen apparaten. De zip-lezer in `src/core/widmpakket.ts`
-leest stored en deflate met `DecompressionStream`. Svelte, TypeScript,
-Playwright, svelte-check en VitePress zijn developmentdependencies.
-
-## Pakketcode
-
-Een `.widm`-bestand is tekst. Een `.widm-pakket` is een zip en mag
-`code/main.js` bevatten. De app voert die code uit met `new Function`.
-
-De loader `laadPakketMetVraag()` vraagt eerst:
-
-> Dit pakket bevat code. Vertrouw je het?
-
-Pas na bevestiging gaat `trusted: true` naar de runtime. Er is geen sandbox of
-scanner. Importeer alleen pakketten van makers die je vertrouwt. Zie
-[Architectuur](docs/architectuur.md#toolcontract).
-
 ## Privacy
 
-Je pakketten, sessies en thema's staan in je browser. De app heeft geen
-account, geen tracking en geen analytics. Bij spelen tussen apparaten gaan
-berichten rechtstreeks van browser naar browser, dus deelnemers kunnen elkaars
-IP-adres zien. De gehoste site loopt via Cloudflare en die bewaart gewone
-bezoeklogs.
+* Je pakketten, sessies, en thema's staan in je browser. 
+* Je kan het hele systeem derhalve offline gebruiken.
+* De app heeft geen account, geen tracking en geen analytics. Er is geen server of tussenkomst van mij.
+* Bij spelen tussen apparaten gaan berichten rechtstreeks van browser naar browser, dus deelnemers kunnen elkaars IP-adres zien, meer niet. 
+* De gehoste site loopt via Cloudflare en die bewaart gewone bezoekerslogs.
 
 ## Licenties
 
-De code is MIT. Documentatie en voorbeeldpakketten zijn CC BY-SA 4.0. De
-Trol-PDF's zijn printmateriaal en horen niet in deze repository.
+De code is MIT. Documentatie en voorbeeldpakketten zijn CC BY-SA 4.0. 
 
-PQ WIDM is een gratis, open source hulpmiddel voor het organiseren van een
-Wie is de Mol?-achtige avond. Het is niet verbonden aan AVROTROS, NPO,
-Woestijnvis of het televisieprogramma. Alle namen, logo's en beelden van
+"De Trol Ontwaakt" en diens pakketten zijn een imprint van [The Wayward Melody](https://thewaywardmelody.com) (copyright Tiamo Pastoor). Deze repository bevat een optioneel thema voor deze pakketten, maar de PDFs zelf zijn geen onderdeel hiervan.
+
+PQ WIDM is een gratis, open source hulpmiddel voor het organiseren van een _Wie is de Mol?_-achtige avond. 
+
+Het is niet verbonden aan AVROTROS, NPO, Woestijnvis of het televisieprogramma. Alle namen, logo's en beelden van
 derden zijn eigendom van hun rechthebbenden.
 
-Wil je helpen? Lees [Bijdragen](./docs/bijdragen.md) voor de kortste route en
-de eisen per bijdrage.
+Wil je helpen? Lees [Bijdragen](./docs/bijdragen.md) voor de kortste route en de eisen per bijdrage.

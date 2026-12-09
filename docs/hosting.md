@@ -1,8 +1,10 @@
 # Online zetten en releases maken
 
-Je hebt de avond gebouwd en wilt hem delen. Deze pagina laat twee routes zien om
-de app op `widm.pandaqi.com` te zetten. Daarna lees je hoe je met één knop een
-nieuwe versie uitbrengt.
+Je hebt de avond gebouwd en wilt hem delen, geheel op je eigen server / zonder bestanden uit te hoeven wisselen. 
+
+Deze pagina laat twee routes zien om dat te doen. Daarna lees je hoe je met één knop een nieuwe versie uitbrengt.
+
+Ik gebruik mijn eigen adres (`widm.pandaqi.com`) als voorbeeld, maar het werkt natuurlijk met elke domeinnaam. 
 
 ## De korte route: Cloudflare leest je repository
 
@@ -20,6 +22,7 @@ Cloudflare heeft Bun in de buildomgeving. De eerste build duurt een paar
 minuten. Daarna staat de site op `pq-widm.pages.dev`. Werkt de build niet, zet
 dan een omgevingsvariabele `BUN_VERSION` op `1.4.5`, de versie die de workflows
 ook gebruiken.
+
 Let op: Cloudflare start de installatie niet altijd zelf bij Bun. Daarom staat
 `bun install` in het buildcommando.
 
