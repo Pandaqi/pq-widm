@@ -1,5 +1,7 @@
 # (Pandaqi) Wie is de Mol?
 
+![Screenshot van home page.](./assets/marketing/pq-widm-header.webp)
+
 **Deze tools helpen je een avond of activiteit in de trant van _Wie is de Mol?_ voorbereiden en draaien!** 
 
 * Je stopt de spelers, de mol, en de opdrachten in één `.widm`-tekstbestand. 
@@ -15,6 +17,8 @@ Ik heb een artikel geschreven [op mijn blog (TiamoPastoor)](https://tiamopastoor
 Je hoeft dit systeem niet perse zelf te downloaden. Ik **host altijd de laatste versie** op [widm.pandaqi.com](https://widm.pandaqi.com). Deze is natuurlijk "leeg", want je moet je eigen activiteit naar wens samenstellen, of een pakket uploaden.
 
 ## Voor gebruikers
+
+![Screenshot van thema kiezer + Trol Ontwaakt thema.](./assets/marketing/pq-widm-thema.webp)
 
 De documentatie noemt het systeem vaak een "app". In werkelijkheid is het gewoon een webpagina (`pq-widm.html` + `pq-widm.js`). Je kan deze openen in elke browser. Geen internet nodig, geen installatie nodig.
 
@@ -55,6 +59,8 @@ Zo kan je spelers "portofoons" geven, of camerabeelden laten doorsturen, of als 
 > Dit systeem (WebRTC) heeft geen tussenserver. Zo kan ik deze hulpmiddelen gratis aanbieden, want het kost mij niks. Het betekent ook dat er géén data wordt opgeslagen of naar een server gestuurd, dus alles is volledig privé.
 
 ## Voor ontwikkelaars
+
+![Begin van het proces van een nieuwe avond/pakket opzetten.](./assets/marketing/pq-widm-example.webp)
 
 Vereist [Bun](https://bun.sh/).
 
