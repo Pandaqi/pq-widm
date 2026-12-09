@@ -64,9 +64,9 @@ test("de media-tool start, pauzeert en toont de momenten", async ({ page }) => {
   await page.getByRole("button", { name: "Sluit moment" }).click();
   await expect(page.getByRole("img", { name: "Nog geen leader" })).toBeVisible();
 
-  await page.getByRole("button", { name: "rood", exact: true }).click();
+  await page.getByRole("button", { name: "Rood", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "rood", exact: true }),
+    page.getByRole("button", { name: "Rood", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
 
   await page.getByRole("button", { name: "Volgende" }).click();
@@ -124,7 +124,7 @@ test("een tweede venster toont de presentatie en volgt de host", async ({
   await page.getByRole("button", { name: "Beeld terug" }).click();
   await expect(scherm.locator(".projectie-balk")).toBeVisible();
 
-  await page.getByRole("button", { name: "rood", exact: true }).click();
+  await page.getByRole("button", { name: "Rood", exact: true }).click();
   await expect
     .poll(() =>
       scherm.locator(".stage").evaluate(

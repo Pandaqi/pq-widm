@@ -15,7 +15,7 @@ test("de galerij toont de pakketten en zoekt op naam", async ({ page }) => {
   ).toBeVisible();
 
   await galerij
-    .getByPlaceholder("Zoek op naam, thema of tool")
+    .getByPlaceholder("Zoek op naam, thema of hulpmiddel")
     .fill("startpakket");
 
   await expect(
@@ -72,7 +72,7 @@ test("de demo vraagt om vertrouwen en houdt het beeld na herladen", async ({
 
   // De code is bij de import vertrouwd en laadt na een herlaad opnieuw.
   await expect(page.locator(".badge--code")).toHaveCount(1);
-  await page.getByRole("link", { name: "Hallo-tool" }).click();
+  await page.getByRole("link", { name: "Hallo-hulpmiddel" }).click();
   await expect(page.locator(".hallo-tool")).toContainText(
     "Hallo vanaf de pakketcode.",
   );
@@ -107,7 +107,7 @@ test("start opent de startwizard en een kopie laadt de code", async ({
     }),
   ).toBeVisible();
   await expect(page.locator(".badge--code")).toHaveCount(1);
-  await page.getByRole("link", { name: "Hallo-tool" }).click();
+  await page.getByRole("link", { name: "Hallo-hulpmiddel" }).click();
   await expect(page.locator(".hallo-tool")).toContainText(
     "Hallo vanaf de pakketcode.",
   );

@@ -26,8 +26,8 @@ test("elke groep krijgt een eigen kanaal en een eigen stand", async ({
 
   const kaarten = page.locator("[data-groep]");
   await expect(kaarten).toHaveCount(4);
-  await expect(page.getByText("4f7k2m-groep-1", { exact: true })).toBeVisible();
-  await expect(page.getByText("4f7k2m-groep-4", { exact: true })).toBeVisible();
+  await expect(page.getByText("Kanaalnaam 4f7k2m-groep-1", { exact: true })).toBeVisible();
+  await expect(page.getByText("Kanaalnaam 4f7k2m-groep-4", { exact: true })).toBeVisible();
 
   await page
     .getByRole("combobox", { name: "Groep van Tiamo" })
@@ -62,7 +62,7 @@ test("elke groep krijgt een eigen kanaal en een eigen stand", async ({
   await naamVeld.fill("Team rood");
   await naamVeld.press("Tab");
   await expect(tweede.getByRole("heading", { name: "Team rood" })).toBeVisible();
-  await expect(tweede.getByText("4f7k2m-groep-2", { exact: true })).toBeVisible();
+  await expect(tweede.getByText("Kanaalnaam 4f7k2m-groep-2", { exact: true })).toBeVisible();
 
   await page.getByRole("textbox", { name: "Nieuwe groep" }).fill("Team blauw");
   await page
@@ -101,7 +101,7 @@ test("elke groep krijgt een eigen kanaal en een eigen stand", async ({
   await expect(
     tweede.getByRole("heading", { name: "Team rood" }),
   ).toBeVisible();
-  await expect(page.getByText("kanaal-blauw", { exact: true })).toBeVisible();
+  await expect(page.getByText("Kanaalnaam kanaal-blauw", { exact: true })).toBeVisible();
   await expect(
     page.getByRole("combobox", { name: "Groep van Tiamo" }),
   ).toHaveValue("groep-1");

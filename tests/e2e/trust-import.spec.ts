@@ -36,7 +36,7 @@ test("annuleren start geen code en laat geen pakket achter", async ({ page }) =>
   );
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.locator("style[data-pakket-hash]")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Hallo-tool" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Hallo-hulpmiddel" })).toHaveCount(0);
 });
 
 test("accepteren registreert de pakkettool en start hem in de view", async ({
@@ -53,11 +53,11 @@ test("accepteren registreert de pakkettool en start hem in de view", async ({
     page.getByRole("heading", { name: "De Verdwenen Burgemeester" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Tools uit code" }),
+    page.getByRole("heading", { name: "Hulpmiddelen uit code" }),
   ).toBeVisible();
   await expect(page.locator("style[data-pakket-hash]")).toHaveCount(1);
 
-  await page.getByRole("link", { name: "Hallo-tool" }).click();
+  await page.getByRole("link", { name: "Hallo-hulpmiddel" }).click();
   await expect(page).toHaveURL(/#\/tool\/hallo-tool$/);
   await expect(page.locator(".hallo-tool")).toContainText(
     "Hallo vanaf de pakketcode.",

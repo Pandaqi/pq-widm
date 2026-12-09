@@ -274,6 +274,8 @@
   import type { SessieActie } from "./sessie-acties";
   import "./teksten/sessie";
   import "./teksten/sessie-en-lader";
+  import "./teksten/kern-ui";
+  import "./teksten/kern-ui-en-lader";
 
   const registry = new ToolRegistry();
   for (const module of ingebouwdeTools()) registry.registerBuiltin(module);
