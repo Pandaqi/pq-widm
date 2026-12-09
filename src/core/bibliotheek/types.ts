@@ -1,5 +1,7 @@
 export type BibliotheekBegeleiding = "Zelf" | "Een spelleider" | "Meerdere";
 
+export type Leeftijdsgroep = "8-12" | "12-16" | "16+" | "18+" | "familie";
+
 export interface BibliotheekKaart {
   id: string;
   titel: string;

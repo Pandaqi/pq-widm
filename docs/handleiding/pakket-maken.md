@@ -236,11 +236,12 @@ korte bestanden mogelijk.
 ### `### Tool`
 
 Een toolkop noemt de tool. De ingebouwde namen zijn `Timer`, `Test`,
-`Schermen`, `Code`, `Portofoon`, `Hoofdkwartier`, `Mol` en `Spelleider`.
+`Schermen`, `Code`, `Portofoon`, `Hoofdkwartier`, `Mol`, `Spelleider`,
+`Spellen`, `Media` en `Productie`.
 
 De timer, de test, de schermen, de executie, de code en de portofoon werken.
-Hoofdkwartier, Mol en Spelleider worden door de app herkend en bewaard, maar
-hebben nog geen eigen scherm.
+De spellen, de media en de productie hebben ook een eigen scherm. Het
+Productie-blok lees je in de [productiehandleiding](/handleiding/productie).
 
 Met een dubbele punt geef je een instantie een eigen naam:
 

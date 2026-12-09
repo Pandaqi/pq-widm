@@ -185,6 +185,14 @@ export function serialiseerWidm(
     const waarden: Record<string, unknown> = {};
     if (opdracht.intro !== undefined) waarden.intro = opdracht.intro;
     if (opdracht.pot !== undefined) waarden.pot = opdracht.pot;
+    if (opdracht.tijd !== undefined) waarden.tijd = opdracht.tijd;
+    if (opdracht.materiaal !== undefined) waarden.materiaal = opdracht.materiaal;
+    if (opdracht.crew !== undefined) waarden.crew = opdracht.crew;
+    if (opdracht.opzet !== undefined) waarden.opzet = opdracht.opzet;
+    if (opdracht.reserve !== undefined) waarden.reserve = opdracht.reserve;
+    if (opdracht.checklist !== undefined) waarden.checklist = opdracht.checklist;
+    if (opdracht.print !== undefined) waarden.print = opdracht.print;
+    if (opdracht.binnen !== undefined) waarden.binnen = opdracht.binnen;
 
     const regels = [
       ...(index === 0 ? ["# Opdrachten"] : []),

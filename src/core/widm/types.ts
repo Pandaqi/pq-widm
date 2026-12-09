@@ -101,6 +101,15 @@ export interface WidmOpdracht {
   naam: string;
   intro?: string;
   pot?: number;
+  /** Geplande duur van de opdracht in milliseconden. */
+  tijd?: number;
+  materiaal?: string[];
+  crew?: string[];
+  opzet?: string;
+  reserve?: string;
+  checklist?: string[];
+  print?: string[];
+  binnen?: boolean;
   tools: WidmTool[];
   extra: Record<string, string>;
 }

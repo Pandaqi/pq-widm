@@ -29,11 +29,11 @@
   import CodeWeergave from "./CodeWeergave.svelte";
   import SpelleiderWeergave from "./SpelleiderWeergave.svelte";
   import MediaWeergave from "./MediaWeergave.svelte";
+  import ProjectieFrame from "./ProjectieFrame.svelte";
   import type { PakketRecord } from "./types";
   import { ontgrendelGeluid, stopGeluid } from "./geluid";
   import "./teksten/sessie";
   import "./teksten/verbinding";
-  import "./teksten/schermen";
   import "./teksten/executie";
 
   interface Props {
@@ -57,6 +57,9 @@
   let sessie = $state<KamerSnapshot | null>(null);
   let fout = $state("");
   let status = $state<Verbindingsstatus>("offline");
+  let wacht = $derived(
+    status === "verbroken" || status === "verzwakt" || status === "offline",
+  );
   let verbinding = $state<Kamer | null>(null);
   let opschonen: Array<() => void> = [];
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -349,205 +352,76 @@
 >
   {#if fase === "binnen" && sessie}
     {#if sessie.media}
-      <div
-        class="projectie"
-        class:is-volledig={volledig}
-        role="button"
-        tabindex="0"
-        aria-label={t("schermen.volledig")}
-        onclick={projectieKlik}
-        onkeydown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            projectieKlik();
-          }
-        }}
+      <ProjectieFrame
+        {volledig}
+        {wacht}
+        onKlik={projectieKlik}
+        onVolledig={startProjectie}
       >
         <MediaWeergave
           projectie={sessie.media}
           installatieId={mediaPakket?.id}
           bestanden={bestandUrls}
         />
-        {#if status === "verbroken" || status === "verzwakt" || status === "offline"}
-          <p class="projectie-wacht" role="status">{t("schermen.wacht")}</p>
-        {/if}
-      </div>
-      {#if !volledig}
-        <div class="projectie-hint">
-          <span>{t("schermen.volledig.hint")}</span>
-          <button class="knop knop--primair" type="button" onclick={startProjectie}>
-            {t("schermen.volledig")}
-          </button>
-        </div>
-      {/if}
+      </ProjectieFrame>
     {:else if sessie.spelleider}
-      <div
-        class="projectie"
-        class:is-volledig={volledig}
-        role="button"
-        tabindex="0"
-        aria-label={t("schermen.volledig")}
-        onclick={projectieKlik}
-        onkeydown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            projectieKlik();
-          }
-        }}
+      <ProjectieFrame
+        {volledig}
+        {wacht}
+        onKlik={projectieKlik}
+        onVolledig={startProjectie}
       >
         <SpelleiderWeergave projectie={sessie.spelleider} />
-        {#if status === "verbroken" || status === "verzwakt" || status === "offline"}
-          <p class="projectie-wacht" role="status">{t("schermen.wacht")}</p>
-        {/if}
-      </div>
-      {#if !volledig}
-        <div class="projectie-hint">
-          <span>{t("schermen.volledig.hint")}</span>
-          <button class="knop knop--primair" type="button" onclick={startProjectie}>
-            {t("schermen.volledig")}
-          </button>
-        </div>
-      {/if}
+      </ProjectieFrame>
     {:else if sessie.executie}
-      <div
-        class="projectie"
-        class:is-volledig={volledig}
-        role="button"
-        tabindex="0"
-        aria-label={t("schermen.volledig")}
-        onclick={projectieKlik}
-        onkeydown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            projectieKlik();
-          }
-        }}
+      <ProjectieFrame
+        {volledig}
+        {wacht}
+        onKlik={projectieKlik}
+        onVolledig={startProjectie}
       >
         <ExecutieWeergave projectie={sessie.executie} />
-        {#if status === "verbroken" || status === "verzwakt" || status === "offline"}
-          <p class="projectie-wacht" role="status">{t("schermen.wacht")}</p>
-        {/if}
-      </div>
-      {#if !volledig}
-        <div class="projectie-hint">
-          <span>{t("schermen.volledig.hint")}</span>
-          <button class="knop knop--primair" type="button" onclick={startProjectie}>
-            {t("schermen.volledig")}
-          </button>
-        </div>
-      {/if}
+      </ProjectieFrame>
     {:else if sessie.codeScherm}
-      <div
-        class="projectie"
-        class:is-volledig={volledig}
-        role="button"
-        tabindex="0"
-        aria-label={t("schermen.volledig")}
-        onclick={projectieKlik}
-        onkeydown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            projectieKlik();
-          }
-        }}
+      <ProjectieFrame
+        {volledig}
+        {wacht}
+        onKlik={projectieKlik}
+        onVolledig={startProjectie}
       >
         <SchermWeergave show={sessie.codeScherm} timer={sessie.timer} />
-        {#if status === "verbroken" || status === "verzwakt" || status === "offline"}
-          <p class="projectie-wacht" role="status">{t("schermen.wacht")}</p>
-        {/if}
-      </div>
-      {#if !volledig}
-        <div class="projectie-hint">
-          <span>{t("schermen.volledig.hint")}</span>
-          <button class="knop knop--primair" type="button" onclick={startProjectie}>
-            {t("schermen.volledig")}
-          </button>
-        </div>
-      {/if}
+      </ProjectieFrame>
     {:else if sessie.code}
-      <div
-        class="projectie"
-        class:is-volledig={volledig}
-        role="button"
-        tabindex="0"
-        aria-label={t("schermen.volledig")}
-        onclick={projectieKlik}
-        onkeydown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            projectieKlik();
-          }
-        }}
+      <ProjectieFrame
+        {volledig}
+        {wacht}
+        onKlik={projectieKlik}
+        onVolledig={startProjectie}
       >
         <CodeWeergave projectie={sessie.code} />
-        {#if status === "verbroken" || status === "verzwakt" || status === "offline"}
-          <p class="projectie-wacht" role="status">{t("schermen.wacht")}</p>
-        {/if}
-      </div>
-      {#if !volledig}
-        <div class="projectie-hint">
-          <span>{t("schermen.volledig.hint")}</span>
-          <button class="knop knop--primair" type="button" onclick={startProjectie}>
-            {t("schermen.volledig")}
-          </button>
-        </div>
-      {/if}
+      </ProjectieFrame>
     {:else if sessie.timer}
-      <div
-        class="projectie"
-        class:is-volledig={volledig}
-        role="button"
-        tabindex="0"
-        aria-label={t("schermen.volledig")}
-        onclick={projectieKlik}
-        onkeydown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            projectieKlik();
-          }
-        }}
+      <ProjectieFrame
+        {volledig}
+        {wacht}
+        onKlik={projectieKlik}
+        onVolledig={startProjectie}
       >
         <TimerWeergave projectie={sessie.timer} />
-        {#if status === "verbroken" || status === "verzwakt" || status === "offline"}
-          <p class="projectie-wacht" role="status">{t("schermen.wacht")}</p>
-        {/if}
-      </div>
-      {#if !volledig}
-        <div class="projectie-hint">
-          <span>{t("schermen.volledig.hint")}</span>
-          <button class="knop knop--primair" type="button" onclick={startProjectie}>
-            {t("schermen.volledig")}
-          </button>
-        </div>
-      {/if}
+      </ProjectieFrame>
     {:else if sessie.show}
-      <div
-        class="projectie"
-        class:is-volledig={volledig}
-        role="button"
-        tabindex="0"
-        aria-label={t("schermen.volledig")}
-        onclick={projectieKlik}
-        onkeydown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            projectieKlik();
-          }
-        }}
+      <ProjectieFrame
+        {volledig}
+        {wacht}
+        onKlik={projectieKlik}
+        onVolledig={startProjectie}
       >
-        <SchermWeergave show={sessie.show} uitslag={sessie.uitslag} timer={sessie.timer} />
-        {#if status === "verbroken" || status === "verzwakt" || status === "offline"}
-          <p class="projectie-wacht" role="status">{t("schermen.wacht")}</p>
-        {/if}
-      </div>
-      {#if !volledig}
-        <div class="projectie-hint">
-          <span>{t("schermen.volledig.hint")}</span>
-          <button class="knop knop--primair" type="button" onclick={startProjectie}>
-            {t("schermen.volledig")}
-          </button>
-        </div>
-      {/if}
+        <SchermWeergave
+          show={sessie.show}
+          uitslag={sessie.uitslag}
+          timer={sessie.timer}
+        />
+      </ProjectieFrame>
     {:else}
       <div class="scherm-balk">
         <span class="meta">{statusLabel}</span>
@@ -648,53 +522,6 @@
     gap: 0;
   }
 
-  .projectie {
-    position: relative;
-    display: flex;
-    inline-size: 100%;
-    min-block-size: 100vh;
-    background: var(--thema-scherm-achtergrond);
-    cursor: pointer;
-  }
-
-  .projectie.is-volledig {
-    cursor: none;
-  }
-
-  .projectie-wacht {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 1.5rem;
-    margin: 0 auto;
-    inline-size: fit-content;
-    padding: 0.5rem 1.1rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--thema-scherm-achtergrond) 80%, #ffffff);
-    color: var(--thema-scherm-tekst);
-    font-size: 0.95rem;
-    text-align: center;
-  }
-
-  .projectie-hint {
-    position: fixed;
-    inset-block-end: 1rem;
-    inset-inline: 1rem;
-    z-index: 5;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    border-radius: 0.75rem;
-    background: color-mix(in srgb, var(--thema-scherm-achtergrond) 88%, #ffffff);
-    color: var(--thema-scherm-tekst);
-  }
-
-  .projectie-hint span {
-    font-size: 0.9rem;
-  }
-
   .scherm-balk {
     display: flex;
     align-items: center;
@@ -787,10 +614,4 @@
     color: var(--thema-waarschuwing);
   }
 
-  @media (max-width: 30rem) {
-    .projectie-hint {
-      inset-inline: 0.5rem;
-      inset-block-end: 0.5rem;
-    }
-  }
 </style>

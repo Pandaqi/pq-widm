@@ -307,9 +307,28 @@ function pasSpelerToe(speler: WidmSpeler, doel: Doel): void {
 }
 
 function pasOpdrachtToe(opdracht: WidmOpdracht, doel: Doel): void {
-  const { intro, pot } = doel.waarden;
+  const {
+    intro,
+    pot,
+    tijd,
+    materiaal,
+    crew,
+    opzet,
+    reserve,
+    checklist,
+    print,
+    binnen,
+  } = doel.waarden;
   if (typeof intro === "string") opdracht.intro = intro;
   if (typeof pot === "number") opdracht.pot = pot;
+  if (typeof tijd === "number") opdracht.tijd = tijd;
+  if (Array.isArray(materiaal)) opdracht.materiaal = materiaal.map(String);
+  if (Array.isArray(crew)) opdracht.crew = crew.map(String);
+  if (typeof opzet === "string") opdracht.opzet = opzet;
+  if (typeof reserve === "string") opdracht.reserve = reserve;
+  if (Array.isArray(checklist)) opdracht.checklist = checklist.map(String);
+  if (Array.isArray(print)) opdracht.print = print.map(String);
+  if (typeof binnen === "boolean") opdracht.binnen = binnen;
 }
 
 function bewaarKop(sectie: WidmExtraSectie, niveau: number, tekst: string): void {

@@ -46,6 +46,14 @@ gebruikt en kijk in de tabel. Een voorbeeld staat eronder.
 |---------|------|-----------|-----------|---------|
 | `Intro` | tekstblok | nee | geen | geen |
 | `Pot` | getal | nee | geen | geen |
+| `Tijd` | duur | nee | geen | geen |
+| `Materiaal` | lijst | nee | geen | geen |
+| `Crew` | lijst | nee | geen | geen |
+| `Opzet` | tekstblok | nee | geen | geen |
+| `Reserve` | tekstblok | nee | geen | geen |
+| `Checklist` | lijst | nee | geen | geen |
+| `Print` | lijst | nee | geen | geen |
+| `Binnen` | jaNee | nee | geen | geen |
 
 ## Tools
 
@@ -1084,6 +1092,124 @@ Op => 30s
 Soort => RoodGroen
 Tekst => De uitslag
 Op => 40s
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
+### Productie
+
+Draaiboek, materiaal, crew, locatie, budget en print voor de avond.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Locatie` | tekst | nee | geen | geen |
+| `Binnen` | jaNee | nee | geen | geen |
+| `Weer` | tekst | nee | geen | geen |
+| `Bereikbaarheid` | tekst | nee | geen | geen |
+| `Vergunning` | jaNee | nee | geen | geen |
+| `EHBO` | tekst | nee | geen | geen |
+| `Verzekering` | jaNee | nee | geen | geen |
+| `Noodplan` | tekstblok | nee | geen | geen |
+| `Privacy` | jaNee | nee | Ja | geen |
+| `Budget` | getal | nee | 0 | geen |
+| `Leeftijd` | keuze | nee | 16+ | 8-12, 12-16, 16+, 18+, familie |
+| `Groep` | getal | nee | 0 | geen |
+| `Teams` | getal | nee | 0 | geen |
+| `Presentatoren` | getal | nee | 1 | geen |
+| `Print` | lijst | nee | geen | geen |
+| `Checklist` | lijst | nee | geen | geen |
+| `Reserve` | tekstblok | nee | geen | geen |
+
+#### Record: Taak
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Wie` | tekst | nee | geen | geen |
+| `Wanneer` | tekst | nee | geen | geen |
+| `Status` | keuze | nee | Open | Open, Bezig, Klaar |
+
+#### Record: Materiaal
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Aantal` | getal | nee | 1 | geen |
+| `Waar` | tekst | nee | geen | geen |
+| `Opdracht` | tekst | nee | geen | geen |
+| `Wie` | tekst | nee | geen | geen |
+| `Status` | keuze | nee | Open | Open, Bezig, Klaar |
+
+#### Record: Crew
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Rol` | tekst | nee | geen | geen |
+| `Telefoon` | tekst | nee | geen | geen |
+| `Status` | keuze | nee | Open | Open, Bezig, Klaar |
+
+#### Record: Locatie
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Adres` | tekst | nee | geen | geen |
+| `Binnen` | jaNee | nee | geen | geen |
+| `Parkeren` | jaNee | nee | geen | geen |
+| `OV` | tekst | nee | geen | geen |
+| `Toegankelijk` | jaNee | nee | geen | geen |
+| `Vergunning` | jaNee | nee | geen | geen |
+| `Wie` | tekst | nee | geen | geen |
+| `Status` | keuze | nee | Open | Open, Bezig, Klaar |
+
+#### Record: Checklist
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Klaar` | jaNee | nee | geen | geen |
+| `Wie` | tekst | nee | geen | geen |
+
+#### Record: Budgetpost
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Bedrag` | getal | nee | 0 | geen |
+| `Soort` | keuze | nee | Kost | Kost, Dekking |
+| `Betaald` | jaNee | nee | geen | geen |
+| `Status` | keuze | nee | Open | Open, Bezig, Klaar |
+
+Voorbeeld:
+
+```text
+### Productie
+Naam => De voorbereiding
+Locatie => Buurthuis De Brug
+Binnen => Ja
+Budget => 150
+Leeftijd => 16+
+Groep => 40
+Teams => 4
+Presentatoren => 2
+EHBO => Bram
+Verzekering => Ja
+Print => briefgeld | jokers | molboekjes
+Checklist => kluis testen | enveloppen vullen
+
+#### Taak: kluis testen
+Wie => Bram
+Wanneer => 18:00
+Status => Open
+
+#### Materiaal: enveloppen
+Aantal => 4
+Waar => balie
+
+#### Crew: Tiamo
+Rol => Spelleider
+Telefoon => 0612345678
+
+#### Budgetpost: briefgeld
+Bedrag => 25
+Soort => Kost
 ```
 
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de

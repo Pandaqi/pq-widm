@@ -45,6 +45,7 @@ export const TOOL_PAGINAS: Record<string, string> = {
   hints: "docs/tools/hints.md",
   media: "docs/tools/media.md",
   opdrachten: "docs/tools/opdrachten.md",
+  productie: "docs/tools/productie.md",
 };
 
 const rControl = /[\u0000-\u001f]/g;

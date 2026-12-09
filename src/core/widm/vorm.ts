@@ -393,6 +393,7 @@ export const TOOL_BESCHRIJVINGEN: Record<string, string> = {
   molboekje: "Een privéboekje per speler dat de finale voedt.",
   hints: "Hints kopen met punten, geld of een joker.",
   media: "Een leader, muziek, ondertitels en sfeer op het scherm.",
+  productie: "Draaiboek, materiaal, crew, locatie, budget en print voor de avond.",
 };
 
 export const TOOL_VOORBEELDEN: Record<string, string> = {
@@ -720,6 +721,36 @@ Prijs => 1
 Betaal => Punten
 Max => 1
 Categorie => code`,
+  productie: `### Productie
+Naam => De voorbereiding
+Locatie => Buurthuis De Brug
+Binnen => Ja
+Budget => 150
+Leeftijd => 16+
+Groep => 40
+Teams => 4
+Presentatoren => 2
+EHBO => Bram
+Verzekering => Ja
+Print => briefgeld | jokers | molboekjes
+Checklist => kluis testen | enveloppen vullen
+
+#### Taak: kluis testen
+Wie => Bram
+Wanneer => 18:00
+Status => Open
+
+#### Materiaal: enveloppen
+Aantal => 4
+Waar => balie
+
+#### Crew: Tiamo
+Rol => Spelleider
+Telefoon => 0612345678
+
+#### Budgetpost: briefgeld
+Bedrag => 25
+Soort => Kost`,
   media: `### Media
 Naam => De opening
 Leader => media/leader.mp4

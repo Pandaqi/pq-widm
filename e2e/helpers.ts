@@ -1046,6 +1046,112 @@ export async function seedMediaSessie(
   await seedAlleenLokaal(page);
 }
 
+/** Een pakket met een volledig Productie-blok en alle records. */
+export const PRODUCTIE_WIDM = `# Pakket
+Naam => Productieavond
+Thema => basis
+
+# Spelers
+## Tiamo
+## Noor
+## Bram
+## Raf
+
+# Mol
+## Noor
+
+# Opdrachten
+## Het gemeentehuis
+Tijd => 20m
+Materiaal => 4 enveloppen | 1 kluis
+Crew => Tiamo (spelleider) | Noor (camera)
+Opzet => >
+  Zet de kluis in de hal.
+  Test de code.
+Reserve => >
+  Bij regen gebruiken we de gang.
+Checklist => kluis testen | enveloppen vullen
+Print => briefgeld | molboekjes
+Binnen => Nee
+
+### Productie
+Naam => De voorbereiding
+Locatie => Buurthuis De Brug
+Binnen => Ja
+Weer => Droog
+Bereikbaarheid => Bus 5, halte kerk
+Vergunning => Nee
+EHBO => Bram
+Verzekering => Ja
+Noodplan => >
+  Bel 112. Verzamel de groep bij de ingang.
+Privacy => Ja
+Budget => 150
+Leeftijd => 16+
+Groep => 40
+Teams => 4
+Presentatoren => 2
+Print => briefgeld | jokers | molboekjes
+Checklist => kluis testen | enveloppen vullen
+Reserve => >
+  Bij regen gebruiken we de gang.
+
+#### Taak: kluis testen
+Wie => Bram
+Wanneer => 18:00
+Status => Open
+
+#### Materiaal: enveloppen
+Aantal => 4
+Waar => balie
+Opdracht => Het gemeentehuis
+Status => Open
+
+#### Crew: Tiamo
+Rol => Spelleider
+Telefoon => 0612345678
+Status => Klaar
+
+#### Locatie: Buurthuis De Brug
+Adres => Dorpsstraat 1
+Binnen => Ja
+Parkeren => Ja
+OV => Bus 5
+Toegankelijk => Ja
+Vergunning => Nee
+Status => Open
+
+#### Checklist: geluid testen
+Klaar => Nee
+Wie => Noor
+
+#### Budgetpost: briefgeld
+Bedrag => 25
+Soort => Kost
+Betaald => Nee
+Status => Open
+`
+
+/** Een sessie met de productietool en vier proefspelers. */
+export async function seedProductieSessie(page: Page): Promise<void> {
+  const sessie = proefSessie();
+  sessie.naam = "Productieavond";
+  sessie.mol = "Noor";
+  sessie.pakket = {
+    naam: "Productieavond",
+    tekst: PRODUCTIE_WIDM,
+    thema: "basis",
+  };
+  await page.addInitScript((data) => {
+    if (localStorage.getItem("pqwidm:v1:sessies")) return;
+    localStorage.setItem(
+      "pqwidm:v1:sessies",
+      JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
+    );
+  }, sessie);
+  await seedAlleenLokaal(page);
+}
+
 /** Een sessie met de spellen en drie proefspelers. */
 export async function seedSpellenSessie(
   page: Page,

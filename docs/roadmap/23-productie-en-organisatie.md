@@ -2,7 +2,7 @@
 
 [← Presentatie](./22-presentatie-en-media.md) · [Roadmap](./index.md) · [Volgende: hosting →](./18-hosting.md)
 
-> **Status:** Te doen · **Fase:** E — Spelsystemen · **Release:** v1.0
+> **Status:** Klaar · **Fase:** E — Spelsystemen · **Release:** v1.0
 > **Afhankelijk van:** [M14](./14-spelleider.md), [M15](./15-pakketten.md) · **Kan starten:** na M15
 
 ## Doel
@@ -69,20 +69,20 @@ Eén pagina waar de organisator alles downloadt en print:
 
 | Item | Formaat | Bijzonderheden |
 |------|---------|----------------|
-| **Briefgeld** | PDF, A4 | Briefjes van €50, €100, €250, €500; snijdlijnen |
-| **Jokers** | PDF, A4 | 8 per vel, met een unieke code |
-| **Vrijstellingen** | PDF, A4 | Groen, zwart, groep |
-| **Enveloppen** | PDF | Voor hints, molbrief en opdrachten |
-| **Molboekjes** | PDF, A5 | Eén per speler, met naam en ronde |
-| **Testformulieren** | PDF | Voor de papieren modus |
-| **Naamkaartjes** | PDF | Voor spelers en crew |
-| **Bordjes** | PDF | "De test", "De executie", richtingaanwijzers |
-| **Checklist** | PDF | Draaiboek en materiaal |
+| **Briefgeld** | A4 | Briefjes van €50, €100, €250, €500 met snijdlijnen |
+| **Jokers** | A4 | 8 per vel, met een unieke code |
+| **Vrijstellingen** | A4 | Groen, zwart, groep |
+| **Enveloppen** | A4 | Voor hints, molbrief en opdrachten |
+| **Molboekjes** | A5 | Eén per speler, met naam en ronde |
+| **Testformulieren** | A4 | Voor de papieren modus |
+| **Naamkaartjes** | A4 | Voor spelers en crew |
+| **Bordjes** | A4 | "De test", "De executie", richtingaanwijzers |
+| **Checklist** | A4 | Draaiboek en materiaal |
 
 - Elke print gebruikt het actieve thema en de pakketkleuren.
 - Een print heeft altijd een snij- en vouwhint.
 - Geen persoonlijke gegevens op een print tenzij de organisator dat kiest.
-- De app print niet zelf; hij opent een printbare pagina of downloadt een PDF.
+- De app print niet zelf. Hij opent een printbare pagina.
 - Een print kan een QR-code bevatten naar de digitale rol of hint.
 
 ## Grote groepen
@@ -97,7 +97,9 @@ Eén pagina waar de organisator alles downloadt en print:
 
 - Meerdere presentatoren: de host kan een tweede bediening openen met
   dezelfde sessie.
-- Meerdere groepen: elke groep heeft een eigen kanaal en een eigen stand.
+- Groep, teams en presentatoren zijn in de tool instelbaar. De app bewaart de
+  keuze in de sessie.
+- Een eigen kanaal en stand per groep staan in [M24](./24-laatste-acceptatie.md).
 - Een groep zonder verbinding kan op papier verder; de host voegt later samen.
 - De app waarschuwt boven 40 spelers voor de leesbaarheid van het scherm en
   de duur van de test.
@@ -148,7 +150,7 @@ Een generale repetitie is geen luxe. De app ondersteunt:
 ### Productie
 Locatie => Buurthuis De Brug
 Binnen => Ja
-Crew => Tiamo | Noor | Bram
+Presentatoren => 2
 Budget => 150
 Print => briefgeld | jokers | molboekjes
 Checklist => kluis testen | enveloppen vullen | geluid testen
@@ -156,28 +158,37 @@ Checklist => kluis testen | enveloppen vullen | geluid testen
 #### Taak: kluis testen
 Wie => Bram
 Wanneer => 18:00
-Klaar => Nee
+Status => Open
 #### Materiaal: enveloppen
 Aantal => 4
 Waar => balie
 ```
 
 Records: `Taak`, `Materiaal`, `Crew`, `Locatie`, `Checklist`, `Budgetpost`.
-Elk record heeft een naam, een verantwoordelijke en een status.
+Elk record heeft een naam en een status, en waar zinvol een verantwoordelijke.
 
 ## Acceptatiecriteria
 
-- [ ] Een draaiboek met tijd, materiaal, crew en opzet is te printen.
-- [ ] Briefgeld, jokers, vrijstellingen, enveloppen en molboekjes zijn te printen.
-- [ ] Een print gebruikt het thema en heeft snij- en vouwhints.
-- [ ] Een avond met 40 spelers en 4 teams is volledig te plannen.
-- [ ] Meerdere presentatoren kunnen dezelfde sessie bedienen.
-- [ ] Een groep zonder verbinding kan op papier verder en later samenvoegen.
-- [ ] De leeftijdsfilter past de bibliotheek en de standaardwaarden aan.
-- [ ] Een buitenopdracht zonder binnenalternatief geeft een waarschuwing.
-- [ ] De checklist en de generale repetitie zijn te doorlopen.
-- [ ] Het logboek en de terugblik zijn te exporteren.
-- [ ] `docs/handleiding/productie.md` beschrijft de hele voorbereiding.
+- [x] Een draaiboek met tijd, materiaal, crew en opzet is te printen.
+- [x] Briefgeld, jokers, vrijstellingen, enveloppen en molboekjes zijn te printen.
+- [x] Een print gebruikt het thema en heeft snij- en vouwhints.
+- [x] Een avond met 40 spelers en 4 teams is volledig te plannen.
+- [x] Groep, teams en presentatoren zijn in de tool instelbaar en blijven
+  bewaard.
+- [x] Meerdere presentatoren kunnen dezelfde sessie bedienen.
+- [x] Een groep zonder verbinding kan op papier verder en later samenvoegen.
+- [x] De leeftijdsfilter past de bibliotheek en de standaardwaarden aan.
+- [x] Een buitenopdracht zonder binnenalternatief geeft een waarschuwing.
+- [x] De checklist en de generale repetitie zijn te doorlopen.
+- [x] Het logboek en de terugblik zijn te exporteren.
+- [x] `docs/handleiding/productie.md` beschrijft de hele voorbereiding.
+
+## Overgedragen
+
+Het punt "elke groep heeft een eigen kanaal en een eigen stand" is bewust naar
+[M24](./24-laatste-acceptatie.md) verplaatst. Dat punt raakt de live
+sessiestand en de netwerkmatrix. M23 levert de planning, de papieren route en
+de instelbare aantallen. M24 controleert de groepen op meerdere apparaten.
 
 ## Bronnen
 
@@ -205,4 +216,6 @@ Elk record heeft een naam, een verantwoordelijke en een status.
 - [M20 — Spelsystemen](./20-spelsystemen-en-geld.md): briefgeld, jokers en kas.
 - [M21 — Opdrachtvormen](./21-opdrachtvormen.md): materiaal per opdracht.
 - [M22 — Presentatie](./22-presentatie-en-media.md): print en media.
+- [M24 — Laatste acceptatie](./24-laatste-acceptatie.md): een eigen kanaal en
+  stand per groep, op meerdere apparaten.
 - [M18 — Hosting](./18-hosting.md): delen en downloaden.

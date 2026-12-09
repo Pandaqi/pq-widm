@@ -1,20 +1,50 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import {
     BIBLIOTHEEK,
     bibliotheekCategorieen,
     bibliotheekSamenvatting,
+    bibliotheekVoorLeeftijd,
+    isLeeftijdsgroep,
     zoekBibliotheek,
     type BibliotheekKaart,
+    type Leeftijdsgroep,
   } from "../core/bibliotheek";
 
   let zoek = $state("");
   let categorie = $state("");
+  let leeftijd = $state<Leeftijdsgroep | "">("");
   let melding = $state("");
   let uitgeklapt = $state<string | null>(null);
 
   const categorieen = bibliotheekCategorieen();
   const samenvatting = bibliotheekSamenvatting();
-  let kaarten = $derived(zoekBibliotheek(zoek, categorie || undefined));
+  let basis = $derived(
+    leeftijd ? bibliotheekVoorLeeftijd(leeftijd) : BIBLIOTHEEK,
+  );
+  let kaarten = $derived(
+    zoekBibliotheek(zoek, categorie || undefined).filter((kaart) =>
+      basis.some((item) => item.id === kaart.id),
+    ),
+  );
+
+  onMount(() => {
+    try {
+      const bewaard = sessionStorage.getItem("pqwidm:leeftijd");
+      if (isLeeftijdsgroep(bewaard)) leeftijd = bewaard;
+    } catch {
+      // De keuze uit de productietool geldt dan niet hier.
+    }
+  });
+
+  function kiesLeeftijd(): void {
+    try {
+      if (leeftijd) sessionStorage.setItem("pqwidm:leeftijd", leeftijd);
+      else sessionStorage.removeItem("pqwidm:leeftijd");
+    } catch {
+      // De filter werkt ook zonder bewaarde keuze.
+    }
+  }
 
   function beoordeelMoeilijkheid(kaart: BibliotheekKaart): string {
     return ["Makkelijk", "Gemiddeld", "Uitdagend"][kaart.moeilijkheid - 1] ?? "";
@@ -60,6 +90,17 @@
         {#each categorieen as item (item.naam)}
           <option value={item.naam}>{item.naam} ({item.aantal})</option>
         {/each}
+      </select>
+    </label>
+    <label class="veld">
+      <span>Leeftijd</span>
+      <select bind:value={leeftijd} onchange={kiesLeeftijd}>
+        <option value="">Alle leeftijden</option>
+        <option value="8-12">8 tot 12</option>
+        <option value="12-16">12 tot 16</option>
+        <option value="16+">16 plus</option>
+        <option value="18+">18 plus</option>
+        <option value="familie">Familie</option>
       </select>
     </label>
     <p class="meta">{kaarten.length} kaarten zichtbaar.</p>

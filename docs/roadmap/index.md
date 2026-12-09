@@ -4,7 +4,11 @@ PQ WIDM groeit in kleine, afgeronde milestones. Elke milestone heeft een eigen
 pagina met het doel, de acceptatiecriteria en het bewijs. Deze pagina is de
 inhoudsopgave.
 
-**Status:** M00 tot en met M17 en M20 tot en met M22 zijn klaar. M22 voegt de
+**Status:** M00 tot en met M17 en M20 tot en met M23 zijn klaar. M23 voegt de
+productie toe: draaiboek, printcentrum, materiaallijst, crew, locatie, groepen,
+leeftijd, budget, proefdraaien, logboek en terugblik. Groep, teams en
+presentatoren zijn in de tool instelbaar. Een eigen kanaal en stand per groep
+staat in M24. M22 voegt de
 presentatielaag toe: leader, muziek, ondertitels, molbrief, rood/groen scherm,
 fotomuur, aftelling, sfeer en de gedeelde mediaregels. M21 voegt de zeven
 opdrachtvormen en de bibliotheek met 36 kaarten toe. M20 koppelt de spellenstand
@@ -16,7 +20,7 @@ blijvende banner, de groottegate, de chaosmatrix en de releasechecklist in
 noodoplossingen, de screenshots, de opgesplitste `docs.md`, de linkcheck, de
 voorbeeldcontrole, de schemadekking en de changelog toe. M15 voegt de pakketten,
 galerij, pakketbeelden, testloop en print toe. M14 is de basis: de live
-spelleider staat, de kas staat in M20 en de productie volgt in M23. Een milestone is
+spelleider staat, de kas staat in M20 en de productie in M23. Een milestone is
 pas klaar als de acceptatiecriteria op zijn eigen pagina zijn afgevinkt en de
 checks groen zijn. Alle handmatige controles, inclusief projector, telefoon,
 papier, schermlezer en de twee netwerkcontroles uit M11, staan in M24. Daar
@@ -54,7 +58,7 @@ betekent daardoor de complete avond, niet de eerste speelbare versie.
 | [M20](/roadmap/20-spelsystemen-en-geld) | Spelsystemen en geld | Klaar |
 | [M21](/roadmap/21-opdrachtvormen) | Opdrachtvormen en bibliotheek | Klaar |
 | [M22](/roadmap/22-presentatie-en-media) | Presentatie, media en sfeer | Klaar |
-| [M23](/roadmap/23-productie-en-organisatie) | Productie en organisatie | Gepland |
+| [M23](/roadmap/23-productie-en-organisatie) | Productie en organisatie | Klaar |
 | [M18](/roadmap/18-hosting) | Hosting en releases | Gepland |
 | [M19](/roadmap/19-community-en-lancering) | Community en lancering | Gepland |
 | [M24](/roadmap/24-laatste-acceptatie) | Laatste acceptatie | Gepland |
@@ -161,6 +165,17 @@ in [Kwaliteit en release](/release). De chaosscenario's hebben een verwacht
 gedrag en een test. De handmatige browser-, projector- en papiermatrix staat
 in [M24](./24-laatste-acceptatie.md).
 
+M23 voegt de productie toe. Het draaiboek krijgt tijd, materiaal, crew, opzet,
+een binnenalternatief, een checklist en een printlijst. Het printcentrum maakt
+elf soorten papier, van briefgeld tot molboekjes en de checklist. De
+materiaallijst telt de aantallen, de crew houdt rollen en telefoonnummers bij en
+de locatie houdt weer, bereikbaarheid, vergunning, EHBO en het noodplan vast.
+Een buitenopdracht zonder binnenalternatief geeft een waarschuwing. De groep kan
+tot 80 spelers en acht teams, met een tweede presentator in een eigen venster.
+Groep, teams en presentatoren zijn in de tool instelbaar. De leeftijd is een
+filter op de bibliotheek. Na de avond exporteer je het logboek en de terugblik.
+Een eigen kanaal en stand per groep staat in M24.
+
 M22 voegt de presentatielaag toe. Een `### Media`-blok noemt een leader, muziek,
 een geluid, ondertitels, de sfeer en de duur. Momenten openen op hun tijd: de
 molbrief blijft dicht tot het moment, het rood/groene scherm vult de beamer en
@@ -182,6 +197,7 @@ doorgeschoven. Ze staan hier zodat ze niet stil verdwijnen.
 | Twintig minuten timer, verborgen tab en projectieleesbaarheid | M09 | M24 |
 | PWA-installatie, browserzoom, print op papier, twee telefoons en 20 peers | M04, M05 | M24 |
 | Media in de portofoon en de twee-apparaten- en schermlezercontrole | M11 | M22 klaar, M24 |
+| Eigen kanaal en stand per groep | M23 | M24 |
 
 ## Verder lezen
 

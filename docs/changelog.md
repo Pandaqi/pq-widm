@@ -105,6 +105,34 @@ veel inzendingen toont het scherm een deel met een melding. Een moment met
 tijd. Een mislukte video geeft een plaatsaanduiding. De portofoon gebruikt dezelfde mediaregels voor
 foto's, video en audio.
 
+### Productie en organisatie (M23)
+
+Een avond voorbereiden staat nu op één plek. De tool **Productie** maakt een
+draaiboek met tijd, materiaal, crew en opzet. Het printcentrum maakt elf
+soorten papier: briefgeld, jokers, vrijstellingen, enveloppen, molboekjes,
+testformulieren, naamkaartjes, bordjes, een draaiboek, een pocketversie en een
+checklist. Elke print gebruikt het thema en heeft snij- en vouwhints.
+
+De materiaallijst telt de aantallen uit de opdrachten. De crew heeft rollen,
+telefoonnummers en taken. De locatie heeft ruimte voor weer, bereikbaarheid,
+vergunning, EHBO, verzekering en een noodplan. Een buitenopdracht zonder
+binnenalternatief geeft een waarschuwing.
+
+De groep kan tot 80 spelers en acht teams. Je stelt de grootte, het aantal
+teams en het aantal presentatoren in de tool in. De keuze staat in de sessie
+en blijft na een herlaad staan. Boven 40 spelers waarschuwt de app voor de
+leesbaarheid. Een tweede presentator opent dezelfde sessie in een eigen
+venster. Een groep zonder verbinding gaat op papier verder en voegt later
+samen in het logboek.
+
+Een eigen kanaal en stand per groep volgt in M24. M23 levert de planning en de
+papieren route.
+
+De leeftijd is een filter op de bibliotheek en de standaardwaarden. Kies
+`8-12`, `12-16`, `16+`, `18+` of `familie`. De checklist en de generale
+repetitie staan in dezelfde tool. Na de avond exporteer je het logboek en de
+terugblik als tekst.
+
 ### Documentatie
 
 Deze release voegt een printbare cheatsheet, een pagina met noodoplossingen,

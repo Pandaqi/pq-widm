@@ -9,6 +9,10 @@ import type {
 
 export * from "./types";
 export { BIBLIOTHEEK } from "./kaarten";
+export {
+  bibliotheekVoorLeeftijd,
+  isLeeftijdsgroep,
+} from "./leeftijd";
 
 export function bibliotheekKaart(
   id: string,

@@ -188,6 +188,7 @@ function definities(
     __PQ_HINTS__: String(aan.hints),
     __PQ_MEDIA__: String(aan.media),
     __PQ_OPDRACHTEN__: String(aan.opdrachten),
+    __PQ_PRODUCTIE__: String(aan.productie),
     __PQ_PAD_ROUTER__: String(padRouter),
   };
 }

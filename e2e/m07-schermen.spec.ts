@@ -38,6 +38,11 @@ test("de show volgt in een tweede venster en zwart is direct te herstellen", asy
 
   await expect(scherm.locator(".projectie")).toBeVisible({ timeout: 15_000 });
   await expect(scherm.getByText("Welkom bij de avond.")).toBeVisible();
+  const hint = scherm.locator(".projectie-hint");
+  await expect(hint).toBeVisible();
+  await expect(
+    hint.getByRole("button", { name: "Volledig scherm" }),
+  ).toBeVisible();
   await expect(scherm.locator(".site-header")).toBeHidden();
   await expect(scherm.locator(".site-footer")).toBeHidden();
 

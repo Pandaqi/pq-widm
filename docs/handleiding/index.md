@@ -20,11 +20,13 @@ De volledige uitleg, met de vragen die je onderweg tegenkomt, staat in de
 | De app voor het eerst openen | [Snelstart](/handleiding/snelstart) |
 | Een pakket openen dat ik heb gekregen | [Importeren](/handleiding/importeren) |
 | Zelf een avond schrijven | [Een pakket maken](/handleiding/pakket-maken) |
+| De avond voorbereiden en printen | [Productie](/handleiding/productie) |
 | Mijn tekst aanpassen | [De editor](/handleiding/editor) |
 | De timer op een scherm zetten | [Timer](/handleiding/timer) |
 | De test met de groep doen | [De test](/handleiding/test) |
 | Met meerdere apparaten spelen | [Samen spelen](/verbindingen) |
 | De schermen en executie draaien | [Schermen](/tools/schermen) en [Executie](/tools/executie) |
+| Het draaiboek, de crew en de print regelen | [Productie](/handleiding/productie) |
 | De code en de portofoon gebruiken | [Code](/tools/code) en [Portofoon](/tools/portofoon) |
 | De app een andere sfeer geven | [Thema's](/handleiding/themas) |
 | Een eigen tool of thema maken | [Eigen code en thema's](/handleiding/eigen-code) |

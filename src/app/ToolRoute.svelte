@@ -98,6 +98,7 @@
   let molboekjeTool = $derived(toolVoor("molboekje"));
   let hintsTool = $derived(toolVoor("hints"));
   let mediaTool = $derived(toolVoor("media"));
+  let productieTool = $derived(toolVoor("productie"));
   let speurtochtWaarden = $derived(speurtochtTool?.waarden ?? {});
   let speurtochtRecords = $derived(speurtochtTool?.records ?? []);
   let inzendingWaarden = $derived(inzendingTool?.waarden ?? {});
@@ -112,6 +113,12 @@
   let hintsRecords = $derived(hintsTool?.records ?? []);
   let mediaWaarden = $derived(mediaTool?.waarden ?? {});
   let mediaRecords = $derived(mediaTool?.records ?? []);
+  let productieWaarden = $derived(productieTool?.waarden ?? {});
+  let productieRecords = $derived(productieTool?.records ?? []);
+  let productiePakketTekst = $derived(
+    pakketten.find((pakket) => Boolean(vindTool(pakket, "productie")))?.tekst ??
+      "",
+  );
   let codeWaarden = $derived(codeTool?.waarden ?? {});
   let codeRecords = $derived(codeTool?.records ?? []);
 
@@ -168,6 +175,11 @@
     records: readonly WidmRecord[];
   }> | null>(null);
   let OpdrachtenView = $state<Component | null>(null);
+  let ProductieView = $state<Component<{
+    waarden: Record<string, unknown>;
+    records: readonly WidmRecord[];
+    pakketTekst: string;
+  }> | null>(null);
   let CodeOverrideView = $state<Component<CodeOverrideProps> | null>(null);
   $effect(() => {
     if (__PQ_TIMER__ && builtin?.id === "timer" && !TimerView) {
@@ -256,6 +268,11 @@
     if (__PQ_OPDRACHTEN__ && builtin?.id === "opdrachten" && !OpdrachtenView) {
       void import("./OpdrachtenView.svelte").then((module) => {
         OpdrachtenView = module.default;
+      });
+    }
+    if (__PQ_PRODUCTIE__ && builtin?.id === "productie" && !ProductieView) {
+      void import("./ProductieView.svelte").then((module) => {
+        ProductieView = module.default;
       });
     }
     if (
@@ -379,6 +396,16 @@
 {:else if __PQ_OPDRACHTEN__ && builtin?.id === "opdrachten"}
   {#if OpdrachtenView}
     <OpdrachtenView />
+  {:else}
+    <p>{t("app.laden")}</p>
+  {/if}
+{:else if __PQ_PRODUCTIE__ && builtin?.id === "productie"}
+  {#if ProductieView}
+    <ProductieView
+      waarden={productieWaarden}
+      records={productieRecords}
+      pakketTekst={productiePakketTekst}
+    />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}

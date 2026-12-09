@@ -11,6 +11,7 @@ import { molModule } from "./mol";
 import { molboekjeModule } from "./molboekje";
 import { opdrachtenModule } from "./opdrachten";
 import { portofoonModule } from "./portofoon";
+import { productieModule } from "./productie";
 import { spellenModule } from "./spellen";
 import { speurtochtModule } from "./speurtocht";
 import { timerModule } from "./timer";
@@ -32,6 +33,7 @@ declare const __PQ_MOLBOEKJE__: boolean;
 declare const __PQ_HINTS__: boolean;
 declare const __PQ_MEDIA__: boolean;
 declare const __PQ_OPDRACHTEN__: boolean;
+declare const __PQ_PRODUCTIE__: boolean;
 
 /**
  * De ingebouwde tools van deze build. Elke tool heeft zijn eigen map met code,
@@ -56,5 +58,6 @@ export function ingebouwdeTools(): ToolModule[] {
     ...(__PQ_HINTS__ ? [hintsModule] : []),
     ...(__PQ_MEDIA__ ? [mediaModule] : []),
     ...(__PQ_OPDRACHTEN__ ? [opdrachtenModule] : []),
+    ...(__PQ_PRODUCTIE__ ? [productieModule] : []),
   ];
 }

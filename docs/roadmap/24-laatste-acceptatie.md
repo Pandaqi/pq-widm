@@ -25,6 +25,16 @@ handmatige controle af te vinken.
 - [ ] Een late joiner ziet precies `Geschiedenis` berichten met de markering
   **Eerdere berichten**.
 
+### Meerdere groepen
+
+Dit punt komt uit [M23](./23-productie-en-organisatie.md). De productie plant
+de groepen. De live koppeling volgt hier.
+
+- [ ] Elke groep heeft een eigen kanaal.
+- [ ] Elke groep heeft een eigen stand die een andere groep niet overschrijft.
+- [ ] De host ziet alle groepen naast elkaar.
+- [ ] Een groep zonder verbinding gaat op papier verder en voegt later samen.
+
 ### Schermlezer en toetsenbord
 
 - [ ] NVDA op Windows leest de berichtenlijst, de live region en de
@@ -110,3 +120,5 @@ geen open handmatige controle meer.
   toegankelijkheidsbasis.
 - [M19 — Community en lancering](./19-community-en-lancering.md): de release
   waarna deze controle volgt.
+- [M23 — Productie en organisatie](./23-productie-en-organisatie.md): de
+  planning en het overgedragen punt per groep.

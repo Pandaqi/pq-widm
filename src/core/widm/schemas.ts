@@ -79,7 +79,8 @@ export type FormaatToolId =
   | "biecht"
   | "molboekje"
   | "hints"
-  | "media";
+  | "media"
+  | "productie";
 
 export interface FormaatTool {
   id: FormaatToolId;
@@ -743,6 +744,72 @@ const media: ToolSchema = {
   },
 };
 
+const productie: ToolSchema = {
+  sleutels: {
+    naam: tekst("Naam"),
+    locatie: tekst("Locatie"),
+    binnen: jaNee("Binnen"),
+    weer: tekst("Weer"),
+    bereikbaarheid: tekst("Bereikbaarheid"),
+    vergunning: jaNee("Vergunning"),
+    ehbo: tekst("EHBO"),
+    verzekering: jaNee("Verzekering"),
+    noodplan: blok("Noodplan"),
+    privacy: jaNee("Privacy", true),
+    budget: getal("Budget", { default: 0, min: 0 }),
+    leeftijd: keuze(
+      "Leeftijd",
+      ["8-12", "12-16", "16+", "18+", "familie"],
+      "16+",
+    ),
+    groep: getal("Groep", { default: 0, min: 0 }),
+    teams: getal("Teams", { default: 0, min: 0 }),
+    presentatoren: getal("Presentatoren", { default: 1, min: 1 }),
+    print: lijst("Print"),
+    checklist: lijst("Checklist"),
+    reserve: blok("Reserve"),
+  },
+  records: {
+    taak: record("Taak", "Taak", {
+      wie: tekst("Wie"),
+      wanneer: tekst("Wanneer"),
+      status: keuze("Status", ["Open", "Bezig", "Klaar"], "Open"),
+    }),
+    materiaal: record("Materiaal", "Materiaal", {
+      aantal: getal("Aantal", { default: 1, min: 0 }),
+      waar: tekst("Waar"),
+      opdracht: tekst("Opdracht"),
+      wie: tekst("Wie"),
+      status: keuze("Status", ["Open", "Bezig", "Klaar"], "Open"),
+    }),
+    crew: record("Crew", "Crew", {
+      rol: tekst("Rol"),
+      telefoon: tekst("Telefoon"),
+      status: keuze("Status", ["Open", "Bezig", "Klaar"], "Open"),
+    }),
+    locatie: record("Locatie", "Locatie", {
+      adres: tekst("Adres"),
+      binnen: jaNee("Binnen"),
+      parkeren: jaNee("Parkeren"),
+      ov: tekst("OV"),
+      toegankelijk: jaNee("Toegankelijk"),
+      vergunning: jaNee("Vergunning"),
+      wie: tekst("Wie"),
+      status: keuze("Status", ["Open", "Bezig", "Klaar"], "Open"),
+    }),
+    checklist: record("Checklist", "Checklist", {
+      klaar: jaNee("Klaar"),
+      wie: tekst("Wie"),
+    }),
+    budgetpost: record("Budgetpost", "Budgetpost", {
+      bedrag: getal("Bedrag", { default: 0, min: 0 }),
+      soort: keuze("Soort", ["Kost", "Dekking"], "Kost"),
+      betaald: jaNee("Betaald"),
+      status: keuze("Status", ["Open", "Bezig", "Klaar"], "Open"),
+    }),
+  },
+};
+
 const spelleider: ToolSchema = {
   sleutels: {
     naam: tekst("Naam"),
@@ -781,6 +848,7 @@ export const FORMAAT_TOOLS: readonly FormaatTool[] = [
   { id: "molboekje", naam: "Molboekje", schema: molboekje },
   { id: "hints", naam: "Hints", schema: hints },
   { id: "media", naam: "Media", schema: media },
+  { id: "productie", naam: "Productie", schema: productie },
 ];
 
 export const FORMAAT_SCHEMAS: Record<FormaatToolId, ToolSchema> = {
@@ -802,6 +870,7 @@ export const FORMAAT_SCHEMAS: Record<FormaatToolId, ToolSchema> = {
   molboekje,
   hints,
   media,
+  productie,
 };
 
 export const FORMAAT_NAMEN: Record<FormaatToolId, string> = {
@@ -823,6 +892,7 @@ export const FORMAAT_NAMEN: Record<FormaatToolId, string> = {
   molboekje: "Molboekje",
   hints: "Hints",
   media: "Media",
+  productie: "Productie",
 };
 
 /** Genormaliseerde weergavenaam → tool-id. */
@@ -850,6 +920,14 @@ export const SPELER_VELDEN: Record<string, VeldDef> = {
 export const OPDRACHT_VELDEN: Record<string, VeldDef> = {
   intro: blok("Intro"),
   pot: getal("Pot", { min: 0 }),
+  tijd: duur("Tijd"),
+  materiaal: lijst("Materiaal"),
+  crew: lijst("Crew"),
+  opzet: blok("Opzet"),
+  reserve: blok("Reserve"),
+  checklist: lijst("Checklist"),
+  print: lijst("Print"),
+  binnen: jaNee("Binnen"),
 };
 
 /** Velden van het pakketblok. */

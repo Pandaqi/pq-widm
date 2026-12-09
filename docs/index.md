@@ -54,6 +54,7 @@ code vraagt eerst of je de maker vertrouwt.
   [veelgestelde vragen](/handleiding/veelgestelde-vragen).
 - Je zoekt een kant-en-klare opdracht: [de opdrachtbibliotheek](/tools/opdrachten).
 - Je wilt iets op papier: [de cheatsheet](/handleiding/cheatsheet).
+- Je wilt de avond voorbereiden: [Productie](/handleiding/productie).
 - Je wilt een sleutel of foutcode opzoeken: [Het `.widm`-formaat](/formaten/widm)
   of de [toolreferentie](/tools/referentie).
 - Je wilt weten waarom dit project bestaat: [Visie en achtergrond](/visie).
@@ -70,8 +71,8 @@ editorstanden, import/export, de wizard, de thema's, de sessies, de lobby, de
 spelerstools, de timer, de schermen, de executie, de code en de portofoon zijn
 klaar. De portofoon bewaart de chat als herinnering en het
 [herinneringenpaneel](/tools/herinneringen) maakt daar een tijdlijn en
-afterparty van. De rolcheck, het draaiboek en de spelsystemen volgen. Zie de
-[roadmap](/roadmap/).
+afterparty van. De productie, het draaiboek en de spelsystemen zijn ook klaar.
+Zie de [roadmap](/roadmap/).
 
 Deze documentatie hoort bij **app-versie 0.1.0** en **formaatversie 1**. Wat er
 aan veranderd is, staat in [Wat er nieuw is](/changelog).
