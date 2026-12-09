@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 import type { Bericht } from "../../core/i18n/types";
 
 export const kernUiTekstenEn = {
@@ -44,3 +45,5 @@ export const kernUiTekstenEn = {
   "kernui.veld.geen": "none",
   "kernui.open": "Open",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(kernUiTekstenEn, "en");

@@ -4,6 +4,7 @@
   import { leesLosTest, type LosTest } from "../core/test";
   import TestSpeler from "./TestSpeler.svelte";
   import "./teksten/test";
+  import "./teksten/test-en-lader";
 
   let los = $state<LosTest | null>(null);
   let fout = $state("");

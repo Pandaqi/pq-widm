@@ -3,12 +3,14 @@
 
 # Pakket
 Naam => Startpakket
+Taal => nl
+Groep => leeg
 Versie => 1
 Bijgewerkt => 2026-12-08
 Thema => basis
 Beschrijving => >
   Een leeg startpakket met vier spelers, een mol en één opdracht.
-  Vul zelf de namen, het verhaal en de tools aan.
+  Vul zelf de namen, het verhaal en de hulpmiddelen aan.
 AantalSpelers => 4
 Duur => 10m
 

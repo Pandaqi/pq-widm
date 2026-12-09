@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 /**
  * The timer on the host screen and the projection.
  */
@@ -86,3 +87,5 @@ export const timerPaneelTekstenEn = {
   "timerbeeld.opbouwen": "Counting up",
   "timerbeeld.wacht": "One moment.",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(timerPaneelTekstenEn, "en");

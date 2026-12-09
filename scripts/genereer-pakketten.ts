@@ -3,12 +3,14 @@
  *   - src/core/pakketten/pakketten.generated.ts (de galerij, offline in de app)
  *   - pakketten/de-verdwenen-burgemeester/demo.widm-pakket (de demo met code,
  *     thema en beeld)
+ *   - pakketten/de-verdwenen-burgemeester/demo.en.widm-pakket (de Engelse demo)
  *
  *   bun run scripts/genereer-pakketten.ts
  *   bun run scripts/genereer-pakketten.ts --controleer
  *
- * De gegenereerde bestanden zijn de enige bron voor de galerij. Een pakket
- * toevoegen is een map met pakket.widm neerzetten en dit script draaien.
+ * Elk pakket heeft een Nederlandse `pakket.widm` en een Engelse
+ * `pakket.en.widm`. De mapnaam is de groep, zodat de app één kaart toont en de
+ * taal van de app kiest.
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
@@ -23,28 +25,36 @@ const PAKKET_MAPPEN: Record<string, string> = {
   klassiek: "klassiek",
   leeg: "leeg",
 };
-const demoZip = join(
-  pakkettenMap,
-  PAKKET_MAPPEN.demo ?? "demo",
-  "demo.widm-pakket",
-);
 const controleer = process.argv.includes("--controleer");
+
+type Taal = "nl" | "en";
+const TALEN: readonly Taal[] = ["nl", "en"];
+const BESTANDSNAAM: Record<Taal, string> = {
+  nl: "pakket.widm",
+  en: "pakket.en.widm",
+};
 
 const METADATA: Record<
   string,
-  { tags: string[]; licentie: string }
+  Record<Taal, { tags: string[]; licentie: string }>
 > = {
   demo: {
-    tags: ["demo", "kort", "code", "beeld"],
-    licentie: "CC BY-SA 4.0",
+    nl: { tags: ["demo", "kort", "code", "beeld"], licentie: "CC BY-SA 4.0" },
+    en: { tags: ["demo", "short", "code", "image"], licentie: "CC BY-SA 4.0" },
   },
   klassiek: {
-    tags: ["klassiek", "compleet", "acht-spelers"],
-    licentie: "CC BY-SA 4.0",
+    nl: {
+      tags: ["klassiek", "compleet", "acht-spelers"],
+      licentie: "CC BY-SA 4.0",
+    },
+    en: {
+      tags: ["classic", "complete", "eight-players"],
+      licentie: "CC BY-SA 4.0",
+    },
   },
   leeg: {
-    tags: ["start", "leeg", "maken"],
-    licentie: "CC BY-SA 4.0",
+    nl: { tags: ["start", "leeg", "maken"], licentie: "CC BY-SA 4.0" },
+    en: { tags: ["start", "empty", "create"], licentie: "CC BY-SA 4.0" },
   },
 };
 
@@ -61,15 +71,17 @@ function* leesBestanden(map: string): Generator<string> {
   }
 }
 
-function leesPakket(id: string): {
+function leesPakket(id: string, taal: Taal): {
   tekst: string;
   code?: string;
   bestanden: Record<string, Uint8Array>;
 } {
   const map = join(pakkettenMap, PAKKET_MAPPEN[id] ?? id);
-  const tekstPad = join(map, "pakket.widm");
+  const tekstPad = join(map, BESTANDSNAAM[taal]);
   if (!existsSync(tekstPad)) {
-    throw new Error(`Pakket "${id}" mist pakket.widm.`);
+    throw new Error(
+      `Pakket "${id}" mist ${BESTANDSNAAM[taal]}. Elk pakket heeft een Nederlandse en een Engelse versie.`,
+    );
   }
   const tekst = readFileSync(tekstPad, "utf8");
   let code: string | undefined;
@@ -80,13 +92,35 @@ function leesPakket(id: string): {
     if (
       naam.endsWith(".widm-pakket") ||
       naam === "pakket.widm" ||
+      naam === "pakket.en.widm" ||
+      naam.startsWith("LEESMIJ") ||
+      /^code\/main(\.[a-z]{2})?\.js$/.test(naam) ||
       naam.split("/").some((deel) => deel.startsWith("."))
     ) {
       continue;
     }
     const data = readFileSync(pad);
     bestanden[naam] = new Uint8Array(data);
-    if (naam === "code/main.js") code = data.toString("utf8");
+  }
+
+  const codePad = join(map, "code", `main.${taal}.js`);
+  const codeTerugval = join(map, "code", "main.js");
+  const gekozenCode = existsSync(codePad)
+    ? codePad
+    : existsSync(codeTerugval)
+      ? codeTerugval
+      : undefined;
+  if (gekozenCode) code = readFileSync(gekozenCode, "utf8");
+
+  const leesmijPad = join(map, `LEESMIJ.${taal}.txt`);
+  const leesmijTerugval = join(map, "LEESMIJ.txt");
+  const gekozenLeesmij = existsSync(leesmijPad)
+    ? leesmijPad
+    : existsSync(leesmijTerugval)
+      ? leesmijTerugval
+      : undefined;
+  if (gekozenLeesmij) {
+    bestanden["LEESMIJ.txt"] = new Uint8Array(readFileSync(gekozenLeesmij));
   }
 
   return { tekst, ...(code !== undefined ? { code } : {}), bestanden };
@@ -97,39 +131,46 @@ function base64(data: Uint8Array): string {
 }
 
 function maakBron(): string {
-  const items = VOLGORDE.map((id) => {
-    const pakket = leesPakket(id);
-    const resultaat = parseWidm(pakket.tekst);
-    if (resultaat.diagnoses.some((diagnose) => diagnose.ernst === "fout")) {
-      throw new Error(
-        `Pakket "${id}" heeft fouten. Draai eerst bun run lint:pakketten.`,
+  const items = VOLGORDE.flatMap((id) =>
+    TALEN.map((taal) => {
+      const pakket = leesPakket(id, taal);
+      const resultaat = parseWidm(pakket.tekst);
+      if (resultaat.diagnoses.some((diagnose) => diagnose.ernst === "fout")) {
+        throw new Error(
+          `Pakket "${id}" (${taal}) heeft fouten. Draai eerst bun run lint:pakketten.`,
+        );
+      }
+      const meta = METADATA[id]?.[taal] ?? {
+        tags: [],
+        licentie: "CC BY-SA 4.0",
+      };
+      const bestanden = Object.fromEntries(
+        Object.entries(pakket.bestanden).map(([naam, data]) => [
+          naam,
+          base64(data),
+        ]),
       );
-    }
-    const meta = METADATA[id] ?? { tags: [], licentie: "CC BY-SA 4.0" };
-    const bestanden = Object.fromEntries(
-      Object.entries(pakket.bestanden).map(([naam, data]) => [
-        naam,
-        base64(data),
-      ]),
-    );
-    return {
-      id,
-      naam: resultaat.pakket.naam,
-      versie: resultaat.pakket.versie,
-      ...(resultaat.pakket.bijgewerkt
-        ? { bijgewerkt: resultaat.pakket.bijgewerkt }
-        : {}),
-      beschrijving: resultaat.pakket.beschrijving ?? "",
-      ...(resultaat.pakket.duur !== undefined
-        ? { duur: resultaat.pakket.duur }
-        : {}),
-      licentie: meta.licentie,
-      tags: meta.tags,
-      tekst: pakket.tekst,
-      ...(pakket.code !== undefined ? { code: pakket.code } : {}),
-      bestanden,
-    };
-  });
+      return {
+        id: taal === "nl" ? id : `${id}-en`,
+        groep: id,
+        taal,
+        naam: resultaat.pakket.naam,
+        versie: resultaat.pakket.versie,
+        ...(resultaat.pakket.bijgewerkt
+          ? { bijgewerkt: resultaat.pakket.bijgewerkt }
+          : {}),
+        beschrijving: resultaat.pakket.beschrijving ?? "",
+        ...(resultaat.pakket.duur !== undefined
+          ? { duur: resultaat.pakket.duur }
+          : {}),
+        licentie: meta.licentie,
+        tags: meta.tags,
+        tekst: pakket.tekst,
+        ...(pakket.code !== undefined ? { code: pakket.code } : {}),
+        bestanden,
+      };
+    }),
+  );
 
   return `// Dit bestand is gegenereerd door scripts/genereer-pakketten.ts.
 // Bewerk de pakketten in pakketten/ en draai:
@@ -138,6 +179,9 @@ function maakBron(): string {
 
 export interface GebundeldPakket {
   id: string;
+  /** Varianten met dezelfde groep horen bij elkaar. */
+  groep: string;
+  taal: "nl" | "en";
   naam: string;
   versie: number;
   bijgewerkt?: string;
@@ -156,34 +200,46 @@ export const GEBUNDELDE_PAKKETTEN: readonly GebundeldPakket[] = ${JSON.stringify
 `;
 }
 
-const bron = maakBron();
+function maakZip(taal: Taal): Uint8Array {
+  const demo = leesPakket("demo", taal);
+  return schrijfWidmpakket({
+    tekst: demo.tekst,
+    ...(demo.code !== undefined ? { code: demo.code } : {}),
+    bestanden: demo.bestanden,
+    datum: new Date(Date.UTC(2026, 0, 1)),
+  });
+}
 
-const demo = leesPakket("demo");
-const zip = schrijfWidmpakket({
-  tekst: demo.tekst,
-  ...(demo.code !== undefined ? { code: demo.code } : {}),
-  bestanden: demo.bestanden,
-  datum: new Date(Date.UTC(2026, 0, 1)),
-});
+const bron = maakBron();
+const demoMap = join(
+  pakkettenMap,
+  PAKKET_MAPPEN.demo ?? "demo",
+);
+const zips = TALEN.map((taal) => ({
+  pad: join(demoMap, taal === "nl" ? "demo.widm-pakket" : "demo.en.widm-pakket"),
+  bytes: maakZip(taal),
+}));
 
 if (controleer) {
   const huidig = existsSync(doel) ? readFileSync(doel, "utf8") : "";
-  const zipHuidig = existsSync(demoZip) ? readFileSync(demoZip) : undefined;
   const problemen: string[] = [];
   if (huidig !== bron) problemen.push("pakketten.generated.ts is verouderd");
-  if (!zipHuidig || Buffer.compare(zipHuidig, Buffer.from(zip)) !== 0) {
-    problemen.push("demo.widm-pakket is verouderd");
+  for (const zip of zips) {
+    const zipHuidig = existsSync(zip.pad) ? readFileSync(zip.pad) : undefined;
+    if (!zipHuidig || Buffer.compare(zipHuidig, Buffer.from(zip.bytes)) !== 0) {
+      problemen.push(`${relative(wortel, zip.pad)} is verouderd`);
+    }
   }
   if (problemen.length > 0) {
     for (const probleem of problemen) console.error(`FOUT ${probleem}`);
     console.error("Draai: bun run pakketten:genereer");
     process.exit(1);
   }
-  console.log("ok   pakketten.generated.ts en demo.widm-pakket zijn actueel.");
+  console.log("ok   pakketten.generated.ts en de demo-zipbestanden zijn actueel.");
 } else {
   writeFileSync(doel, bron);
-  writeFileSync(demoZip, zip);
+  for (const zip of zips) writeFileSync(zip.pad, zip.bytes);
   console.log(
-    `Gegenereerd: ${VOLGORDE.length} pakketten en pakketten/de-verdwenen-burgemeester/demo.widm-pakket.`,
+    `Gegenereerd: ${VOLGORDE.length} pakketten in ${TALEN.length} talen en ${zips.length} demo-zipbestanden.`,
   );
 }

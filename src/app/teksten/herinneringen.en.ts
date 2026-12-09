@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 /**
  * The memory timeline and the afterparty.
  */
@@ -30,3 +31,5 @@ export const herinneringenTekstenEn = {
   "herinneringen.afterparty.klaar": "That was the evening.",
   "herinneringen.export.klaar": "The timeline has been downloaded.",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(herinneringenTekstenEn, "en");

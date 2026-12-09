@@ -10,6 +10,7 @@
   } from "../core/pakketten/galerij";
   import { pakketStatus, type PakketKaart } from "../core/pakketten/meta";
   import "./teksten/pakketten";
+  import "./teksten/pakketten-en-lader";
 
   interface Props {
     kaarten: PakketKaart[];
@@ -138,7 +139,7 @@
             {#if kaart.heeftCode}
               <span class="badge badge--code">{t("pakket.galerij.codeBadge")}</span>
             {/if}
-            {#if geopend.has(kaart.id)}
+            {#if geopend.has(kaart.groep ?? kaart.id)}
               <span class="badge">{t("pakket.galerij.open")}</span>
             {/if}
           </div>

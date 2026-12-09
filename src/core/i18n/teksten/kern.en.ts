@@ -1,3 +1,4 @@
+import { registreerTeksten } from "..";
 /**
  * The English kernel catalog. The keys are identical to the Dutch kernel, so
  * every text the app shows also exists in English. A missing key falls back to
@@ -110,6 +111,7 @@ export const kernEn = {
   "packageTool.meta": "From package · {familie}",
   "algemeen.ja": "Yes",
   "algemeen.nee": "No",
+  "algemeen.geen": "None",
   "hub.nieuw.meta": "New evening",
   "hub.nieuw.titel": "Start from scratch",
   "hub.nieuw.tekst": "Make a package with players and challenges in a few steps.",
@@ -327,3 +329,5 @@ export const kernEn = {
   "diagnose.VERWIJZING_NIET_GEVONDEN": "\"{verwijzing}\" is in Volgorde, but is not a record of {tool}.",
   "diagnose.VERWIJZING_NIET_GEVONDEN.hint": "Known names: {namen}.",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(kernEn, "en");

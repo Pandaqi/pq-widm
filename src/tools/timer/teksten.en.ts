@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 /**
  * English texts for the timer tool. The keys match the Dutch module one to one.
  */
@@ -13,3 +14,5 @@ export const timerTekstenEn = {
   "timer.pauze": "Pause",
   "timer.reset": "Reset",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(timerTekstenEn, "en");

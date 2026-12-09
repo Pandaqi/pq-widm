@@ -3,6 +3,7 @@
   import { t } from "../core/i18n";
   import type { SessieActie } from "./sessie-acties";
   import "./teksten/sessie";
+  import "./teksten/sessie-en-lader";
 
   interface Props {
     sessie: WidmSessieBestand;

@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 import type { Bericht } from "../../core/i18n/types";
 
 export const spelUiTekstenEn = {
@@ -616,3 +617,5 @@ export const spelUiTekstenEn = {
   "spel.inzending.verwijder": "Delete",
   "spel.inzending.beeld.laden": "Loading image…",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(spelUiTekstenEn, "en");

@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 /**
  * The host screen and the projector.
  */
@@ -175,3 +176,5 @@ export const spelleiderTekstenEn = {
   "spelleider.scherm.afvallers": "Eliminated",
   "spelleider.scherm.leeg": "The standings are not known yet.",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(spelleiderTekstenEn, "en");

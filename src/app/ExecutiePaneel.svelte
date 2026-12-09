@@ -27,6 +27,7 @@
   import type { TestUitslag } from "../core/test";
   import ExecutieWeergave from "./ExecutieWeergave.svelte";
   import "./teksten/executie";
+  import "./teksten/executie-en-lader";
 
   type VrijstellingKeuze = {
     speler: string;

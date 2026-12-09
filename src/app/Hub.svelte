@@ -18,6 +18,7 @@
   import SessiePaneel from "./SessiePaneel.svelte";
   import type { SessieActie } from "./sessie-acties";
   import "./teksten/sessie";
+  import "./teksten/sessie-en-lader";
 
   interface Props {
     pakketten: PakketRecord[];
@@ -220,7 +221,7 @@
 
 <section aria-labelledby="tools-kop">
   <div class="sectie-kop">
-    <h2 id="tools-kop">Tools</h2>
+    <h2 id="tools-kop">{t("hub.tools.titel")}</h2>
     <label class="hub-zoek">
       <span class="visueel-verborgen">{t("hub.tools.zoek")}</span>
       <input

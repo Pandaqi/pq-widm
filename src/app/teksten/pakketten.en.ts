@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 /**
  * English texts for the gallery, package images, print material and the
  * test loop.
@@ -85,3 +86,5 @@ export const pakkettenTekstenEn = {
   "pakket.galerij.tags": "Tags: {tags}",
   "pakket.galerij.codeBestanden": "code: {bestanden}",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(pakkettenTekstenEn, "en");

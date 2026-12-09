@@ -1,0 +1,32 @@
+The Missing Mayor
+=================
+
+This is the demo evening of PQ WIDM. You play it with four players in
+about 75 minutes.
+
+What is inside?
+- A timer of twenty minutes.
+- Two code locks: the gate and the vault.
+- Three screens, including a floor plan as an image.
+- A quiz with three questions and then the execution.
+- The host with the pot and the soundboard.
+- A custom tool from code/main.js.
+
+About the code
+The code/ folder contains a plain script. The app runs it only after you
+click "Load package" at the question whether you trust the package. In
+doubt? Choose Cancel. The package then does not work, but nothing
+happens either.
+
+About the theme
+The theme/ folder contains a proposal for the colours. The theme never
+becomes active by itself. You choose it in the package view or at the
+start of the session.
+
+About the image
+beelden/plattegrond.svg belongs to the scene "plattegrond". The app keeps
+the image on this device, so it also works without internet.
+
+Everything happens locally. Nothing is uploaded to a server.
+
+Licence: CC BY-SA 4.0.

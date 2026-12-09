@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 /**
  * The editor, form mode, code editor, reference and package view.
  * English translation. Keys match `editor.ts` exactly.
@@ -128,3 +129,5 @@ export const editorTekstenEn = {
   "editor.status.vormHersteld": "Your unconfirmed form changes are restored. Confirm them with text mode or Download.",
   "editor.bewaardVorm": "form changes saved on this device",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(editorTekstenEn, "en");

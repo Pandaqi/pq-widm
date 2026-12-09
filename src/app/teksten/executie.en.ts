@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 /**
  * The elimination on the host screen, the projector and the player's own
  * screen. No semicolons and no em dashes in the texts.
@@ -141,3 +142,5 @@ export const executieTekstenEn = {
   "executie.speler.uitleg":
     "This screen is only yours. Nobody else sees your result.",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(executieTekstenEn, "en");

@@ -20,7 +20,9 @@
   import { standaardOpslag } from "./opslag-lagen";
   import Icoon from "./Icoon.svelte";
   import "./teksten/test";
+  import "./teksten/test-en-lader";
   import "./teksten/verbinding";
+  import "./teksten/verbinding-en-lader";
 
   interface Props {
     test: TestProjectie;

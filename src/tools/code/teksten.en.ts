@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 /**
  * English texts for the code tool. The keys match the Dutch module one to one.
  */
@@ -59,3 +60,5 @@ export const codeTekstenEn = {
   "code.stand": "State",
   "code.open": "Open",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(codeTekstenEn, "en");

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from "../core/i18n";
   import "./teksten/sessie";
+  import "./teksten/sessie-en-lader";
 
   interface Props {
     onDemo: () => void;

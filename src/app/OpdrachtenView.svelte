@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "./teksten/spel-ui-lader";
   import { onMount } from "svelte";
   import { t } from "../core/i18n";
   import {

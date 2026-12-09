@@ -4,6 +4,7 @@
  */
 import { t, type BerichtSleutel } from "../core/i18n";
 import { toolMetaTeksten } from "./teksten";
+import "./teksten-en-lader";
 
 function heeft(sleutel: string): sleutel is BerichtSleutel {
   return Object.prototype.hasOwnProperty.call(toolMetaTeksten, sleutel);

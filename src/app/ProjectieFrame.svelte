@@ -2,6 +2,7 @@
   import type { Snippet } from "svelte";
   import { t } from "../core/i18n";
   import "./teksten/schermen";
+  import "./teksten/schermen-en-lader";
 
   interface Props {
     volledig: boolean;

@@ -22,6 +22,8 @@ export interface PakketKaart {
   heeftCode: boolean;
   codeBestanden: string[];
   bron: "meegeleverd" | "import";
+  /** Varianten met dezelfde groep horen bij elkaar. */
+  groep?: string;
 }
 
 export interface PakketKaartOpties {
@@ -31,6 +33,7 @@ export interface PakketKaartOpties {
   tags?: string[];
   licentie?: string;
   bron?: "meegeleverd" | "import";
+  groep?: string;
   /** Schema's van pakketcode, zodat eigen tools geen waarschuwing geven. */
   widmOpties?: WidmOpties;
 }
@@ -54,6 +57,7 @@ function legeKaart(id: string, opties: PakketKaartOpties): PakketKaart {
     codeBestanden: uniek(opties.codeBestanden ?? []),
     bron: opties.bron ?? "import",
     ...(opties.licentie ? { licentie: opties.licentie } : {}),
+    ...(opties.groep ? { groep: opties.groep } : {}),
   };
 }
 
@@ -98,6 +102,7 @@ export function pakketKaart(
     heeftCode: opties.heeftCode ?? false,
     codeBestanden: uniek(opties.codeBestanden ?? []),
     bron: opties.bron ?? "import",
+    ...(opties.groep ? { groep: opties.groep } : {}),
   };
 }
 

@@ -21,6 +21,7 @@
   import SchermWeergave from "./SchermWeergave.svelte";
   import { ontgrendelGeluid, speelCue } from "./geluid";
   import "./teksten/schermen";
+  import "./teksten/schermen-en-lader";
 
   interface Props {
     schermen: SchermenDefinitie[];

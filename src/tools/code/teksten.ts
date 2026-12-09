@@ -6,7 +6,7 @@ import { registreerTeksten } from "../../core/i18n";
 import type { Bericht } from "../../core/i18n/types";
 
 export const codeTeksten = {
-  "code.meta": "Ingebouwde tool · spel",
+  "code.meta": "Ingebouwd hulpmiddel · spel",
   "code.eigenWeergave": "Eigen weergave uit {pakket}.",
   "code.titel": "De code",
   "code.intro": "Een code intoetsen om een slot te openen.",

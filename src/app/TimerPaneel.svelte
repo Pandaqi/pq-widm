@@ -19,6 +19,7 @@
   import { ontgrendelGeluid, speelCue } from "./geluid";
   import TimerWeergave from "./TimerWeergave.svelte";
   import "./teksten/timer";
+  import "./teksten/timer-en-lader";
 
   interface Props {
     timers: TimerDefinitie[];

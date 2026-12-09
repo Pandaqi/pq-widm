@@ -6,6 +6,7 @@
   } from "../core/pakketten/testloop";
   import type { WidmPakket } from "../core/widm";
   import "./teksten/pakketten";
+  import "./teksten/pakketten-en-lader";
 
   interface Props {
     pakket: WidmPakket;

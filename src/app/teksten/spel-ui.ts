@@ -3,6 +3,7 @@
  * spellen, productie, molboekje, opdrachten, knop, hints, inzending, biecht,
  * groepen en speurtocht.
  */
+import { registreerTeksten } from "../../core/i18n";
 import type { Bericht } from "../../core/i18n/types";
 
 export const spelUiTeksten = {
@@ -371,7 +372,7 @@ export const spelUiTeksten = {
   "spel.productie.dekking": "Dekking",
   "spel.productie.tekort": "Tekort",
   "spel.productie.over": "Over",
-  "spel.productie.budget.uitleg": "Het budget is € {budget}. Dekkingsposten tellen mee. Vul je inkoop en dekking aan met Budgetpost-records.",
+  "spel.productie.budget.uitleg": "Het budget is € {budget}. Dekkingsposten tellen mee. Vul je inkoop en dekking aan met Budgetpost-eigenschappen.",
   "spel.productie.post": "€ {bedrag} · {soort}",
   "spel.productie.groep.titel": "Groep en leeftijd",
   "spel.productie.groep.uitleg": "Deze aantallen sturen het advies en de waarschuwingen. Ze staan in de sessie en blijven na een herlaad staan.",
@@ -424,14 +425,14 @@ export const spelUiTeksten = {
   "spel.productie.print.bordjes": "Bordjes",
   "spel.productie.print.checklist": "Checklist",
   "spel.productie.taken.titel": "Taken",
-  "spel.productie.taken.leeg": "Nog geen taken. Voeg een Taak-record toe.",
+  "spel.productie.taken.leeg": "Nog geen taken. Voeg een Taak-eigenschap toe.",
   "spel.productie.geen.verantwoordelijke": "Nog geen verantwoordelijke",
   "spel.productie.afvinken.titel": "Afvinken",
   "spel.productie.afvinken.telling": "{klaar} van {totaal} klaar.",
   "spel.productie.print.checklist.knop": "Print checklist",
   "spel.productie.checklist.leeg": "Nog geen checklistpunten.",
   "spel.productie.proef.titel": "Generale repetitie",
-  "spel.productie.proef.uitleg": "Loop de avond droog door. Dezelfde tijden, dezelfde tools, zonder spelers.",
+  "spel.productie.proef.uitleg": "Loop de avond droog door. Dezelfde tijden, dezelfde hulpmiddelen, zonder spelers.",
   "spel.productie.start.proef": "Start de proef",
   "spel.productie.proef.gestart": "De proef is gestart.",
   "spel.productie.proef.niet.gestart": "De proef is nog niet gestart.",
@@ -621,3 +622,5 @@ export const spelUiTeksten = {
   "spel.inzending.verwijder": "Verwijder",
   "spel.inzending.beeld.laden": "Beeld laden…",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(spelUiTeksten);

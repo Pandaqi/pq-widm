@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "./teksten/media-ui-lader";
   import { BRAND } from "../brand";
   import { t, type BerichtSleutel } from "../core/i18n";
 

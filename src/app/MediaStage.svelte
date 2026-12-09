@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "./teksten/media-ui-lader";
   import { t } from "../core/i18n";
   import type {
     FotomuurItem,

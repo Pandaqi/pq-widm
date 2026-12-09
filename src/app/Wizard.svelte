@@ -2,6 +2,7 @@
   import { t } from "../core/i18n";
   import { toolNaam } from "../tools/meta-teksten";
   import "./teksten/wizard";
+  import "./teksten/wizard-en-lader";
   import {
     STANDAARD_IDS,
     STANDAARD_THEMA_ID,

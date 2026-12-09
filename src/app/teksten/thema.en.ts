@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 /**
  * The theme page. Engine and storage messages live in the core, because they
  * also run without the theme editor.
@@ -71,3 +72,5 @@ export const themaTekstenEn = {
   "thema.waarden": "{aantal} values",
   "thema.bestanden": "{aantal} files",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(themaTekstenEn, "en");

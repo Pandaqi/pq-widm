@@ -11,6 +11,7 @@ import {
 import { basisVanBestandsnaam, taalVanBestandsnaam } from "../src/core/bestandsnamen";
 import en from "../src/core/i18n/talen/en";
 import nl from "../src/core/i18n/talen/nl";
+import { schemaWaarde } from "../src/app/schema-taal";
 import { parseWidm } from "../src/core/widm";
 
 afterEach(async () => {
@@ -69,6 +70,48 @@ describe("talen", () => {
     expect(t("app.nav.settings")).toBe("Instellingen");
     expect(t("eenheid.speler", { aantal: 2 })).toBe("2 spelers");
     expect(formatteerGetal(1234.5)).toBe("1.234,5");
+  });
+
+  test("de Nederlandse catalogus zegt hulpmiddel en eigenschap", () => {
+    const fout = Object.entries(nl).filter(([, bericht]) => {
+      const waarde =
+        typeof bericht === "string" ? bericht : Object.values(bericht).join(" ");
+      return /\b(tool|tools|record|records)\b/i.test(
+        waarde.replace(/\{\w+\}/g, ""),
+      );
+    });
+    expect(fout).toEqual([]);
+  });
+
+  test("keuzewaarden zijn leesbaar in beide talen", async () => {
+    await laadTaal("nl");
+    expect(schemaWaarde("Groot")).toBe("Groot");
+    expect(schemaWaarde("Handmatig")).toBe("Handmatig");
+    expect(schemaWaarde("Applaus")).toBe("Applaus");
+    expect(schemaWaarde("familie")).toBe("Familie");
+    expect(schemaWaarde("JaNee")).toBe("Ja/nee");
+
+    await laadTaal("en");
+    expect(schemaWaarde("Groot")).toBe("Large");
+    expect(schemaWaarde("klein")).toBe("Small");
+    expect(schemaWaarde("Applaus")).toBe("Applause");
+    expect(schemaWaarde("familie")).toBe("Family");
+    expect(schemaWaarde("JaNee")).toBe("Yes/no");
+    expect(schemaWaarde("Handmatig")).toBe("Manual");
+    expect(schemaWaarde("Ja")).toBe("Yes");
+    expect(schemaWaarde("Nee")).toBe("No");
+    expect(schemaWaarde("Beeld")).toBe("Image");
+    expect(schemaWaarde("Groen")).toBe("Green");
+  });
+
+  test("standaard terugvalteksten bestaan in beide talen", async () => {
+    await laadTaal("nl");
+    expect(t("algemeen.geen")).toBe("Geen");
+    expect(t("schema.placeholder.kleur")).toBe("groen of #1f5c40");
+
+    await laadTaal("en");
+    expect(t("algemeen.geen")).toBe("None");
+    expect(t("schema.placeholder.kleur")).toBe("green or #1f5c40");
   });
 
   test("de taallijst bevat Nederlands en Engels", () => {

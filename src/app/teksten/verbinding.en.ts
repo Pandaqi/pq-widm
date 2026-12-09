@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 /**
  * The lobby, the player page, the screen and the connection status.
  * English translation. Keys match `verbinding.ts` exactly.
@@ -125,3 +126,5 @@ export const verbindingTekstenEn = {
     "That code is not correct. Ask the host for the code.",
   "verbinding.scherm.geenCode": "Ask the host for the code.",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(verbindingTekstenEn, "en");

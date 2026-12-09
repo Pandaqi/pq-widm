@@ -33,8 +33,11 @@
   import type { PakketRecord } from "./types";
   import { ontgrendelGeluid, stopGeluid } from "./geluid";
   import "./teksten/sessie";
+  import "./teksten/sessie-en-lader";
   import "./teksten/verbinding";
+  import "./teksten/verbinding-en-lader";
   import "./teksten/executie";
+  import "./teksten/executie-en-lader";
 
   interface Props {
     alleenLokaal: boolean;

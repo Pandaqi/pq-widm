@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from "../core/i18n";
   import { toolNaam } from "../tools/meta-teksten";
+  import { schemaWaarde } from "./schema-taal";
   import type { ToolSchema } from "../core/types";
   import {
     maakReferentie,
@@ -19,7 +20,8 @@
   );
 
   function waardenTekst(veld: ReferentieVeld): string {
-    return veld.waarden?.join(", ") ?? "geen";
+    if (!veld.waarden || veld.waarden.length === 0) return t("algemeen.geen");
+    return veld.waarden.map(schemaWaarde).join(", ");
   }
 </script>
 
@@ -41,7 +43,11 @@
             <td><code>{veld.sleutel}</code></td>
             <td>{veld.type}</td>
             <td>{veld.verplicht ? t("algemeen.ja") : t("algemeen.nee")}</td>
-            <td>{veld.standaard ?? "geen"}</td>
+            <td>
+              {veld.standaard === undefined
+                ? t("algemeen.geen")
+                : schemaWaarde(String(veld.standaard))}
+            </td>
             <td>{waardenTekst(veld)}</td>
           </tr>
         {/each}

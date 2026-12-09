@@ -1,0 +1,45 @@
+// Starter package: a valid skeleton to fill in yourself.
+// Replace the names, the challenge and the timer with your own evening.
+
+# Pakket
+Naam => Starter Package
+Taal => en
+Groep => leeg
+Versie => 1
+Bijgewerkt => 2026-12-08
+Thema => basis
+Beschrijving => >
+  An empty starter package with four players, one mole and one challenge.
+  Fill in the names, the story and the tools yourself.
+AantalSpelers => 4
+Duur => 10m
+
+# Spelers
+## Speler 1
+## Speler 2
+## Speler 3
+## Speler 4
+
+# Mol
+## Speler 1
+
+# Opdrachten
+## Challenge 1
+Intro => >
+  Describe here what the group will do.
+Pot => 500
+
+### Timer
+Duur => 10m
+Aftellen => Ja
+Interactief => Stop
+Alarm => Ja
+
+### Spellen
+Kas => groep
+Jokers => Ja
+
+#### Joker: first joker
+Aantal => 1
+Waarde => 1 point
+Verhandelbaar => Nee

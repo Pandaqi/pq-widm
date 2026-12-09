@@ -2,6 +2,7 @@
   import { t } from "../core/i18n";
   import type { TestProjectie, TestUitslagProjectie } from "../core/test";
   import "./teksten/test";
+  import "./teksten/test-en-lader";
 
   interface Props {
     test: TestProjectie;

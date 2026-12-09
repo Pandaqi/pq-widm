@@ -8,7 +8,7 @@ import { registreerTeksten } from "../../core/i18n";
 import type { Bericht } from "../../core/i18n/types";
 
 export const timerTeksten = {
-  "timer.meta": "Ingebouwde tool · tijd",
+  "timer.meta": "Ingebouwd hulpmiddel · tijd",
   "timer.titel": "Timer",
   "timer.intro": "Een grote klok voor een opdracht.",
   "timer.presets": "Duur",

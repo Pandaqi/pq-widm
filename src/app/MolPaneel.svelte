@@ -9,7 +9,7 @@
     type MolSessie,
     type MolTellerSoort,
   } from "../core/mol";
-  import "../tools/mol/teksten";
+  import "../tools/mol/teksten-lader";
 
   interface Props {
     definities: MolDefinitie[];

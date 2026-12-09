@@ -15,6 +15,7 @@
     type ZelftestRegel,
   } from "./instellingen";
   import "./teksten/sessie";
+  import "./teksten/sessie-en-lader";
 
   interface Props {
     sessies: WidmSessieBestand[];

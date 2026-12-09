@@ -11,6 +11,7 @@
   import { downloadBytes, downloadTekst } from "./pakket-import";
   import Icoon from "./Icoon.svelte";
   import "./teksten/test";
+  import "./teksten/test-en-lader";
 
   interface Props {
     testen: TestDefinitie[];

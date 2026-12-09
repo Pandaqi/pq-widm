@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 /**
  * English texts for the headquarters tool. The keys match the Dutch module
  * one to one. The Dutch source has both `kolommen` and `colommen`, so both
@@ -175,3 +176,5 @@ export const hoofdkwartierTekstenEn = {
   "hoofdkwartier.speler.jij": "You",
   "hoofdkwartier.speler.anoniem": "Camera",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(hoofdkwartierTekstenEn, "en");

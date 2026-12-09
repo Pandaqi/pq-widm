@@ -7,6 +7,7 @@
   import { speelCue } from "./geluid";
   import TimerWeergave from "./TimerWeergave.svelte";
   import "./teksten/schermen";
+  import "./teksten/schermen-en-lader";
 
   interface Props {
     show: ShowSnapshot;

@@ -14,6 +14,7 @@
     HoofdkwartierOpnameHerinnering,
   } from "../core/herinneringen";
   import "./teksten/herinneringen";
+  import "./teksten/herinneringen-en-lader";
 
   interface Props {
     sessie: WidmSessieBestand | null;

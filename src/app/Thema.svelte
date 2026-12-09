@@ -11,6 +11,7 @@
   } from "../core/formaten";
   import { ernstLabel, t } from "../core/i18n";
   import "./teksten/thema";
+  import "./teksten/thema-en-lader";
   import {
     SCHADUW,
     STANDAARD_IDS,

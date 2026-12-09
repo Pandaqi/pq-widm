@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 /**
  * The screens on the host page and in the projection window.
  */
@@ -94,3 +95,5 @@ export const schermenTekstenEn = {
   "schermen.soort.executie": "Execution",
   "schermen.soort.vrij": "Free",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(schermenTekstenEn, "en");

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from "../core/i18n";
   import type { MolGeheimStatus, MolProjectie } from "../core/mol";
-  import "../tools/mol/teksten";
+  import "../tools/mol/teksten-lader";
 
   interface Props {
     projectie: MolProjectie;

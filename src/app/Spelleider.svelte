@@ -157,7 +157,9 @@
     verbindingsStatusLabel,
   } from "./verbinding-weergave";
   import "./teksten/sessie";
+  import "./teksten/sessie-en-lader";
   import "./teksten/verbinding";
+  import "./teksten/verbinding-en-lader";
 
   interface Props {
     sessie: WidmSessieBestand | null;

@@ -12,7 +12,9 @@
   } from "../core/widm";
   import { ernstLabel, t } from "../core/i18n";
   import "./teksten/editor";
+  import "./teksten/editor-en-lader";
   import "./teksten/pakketten";
+  import "./teksten/pakketten-en-lader";
   import CodeEditor from "./CodeEditor.svelte";
   import Testloop from "./Testloop.svelte";
   import NormalisatieDialog from "./NormalisatieDialog.svelte";

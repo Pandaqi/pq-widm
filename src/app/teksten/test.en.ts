@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 /**
  * The quiz on the host screen, the player's phone and the projector.
  * No semicolons and no em dashes in the texts.
@@ -279,3 +280,5 @@ export const testTekstenEn = {
   "test.winst.snelste": "Fastest time",
   "test.winst.minsteFouten": "Fewest mistakes",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(testTekstenEn, "en");

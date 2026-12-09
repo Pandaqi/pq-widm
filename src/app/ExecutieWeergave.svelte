@@ -2,6 +2,7 @@
   import { t } from "../core/i18n";
   import { kleurLabel, type ExecutieProjectie } from "../core/executie";
   import "./teksten/executie";
+  import "./teksten/executie-en-lader";
 
   interface Props {
     projectie: ExecutieProjectie;

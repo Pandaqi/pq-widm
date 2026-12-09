@@ -2,6 +2,7 @@
   import { t } from "../core/i18n";
   import { rolUrl, type Rol } from "./rol";
   import "./teksten/sessie";
+  import "./teksten/sessie-en-lader";
 
   interface Props {
     rol: Exclude<Rol, "spelleider">;

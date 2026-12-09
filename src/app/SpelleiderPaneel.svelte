@@ -36,6 +36,7 @@
     stopGeluid,
   } from "./geluid";
   import "./teksten/spelleider";
+  import "./teksten/spelleider-en-lader";
 
   interface Props {
     sessie: WidmSessieBestand;

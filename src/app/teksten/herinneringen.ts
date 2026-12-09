@@ -6,8 +6,7 @@ export const herinneringenTeksten = {
   "herinneringen.titel": "Herinneringen",
   "herinneringen.intro":
     "Alles wat tijdens de avond gebeurde, verzameld op één tijdlijn. Chat, resultaten en belangrijke momenten blijven in deze sessie bewaard.",
-  "herinneringen.leeg":
-    "Er is nog niets om terug te kijken. Start een tool of laat spelers chatten.",
+    "herinneringen.leeg": "Er is nog niets om terug te kijken. Start een hulpmiddel of laat spelers chatten.",
   "herinneringen.start": "Start afterparty",
   "herinneringen.export": "Exporteer tijdlijn",
   "herinneringen.bekijk": "Bekijk dit moment",

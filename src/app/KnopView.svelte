@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "./teksten/spel-ui-lader";
   import { onMount, untrack } from "svelte";
   import type { WidmRecord } from "../core/widm";
   import {

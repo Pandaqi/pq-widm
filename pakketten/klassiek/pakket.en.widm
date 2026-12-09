@@ -1,0 +1,183 @@
+// The Classic Mole Evening: a complete evening for eight players.
+// All names, stories and challenges are original.
+
+# Pakket
+Naam => The Classic Mole Evening
+Taal => en
+Groep => klassiek
+Versie => 1
+Bijgewerkt => 2026-12-08
+Thema => widm
+Spelleider => The organiser
+Beschrijving => >
+  A complete evening for eight players with three challenges, a quiz
+  and an execution. Without brand material from an existing programme.
+AantalSpelers => 8
+Duur => 2u30m
+
+# Spelers
+## Anouk
+Kleur => groen
+## Bas
+Kleur => blauw
+## Cato
+Kleur => geel
+## Daan
+Kleur => rood
+## Evi
+Kleur => paars
+## Finn
+Kleur => oranje
+## Gijs
+Kleur => turquoise
+## Hana
+Kleur => wit
+
+# Mol
+## Evi
+
+# Opdrachten
+## The auction
+Intro => >
+  Five envelopes lie on the table. Each team chooses one lot and
+  defends its bid. Only the right lot earns money.
+Pot => 800
+
+### Timer
+Duur => 15m
+Aftellen => Ja
+Interactief => Stop
+Alarm => Ja
+
+### Code
+Volgorde => kavel | kluis
+
+#### kavel
+Tekst => Which lot is the right one?
+Code => 3
+Type => Getal
+Pogingen => 2
+Hint => Count the chairs in the room.
+
+#### kluis
+Tekst => The safe asks for the name of the auctioneer.
+Code => Anouk
+Pogingen => 3
+
+### Schermen
+Volgorde => bod | uitslag
+Automatisch => Nee
+
+#### bod
+Kleur => #2b2b2b
+Boodschap => Place your bid.
+TijdZichtbaar => 8s
+
+#### uitslag
+Kleur => #14532d
+Boodschap => The right lot has been sold.
+TijdZichtbaar => 5s
+
+### Spellen
+Kas => team
+Jokers => Ja
+Vrijstellingen => Groen | Groep
+Veiling => Ja
+Koffers => Ja
+Jury => Afgevallen
+
+#### Joker: auction joker
+Aantal => 1
+Waarde => 1 point
+Verhandelbaar => Ja
+
+#### Veiling: lot 1
+Kavel => Joker
+Startbod => 100
+Stap => 50
+Gesloten => Nee
+
+#### Koffer: case 2
+Bedrag => 1000
+Open => Nee
+
+## The search
+Intro => >
+  Split the group into two teams. Each team gets a radio and
+  searches for its half of the key.
+Pot => 1200
+
+### Timer
+Duur => 25m
+Aftellen => Ja
+Interactief => Stop
+Alarm => Ja
+Waarschuwing => 3m
+
+### Portofoon
+Kanaal => search-evening
+Anoniem => Ja
+MaximaleBerichten => 40
+Geschiedenis => 10
+Moderatie => Ja
+Snelheid => 12
+
+### Mol
+Rolcheck => Ja
+Molpost => Ja
+Hints => Ja
+Hulpmiddelen => Ja
+Codes => 2
+MolpostLimiet => 3
+
+#### Hint: Hint one
+Hint => Look under the table with the green edge.
+Opdracht => The search
+Kosten => 100
+Onthul => Handmatig
+
+## The quiz
+Intro => >
+  Eight players, one quiz. Whoever does worst leaves the evening.
+Pot => 2000
+
+### Test
+Naam => The evening quiz
+Modus => Live
+Punten => 1
+Straf => 0
+Winst => MeesteGoed
+Troeven => Joker | AntwoordWeg | Overslaan
+TroefPerSpeler => 1
+JokerPunten => 1
+MaximaleTijd => 10m
+Onthul => AanHetEind
+Feedback => Ja
+Terug => Ja
+
+#### Where was the first envelope?
+Antwoorden => On the table | Under the chair | In the hallway
+Correct => On the table
+
+#### How many lots were there?
+Type => Getal
+Correct => 5
+
+#### Which team found the key?
+Antwoorden => Team North | Team South | Neither
+Correct => Team North
+
+### Executie
+Weergave => Projector
+Timing => Handmatig
+Afvallers => 1
+Molregel => Ja
+Volgorde => Ranglijst
+OnthulMol => AanHetEind
+Bron => Test
+
+### Spelleider
+PotDoel => 5000
+PotStap => 100
+Geluid => Ja
+Noodknop => Bevestigen

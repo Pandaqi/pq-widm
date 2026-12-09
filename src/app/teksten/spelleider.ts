@@ -88,7 +88,7 @@ export const spelleiderTeksten = {
   "spelleider.draaiboek.notitie.bewaar": "Bewaar notitie",
   "spelleider.draaiboek.notitie.bewaard": "Notitie bewaard.",
   "spelleider.draaiboek.pot": "Maximaal {bedrag}",
-  "spelleider.draaiboek.tools": "Tools",
+  "spelleider.draaiboek.tools": "Hulpmiddelen",
   "spelleider.draaiboek.teLang": "Duurt langer dan gepland",
   "spelleider.draaiboek.verstreken": "{tijd} bezig",
   "spelleider.draaiboek.gepland": "{tijd} gepland",

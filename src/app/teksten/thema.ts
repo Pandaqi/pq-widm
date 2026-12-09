@@ -11,7 +11,7 @@ export const themaTeksten = {
   "thema.titel": "Thema",
   "thema.intro": "Kies de sfeer van de app. Je keuze blijft op dit apparaat bewaard. De projector gebruikt de schermkleuren van hetzelfde thema.",
   "thema.kies.titel": "Kies een thema",
-  "thema.kies.uitleg": "Eén thema per app. Welk thema je ook kiest, de tools blijven hetzelfde.",
+  "thema.kies.uitleg": "Eén thema per app. Welk thema je ook kiest, de hulpmiddelen blijven hetzelfde.",
   "thema.actief": "Nu actief",
   "thema.gebruik": "Gebruik {naam}",
   "thema.geactiveerd": "\"{naam}\" is nu actief.",

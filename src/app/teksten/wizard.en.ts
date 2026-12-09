@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 /**
  * The wizard for a new evening.
  * English translation. Keys match `wizard.ts` exactly.
@@ -44,3 +45,5 @@ export const wizardTekstenEn = {
   "wizard.startHelp": "The app opens the package in the package view. You can change it after that.",
   "wizard.stap3Fout": "Add at least one challenge with a name.",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(wizardTekstenEn, "en");

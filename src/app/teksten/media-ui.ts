@@ -2,6 +2,7 @@
  * Teksten van de mediaweergave, het hoofdkwartierbeeld, de hostgrendel en de
  * projectpagina.
  */
+import { registreerTeksten } from "../../core/i18n";
 import type { Bericht } from "../../core/i18n/types";
 
 export const mediaUiTeksten = {
@@ -116,3 +117,5 @@ export const mediaUiTeksten = {
   "media.hq.maxDuur": "MaxDuur (seconden)",
   "media.hq.schermLabel": "· scherm",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(mediaUiTeksten);

@@ -2,6 +2,7 @@
   import { t } from "../core/i18n";
   import { duurTekst, klokTekst, type TimerProjectie } from "../core/timer";
   import "./teksten/timer";
+  import "./teksten/timer-en-lader";
 
   interface Props {
     projectie: TimerProjectie;

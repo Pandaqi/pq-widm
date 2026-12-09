@@ -1,6 +1,19 @@
 import type { PakketKaart } from "./meta";
 
 export type DuurFilter = "kort" | "midden" | "lang";
+
+/** Een pakket met een taal en een groep, zoals een meegeleverd pakket. */
+export interface Taalvariant {
+  id: string;
+  groep: string;
+  taal: string;
+}
+
+export interface Taalgroep<T extends Taalvariant> {
+  kaart: T;
+  varianten: T[];
+  talen: string[];
+}
 export type SpelersFilter = "klein" | "normaal" | "groot";
 
 export interface GalerijFilter {
@@ -71,6 +84,57 @@ export function sorteerPakketten(
   return [...kaarten].sort((a, b) =>
     a.naam.localeCompare(b.naam, "nl", { sensitivity: "base" }),
   );
+}
+
+/** De variant van deze groep in de gevraagde taal, met Nederlands als terugval. */
+export function kiesVariantVoorTaal<T extends Taalvariant>(
+  kaart: T,
+  alle: readonly T[],
+  taal: string,
+): T {
+  const varianten = alle.filter((item) => item.groep === kaart.groep);
+  return (
+    varianten.find((item) => item.taal === taal) ??
+    varianten.find((item) => item.taal === "nl") ??
+    varianten.find((item) => !item.taal) ??
+    kaart
+  );
+}
+
+/** Eén kaart per groep, in de taal van de app. */
+export function groepeerVarianten<T extends Taalvariant>(
+  alle: readonly T[],
+  taal: string,
+): Taalgroep<T>[] {
+  const groepen = new Map<string, T[]>();
+  for (const item of alle) {
+    const lijst = groepen.get(item.groep);
+    if (lijst) lijst.push(item);
+    else groepen.set(item.groep, [item]);
+  }
+  return [...groepen.values()].map((varianten) => {
+    const eerste = varianten[0]!;
+    return {
+      kaart: kiesVariantVoorTaal(eerste, varianten, taal),
+      varianten,
+      talen: [...new Set(varianten.map((item) => item.taal).filter(Boolean))],
+    };
+  });
+}
+
+/** De gekozen variant per groep, bijvoorbeeld voor de galerij. */
+export function kiesGebundeldVoorTaal<T extends Taalvariant>(
+  alle: readonly T[],
+  taal: string,
+): T[] {
+  return groepeerVarianten(alle, taal).map((groep) => groep.kaart);
+}
+
+export function groepeerGebundeld<T extends Taalvariant>(
+  alle: readonly T[],
+  taal: string,
+): Taalgroep<T>[] {
+  return groepeerVarianten(alle, taal);
 }
 
 export function uniekeTools(kaarten: readonly PakketKaart[]): string[] {

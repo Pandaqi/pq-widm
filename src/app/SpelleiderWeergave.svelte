@@ -5,6 +5,7 @@
     type SpelleiderProjectie,
   } from "../core/spelleider";
   import "./teksten/spelleider";
+  import "./teksten/spelleider-en-lader";
 
   interface Props {
     projectie: SpelleiderProjectie;

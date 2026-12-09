@@ -29,11 +29,15 @@
   import MolSpeler from "./MolSpeler.svelte";
   import HoofdkwartierSpeler from "./HoofdkwartierSpeler.svelte";
   import "./teksten/sessie";
+  import "./teksten/sessie-en-lader";
   import { klokTekst, type TimerProjectie } from "../core/timer";
   import type { PortofoonBijlage } from "../core/portofoon";
   import "./teksten/timer";
+  import "./teksten/timer-en-lader";
   import "./teksten/verbinding";
+  import "./teksten/verbinding-en-lader";
   import "./teksten/executie";
+  import "./teksten/executie-en-lader";
 
   interface Props {
     alleenLokaal: boolean;

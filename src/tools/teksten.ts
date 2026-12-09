@@ -3,6 +3,7 @@
  * een tool houdt zijn id, rollen en vlaggen; de woorden staan hier, zodat ze
  * per taal bestaan.
  */
+import { registreerTeksten } from "../core/i18n";
 import type { Bericht } from "../core/i18n/types";
 
 export const toolMetaTeksten = {
@@ -106,3 +107,5 @@ export const toolMetaTeksten = {
   "tool.spelleider.familie": "spel",
   "tool.spelleider.tags": "draaiboek, pot, host, noodknop",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(toolMetaTeksten);

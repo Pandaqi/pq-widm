@@ -45,17 +45,14 @@ declare const __PQ_HEEFT_EN__: boolean | undefined;
 
 const laders = new Map<string, TaalLader>();
 laders.set("nl", async () => {
-  const module = await import("./talen/nl");
+  const module = await import("./talen/nl-runtime");
   return module;
 });
 if (typeof __PQ_HEEFT_EN__ === "undefined" || __PQ_HEEFT_EN__) {
   laders.set("en", async () => {
     // Twee delen, zodat elke chunk onder het chunkplafond blijft.
-    const [basis, schermen] = await Promise.all([
-      import("./talen/en-basis"),
-      import("./talen/en-schermen"),
-    ]);
-    return { default: { ...basis.default, ...schermen.default } };
+    const module = await import("./talen/en-runtime");
+    return module;
   });
 }
 
@@ -193,7 +190,13 @@ export async function laadTaal(code: string): Promise<boolean> {
     return false;
   }
   if (module?.default) {
-    catalogi.set(code, new Map(Object.entries(module.default)));
+    // Samenvoegen, niet vervangen. Schermen die al Engelse teksten hebben
+    // geregistreerd, houden die vast na een taalwissel.
+    const bestaand = catalogi.get(code) ?? new Map<string, Bericht>();
+    for (const [sleutel, bericht] of Object.entries(module.default)) {
+      bestaand.set(sleutel, bericht);
+    }
+    catalogi.set(code, bestaand);
   }
 
   actieveTaal = code;

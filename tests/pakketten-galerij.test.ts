@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   filterPakketten,
+  kiesGebundeldVoorTaal,
   sorteerPakketten,
   uniekeTags,
   uniekeTools,
@@ -14,7 +15,7 @@ import { parseWidm } from "../src/core/widm";
 import { maakOpslag, maakUi } from "./helpers";
 
 function kaarten() {
-  return GEBUNDELDE_PAKKETTEN.map((pakket) =>
+  return kiesGebundeldVoorTaal(GEBUNDELDE_PAKKETTEN, "nl").map((pakket) =>
     pakketKaart(pakket.tekst, {
       id: pakket.id,
       heeftCode: Boolean(pakket.code),
@@ -122,11 +123,10 @@ Correct => Ja
 
 describe("gebundelde pakketten", () => {
   test("er zijn drie pakketten: demo, klassiek en leeg", () => {
-    expect(GEBUNDELDE_PAKKETTEN.map((pakket) => pakket.id)).toEqual([
-      "demo",
-      "klassiek",
-      "leeg",
-    ]);
+    expect(new Set(GEBUNDELDE_PAKKETTEN.map((pakket) => pakket.groep))).toEqual(
+      new Set(["demo", "klassiek", "leeg"]),
+    );
+    expect(GEBUNDELDE_PAKKETTEN).toHaveLength(6);
     const alle = kaarten();
     expect(alle).toHaveLength(3);
     expect(alle.every((item) => item.bron === "meegeleverd")).toBe(true);

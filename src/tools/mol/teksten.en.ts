@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 /**
  * English texts for the mole tool. The keys match the Dutch module one to one.
  */
@@ -228,3 +229,5 @@ export const molTekstenEn = {
   "mol.uitslag.overgeslagen": "This hint is skipped.",
   "mol.uitslag.alBeantwoord": "This question is already answered.",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(molTekstenEn, "en");

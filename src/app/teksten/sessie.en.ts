@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 /**
  * English texts for sessions, the hub, onboarding, settings and roles.
  */
@@ -18,6 +19,7 @@ export const sessieTekstenEn = {
   "hub.demo.meta": "Explained in 2 minutes",
   "hub.demo.tekst": "Open the sample package with four players, a timer, a code and a test.",
   "hub.demo.open": "Open the demo",
+  "hub.tools.titel": "Tools",
   "hub.tools.zoek": "Search a tool",
   "hub.tools.geen": "No tool found.",
   "hub.onboarding.titel": "How it works",
@@ -222,3 +224,5 @@ export const sessieTekstenEn = {
   "pwa.offline.tekst": "Your data stays in this browser. Save important evenings as a session file.",
   "pwa.offline.sluit": "Close",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(sessieTekstenEn, "en");

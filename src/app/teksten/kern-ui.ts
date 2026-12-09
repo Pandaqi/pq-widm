@@ -2,6 +2,7 @@
  * Teksten van de shell, de executie- en portofoonweergave en kleine
  * restplekken die nog geen eigen module hadden.
  */
+import { registreerTeksten } from "../../core/i18n";
 import type { Bericht } from "../../core/i18n/types";
 
 export const kernUiTeksten = {
@@ -49,3 +50,5 @@ export const kernUiTeksten = {
   "kernui.veld.geen": "geen",
   "kernui.open": "Open",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(kernUiTeksten);

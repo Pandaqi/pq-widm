@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 import type { Bericht } from "../../core/i18n/types";
 
 export const mediaUiTekstenEn = {
@@ -112,3 +113,5 @@ export const mediaUiTekstenEn = {
   "media.hq.maxDuur": "MaxDuur (seconds)",
   "media.hq.schermLabel": "· screen",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(mediaUiTekstenEn, "en");

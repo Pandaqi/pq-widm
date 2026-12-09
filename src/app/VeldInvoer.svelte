@@ -2,7 +2,15 @@
   import { untrack } from "svelte";
   import type { VeldDef } from "../core/types";
   import { t } from "../core/i18n";
-  import { schemaHelp, schemaLabel } from "./schema-taal";
+  import {
+    schemaHelp,
+    schemaLabel,
+    schemaWaarde,
+  } from "./schema-taal";
+  import "./teksten/kern-ui";
+  import "./teksten/kern-ui-en-lader";
+  import "./teksten/schema-ui";
+  import "./teksten/schema-ui-en-lader";
   import { veldTekst, veldWaarde } from "../core/widm/vorm";
 
   interface Props {
@@ -114,7 +122,7 @@
     >
       <option value="">{t("kernui.veld.geen")}</option>
       {#each veld.waarden ?? [] as keuze (keuze)}
-        <option value={keuze}>{keuze}</option>
+        <option value={keuze}>{schemaWaarde(keuze)}</option>
       {/each}
     </select>
   {:else if veld.type === "tekstblok"}

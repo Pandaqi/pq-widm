@@ -16,6 +16,7 @@
   import type { PakketRecord } from "./types";
   import type { SessieStartConfig } from "./sessie-start";
   import "./teksten/sessie";
+  import "./teksten/sessie-en-lader";
 
   interface Props {
     record: PakketRecord;

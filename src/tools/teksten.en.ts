@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../core/i18n";
 import type { Bericht } from "../core/i18n/types";
 
 export const toolMetaTekstenEn = {
@@ -101,3 +102,5 @@ export const toolMetaTekstenEn = {
   "tool.spelleider.familie": "game",
   "tool.spelleider.tags": "run sheet, pot, host, emergency button",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(toolMetaTekstenEn, "en");

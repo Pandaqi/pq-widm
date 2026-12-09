@@ -6,7 +6,7 @@
   } from "../core/mol";
   import type { WidmRecord } from "../core/widm";
   import { linkVoor, volgLink } from "./router";
-  import "../tools/mol/teksten";
+  import "../tools/mol/teksten-lader";
 
   interface Props {
     waarden: Record<string, unknown>;

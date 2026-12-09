@@ -16,7 +16,7 @@
   } from "../core/formaten";
   import { berichtData } from "./verbinding-weergave";
   import { apparaatId, kamerUitUrl, leesDeelname } from "./kamer-opslag";
-  import "../tools/mol/teksten";
+  import "../tools/mol/teksten-lader";
 
   interface Props {
     alleenLokaal: boolean;

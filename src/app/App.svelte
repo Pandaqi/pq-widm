@@ -251,6 +251,7 @@
   import { downloadTekst } from "./pakket-import";
   import { GEBUNDELDE_PAKKETTEN } from "../core/pakketten/pakketten.generated";
   import { pakketKaart } from "../core/pakketten/meta";
+  import { groepeerGebundeld } from "../core/pakketten/galerij";
   import { schrijfWidmpakket } from "../core/widmpakket-schrijven";
   import { pakketBeeldDataUrl, verwijderPakketAssets } from "./pakket-assets";
   import {
@@ -264,6 +265,7 @@
   import type { SessieStartConfig } from "./sessie-start";
   import type { SessieActie } from "./sessie-acties";
   import "./teksten/sessie";
+  import "./teksten/sessie-en-lader";
 
   const registry = new ToolRegistry();
   for (const module of ingebouwdeTools()) registry.registerBuiltin(module);
@@ -278,21 +280,28 @@
 
   let route = $state<Route>(huidigeRoute());
   let pakketten = $state.raw<PakketRecord[]>([]);
-  const galerijKaarten = GEBUNDELDE_PAKKETTEN.map((pakket) =>
-    pakketKaart(pakket.tekst, {
-      id: pakket.id,
-      heeftCode: Boolean(pakket.code),
-      codeBestanden: pakket.code ? ["code/main.js"] : [],
-      tags: pakket.tags,
-      licentie: pakket.licentie,
-      bron: "meegeleverd",
-    }),
+  let galerijKaarten = $derived(
+    groepeerGebundeld(GEBUNDELDE_PAKKETTEN, huidigeTaal()).map(({ kaart }) =>
+      pakketKaart(kaart.tekst, {
+        id: kaart.id,
+        groep: kaart.groep,
+        heeftCode: Boolean(kaart.code),
+        codeBestanden: kaart.code ? ["code/main.js"] : [],
+        tags: kaart.tags,
+        licentie: kaart.licentie,
+        bron: "meegeleverd",
+      }),
+    ),
   );
   let galerijGeopend = $derived(
     new Set(
       pakketten
         .map((pakket) => pakket.galerijId)
-        .filter((id): id is string => Boolean(id)),
+        .filter((id): id is string => Boolean(id))
+        .map(
+          (id) => GEBUNDELDE_PAKKETTEN.find((item) => item.id === id)?.groep,
+        )
+        .filter((groep): groep is string => Boolean(groep)),
     ),
   );
   let sessies = $state.raw<WidmSessieBestand[]>([]);

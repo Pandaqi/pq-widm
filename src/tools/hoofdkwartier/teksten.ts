@@ -8,7 +8,7 @@ import { registreerTeksten } from "../../core/i18n";
 import type { Bericht } from "../../core/i18n/types";
 
 export const hoofdkwartierTeksten = {
-  "hoofdkwartier.meta": "Ingebouwde tool · verbinding",
+  "hoofdkwartier.meta": "Ingebouwd hulpmiddel · verbinding",
   "hoofdkwartier.titel": "Hoofdkwartier",
   "hoofdkwartier.intro":
     "Een controlekamer met camera's, schermen, chat, notities en opnames. Richt hem in zoals je avond nodig heeft.",

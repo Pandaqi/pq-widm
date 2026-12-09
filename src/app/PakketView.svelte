@@ -2,7 +2,9 @@
   import { onMount, untrack } from "svelte";
   import { ernstLabel, formatteerGetal, t } from "../core/i18n";
   import "./teksten/editor";
+  import "./teksten/editor-en-lader";
   import "./teksten/pakketten";
+  import "./teksten/pakketten-en-lader";
   import { bestandsnaamVoor } from "../core/bestandsnamen";
   import {
     isBeeldPad,

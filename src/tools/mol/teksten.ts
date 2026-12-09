@@ -8,11 +8,10 @@ import { registreerTeksten } from "../../core/i18n";
 import type { Bericht } from "../../core/i18n/types";
 
 export const molTeksten = {
-  "mol.meta": "Ingebouwde tool · geheim",
+  "mol.meta": "Ingebouwd hulpmiddel · geheim",
   "mol.titel": "Mol",
   "mol.view.titel": "Mol, rollen en geheimen",
-  "mol.view.intro":
-    "Deze tool bewaart wie de mol is, welke hints er zijn en welke geheime opdrachten er lopen. Spelers zien alleen hun eigen rol en hun eigen geheimen.",
+    "mol.view.intro": "Dit hulpmiddel bewaart wie de mol is, welke hints er zijn en welke geheime opdrachten er lopen. Spelers zien alleen hun eigen rol en hun eigen geheimen.",
   "mol.view.start": "Open de spelleider",
   "mol.view.uitleg":
     "Start de mol in de spelleider. Daarna maakt de app per speler een code. De speler typt die code op de rolcheckpagina in en ziet alleen zijn eigen uitkomst.",

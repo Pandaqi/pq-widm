@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "./teksten/media-ui-lader";
   import type { MediaDefinitie, MediaState, MediaSfeer } from "../core/media";
   import { t, type BerichtSleutel } from "../core/i18n";
 

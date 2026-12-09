@@ -1,3 +1,4 @@
+import { registreerTeksten } from "../../core/i18n";
 /**
  * English texts for the radio tool. The keys match the Dutch module one to one.
  */
@@ -114,3 +115,5 @@ export const portofoonTekstenEn = {
   "portofoon.view.snelheid": "Speed",
   "portofoon.view.moderatie": "Moderation",
 } as const satisfies Record<string, Bericht>;
+
+registreerTeksten(portofoonTekstenEn, "en");

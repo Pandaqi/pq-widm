@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from "../core/i18n";
   import "./teksten/help";
+  import "./teksten/help-en-lader";
   import { linkVoor, volgLink } from "./router";
 
   const HUB = { naam: "hub" } as const;

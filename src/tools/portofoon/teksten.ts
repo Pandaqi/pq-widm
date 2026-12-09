@@ -8,7 +8,7 @@ import { registreerTeksten } from "../../core/i18n";
 import type { Bericht } from "../../core/i18n/types";
 
 export const portofoonTeksten = {
-  "portofoon.meta": "Ingebouwde tool · verbinding",
+  "portofoon.meta": "Ingebouwd hulpmiddel · verbinding",
   "portofoon.titel": "Portofoon",
   "portofoon.intro":
     "Een tijdelijke chat voor deze sessie. Na het stoppen blijft er niets van over.",

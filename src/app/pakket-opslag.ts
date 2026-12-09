@@ -9,7 +9,7 @@ import type { PakketRecord } from "./types";
 
 const SLEUTEL = "pqwidm:pakketten";
 
-interface BewaardPakket {
+export interface BewaardPakket {
   id: string;
   naam: string;
   bestand: string;
@@ -44,7 +44,14 @@ function optiesVan(record: PakketRecord): {
 
 /** Bewaart wat na een herlaad nodig is. De bytes staan in IndexedDB. */
 export function bewaarPakketten(pakketten: readonly PakketRecord[]): boolean {
-  const bewaard: BewaardPakket[] = pakketten.map((record) => {
+  return standaardOpslag().schrijf(SLEUTEL, JSON.stringify(naarBewaard(pakketten)));
+}
+
+/** De bewaarde velden van elk pakket. Puur, zodat een test ze kan controleren. */
+export function naarBewaard(
+  pakketten: readonly PakketRecord[],
+): BewaardPakket[] {
+  return pakketten.map((record) => {
     const opties = optiesVan(record);
     return {
       id: record.id,
@@ -70,8 +77,39 @@ export function bewaarPakketten(pakketten: readonly PakketRecord[]): boolean {
       ...(opties.toolNamen ? { toolNamen: opties.toolNamen } : {}),
     };
   });
+}
 
-  return standaardOpslag().schrijf(SLEUTEL, JSON.stringify(bewaard));
+/** Zet bewaarde velden terug naar een pakketrecord. */
+export function vanBewaard(
+  item: BewaardPakket,
+  pakket: PakketRecord["pakket"],
+  diagnoses: PakketRecord["diagnoses"],
+  extra: {
+    geladen?: GeladenPakket;
+    bestanden?: Record<string, Uint8Array>;
+  } = {},
+): PakketRecord {
+  return {
+    id: item.id,
+    naam: item.naam,
+    bestand: item.bestand,
+    tekst: item.tekst,
+    pakket,
+    diagnoses,
+    ...(item.code !== undefined ? { code: item.code } : {}),
+    ...(extra.geladen ? { geladen: extra.geladen } : {}),
+    ...(extra.bestanden && Object.keys(extra.bestanden).length > 0
+      ? { bestanden: extra.bestanden }
+      : {}),
+    ...(item.themaVoorstel ? { themaVoorstel: item.themaVoorstel } : {}),
+    ...(item.beeldWaarschuwing
+      ? { beeldWaarschuwing: item.beeldWaarschuwing }
+      : {}),
+    ...(item.bron ? { bron: item.bron } : {}),
+    ...(item.galerijId ? { galerijId: item.galerijId } : {}),
+    ...(item.taal ? { taal: item.taal } : {}),
+    ...(item.groep ? { groep: item.groep } : {}),
+  };
 }
 
 function leesBewaard(): BewaardPakket[] {
@@ -128,25 +166,12 @@ export async function leesPakketten(): Promise<PakketRecord[]> {
         };
     const gelezen = parseWidm(item.tekst, opties);
     const bestanden = await leesPakketBestanden(item.id, item.bestandPaden);
-    resultaat.push({
-      id: item.id,
-      naam: item.naam,
-      bestand: item.bestand,
-      tekst: item.tekst,
-      pakket: gelezen.pakket,
-      diagnoses: gelezen.diagnoses,
-      ...(item.code !== undefined ? { code: item.code } : {}),
-      ...(geladen ? { geladen } : {}),
-      ...(Object.keys(bestanden).length > 0 ? { bestanden } : {}),
-      ...(item.themaVoorstel ? { themaVoorstel: item.themaVoorstel } : {}),
-      ...(item.beeldWaarschuwing
-        ? { beeldWaarschuwing: item.beeldWaarschuwing }
-        : {}),
-      ...(item.bron ? { bron: item.bron } : {}),
-      ...(item.galerijId ? { galerijId: item.galerijId } : {}),
-      ...(item.taal ? { taal: item.taal } : {}),
-      ...(item.groep ? { groep: item.groep } : {}),
-    });
+    resultaat.push(
+      vanBewaard(item, gelezen.pakket, gelezen.diagnoses, {
+        ...(geladen ? { geladen } : {}),
+        bestanden,
+      }),
+    );
   }
 
   return resultaat;

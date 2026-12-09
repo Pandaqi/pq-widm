@@ -109,6 +109,45 @@ test("taalvarianten van een pakket wisselen mee", async ({ page }) => {
   ).toBeHidden();
 });
 
+test("de drie demo's wisselen mee van taal", async ({ page }) => {
+  await seedSessie(page);
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "De Verdwenen Burgemeester", exact: true }),
+  ).toBeVisible();
+
+  await page.getByLabel("Taal").selectOption("en");
+  await expect(
+    page.getByRole("heading", { name: "The Missing Mayor", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "The Classic Mole Evening", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Starter Package", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "De Verdwenen Burgemeester", exact: true }),
+  ).toBeHidden();
+});
+
+test("een taalwissel herlaadt de app niet", async ({ page }) => {
+  await seedSessie(page);
+  await page.goto("/");
+  await page.evaluate(() => {
+    (window as Window & { __taalProef?: string }).__taalProef = "blijft";
+  });
+
+  await page.getByLabel("Taal").selectOption("en");
+  await expect(
+    page.getByRole("heading", { name: /Prepare your/ }),
+  ).toBeVisible();
+  const proef = await page.evaluate(
+    () => (window as Window & { __taalProef?: string }).__taalProef,
+  );
+  expect(proef).toBe("blijft");
+});
+
 test("de taalkiezer past op 320 pixels zonder overloop", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await seedSessie(page);
