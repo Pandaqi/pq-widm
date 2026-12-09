@@ -13,6 +13,7 @@
   } from "../core/hoofdkwartier";
   import { downloadBlob } from "./pakket-import";
   import HoofdkwartierBeeld from "./HoofdkwartierBeeld.svelte";
+  import { afzenderNaam } from "./afzender";
   import "../tools/hoofdkwartier/teksten";
 
   interface Props {
@@ -670,7 +671,7 @@
                               <span class="hq-naam">
                                 {apparaat.naam}
                                 {#if apparaat.bron === "scherm"}
-                                  · scherm
+                                  {t("media.hq.schermLabel")}
                                 {/if}
                               </span>
                             {/if}
@@ -847,9 +848,9 @@
                                   .value as HoofdkwartierKanaalStand["bron"],
                               })}
                           >
-                            <option value="camera">Camera</option>
-                            <option value="scherm">Scherm</option>
-                            <option value="beide">Beide</option>
+                            <option value="camera">{t("media.hq.camera")}</option>
+                            <option value="scherm">{t("media.hq.scherm")}</option>
+                            <option value="beide">{t("media.hq.beide")}</option>
                           </select>
                         </label>
                         <label class="hq-vink">
@@ -950,7 +951,7 @@
                           />
                         </label>
                         <label>
-                          Status
+                          {t("media.hq.status")}
                           <input
                             type="text"
                             value={kanaal.statussen.join(" | ")}
@@ -968,7 +969,7 @@
 
                     {#if kanaal.statussen.length > 0}
                       <div class="hq-kanaal-status">
-                        <span class="hq-label">Status</span>
+                        <span class="hq-label">{t("media.hq.status")}</span>
                         <div class="hq-statussen">
                           {#each kanaal.statussen as status (status)}
                             <button
@@ -991,7 +992,7 @@
                         <div class="hq-berichten">
                           {#each sessie.state.berichten.filter((item) => item.kanaalId === kanaal.id).slice(-6) as bericht (bericht.id)}
                             <p>
-                              <span class="hq-van">{bericht.van ?? "Systeem"}</span>
+                              <span class="hq-van">{afzenderNaam(bericht.van, t("media.hq.systeem"))}</span>
                               {bericht.tekst}
                               <button
                                 class="hq-weg"
@@ -1050,9 +1051,9 @@
                 <label>
                   {t("hoofdkwartier.paneel.kanaalBron")}
                   <select bind:value={nieuwKanaal.bron}>
-                    <option value="camera">Camera</option>
-                    <option value="scherm">Scherm</option>
-                    <option value="beide">Beide</option>
+                    <option value="camera">{t("media.hq.camera")}</option>
+                    <option value="scherm">{t("media.hq.scherm")}</option>
+                    <option value="beide">{t("media.hq.beide")}</option>
                   </select>
                 </label>
                 <label class="hq-vink">
@@ -1263,12 +1264,12 @@
                     <option value="480p">480p</option>
                     <option value="720p">720p</option>
                     <option value="1080p">1080p</option>
-                    <option value="eigen">eigen</option>
+                    <option value="eigen">{t("media.hq.eigen")}</option>
                   </select>
                 </label>
                 {#if sessie.state.instellingen.kwaliteit === "eigen"}
                   <label>
-                    {t("hoofdkwartier.view.video")} breedte
+                    {t("hoofdkwartier.view.video")} {t("media.hq.breedte")}
                     <input
                       type="number"
                       min="1"
@@ -1280,7 +1281,7 @@
                     />
                   </label>
                   <label>
-                    hoogte
+                    {t("media.hq.hoogte")}
                     <input
                       type="number"
                       min="1"
@@ -1341,7 +1342,7 @@
                   />
                 </label>
                 <label>
-                  MaxDuur (seconden)
+                  {t("media.hq.maxDuur")}
                   <input
                     type="number"
                     min="0"

@@ -399,6 +399,10 @@ export async function seedSessie(page: Page): Promise<void> {
 
 export async function seedAlleenLokaal(page: Page): Promise<void> {
   await page.addInitScript(() => {
+    // Alleen de eerste keer zaaien. Een herlaad mag een keuze van de gebruiker,
+    // zoals de taal, niet terugzetten.
+    const bestaand = localStorage.getItem("pqwidm:v1:instellingen");
+    if (bestaand) return;
     localStorage.setItem(
       "pqwidm:v1:instellingen",
       JSON.stringify({
@@ -409,6 +413,7 @@ export async function seedAlleenLokaal(page: Page): Promise<void> {
         wakeLock: false,
         projectorVeilig: false,
         alleenLokaal: true,
+        taal: "nl",
       }),
     );
   });

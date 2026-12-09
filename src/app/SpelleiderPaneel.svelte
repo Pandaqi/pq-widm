@@ -708,7 +708,7 @@
                         href={linkVoor({ naam: "tool", id: tool.id })}
                         target="_blank"
                         rel="noopener"
-                      >Open {tool.naam}</a>
+                      >{t("kernui.open")} {tool.naam}</a>
                     </li>
                   {/each}
                 </ul>

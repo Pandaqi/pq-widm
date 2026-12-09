@@ -1233,7 +1233,8 @@
                 speler: deelnemer.naam,
                 soort: troef,
                 ok: false,
-                bericht: uitslag?.bericht ?? "Deze troef is niet beschikbaar.",
+                bericht:
+                  uitslag?.bericht ?? t("kernui.spelleider.troefNietBeschikbaar"),
               },
               bericht.van,
             );
@@ -1310,7 +1311,7 @@
     voorkeurPeers.set(verzoek.apparaat, verzoek.peerId);
     if (sessie && !bewaarToegelaten(sessie.id, toegelaten)) {
       toonSpelleiderMelding(
-        "De lobby kon niet worden bewaard. De deelnemer werkt wel in dit tabblad.",
+        t("kernui.spelleider.lobbyNietBewaard"),
       );
     }
     verbinding?.stuur(
@@ -1355,7 +1356,7 @@
     voorkeurPeers.delete(deelnemer.apparaat);
     if (sessie && !bewaarToegelaten(sessie.id, toegelaten)) {
       toonSpelleiderMelding(
-        "De lobby kon niet worden bewaard. De wijziging geldt alleen in dit tabblad.",
+        t("kernui.spelleider.lobbyWijzigingNietBewaard"),
       );
     }
   }

@@ -57,6 +57,29 @@ export function isZipSoort(soort: Bestandssoort): boolean {
   return soort === "pakket" || soort === "thema";
 }
 
+const TAAL_IN_NAAM = /\.([a-z]{2,3})(?:[-_][a-z]{2,4})?\.(?:widm|widm-pakket|widmpakket|zip)$/i;
+
+/**
+ * De taal uit een bestandsnaam: `avond.en.widm` is Engels, `avond.widm` niet.
+ * Zo kan iemand per taal een los bestand maken zonder de inhoud te wijzigen.
+ */
+export function taalVanBestandsnaam(naam: string): string | undefined {
+  const gevonden = naam.trim().match(TAAL_IN_NAAM);
+  return gevonden?.[1]?.toLowerCase();
+}
+
+/** De naam zonder extensie en zonder taalsuffix: `avond.en.widm` wordt `avond`. */
+export function basisVanBestandsnaam(naam: string): string | undefined {
+  const zonderExtensie = naam
+    .trim()
+    .replace(/\.(?:widm|widm-pakket|widmpakket|zip)$/i, "");
+  const taalVrij = zonderExtensie.replace(
+    /\.([a-z]{2,3})(?:[-_][a-z]{2,4})?$/i,
+    "",
+  );
+  return (taalVrij || zonderExtensie).trim() || undefined;
+}
+
 const BEKENDE_EXTENSIE =
   /\.(?:widm|widm-[a-z]+|widmpakket|widmthema|widmsessie|widmresult|widmrol|zip)$/i;
 

@@ -41,6 +41,7 @@
     type WidmTool,
   } from "../core/widm";
   import { linkVoor } from "./router";
+  import { t } from "../core/i18n";
   import {
     SESSIE_OPSLAG_SLEUTEL,
     leesSessieOpslag,
@@ -204,30 +205,34 @@
     };
   })();
 
-  const PRINT_LABELS: Record<ProductiePrintSoort, string> = {
-    draaiboek: "Draaiboek",
-    pocket: "Pocket voor de spelleider",
-    briefgeld: "Briefgeld",
-    jokers: "Jokers",
-    vrijstellingen: "Vrijstellingen",
-    enveloppen: "Enveloppen",
-    molboekjes: "Molboekjes",
-    testformulieren: "Testformulieren",
-    naamkaartjes: "Naamkaartjes",
-    bordjes: "Bordjes",
-    checklist: "Checklist",
-  };
+  const PRINT_SLEUTELS = {
+    draaiboek: "spel.productie.print.draaiboek.label",
+    pocket: "spel.productie.print.pocket",
+    briefgeld: "spel.productie.print.briefgeld",
+    jokers: "spel.productie.print.jokers",
+    vrijstellingen: "spel.productie.print.vrijstellingen",
+    enveloppen: "spel.productie.print.enveloppen",
+    molboekjes: "spel.productie.print.molboekjes",
+    testformulieren: "spel.productie.print.testformulieren",
+    naamkaartjes: "spel.productie.print.naamkaartjes",
+    bordjes: "spel.productie.print.bordjes",
+    checklist: "spel.productie.print.checklist",
+  } as const;
 
-  const TABS: readonly [string, string][] = [
-    ["draaiboek", "Draaiboek"],
-    ["materiaal", "Materiaal en budget"],
-    ["crew", "Crew en groep"],
-    ["groepen", "Groepen en kanalen"],
-    ["print", "Printcentrum"],
-    ["checklist", "Checklist"],
-    ["proef", "Proefdraaien"],
-    ["logboek", "Logboek en terugblik"],
-  ];
+  function printLabel(soort: ProductiePrintSoort): string {
+    return t(PRINT_SLEUTELS[soort]);
+  }
+
+  let TABS = $derived.by((): readonly [string, string][] => [
+    ["draaiboek", t("spel.productie.tab.draaiboek")],
+    ["materiaal", t("spel.productie.tab.materiaal")],
+    ["crew", t("spel.productie.tab.crew")],
+    ["groepen", t("spel.productie.tab.groepen")],
+    ["print", t("spel.productie.tab.print")],
+    ["checklist", t("spel.productie.tab.checklist")],
+    ["proef", t("spel.productie.tab.proef")],
+    ["logboek", t("spel.productie.tab.logboek")],
+  ]);
 
   function bewaar(): void {
     if (sessie) {
@@ -282,7 +287,7 @@
 
   function startDeProef(): void {
     zet(startProef(stand));
-    melding = "De generale repetitie is gestart.";
+    melding = t("spel.productie.start.klaar");
   }
 
   function vinkProef(id: string, aan: boolean): void {
@@ -292,7 +297,7 @@
   function voegGroepToe(): void {
     const groep = papierGroep.trim();
     if (!groep) {
-      melding = "Vul een groepsnaam in.";
+      melding = t("spel.productie.groep.naam.nodig");
       return;
     }
     zet(
@@ -305,28 +310,28 @@
     papierGroep = "";
     papierScore = 0;
     papierNotitie = "";
-    melding = "De papieren groep staat klaar om samen te voegen.";
+    melding = t("spel.productie.groep.klaar");
   }
 
   function voegSamen(): void {
     if (stand.papier.length === 0) {
-      melding = "Er staat nog geen papieren groep klaar.";
+      melding = t("spel.productie.papier.leeg");
       return;
     }
     zet(samenvoegPapier(stand));
-    melding = "De papieren groepen zijn samengevoegd in het logboek.";
+    melding = t("spel.productie.papier.samengevoegd");
   }
 
   function bewaarGroepen(nieuw: GroepenState, regel?: string): void {
     if (!sessie) {
-      melding = "Open eerst een sessie om groepen te bewaren.";
+      melding = t("spel.productie.sessie.nodig");
       return;
     }
     const huidig = leesSessieOpslag();
     const inOpslag = huidig.sessies.find((item) => item.id === sessie.id);
     if (!inOpslag) {
       opslagFout = true;
-      melding = "De sessie staat niet meer in de opslag.";
+      melding = t("spel.productie.sessie.weg");
       return;
     }
     const metGroepen = bewaarGroepenState(inOpslag, nieuw, regel);
@@ -344,20 +349,20 @@
 
   function startGroepen(): void {
     if (!sessie) {
-      melding = "Open eerst een sessie. Zonder sessie heeft een groep geen kanaal.";
+      melding = t("spel.productie.groepen.nodig");
       return;
     }
     const huidig = leesSessieOpslag();
     const inOpslag = huidig.sessies.find((item) => item.id === sessie.id);
     if (!inOpslag) {
       opslagFout = true;
-      melding = "De sessie staat niet meer in de opslag.";
+      melding = t("spel.productie.sessie.weg");
       return;
     }
     const gestart = startGroepenSessie(inOpslag, Math.max(1, stand.teams));
     const state = groepenStateVanSessie(gestart);
     if (!state) {
-      melding = "De groepen konden niet worden aangemaakt.";
+      melding = t("spel.productie.groepen.fout");
       return;
     }
     const metKanalen = werkPortofoonKanalenBij(gestart, state);
@@ -369,7 +374,7 @@
     });
     groepen = state;
     window.dispatchEvent(new Event("pq:sessies-bijgewerkt"));
-    melding = `${state.groepen.length} groepen met elk een eigen kanaalnaam.`;
+    melding = t("spel.productie.groepen.klaar", { aantal: state.groepen.length });
   }
 
   function voegGroep(naam: string, kanaal: string): boolean {
@@ -380,19 +385,25 @@
       sessie?.kamer ?? "pq-widm",
     );
     if (uitkomst.uitslag === "kanaalDubbel") {
-      melding = "Die kanaalnaam is al van een andere groep.";
+      melding = t("spel.productie.kanaal.dubbel");
       return false;
     }
     if (uitkomst.uitslag === "vol") {
-      melding = `Er passen maximaal ${MAX_GROEPEN} groepen in één avond.`;
+      melding = t("spel.productie.groepen.vol", { maximum: MAX_GROEPEN });
       return false;
     }
     if (!uitkomst.groep) return false;
     bewaarGroepen(
       uitkomst.state,
-      `Groep "${uitkomst.groep.naam}" toegevoegd met kanaal ${uitkomst.groep.kanaal}.`,
+      t("spel.productie.groep.toegevoegd", {
+        naam: uitkomst.groep.naam,
+        kanaal: uitkomst.groep.kanaal,
+      }),
     );
-    melding = `${uitkomst.groep.naam} heeft kanaalnaam ${uitkomst.groep.kanaal}.`;
+    melding = t("spel.productie.groep.kanaal", {
+      naam: uitkomst.groep.naam,
+      kanaal: uitkomst.groep.kanaal,
+    });
     return true;
   }
 
@@ -400,15 +411,15 @@
     if (!groepen) return false;
     const uitkomst = hernoemGroep(groepen, id, naam);
     if (uitkomst.uitslag === "leeg") {
-      melding = "Vul een naam in.";
+      melding = t("spel.productie.naam.nodig");
       return false;
     }
     if (!uitkomst.groep || uitkomst.state === groepen) return true;
     bewaarGroepen(
       uitkomst.state,
-      `Groep hernoemd naar "${uitkomst.groep.naam}".`,
+      t("spel.productie.groep.hernoemd", { naam: uitkomst.groep.naam }),
     );
-    melding = `De groep heet nu ${uitkomst.groep.naam}.`;
+    melding = t("spel.productie.groep.heet", { naam: uitkomst.groep.naam });
     return true;
   }
 
@@ -416,19 +427,22 @@
     if (!groepen) return false;
     const uitkomst = koppelKanaal(groepen, id, kanaal);
     if (uitkomst.uitslag === "kanaalDubbel") {
-      melding = "Die kanaalnaam is al van een andere groep.";
+      melding = t("spel.productie.kanaal.dubbel");
       return false;
     }
     if (uitkomst.uitslag === "leeg") {
-      melding = "Vul een kanaal in.";
+      melding = t("spel.productie.kanaal.nodig");
       return false;
     }
     if (!uitkomst.groep || uitkomst.state === groepen) return true;
     bewaarGroepen(
       uitkomst.state,
-      `Groep "${uitkomst.groep.naam}" koppelt aan kanaalnaam ${uitkomst.groep.kanaal}.`,
+      t("spel.productie.groep.koppelt", {
+        naam: uitkomst.groep.naam,
+        kanaal: uitkomst.groep.kanaal,
+      }),
     );
-    melding = `De kanaalnaam is nu ${uitkomst.groep.kanaal}.`;
+    melding = t("spel.productie.kanaal.nu", { kanaal: uitkomst.groep.kanaal });
     return true;
   }
 
@@ -450,13 +464,13 @@
     const groep = nieuw.groepen.find((item) => item.id === id);
     bewaarGroepen(
       nieuw,
-      `Groep "${groep?.naam ?? id}" gaat ${
-        opPapier ? "op papier" : "weer online"
-      } verder.`,
+      `${groep?.naam ?? id}: ${opPapier
+        ? t("spel.groepen.papier.verder")
+        : t("spel.groepen.online")}`,
     );
     melding = opPapier
-      ? "De groep gaat op papier verder. Voeg de punten later samen."
-      : "De groep is weer online.";
+      ? t("spel.productie.papier.verder")
+      : t("spel.productie.weer.online");
   }
 
   function voegSamenMetPapier(id: string, punten: number): boolean {
@@ -466,9 +480,14 @@
     const groep = nieuw.groepen.find((item) => item.id === id);
     bewaarGroepen(
       nieuw,
-      `Papier van "${groep?.naam ?? id}" samengevoegd: ${punten} punten.`,
+      t("spel.productie.papier.samen.log", {
+        naam: groep?.naam ?? id,
+        punten,
+      }),
     );
-    melding = `De papieren punten van ${groep?.naam ?? "de groep"} staan erbij.`;
+    melding = t("spel.productie.papier.samen.klaar", {
+      naam: groep?.naam ?? id,
+    });
     return true;
   }
 
@@ -479,12 +498,15 @@
     bewaarGroepen(
       uitkomst.state,
       uitkomst.groep
-        ? `Speler "${naam}" gaat naar ${uitkomst.groep.naam}.`
-        : `Speler "${naam}" heeft geen groep meer.`,
+        ? t("spel.productie.speler.naar", {
+            naam,
+            groep: uitkomst.groep.naam,
+          })
+        : t("spel.productie.speler.zonder", { naam }),
     );
     melding = uitkomst.groep
-      ? `${naam} zit in ${uitkomst.groep.naam}.`
-      : `${naam} heeft geen groep.`;
+      ? t("spel.productie.speler.zit", { naam, groep: uitkomst.groep.naam })
+      : t("spel.productie.speler.geen", { naam });
   }
 
   function verwijder(id: string): void {
@@ -492,8 +514,11 @@
     const groep = groepen.groepen.find((item) => item.id === id);
     const nieuw = verwijderGroep(groepen, id);
     if (nieuw === groepen) return;
-    bewaarGroepen(nieuw, `Groep "${groep?.naam ?? id}" verwijderd.`);
-    melding = "De groep is verwijderd.";
+    bewaarGroepen(
+      nieuw,
+      t("spel.productie.groep.verwijderd", { naam: groep?.naam ?? id }),
+    );
+    melding = t("spel.productie.groep.weg");
   }
 
   function bewaarTerugblik(
@@ -513,7 +538,7 @@
       `logboek-${pakket.naam}`,
       "tekst",
     );
-    melding = "Het logboek is gedownload.";
+    melding = t("spel.productie.log.klaar");
   }
 
   function exportTerugblik(): void {
@@ -522,7 +547,7 @@
       `terugblik-${pakket.naam}`,
       "tekst",
     );
-    melding = "De terugblik is gedownload.";
+    melding = t("spel.productie.terugblik.klaar");
   }
 
   function print(soort: ProductiePrintSoort): void {
@@ -533,7 +558,7 @@
     });
     const venster = window.open("", "_blank");
     if (!venster) {
-      melding = "De browser houdt het printvenster tegen. Sta pop-ups toe.";
+      melding = t("spel.productie.print.popup");
       return;
     }
     venster.document.write(html);
@@ -554,27 +579,26 @@
     const url = `${window.location.href.split("#")[0]}#/spelleider`;
     const venster = window.open(url, "_blank");
     if (!venster) {
-      melding = "De browser houdt het tweede venster tegen. Sta pop-ups toe.";
+      melding = t("spel.productie.tweede.popup");
     }
   }
 
   function statusLabel(status: ProductieTaakStatus): string {
     return status === "klaar"
-      ? "Klaar"
+      ? t("spel.productie.status.klaar")
       : status === "bezig"
-        ? "Bezig"
-        : "Open";
+        ? t("spel.productie.status.bezig")
+        : t("spel.productie.status.open");
   }
 </script>
 
 <section class="productie" aria-labelledby="productie-kop">
   <header class="kop">
-    <p class="meta">Productie en organisatie</p>
+    <p class="meta">{t("spel.productie.meta")}</p>
     <h1 id="productie-kop">{definitie.naam}</h1>
     <p class="intro">
-      Alles voor de voorbereiding: het draaiboek, het materiaal, de crew, de
-      locatie, het budget, de print en de generale repetitie.
-      {#if definitie.locatie}Locatie: {definitie.locatie}.{/if}
+      {t("spel.productie.intro")}
+      {#if definitie.locatie}{t("spel.productie.locatie", { locatie: definitie.locatie })}{/if}
     </p>
   </header>
 
@@ -583,14 +607,13 @@
   {/if}
   {#if opslagFout}
     <p class="melding fout" role="alert">
-      De productiestand kon niet worden bewaard. Exporteer je logboek voordat
-      je de pagina sluit.
+      {t("spel.productie.opslag.fout")}
     </p>
   {/if}
 
   {#if waarschuwingen.length}
     <section class="vlak waarschuwingen" aria-labelledby="waarschuwing-kop">
-      <h2 id="waarschuwing-kop">Let op</h2>
+      <h2 id="waarschuwing-kop">{t("spel.productie.let.op")}</h2>
       <ul>
         {#each waarschuwingen as tekst}
           <li>{tekst}</li>
@@ -601,16 +624,13 @@
 
   {#if definitie.draaiboek.length === 0 && !definitie.heeftTool}
     <section class="vlak leeg" aria-labelledby="leeg-kop">
-      <h2 id="leeg-kop">Nog geen productie</h2>
-      <p>
-        Open een pakket met een Productie-blok. Of voeg een opdracht met een
-        tijd, materiaal en crew toe in de editor.
-      </p>
-      <a class="knop" href={linkVoor({ naam: "editor" })}>Open de editor</a>
+      <h2 id="leeg-kop">{t("spel.productie.leeg.titel")}</h2>
+      <p>{t("spel.productie.leeg.tekst")}</p>
+      <a class="knop" href={linkVoor({ naam: "editor" })}>{t("spel.productie.leeg.knop")}</a>
     </section>
   {/if}
 
-  <div class="tabbladen" role="tablist" aria-label="Productieonderdelen">
+  <div class="tabbladen" role="tablist" aria-label={t("spel.productie.tabs.label")}>
     {#each TABS as [naam, label]}
       <button
         type="button"
@@ -626,69 +646,70 @@
     <section class="vlak" aria-labelledby="draaiboek-kop">
       <div class="vlak-kop">
         <div>
-          <h2 id="draaiboek-kop">Draaiboek</h2>
+          <h2 id="draaiboek-kop">{t("spel.productie.draaiboek.titel")}</h2>
           <p class="muted">
-            {definitie.draaiboek.length}
-            {definitie.draaiboek.length === 1 ? "opdracht" : "opdrachten"}.
-            De tijd telt op vanaf de start.
+            {t("spel.productie.draaiboek.telling", {
+              aantal: definitie.draaiboek.length,
+            })}
           </p>
         </div>
         <button class="knop" type="button" onclick={() => print("draaiboek")}>
-          Print draaiboek
+          {t("spel.productie.print.draaiboek")}
         </button>
       </div>
       {#if planning.length === 0}
-        <p class="muted">Nog geen opdrachten in dit pakket.</p>
+        <p class="muted">{t("spel.productie.draaiboek.leeg")}</p>
       {:else}
         <div class="tijdlijn">
           {#each definitie.draaiboek as regel, index (regel.id)}
             {@const rij = planning[index]!}
             <article class="opdracht">
               <div class="opdracht-kop">
-                <p class="nummer">Opdracht {index + 1}</p>
+                <p class="nummer">{t("spel.productie.opdracht", { nummer: index + 1 })}</p>
                 <h3>{regel.naam}</h3>
                 <p class="muted">
-                  Start na {formatteerProductieDuur(rij.start)} ·
-                  {formatteerProductieDuur(rij.duur)}
-                  {#if regel.binnen === false}· buiten{:else if regel.binnen === true}· binnen{/if}
+                  {t("spel.productie.start.na", {
+                    start: formatteerProductieDuur(rij.start),
+                    duur: formatteerProductieDuur(rij.duur),
+                  })}{#if regel.binnen === false}{t("spel.productie.buiten")}{:else if regel.binnen === true}{t("spel.productie.binnen")}{/if}
                 </p>
               </div>
               <div class="gegevens">
                 <div>
-                  <h4>Materiaal</h4>
+                  <h4>{t("spel.productie.materiaal")}</h4>
                   {#if regel.materiaal.length}
                     <ul>
                       {#each regel.materiaal as item}<li>{item}</li>{/each}
                     </ul>
                   {:else}
-                    <p class="muted">Nog niet ingevuld.</p>
+                    <p class="muted">{t("spel.productie.niet.ingevuld")}</p>
                   {/if}
                 </div>
                 <div>
-                  <h4>Crew</h4>
+                  <h4>{t("spel.productie.crew")}</h4>
                   {#if regel.crew.length}
                     <ul>
                       {#each regel.crew as item}<li>{item}</li>{/each}
                     </ul>
                   {:else}
-                    <p class="muted">Nog niet ingevuld.</p>
+                    <p class="muted">{t("spel.productie.niet.ingevuld")}</p>
                   {/if}
                 </div>
               </div>
               <div class="gegevens">
                 <div>
-                  <h4>Opzet</h4>
-                  <p class="blok">{regel.opzet || "Nog niet ingevuld."}</p>
+                  <h4>{t("spel.productie.opzet")}</h4>
+                  <p class="blok">{regel.opzet || t("spel.productie.niet.ingevuld")}</p>
                 </div>
                 <div>
-                  <h4>Binnenalternatief</h4>
-                  <p class="blok">{regel.reserve || "Nog niet ingevuld."}</p>
+                  <h4>{t("spel.productie.binnenalternatief")}</h4>
+                  <p class="blok">{regel.reserve || t("spel.productie.niet.ingevuld")}</p>
                 </div>
               </div>
               {#if regel.checklist.length || regel.print.length}
                 <div class="chips">
-                  {#each regel.checklist as item}<span class="chip">Check: {item}</span>{/each}
-                  {#each regel.print as item}<span class="chip">Print: {item}</span>{/each}
+                  {#each regel.checklist as item}<span class="chip">{t("spel.productie.check", { item })}</span>{/each}
+                  {#each regel.print as item}<span class="chip">{t("spel.productie.print.item", { item })}</span>{/each}
                 </div>
               {/if}
             </article>
@@ -700,21 +721,23 @@
 
   {#if tab === "materiaal"}
     <section class="vlak" aria-labelledby="materiaal-kop">
-      <h2 id="materiaal-kop">Materiaallijst</h2>
-      <p class="muted">Alles wat je nodig hebt, per opdracht en met aantallen.</p>
+      <h2 id="materiaal-kop">{t("spel.productie.materiaal.titel")}</h2>
+      <p class="muted">{t("spel.productie.materiaal.uitleg")}</p>
       {#if materiaal.length === 0}
-        <p class="muted">Nog geen materiaal ingevuld.</p>
+        <p class="muted">{t("spel.productie.materiaal.leeg")}</p>
       {:else}
         <div class="kaarten">
           {#each materiaal as regel}
             <article class="kaart">
               <p class="nummer">{regel.aantal}×</p>
               <h3>{regel.naam}</h3>
-              {#if regel.waar}<p class="muted">Bewaarplaats: {regel.waar}</p>{/if}
+              {#if regel.waar}<p class="muted">{t("spel.productie.bewaarplaats", { waar: regel.waar })}</p>{/if}
               {#if regel.opdrachten.length}
-                <p class="muted">Nodig bij: {regel.opdrachten.join(", ")}.</p>
+                <p class="muted">{t("spel.productie.nodig.bij", {
+                  opdrachten: regel.opdrachten.join(", "),
+                })}</p>
               {/if}
-              {#if regel.wie}<p class="muted">Verantwoordelijke: {regel.wie}.</p>{/if}
+              {#if regel.wie}<p class="muted">{t("spel.productie.verantwoordelijke", { wie: regel.wie })}</p>{/if}
             </article>
           {/each}
         </div>
@@ -722,25 +745,24 @@
     </section>
 
     <section class="vlak" aria-labelledby="budget-kop">
-      <h2 id="budget-kop">Budget</h2>
+      <h2 id="budget-kop">{t("spel.productie.budget.titel")}</h2>
       <div class="cijfers">
-        <div><span>Inkoop</span><strong>€ {budget.inkoop}</strong></div>
-        <div><span>Dekking</span><strong>€ {budget.dekking}</strong></div>
+        <div><span>{t("spel.productie.inkoop")}</span><strong>€ {budget.inkoop}</strong></div>
+        <div><span>{t("spel.productie.dekking")}</span><strong>€ {budget.dekking}</strong></div>
         <div>
-          <span>{budget.tekort > 0 ? "Tekort" : "Over"}</span>
+          <span>{budget.tekort > 0 ? t("spel.productie.tekort") : t("spel.productie.over")}</span>
           <strong class:gevaar={budget.tekort > 0}>€ {Math.abs(budget.rest)}</strong>
         </div>
       </div>
       <p class="muted">
-        Het budget is € {budget.budget}. Dekkingsposten tellen mee. Vul je
-        inkoop en dekking aan met Budgetpost-records.
+        {t("spel.productie.budget.uitleg", { budget: budget.budget })}
       </p>
       {#if budget.posten.length}
         <ul class="lijst">
           {#each budget.posten as post}
             <li>
               <strong>{post.naam}</strong>
-              <span>€ {post.bedrag} · {post.soort}</span>
+              <span>{t("spel.productie.post", { bedrag: post.bedrag, soort: post.soort })}</span>
             </li>
           {/each}
         </ul>
@@ -750,14 +772,11 @@
 
   {#if tab === "crew"}
     <section class="vlak" aria-labelledby="groep-kop">
-      <h2 id="groep-kop">Groep en leeftijd</h2>
-      <p class="muted">
-        Deze aantallen sturen het advies en de waarschuwingen. Ze staan in de
-        sessie en blijven na een herlaad staan.
-      </p>
+      <h2 id="groep-kop">{t("spel.productie.groep.titel")}</h2>
+      <p class="muted">{t("spel.productie.groep.uitleg")}</p>
       <div class="velden">
         <label>
-          Grootte van de groep
+          {t("spel.productie.grootte")}
           <input
             type="number"
             min="0"
@@ -767,7 +786,7 @@
           />
         </label>
         <label>
-          Teams
+          {t("spel.productie.teams")}
           <input
             type="number"
             min="0"
@@ -777,7 +796,7 @@
           />
         </label>
         <label>
-          Presentatoren
+          {t("spel.productie.presentatoren")}
           <input
             type="number"
             min="1"
@@ -787,41 +806,47 @@
           />
         </label>
         <label>
-          Leeftijd
+          {t("spel.productie.leeftijd")}
           <select bind:value={leeftijd} onchange={kiesLeeftijd}>
-            <option value="8-12">8 tot 12</option>
-            <option value="12-16">12 tot 16</option>
-            <option value="16+">16 plus</option>
-            <option value="18+">18 plus</option>
-            <option value="familie">Familie</option>
+            <option value="8-12">{t("spel.productie.leeftijd.8")}</option>
+            <option value="12-16">{t("spel.productie.leeftijd.12")}</option>
+            <option value="16+">{t("spel.productie.leeftijd.16")}</option>
+            <option value="18+">{t("spel.productie.leeftijd.18")}</option>
+            <option value="familie">{t("spel.productie.leeftijd.familie")}</option>
           </select>
         </label>
       </div>
       <div class="advies">
-        <p><strong>Advies:</strong> {advies.aanpak}</p>
+        <p><strong>{t("spel.productie.advies", { aanpak: advies.aanpak })}</strong></p>
         <p class="muted">
-          {advies.teams} teams · {advies.spelleiders} spelleiders ·
-          {advies.helpers} helpers.
+          {t("spel.productie.advies.telling", {
+            teams: advies.teams,
+            spelleiders: advies.spelleiders,
+            helpers: advies.helpers,
+          })}
         </p>
         {#if stand.teams !== advies.teams}
           <p class="muted">
-            Het advies is {advies.teams} teams. Je koos {stand.teams}. De app
-            blokkeert niets.
+            {t("spel.productie.advies.teams", {
+              advies: advies.teams,
+              gekozen: stand.teams,
+            })}
           </p>
         {/if}
         {#if stand.presentatoren < advies.spelleiders}
           <p class="muted">
-            Het advies is {advies.spelleiders} spelleiders. Je koos
-            {stand.presentatoren} presentatoren.
+            {t("spel.productie.advies.spelleiders", {
+              advies: advies.spelleiders,
+              gekozen: stand.presentatoren,
+            })}
           </p>
         {/if}
         <p class="muted">{variant.toelichting}</p>
         <p class="muted">
-          {bibliotheekAantal} kaarten uit de bibliotheek passen bij deze
-          leeftijd. De keuze is een filter, geen blokkade.
+          {t("spel.productie.bibliotheek", { aantal: bibliotheekAantal })}
         </p>
         <a class="knop" href={linkVoor({ naam: "tool", id: "opdrachten" })}>
-          Bekijk de bibliotheek
+          {t("spel.productie.bekijk.bibliotheek")}
         </a>
       </div>
     </section>
@@ -829,53 +854,58 @@
     <section class="vlak" aria-labelledby="crew-kop">
       <div class="vlak-kop">
         <div>
-          <h2 id="crew-kop">Crew en presentatoren</h2>
-          <p class="muted">Rollen, taken en telefoonnummers.</p>
+          <h2 id="crew-kop">{t("spel.productie.crew.titel")}</h2>
+          <p class="muted">{t("spel.productie.crew.uitleg")}</p>
         </div>
         <button class="knop" type="button" onclick={openTweedeBediening}>
-          Open tweede bediening
+          {t("spel.productie.tweede")}
         </button>
       </div>
       {#if definitie.crew.length === 0}
-        <p class="muted">Nog geen crew ingevuld.</p>
+        <p class="muted">{t("spel.productie.crew.leeg")}</p>
       {:else}
         <div class="kaarten">
           {#each definitie.crew as lid}
             <article class="kaart">
-              <p class="nummer">{lid.rol || "Crew"}</p>
+              <p class="nummer">{lid.rol || t("spel.productie.crew.rol")}</p>
               <h3>{lid.naam}</h3>
               {#if lid.telefoon}
                 <a href={`tel:${lid.telefoon}`}>{lid.telefoon}</a>
               {/if}
-              <p class="muted">Status: {statusLabel(lid.status)}.</p>
+              <p class="muted">{t("spel.productie.status", { status: statusLabel(lid.status) })}</p>
             </article>
           {/each}
         </div>
       {/if}
-      <p class="muted">
-        Een tweede presentator opent dezelfde sessie in een eigen venster. De
-        sessie staat op dit apparaat, dus beide vensters zien dezelfde stand.
-      </p>
+      <p class="muted">{t("spel.productie.tweede.uitleg")}</p>
     </section>
 
     <section class="vlak" aria-labelledby="locatie-kop">
-      <h2 id="locatie-kop">Locatie en veiligheid</h2>
+      <h2 id="locatie-kop">{t("spel.productie.locatie.titel")}</h2>
       <div class="gegevens">
         <div>
-          <h4>Locatie</h4>
-          <p>{definitie.locatie || "Nog niet ingevuld."}</p>
+          <h4>{t("spel.productie.locatie.titel")}</h4>
+          <p>{definitie.locatie || t("spel.productie.niet.ingevuld")}</p>
           {#if definitie.bereikbaarheid}<p class="muted">{definitie.bereikbaarheid}</p>{/if}
-          {#if definitie.weer}<p class="muted">Weer: {definitie.weer}</p>{/if}
+          {#if definitie.weer}<p class="muted">{t("spel.productie.weer", { weer: definitie.weer })}</p>{/if}
         </div>
         <div>
-          <h4>Afspraken</h4>
-          <p>EHBO: {definitie.ehbo || "Nog niet ingevuld."}</p>
-          <p>Vergunning: {definitie.vergunning ? "geregeld" : "nog niet geregeld"}.</p>
-          <p>Verzekering: {definitie.verzekering ? "geregeld" : "nog niet geregeld"}.</p>
+          <h4>{t("spel.productie.afspraken")}</h4>
+          <p>{t("spel.productie.ehbo", { ehbo: definitie.ehbo || t("spel.productie.niet.ingevuld") })}</p>
+          <p>{t("spel.productie.vergunning", {
+            status: definitie.vergunning
+              ? t("spel.productie.geregeld")
+              : t("spel.productie.niet.geregeld"),
+          })}</p>
+          <p>{t("spel.productie.verzekering", {
+            status: definitie.verzekering
+              ? t("spel.productie.geregeld")
+              : t("spel.productie.niet.geregeld"),
+          })}</p>
         </div>
       </div>
-      <h4>Noodplan</h4>
-      <p class="blok">{definitie.noodplan || "Nog niet ingevuld."}</p>
+      <h4>{t("spel.productie.noodplan")}</h4>
+      <p class="blok">{definitie.noodplan || t("spel.productie.niet.ingevuld")}</p>
     </section>
   {/if}
 
@@ -899,41 +929,35 @@
 
   {#if tab === "print"}
     <section class="vlak" aria-labelledby="print-kop">
-      <h2 id="print-kop">Printcentrum</h2>
-      <p class="muted">
-        Elke print gebruikt het thema van de app. De app opent een printbare
-        pagina met snij- en vouwhints.
-      </p>
+      <h2 id="print-kop">{t("spel.productie.print.titel")}</h2>
+      <p class="muted">{t("spel.productie.print.uitleg")}</p>
       <div class="printraster">
         {#each PRODUCTIE_PRINT_SOORTEN as soort}
           <button class="printknop" type="button" onclick={() => print(soort)}>
-            <strong>{PRINT_LABELS[soort]}</strong>
+            <strong>{printLabel(soort)}</strong>
             <span>
               {soort === "molboekjes"
-                ? "A5, één per speler"
+                ? t("spel.productie.print.a5")
                 : soort === "pocket"
-                  ? "Klein formaat"
-                  : "A4"}
+                  ? t("spel.productie.print.klein")
+                  : t("spel.productie.print.a4")}
             </span>
           </button>
         {/each}
       </div>
       <label class="printnamen">
         <input type="checkbox" bind:checked={printNamen} />
-        <span>Namen op de molboekjes</span>
+        <span>{t("spel.productie.print.namen")}</span>
       </label>
-      <p class="muted">
-        Staat `Privacy => Ja` in je Productie-blok? Dan staan namen standaard
-        uit. Je kunt ze hier alsnog aanzetten.
-      </p>
+      <p class="muted">{t("spel.productie.print.uitleg2")}</p>
     </section>
   {/if}
 
   {#if tab === "checklist"}
     <section class="vlak" aria-labelledby="taken-kop">
-      <h2 id="taken-kop">Taken</h2>
+      <h2 id="taken-kop">{t("spel.productie.taken.titel")}</h2>
       {#if definitie.taken.length === 0}
-        <p class="muted">Nog geen taken. Voeg een Taak-record toe.</p>
+        <p class="muted">{t("spel.productie.taken.leeg")}</p>
       {:else}
         <div class="taken">
           {#each definitie.taken as taak}
@@ -941,7 +965,7 @@
               <div>
                 <strong>{taak.naam}</strong>
                 <p class="muted">
-                  {taak.wie || "Nog geen verantwoordelijke"}
+                  {taak.wie || t("spel.productie.geen.verantwoordelijke")}
                   {#if taak.wanneer}· {taak.wanneer}{/if}
                 </p>
               </div>
@@ -963,18 +987,20 @@
     <section class="vlak" aria-labelledby="afvinken-kop">
       <div class="vlak-kop">
         <div>
-          <h2 id="afvinken-kop">Afvinken</h2>
+          <h2 id="afvinken-kop">{t("spel.productie.afvinken.titel")}</h2>
           <p class="muted">
-            {Object.values(stand.checklist).filter(Boolean).length} van
-            {Object.keys(stand.checklist).length} klaar.
+            {t("spel.productie.afvinken.telling", {
+              klaar: Object.values(stand.checklist).filter(Boolean).length,
+              totaal: Object.keys(stand.checklist).length,
+            })}
           </p>
         </div>
         <button class="knop" type="button" onclick={() => print("checklist")}>
-          Print checklist
+          {t("spel.productie.print.checklist.knop")}
         </button>
       </div>
       {#if Object.keys(stand.checklist).length === 0}
-        <p class="muted">Nog geen checklistpunten.</p>
+        <p class="muted">{t("spel.productie.checklist.leeg")}</p>
       {:else}
         <ul class="checks">
           {#each Object.entries(stand.checklist) as [naam, klaar]}
@@ -999,21 +1025,20 @@
     <section class="vlak" aria-labelledby="proef-kop">
       <div class="vlak-kop">
         <div>
-          <h2 id="proef-kop">Generale repetitie</h2>
-          <p class="muted">
-            Loop de avond droog door. Dezelfde tijden, dezelfde tools, zonder
-            spelers.
-          </p>
+          <h2 id="proef-kop">{t("spel.productie.proef.titel")}</h2>
+          <p class="muted">{t("spel.productie.proef.uitleg")}</p>
         </div>
         <button class="knop" type="button" onclick={startDeProef}>
-          Start de proef
+          {t("spel.productie.start.proef")}
         </button>
       </div>
       <p class="muted">
         {stand.proef.gestartOp
-          ? "De proef is gestart."
-          : "De proef is nog niet gestart."}
-        {proefKlaar(stand) ? "Alles is gedaan." : "Nog niet alles is gedaan."}
+          ? t("spel.productie.proef.gestart")
+          : t("spel.productie.proef.niet.gestart")}
+        {proefKlaar(stand)
+          ? t("spel.productie.proef.klaar")
+          : t("spel.productie.proef.niet.klaar")}
       </p>
       <ul class="checks">
         {#each stappen as stap}
@@ -1035,10 +1060,10 @@
 
   {#if tab === "logboek"}
     <section class="vlak" aria-labelledby="terugblik-kop">
-      <h2 id="terugblik-kop">Terugblik</h2>
-      <p class="muted">Vul dit na de avond in. De antwoorden gaan mee in de export.</p>
+      <h2 id="terugblik-kop">{t("spel.productie.terugblik.titel")}</h2>
+      <p class="muted">{t("spel.productie.terugblik.uitleg")}</p>
       <label>
-        Wat duurde langer?
+        {t("spel.productie.duurder")}
         <textarea
           rows="3"
           value={stand.terugblik.duurder}
@@ -1046,7 +1071,7 @@
         ></textarea>
       </label>
       <label>
-        Wat werkte niet?
+        {t("spel.productie.werkte.niet")}
         <textarea
           rows="3"
           value={stand.terugblik.werkteNiet}
@@ -1055,7 +1080,7 @@
         ></textarea>
       </label>
       <label>
-        Wat doe je volgende keer anders?
+        {t("spel.productie.volgende.keer")}
         <textarea
           rows="3"
           value={stand.terugblik.volgendeKeer}
@@ -1065,46 +1090,43 @@
       </label>
       <div class="chips">
         <button class="knop" type="button" onclick={exportLog}>
-          Exporteer logboek
+          {t("spel.productie.export.log")}
         </button>
         <button type="button" onclick={exportTerugblik}>
-          Exporteer terugblik
+          {t("spel.productie.export.terugblik")}
         </button>
       </div>
     </section>
 
     <section class="vlak" aria-labelledby="papier-kop">
-      <h2 id="papier-kop">Papieren groep samenvoegen</h2>
-      <p class="muted">
-        Een groep zonder verbinding kan op papier verder. Vul het resultaat
-        hier in en voeg het later toe aan het logboek.
-      </p>
+      <h2 id="papier-kop">{t("spel.productie.papier.titel")}</h2>
+      <p class="muted">{t("spel.productie.papier.uitleg")}</p>
       <div class="velden">
         <label>
-          Groep
-          <input bind:value={papierGroep} placeholder="Team rood" />
+          {t("spel.productie.groep")}
+          <input bind:value={papierGroep} placeholder={t("spel.groepen.nieuw.placeholder")} />
         </label>
         <label>
-          Score
+          {t("spel.productie.score")}
           <input type="number" min="0" bind:value={papierScore} />
         </label>
         <label>
-          Notitie
-          <input bind:value={papierNotitie} placeholder="Papieren test" />
+          {t("spel.productie.notitie")}
+          <input bind:value={papierNotitie} placeholder={t("spel.productie.papier.placeholder")} />
         </label>
       </div>
       <div class="chips">
         <button class="knop" type="button" onclick={voegGroepToe}>
-          Voeg groep toe
+          {t("spel.productie.voeg.groep")}
         </button>
-        <button type="button" onclick={voegSamen}>Voeg samen in het logboek</button>
+        <button type="button" onclick={voegSamen}>{t("spel.productie.voeg.samen")}</button>
       </div>
       {#if stand.papier.length}
         <ul class="lijst">
           {#each stand.papier as groep}
             <li>
               <strong>{groep.groep}</strong>
-              <span>{groep.score} punten{groep.notitie ? ` · ${groep.notitie}` : ""}</span>
+              <span>{t("spel.productie.punten", { aantal: groep.score })}{groep.notitie ? ` · ${groep.notitie}` : ""}</span>
             </li>
           {/each}
         </ul>
@@ -1112,18 +1134,15 @@
     </section>
 
     <section class="vlak" aria-labelledby="log-kop">
-      <h2 id="log-kop">Logboek</h2>
-      <p class="muted">
-        Elke afvinking en taakwissel komt hier. Exporteer het logboek als
-        tekstbestand.
-      </p>
+      <h2 id="log-kop">{t("spel.productie.log.titel")}</h2>
+      <p class="muted">{t("spel.productie.log.uitleg")}</p>
       <ol class="log">
         {#each stand.log.slice(-20).reverse() as regel}
           <li>{regel.tekst}</li>
         {/each}
       </ol>
       {#if stand.log.length === 0}
-        <p class="muted">Nog geen regels.</p>
+        <p class="muted">{t("spel.productie.log.leeg")}</p>
       {/if}
     </section>
   {/if}

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { t } from "../core/i18n";
   import {
     BIBLIOTHEEK,
     bibliotheekCategorieen,
@@ -47,15 +48,19 @@
   }
 
   function beoordeelMoeilijkheid(kaart: BibliotheekKaart): string {
-    return ["Makkelijk", "Gemiddeld", "Uitdagend"][kaart.moeilijkheid - 1] ?? "";
+    return [
+      t("spel.opdrachten.moeilijkheid.1"),
+      t("spel.opdrachten.moeilijkheid.2"),
+      t("spel.opdrachten.moeilijkheid.3"),
+    ][kaart.moeilijkheid - 1] ?? "";
   }
 
   async function kopieer(tekst: string, label: string): Promise<void> {
     try {
       await navigator.clipboard.writeText(tekst);
-      melding = `${label} gekopieerd.`;
+      melding = t("spel.opdrachten.gekopieerd", { label });
     } catch {
-      melding = "Kopiëren lukt niet. Selecteer de tekst en kopieer hem zelf.";
+      melding = t("spel.opdrachten.kopieer.fout");
     }
   }
 </script>
@@ -63,47 +68,48 @@
 <section class="opdracht">
   <header class="kop">
     <div>
-      <p class="meta">Opdrachtbibliotheek</p>
-      <h1>Kant-en-klare opdrachten</h1>
+      <p class="meta">{t("spel.opdrachten.meta")}</p>
+      <h1>{t("spel.opdrachten.titel")}</h1>
       <p>
-        {samenvatting.kaarten} kaarten in {samenvatting.categorieen}
-        categorieën. Elke kaart heeft een uitleg en een fragment dat je zo in
-        een pakket plakt.
+        {t("spel.opdrachten.intro", {
+          kaarten: samenvatting.kaarten,
+          categorieen: samenvatting.categorieen,
+        })}
       </p>
     </div>
   </header>
 
   <section class="paneel filters">
     <label class="veld">
-      <span>Zoeken</span>
+      <span>{t("spel.opdrachten.zoeken")}</span>
       <input
         type="search"
         bind:value={zoek}
-        placeholder="Zoek op titel, tag of uitleg"
+        placeholder={t("spel.opdrachten.zoek.placeholder")}
         autocomplete="off"
       />
     </label>
     <label class="veld">
-      <span>Categorie</span>
+      <span>{t("spel.opdrachten.categorie")}</span>
       <select bind:value={categorie}>
-        <option value="">Alle categorieën</option>
+        <option value="">{t("spel.opdrachten.alle.categorieen")}</option>
         {#each categorieen as item (item.naam)}
           <option value={item.naam}>{item.naam} ({item.aantal})</option>
         {/each}
       </select>
     </label>
     <label class="veld">
-      <span>Leeftijd</span>
+      <span>{t("spel.opdrachten.leeftijd")}</span>
       <select bind:value={leeftijd} onchange={kiesLeeftijd}>
-        <option value="">Alle leeftijden</option>
-        <option value="8-12">8 tot 12</option>
-        <option value="12-16">12 tot 16</option>
-        <option value="16+">16 plus</option>
-        <option value="18+">18 plus</option>
-        <option value="familie">Familie</option>
+        <option value="">{t("spel.opdrachten.alle.leeftijden")}</option>
+        <option value="8-12">{t("spel.opdrachten.leeftijd.8")}</option>
+        <option value="12-16">{t("spel.opdrachten.leeftijd.12")}</option>
+        <option value="16+">{t("spel.opdrachten.leeftijd.16")}</option>
+        <option value="18+">{t("spel.opdrachten.leeftijd.18")}</option>
+        <option value="familie">{t("spel.opdrachten.leeftijd.familie")}</option>
       </select>
     </label>
-    <p class="meta">{kaarten.length} kaarten zichtbaar.</p>
+    <p class="meta">{t("spel.opdrachten.zichtbaar", { aantal: kaarten.length })}</p>
   </section>
 
   {#if melding}
@@ -111,22 +117,27 @@
   {/if}
 
   {#if kaarten.length === 0}
-    <p class="paneel">Geen kaarten gevonden. Probeer een andere zoekterm.</p>
+    <p class="paneel">{t("spel.opdrachten.leeg")}</p>
   {:else}
     <div class="kaarten">
       {#each kaarten as kaart (kaart.id)}
         <article class="kaart">
-          <p class="meta">{kaart.categorie} · {kaart.duur} minuten</p>
+          <p class="meta">{t("spel.opdrachten.duur", {
+            categorie: kaart.categorie,
+            duur: kaart.duur,
+          })}</p>
           <h2>{kaart.titel}</h2>
           <p>{kaart.uitleg}</p>
           <dl class="gegevens">
-            <div><dt>Spelers</dt><dd>{kaart.minSpelers}–{kaart.maxSpelers}</dd></div>
-            <div><dt>Moeilijkheid</dt><dd>{beoordeelMoeilijkheid(kaart)}</dd></div>
-            <div><dt>Begeleiding</dt><dd>{kaart.begeleiding}</dd></div>
-            <div><dt>Licentie</dt><dd>{kaart.licentie}</dd></div>
+            <div><dt>{t("spel.opdrachten.spelers")}</dt><dd>{kaart.minSpelers}–{kaart.maxSpelers}</dd></div>
+            <div><dt>{t("spel.opdrachten.moeilijkheid")}</dt><dd>{beoordeelMoeilijkheid(kaart)}</dd></div>
+            <div><dt>{t("spel.opdrachten.begeleiding")}</dt><dd>{kaart.begeleiding}</dd></div>
+            <div><dt>{t("spel.opdrachten.licentie")}</dt><dd>{kaart.licentie}</dd></div>
           </dl>
           <p class="materiaal">
-            <strong>Nodig:</strong> {kaart.materiaal.join(", ")}
+            <strong>{t("spel.opdrachten.nodig", {
+              materiaal: kaart.materiaal.join(", "),
+            })}</strong>
           </p>
           <div class="tags">
             {#each kaart.tags as tag (tag)}
@@ -138,22 +149,26 @@
             type="button"
             onclick={() =>
               (uitgeklapt = uitgeklapt === kaart.id ? null : kaart.id)}
-          >{uitgeklapt === kaart.id ? "Verberg fragment" : "Bekijk fragment"}</button>
+          >{uitgeklapt === kaart.id
+            ? t("spel.opdrachten.verberg")
+            : t("spel.opdrachten.bekijk")}</button>
           {#if uitgeklapt === kaart.id}
             <div class="fragment">
-              <h3>Fragment</h3>
+              <h3>{t("spel.opdrachten.fragment")}</h3>
               <pre>{kaart.fragment}</pre>
               <div class="acties">
                 <button
                   class="knop knop--primair"
                   type="button"
-                  onclick={() => kopieer(kaart.fragment, "Fragment")}
-                >Kopieer fragment</button>
+                  onclick={() =>
+                    kopieer(kaart.fragment, t("spel.opdrachten.fragment.label"))}
+                >{t("spel.opdrachten.kopieer")}</button>
                 <button
                   class="knop"
                   type="button"
-                  onclick={() => kopieer(kaart.voorbeeld, "Voorbeeldpakket")}
-                >Kopieer heel pakket</button>
+                  onclick={() =>
+                    kopieer(kaart.voorbeeld, t("spel.opdrachten.pakket.label"))}
+                >{t("spel.opdrachten.kopieer.pakket")}</button>
               </div>
             </div>
           {/if}
@@ -163,9 +178,7 @@
   {/if}
 
   <p class="meta bron">
-    De kaarten zijn eigen voorbeelden. Een maker kan later een eigen kaart
-    toevoegen zonder de kern te wijzigen. {BIBLIOTHEEK.length} kaarten in de
-    bibliotheek.
+    {t("spel.opdrachten.bron", { aantal: BIBLIOTHEEK.length })}
   </p>
 </section>
 

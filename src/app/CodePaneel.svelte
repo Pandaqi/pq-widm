@@ -90,6 +90,38 @@
     return definitie?.slots.find((item) => item.id === id)?.naam ?? id;
   }
 
+  /**
+   * Oude sessies bewaren logregels in de taal van toen. Op het scherm volgen
+   * de vaste regels de actieve taal. Onbekende regels blijven ongewijzigd.
+   */
+  function logTekst(tekst: string): string {
+    let m = tekst.match(/^Code "(.+)": (.+) heeft slot "(.+)" geopend\.$/);
+    if (m) {
+      return t("code.log.geopend", {
+        code: m[1] ?? "",
+        speler: m[2] ?? "",
+        slot: m[3] ?? "",
+      });
+    }
+    m = tekst.match(/^Code "(.+)": slot "(.+)" is mislukt\.$/);
+    if (m) {
+      return t("code.log.mislukt", { code: m[1] ?? "", slot: m[2] ?? "" });
+    }
+    m = tekst.match(/^Code "(.+)" is klaar\.$/);
+    if (m) return t("code.log.klaar", { code: m[1] ?? "" });
+    m = tekst.match(/^Spelleider heeft slot "(.+)" ontgrendeld\.$/);
+    if (m) return t("code.log.ontgrendeld", { slot: m[1] ?? "" });
+    m = tekst.match(
+      /^Spelleider heeft slot "(.+)" met de mastercode ontgrendeld\.$/,
+    );
+    if (m) return t("code.log.master", { slot: m[1] ?? "" });
+    m = tekst.match(/^Spelleider heeft slot "(.+)" gereset\.$/);
+    if (m) return t("code.log.reset", { slot: m[1] ?? "" });
+    m = tekst.match(/^Code "(.+)" gereset\.$/);
+    if (m) return t("code.log.resetAlles", { code: m[1] ?? "" });
+    return tekst;
+  }
+
   function start(): void {
     if (!definitie || definitie.problemen.length > 0) return;
     void ontgrendelGeluid();
@@ -315,9 +347,7 @@
         {#if definitie.mastercode}
           <div class="vlak master">
             <h3>{t("code.master")}</h3>
-            <p class="zacht">
-              Open het actieve slot zonder een poging te tellen.
-            </p>
+            <p class="zacht">{t("kernui.code.master.uitleg")}</p>
             <label class="master-veld" for="code-master">
               <span>{t("code.master")}</span>
               <input
@@ -350,7 +380,7 @@
             {:else}
               <ol>
                 {#each logRegels as regel}
-                  <li>{regel.regel}</li>
+                  <li>{logTekst(regel.regel)}</li>
                 {/each}
               </ol>
             {/if}

@@ -945,4 +945,10 @@ export const PAKKET_VELDEN: Record<string, VeldDef> = {
   bijgewerkt: tekst("Bijgewerkt", {
     help: "ISO-datum, bijvoorbeeld 2026-12-06.",
   }),
+  taal: tekst("Taal", {
+    help: "De taal van dit pakket, bijvoorbeeld nl of en. Leeg betekent de taal van de app.",
+  }),
+  groep: tekst("Groep", {
+    help: "Pakketten met dezelfde groep en een andere taal horen bij elkaar.",
+  }),
 };

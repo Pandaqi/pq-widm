@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from "../core/i18n";
+  import { toolNaam } from "../tools/meta-teksten";
   import "./teksten/wizard";
   import {
     STANDAARD_IDS,
@@ -46,12 +47,12 @@
   }));
 
   let stap = $state(1);
-  let naam = $state("Mijn molavond");
+  let naam = $state(t("wizard.standaardNaam"));
   let duur = $state(90);
   let spelersTekst = $state("Tiamo\nNoor\nBram\nJada");
   let thema = $state(STANDAARD_THEMA_ID);
   let opdrachten = $state<OpdrachtRegel[]>([
-    { naam: "De eerste opdracht", tools: ["timer"] },
+    { naam: t("wizard.eersteOpdracht"), tools: ["timer"] },
   ]);
 
   let spelers = $derived(
@@ -66,13 +67,14 @@
 
   let resultaat = $derived.by(() => {
     const pakket = leegPakket();
-    pakket.naam = naam.trim() || "Mijn molavond";
+    pakket.naam = naam.trim() || t("wizard.standaardNaam");
     pakket.thema = thema;
     pakket.duur = Math.max(1, Math.round(duur)) * 60_000;
     pakket.spelers = spelers.map((spelerNaam) => maakSpeler(spelerNaam));
     pakket.opdrachten = opdrachten.map((regel, index) => {
       const opdracht = maakOpdracht(
-        regel.naam.trim() || `Opdracht ${index + 1}`,
+        regel.naam.trim() ||
+          t("wizard.opdrachtStandaard", { nummer: index + 1 }),
         `opdracht-${index + 1}`,
       );
       for (const type of regel.tools) {
@@ -201,7 +203,7 @@
                   onchange={(event) =>
                     wisselTool(regel, tool.id, event.currentTarget.checked)}
                 />
-                <span>{tool.naam}</span>
+                <span>{toolNaam(tool.id)}</span>
               </label>
             {/each}
           </div>

@@ -8,6 +8,14 @@ import type { Bericht } from "../../core/i18n/types";
 export const testTeksten = {
   "test.meta": "Test · resultaten",
   "test.titel": "De test",
+  "test.csv.rang": "Rang",
+  "test.csv.speler": "Speler",
+  "test.csv.score": "Score",
+  "test.csv.goed": "Goed",
+  "test.csv.fout": "Fout",
+  "test.csv.leeg": "Leeg",
+  "test.csv.tijd": "Tijd",
+  "test.csv.troeven": "Troeven",
   "test.intro":
     "Start de test, volg wie klaar is en onthul daarna de uitslag. De antwoorden blijven op de telefoon van de speler tot ze binnen zijn.",
   "test.geenSessie.titel": "Nog geen avond",

@@ -2,7 +2,8 @@ import { mount } from "svelte";
 import App from "./app/App.svelte";
 import { startRouteToepassen } from "./app/router";
 import "./app/app.css";
-import { laadStandaardTaal } from "./core/i18n";
+import { laadStartTaal } from "./core/i18n";
+import { leesInstellingen } from "./app/instellingen";
 import { themaVariabelen } from "./core/thema/css";
 import { laadStandaardThema } from "./core/thema/standaard-lader";
 import { startThema } from "./core/thema/winkel";
@@ -20,7 +21,9 @@ for (const [naam, waarde] of Object.entries(
   document.documentElement.style.setProperty(naam, waarde);
 }
 
-await laadStandaardTaal();
+// De taal hoort bij dit apparaat. Een eerdere keuze gaat voor, anders volgt de
+// app de taal van de browser.
+await laadStartTaal(leesInstellingen().taal);
 await startThema();
 startRouteToepassen();
 

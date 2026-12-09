@@ -1,52 +1,52 @@
 <script lang="ts">
   import { BRAND } from "../brand";
+  import { t, type BerichtSleutel } from "../core/i18n";
 
   const BRON = "https://github.com/pandaqi/pq-widm";
   const LICENTIES = `${BRON}/blob/main/LICENTIES.md`;
 
-  const onderdelen = [
+  const onderdelen: Array<{
+    naam: BerichtSleutel;
+    licentie: string;
+    uitleg: BerichtSleutel;
+  }> = [
     {
-      naam: "Code, engine en scripts",
+      naam: "media.over.onderdeel.code",
       licentie: "MIT",
-      uitleg: "Je mag de code gebruiken, aanpassen en delen.",
+      uitleg: "media.over.onderdeel.code.uitleg",
     },
     {
-      naam: "Documentatie en voorbeeldpakketten",
+      naam: "media.over.onderdeel.docs",
       licentie: "CC BY-SA 4.0",
-      uitleg: "Je mag ze delen en verbeteren, met naamsvermelding.",
+      uitleg: "media.over.onderdeel.docs.uitleg",
     },
     {
-      naam: "Ingesloten thema's",
-      licentie: "MIT voor de code",
-      uitleg: "Letters en beelden hebben hun eigen herkomst.",
+      naam: "media.over.onderdeel.themas",
+      licentie: "MIT",
+      uitleg: "media.over.onderdeel.themas.uitleg",
     },
   ];
 </script>
 
 <section class="over-project" aria-labelledby="over-project-kop">
-  <h2 id="over-project-kop">Over dit project</h2>
-  <p>
-    {BRAND.name} is gratis en open source. Je hebt geen account nodig. Je
-    gegevens blijven op je apparaat. Bij verbinding tussen apparaten zien
-    deelnemers elkaars IP-adres, zoals bij elke directe verbinding. De app
-    gebruikt geen tracking en geen analytics.
-  </p>
+  <h2 id="over-project-kop">{t("media.over.titel")}</h2>
+  <p>{t("media.over.tekst", { naam: BRAND.name })}</p>
 
   <ul class="licenties">
     {#each onderdelen as onderdeel (onderdeel.naam)}
       <li>
-        <strong>{onderdeel.naam}</strong>
+        <strong>{t(onderdeel.naam)}</strong>
         <span class="licentie">{onderdeel.licentie}</span>
-        <span class="muted">{onderdeel.uitleg}</span>
+        <span class="muted">{t(onderdeel.uitleg)}</span>
       </li>
     {/each}
   </ul>
 
-  <p class="muted">{BRAND.disclaimer}</p>
+  <p class="muted">{t("media.over.disclaimer")}</p>
 
   <p class="links">
-    <a href={BRON}>De broncode op GitHub</a>
-    <a href={LICENTIES}>Alle licenties en herkomst</a>
+    <a href={BRON}>{t("media.over.bron")}</a>
+    <a href={LICENTIES}>{t("media.over.licenties")}</a>
   </p>
 </section>
 

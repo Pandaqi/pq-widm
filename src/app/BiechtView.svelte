@@ -16,6 +16,7 @@
     bewaarOpdrachtState,
     leesOpdrachtSessie,
   } from "./opdrachten-sessie";
+  import { t } from "../core/i18n";
 
   interface Props {
     waarden?: Record<string, unknown>;
@@ -39,17 +40,22 @@
     bewaard ? leesBiechtState(basis, bewaard.state) : basis,
   );
 
-  const betaalLabels = {
-    Gratis: "gratis",
-    Punten: "punten",
-    Geld: "geld",
-    Joker: "een joker",
+  function betaalLabel(soort: keyof typeof BETAAL_SLEUTELS): string {
+    return t(BETAAL_SLEUTELS[soort]);
+  }
+
+  const BETAAL_SLEUTELS = {
+    Gratis: "spel.biecht.betaal.gratis",
+    Punten: "spel.biecht.betaal.punten",
+    Geld: "spel.biecht.betaal.geld",
+    Joker: "spel.biecht.betaal.joker",
   } as const;
-  const liegenUitleg = {
-    Nee: "Iedereen antwoordt naar waarheid.",
-    Ja: "De mol mag liegen.",
-    Wissel: "De spelleider wisselt waarheid en leugen af.",
-    Vrij: "Antwoorden zijn vrij.",
+
+  const LIEGEN_SLEUTELS = {
+    Nee: "spel.biecht.liegen.nee",
+    Ja: "spel.biecht.liegen.ja",
+    Wissel: "spel.biecht.liegen.wissel",
+    Vrij: "spel.biecht.liegen.vrij",
   } as const;
 
   let vraagId = $state(definitie.vragen[0]?.id ?? "vrij");
@@ -75,7 +81,7 @@
         ? stelBiechtVraag(stand, definitie, undefined, vrijeVraag)
         : stelBiechtVraag(stand, definitie, vraagId);
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "De vraag kan niet.";
+      melding = uitkomst.bericht ?? t("spel.biecht.fout.vraag");
       return;
     }
     melding = "";
@@ -86,7 +92,7 @@
   function geefAntwoord(waarde: string): void {
     const uitkomst = beantwoordBiecht(stand, waarde);
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "Het antwoord kan niet.";
+      melding = uitkomst.bericht ?? t("spel.biecht.fout.antwoord");
       return;
     }
     antwoord = "";
@@ -97,7 +103,7 @@
   function geenAntwoord(): void {
     const uitkomst = geenAntwoordBiecht(stand);
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "Dat kan niet.";
+      melding = uitkomst.bericht ?? t("spel.biecht.fout.geen");
       return;
     }
     melding = "";
@@ -108,35 +114,32 @@
 <section class="opdracht">
   <header class="kop">
     <div>
-      <p class="meta">Biecht</p>
+      <p class="meta">{t("spel.biecht.meta")}</p>
       <h1>{definitie.naam}</h1>
-      <p>
-        Stel één vraag. De app bewaart het antwoord, maar zegt nooit of de mol
-        liegt.
-      </p>
+      <p>{t("spel.biecht.intro")}</p>
     </div>
   </header>
 
   {#if !actief}
     <section class="paneel">
-      <h2>Nieuwe vraag</h2>
+      <h2>{t("spel.biecht.nieuw")}</h2>
       <div class="formulier">
         <label class="veld">
-          <span>Vraag</span>
+          <span>{t("spel.biecht.vraag")}</span>
           <select bind:value={vraagId}>
             {#each definitie.vragen as vraag (vraag.id)}
               <option value={vraag.id}>{vraag.vraag}</option>
             {/each}
-            <option value="vrij">Zelf een vraag typen</option>
+            <option value="vrij">{t("spel.biecht.eigen")}</option>
           </select>
         </label>
         {#if vraagId === "vrij"}
           <label class="veld veld--breed">
-            <span>Je vraag</span>
+            <span>{t("spel.biecht.jevraag")}</span>
             <input
               type="text"
               bind:value={vrijeVraag}
-              placeholder="Wat wil je weten?"
+              placeholder={t("spel.biecht.placeholder")}
               onkeydown={(event) => {
                 if (event.key === "Enter") stel();
               }}
@@ -146,37 +149,43 @@
       </div>
       <div class="acties">
         <button class="knop knop--primair" type="button" onclick={stel}>
-          Stel de vraag
+          {t("spel.biecht.stel")}
         </button>
       </div>
       {#if gekozen}
         <p class="meta">
-          {gekozen.van ? `Voor ${gekozen.van}. ` : ""}
-          {gekozen.onderwerp ? `Onderwerp: ${gekozen.onderwerp}.` : ""}
+          {gekozen.van ? t("spel.biecht.voor", { naam: gekozen.van }) : ""}
+          {gekozen.onderwerp
+            ? t("spel.biecht.onderwerp", { onderwerp: gekozen.onderwerp })
+            : ""}
         </p>
       {/if}
       {#if (gekozen?.kosten ?? 0) > 0}
         <p class="meta">
-          Kost {gekozen?.kosten} {betaalLabels[gekozen!.betaal]}. De spelleider
-          rekent dit af.
+          {t("spel.biecht.kost", {
+            kosten: gekozen?.kosten ?? 0,
+            middel: betaalLabel(gekozen!.betaal),
+          })}
         </p>
       {:else if definitie.kosten > 0}
         <p class="meta">
-          Kost {definitie.kosten} {betaalLabels[definitie.betaal]}. De spelleider
-          rekent dit af.
+          {t("spel.biecht.kost", {
+            kosten: definitie.kosten,
+            middel: betaalLabel(definitie.betaal),
+          })}
         </p>
       {/if}
-      <p class="meta">{liegenUitleg[definitie.liegen]}</p>
+      <p class="meta">{t(LIEGEN_SLEUTELS[definitie.liegen])}</p>
       {#if definitie.hint}
         <details class="host-hint">
-          <summary>Spelleider</summary>
+          <summary>{t("spel.spelleider")}</summary>
           <p>{definitie.hint}</p>
         </details>
       {/if}
     </section>
   {:else}
     <section class="paneel actief">
-      <p class="meta">Vraag staat open</p>
+      <p class="meta">{t("spel.biecht.open")}</p>
       <h2>{actief.vraag}</h2>
       {#if stand.modus === "WaarOnwaar"}
         <div class="antwoorden">
@@ -184,20 +193,20 @@
             class="knop knop--primair"
             type="button"
             onclick={() => geefAntwoord("Waar")}
-          >Waar</button>
+          >{t("spel.biecht.waar")}</button>
           <button
             class="knop knop--primair"
             type="button"
             onclick={() => geefAntwoord("Onwaar")}
-          >Onwaar</button>
+          >{t("spel.biecht.onwaar")}</button>
         </div>
       {:else}
         <label class="veld">
-          <span>Antwoord</span>
+          <span>{t("spel.biecht.antwoord")}</span>
           <input
             type="text"
             bind:value={antwoord}
-            placeholder="Kort antwoord"
+            placeholder={t("spel.biecht.antwoord.placeholder")}
             onkeydown={(event) => {
               if (event.key === "Enter") geefAntwoord(antwoord);
             }}
@@ -208,12 +217,12 @@
             class="knop knop--primair"
             type="button"
             onclick={() => geefAntwoord(antwoord)}
-          >Antwoord vastleggen</button>
+          >{t("spel.biecht.vastleggen")}</button>
         </div>
       {/if}
       <div class="acties">
         <button class="knop" type="button" onclick={geenAntwoord}>
-          Geen antwoord
+          {t("spel.biecht.geen")}
         </button>
       </div>
     </section>
@@ -224,15 +233,15 @@
   {/if}
 
   <section class="paneel">
-    <h2>Antwoorden</h2>
+    <h2>{t("spel.biecht.antwoorden")}</h2>
     {#if stand.antwoorden.length === 0}
-      <p>Er zijn nog geen antwoorden.</p>
+      <p>{t("spel.biecht.leeg")}</p>
     {:else}
       <ul class="lijst">
         {#each stand.antwoorden as gegeven (gegeven.id)}
           <li>
             <strong>{gegeven.vraag}</strong>
-            <span>{gegeven.antwoord ?? "Geen antwoord"}</span>
+            <span>{gegeven.antwoord ?? t("spel.biecht.geen")}</span>
           </li>
         {/each}
       </ul>

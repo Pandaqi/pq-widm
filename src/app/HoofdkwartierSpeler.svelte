@@ -10,6 +10,7 @@
     type HoofdkwartierProjectie,
   } from "../core/hoofdkwartier";
   import HoofdkwartierBeeld from "./HoofdkwartierBeeld.svelte";
+  import { afzenderNaam } from "./afzender";
   import "../tools/hoofdkwartier/teksten";
 
   interface Props {
@@ -580,7 +581,7 @@
               <div class="berichten">
                 {#each kanaal.berichten.slice(-8) as bericht (bericht.id)}
                   <p class:is-eigen={bericht.eigen}>
-                    <span class="van">{bericht.van ?? t("hoofdkwartier.speler.titel")}</span>
+                    <span class="van">{afzenderNaam(bericht.van, t("hoofdkwartier.speler.titel"))}</span>
                     {bericht.tekst}
                   </p>
                 {:else}

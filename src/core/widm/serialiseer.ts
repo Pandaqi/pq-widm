@@ -163,6 +163,8 @@ export function serialiseerWidm(
   }
   if (pakket.duur !== undefined) pakketWaarden.duur = pakket.duur;
   if (pakket.bijgewerkt) pakketWaarden.bijgewerkt = pakket.bijgewerkt;
+  if (pakket.taal) pakketWaarden.taal = pakket.taal;
+  if (pakket.groep) pakketWaarden.groep = pakket.groep;
 
   blokken.push([
     "# Pakket",

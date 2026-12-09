@@ -1200,6 +1200,10 @@ export function parseWidm(tekst: string, opties: WidmOpties = {}): WidmResultaat
   }
 
   pakket.thema = tekstVan(pakketWaarden, "thema")?.trim() || "basis";
+  const taal = tekstVan(pakketWaarden, "taal")?.trim().toLowerCase();
+  if (taal) pakket.taal = taal.split(/[-_]/)[0];
+  const groep = tekstVan(pakketWaarden, "groep")?.trim();
+  if (groep) pakket.groep = groep;
   const spelleider = tekstVan(pakketWaarden, "spelleider")?.trim();
   if (spelleider) pakket.spelleider = spelleider;
   const hostcode = tekstVan(pakketWaarden, "hostcode")?.trim();

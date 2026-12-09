@@ -29,6 +29,7 @@ import {
   type Onderdeel,
 } from "../src/core/onderdelen";
 
+import { TALEN, TAAL_CODES } from "../src/core/i18n/taal";
 import { controleerStandaardThemas } from "../src/core/thema/controle";
 import { STANDAARD_THEMAS as ALLE_THEMAS } from "../src/core/thema/standaard/alles";
 import { STANDAARD_THEMAS as MINIMALE_THEMAS } from "../src/core/thema/standaard/minimaal";
@@ -72,6 +73,32 @@ if (vlaggen.includes("--minimaal") && vlaggen.includes("--alles")) {
 
 const profiel: Profiel = vlaggen.includes("--minimaal") ? "minimaal" : "alles";
 
+/**
+ * De talen in deze build. De minimale build is Nederlands, zoals de eerste
+ * use case. `--talen=nl,en` kiest zelf. Zonder keuze gaan alle talen mee.
+ */
+let talen: string[] = profiel === "minimaal" ? ["nl"] : [...TAAL_CODES];
+
+function leesTalen(waarde: string, vlag: string): string[] {
+  const gekozen = waarde
+    .split(",")
+    .map((deel) => deel.trim().toLowerCase())
+    .filter(Boolean);
+  if (gekozen.length === 0) {
+    console.error(`Gebruik ${vlag}=nl of ${vlag}=nl,en.`);
+    process.exit(1);
+  }
+  for (const code of gekozen) {
+    if (!Object.prototype.hasOwnProperty.call(TALEN, code)) {
+      console.error(
+        `Onbekende taal "${code}" bij ${vlag}. Kies uit: ${TAAL_CODES.join(", ")}.`,
+      );
+      process.exit(1);
+    }
+  }
+  return [...new Set(gekozen)];
+}
+
 /** De minimale build laat de thema-editor en de ingebouwde hulp weg. */
 const MINIMAAL: Readonly<Record<Onderdeel, boolean>> = {
   ...ALLE_ONDERDELEN,
@@ -98,8 +125,16 @@ function zetOnderdelen(waarde: string, aanUit: boolean, vlag: string): void {
 for (const vlag of vlaggen) {
   const [naam, waarde] = vlag.slice(2).split("=");
   if (naam === "minimaal" || naam === "alles") continue;
+  if (naam === "taal" || naam === "talen") {
+    if (!waarde) {
+      console.error(`Gebruik ${vlag}=nl of ${vlag}=nl,en.`);
+      process.exit(1);
+    }
+    talen = leesTalen(waarde, `--${naam}`);
+    continue;
+  }
   if (naam !== "zonder" && naam !== "met") {
-    console.error(`Onbekende vlag "${vlag}". Gebruik --minimaal, --alles, --zonder= of --met=.`);
+    console.error(`Onbekende vlag "${vlag}". Gebruik --minimaal, --alles, --talen=, --zonder= of --met=.`);
     process.exit(1);
   }
   if (!waarde) {
@@ -196,6 +231,8 @@ function definities(
     __PQ_MEDIA__: String(aan.media),
     __PQ_OPDRACHTEN__: String(aan.opdrachten),
     __PQ_PRODUCTIE__: String(aan.productie),
+    __PQ_HEEFT_EN__: String(talen.includes("en")),
+    __PQ_TALEN__: JSON.stringify(talen),
     __PQ_PAD_ROUTER__: String(padRouter),
   };
 }
@@ -471,6 +508,11 @@ console.log(
     (uitgeschakeld.length > 0
       ? `; uit: ${uitgeschakeld.join(", ")}.`
       : "; alle onderdelen aan."),
+);
+console.log(
+  `Talen: ${talen
+    .map((code) => `${TALEN[code]?.naam ?? code} (${code})`)
+    .join(", ")}.`,
 );
 
 try {

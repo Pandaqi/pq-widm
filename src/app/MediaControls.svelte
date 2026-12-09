@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { MediaDefinitie, MediaState, MediaSfeer } from "../core/media";
+  import { t, type BerichtSleutel } from "../core/i18n";
 
   interface Props {
     stand: MediaState;
@@ -44,66 +45,70 @@
   }: Props = $props();
 
   const sferen = ["donker", "neutraal", "fel", "rood", "groen"] as const;
+
+  const sfeerNaam: Record<MediaSfeer, BerichtSleutel> = {
+    donker: "media.sfeer.donker",
+    neutraal: "media.sfeer.neutraal",
+    fel: "media.sfeer.fel",
+    rood: "media.sfeer.rood",
+    groen: "media.sfeer.groen",
+  };
 </script>
 
 <div class="bediening">
   {#if !stand.bezig}
     <button class="knop knop--primair" type="button" onclick={onStart}>
-      {stand.wachtOpStart ? "Start met geluid" : "Start"}
+      {stand.wachtOpStart ? t("media.startGeluid") : t("media.start")}
     </button>
   {:else}
     <button class="knop knop--primair" type="button" onclick={onPauze}>
-      {stand.gepauzeerd ? "Hervat" : "Pauze"}
+      {stand.gepauzeerd ? t("media.hervat") : t("media.pauze")}
     </button>
   {/if}
   {#if videoGeblokkeerd}
     <button class="knop knop--primair" type="button" onclick={onGeluid}>
-      Start geluid
+      {t("media.geluidStart")}
     </button>
   {/if}
   <button class="knop knop--zwart" type="button" onclick={onZwart} aria-pressed={stand.zwart}>
-    {stand.zwart ? "Beeld terug" : "Zwart"}
+    {stand.zwart ? t("media.beeldTerug") : t("media.zwart")}
   </button>
   <button class="knop" type="button" onclick={onHerhaal} disabled={!stand.bezig}>
-    Herhaal
+    {t("media.herhaal")}
   </button>
   {#if definitie.momenten.length > 0}
-    <button class="knop" type="button" onclick={onVolgende}>Volgende</button>
+    <button class="knop" type="button" onclick={onVolgende}>{t("media.volgende")}</button>
   {/if}
   {#if stand.actief}
-    <button class="knop" type="button" onclick={onSluit}>Sluit moment</button>
+    <button class="knop" type="button" onclick={onSluit}>{t("media.sluitMoment")}</button>
   {/if}
-  <button class="knop" type="button" onclick={onVolledig}>Volledig scherm</button>
+  <button class="knop" type="button" onclick={onVolledig}>{t("media.volledigScherm")}</button>
   {#if toonTweedeVenster}
     <button class="knop" type="button" onclick={onOpenVenster}>
-      {vensterOpen ? "Tweede venster open" : "Open tweede venster"}
+      {vensterOpen ? t("media.vensterOpen") : t("media.openVenster")}
     </button>
     {#if vensterOpen}
       <button class="knop" type="button" onclick={onSluitVenster}>
-        Sluit tweede venster
+        {t("media.sluitVenster")}
       </button>
     {/if}
   {/if}
   {#if definitie.ondertitels}
     <button class="knop" type="button" onclick={onOndertitels} aria-pressed={stand.ondertitels}>
-      Ondertitels {stand.ondertitels ? "aan" : "uit"}
+      {t("media.ondertitels")} {stand.ondertitels ? t("media.aan") : t("media.uit")}
     </button>
   {/if}
   {#if stand.bezig}
-    <button class="knop knop--gevaar" type="button" onclick={onStop}>Stop</button>
+    <button class="knop knop--gevaar" type="button" onclick={onStop}>{t("media.stop")}</button>
   {/if}
 </div>
 
 {#if !toonTweedeVenster}
-  <p class="tip">
-    Deze presentatie staat alleen op het scherm van de spelleider. Zet
-    <code>Doel => Scherm</code> of <code>Doel => Beide</code> in je pakket voor
-    een tweede venster.
-  </p>
+  <p class="tip">{t("media.alleenSpelleider.tip")}</p>
 {/if}
 
-<div class="sfeer" role="group" aria-label="Sfeerlicht">
-  <span class="sfeer-label">Sfeer</span>
+<div class="sfeer" role="group" aria-label={t("media.sfeerlicht")}>
+  <span class="sfeer-label">{t("media.sfeer")}</span>
   {#each sferen as sfeer}
     <button
       class="knop sfeer-knop"
@@ -112,7 +117,7 @@
       onclick={() => onSfeer(sfeer)}
       aria-pressed={stand.sfeer === sfeer}
     >
-      {sfeer}
+      {t(sfeerNaam[sfeer])}
     </button>
   {/each}
 </div>

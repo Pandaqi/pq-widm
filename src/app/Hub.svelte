@@ -6,6 +6,12 @@
   import type { ToolMeta } from "../core/types";
   import type { PakketKaart } from "../core/pakketten/meta";
   import { telTools } from "./pakket-import";
+  import {
+    toolBlurb,
+    toolFamilie,
+    toolNaam,
+    toolTags,
+  } from "../tools/meta-teksten";
   import type { PakketRecord } from "./types";
   import Galerij from "./Galerij.svelte";
   import Onboarding from "./Onboarding.svelte";
@@ -59,7 +65,7 @@
     const term = zoek.trim().toLowerCase();
     if (!term) return builtins;
     return builtins.filter((tool) =>
-      `${tool.naam} ${tool.blurb} ${tool.familie} ${tool.tags.join(" ")}`
+      `${toolNaam(tool.id)} ${toolBlurb(tool.id)} ${toolFamilie(tool.id)} ${toolTags(tool.id).join(" ")}`
         .toLowerCase()
         .includes(term),
     );
@@ -231,15 +237,15 @@
     <div class="kaarten">
       {#each zichtbareTools as tool (tool.id)}
         <article class="kaart">
-          <span class="meta">{t("hub.builtin.meta", { familie: tool.familie })}</span>
-          <h3>{tool.naam}</h3>
-          <p>{tool.blurb}</p>
+          <span class="meta">{t("hub.builtin.meta", { familie: toolFamilie(tool.id) })}</span>
+          <h3>{toolNaam(tool.id)}</h3>
+          <p>{toolBlurb(tool.id)}</p>
           <div class="acties">
             <a
               class="knop"
               href={linkVoor({ naam: "tool", id: tool.id })}
               onclick={(event) => volgLink(event, { naam: "tool", id: tool.id })}
-            >{t("hub.builtin.open", { naam: tool.naam.toLowerCase() })}</a>
+            >{t("hub.builtin.open", { naam: toolNaam(tool.id).toLowerCase() })}</a>
           </div>
         </article>
       {/each}

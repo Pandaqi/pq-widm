@@ -31,6 +31,8 @@ gebruikt en kijk in de tabel. Een voorbeeld staat eronder.
 | `AantalSpelers` | getal | nee | geen | geen |
 | `Duur` | duur | nee | geen | geen |
 | `Bijgewerkt` | tekst | nee | geen | geen |
+| `Taal` | tekst | nee | geen | geen |
+| `Groep` | tekst | nee | geen | geen |
 
 ### Speler
 

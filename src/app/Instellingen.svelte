@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import type { WidmSessieBestand } from "../core/formaten/sessie";
-  import { t } from "../core/i18n";
+  import { beschikbareTalen, t } from "../core/i18n";
   import { STANDAARD_IDS, standaardThemaData } from "../core/thema";
   import { linkVoor, volgLink } from "./router";
   import { BRAND } from "../brand";
@@ -102,6 +102,22 @@
 
   <section class="instellingen-blok" aria-labelledby="weergave-kop">
     <h2 id="weergave-kop">{t("instellingen.weergave")}</h2>
+
+    <label class="instelling-rij">
+      <span>{t("instellingen.taal")}</span>
+      <select
+        aria-label={t("instellingen.taal")}
+        value={instellingen.taal}
+        onchange={(event) =>
+          wijzig({ taal: (event.currentTarget as HTMLSelectElement).value })}
+      >
+        <option value="systeem">{t("instellingen.taal.systeem")}</option>
+        {#each beschikbareTalen() as taal (taal.code)}
+          <option value={taal.code}>{taal.naam}</option>
+        {/each}
+      </select>
+    </label>
+    <p class="muted">{t("instellingen.taal.uitleg")}</p>
 
     <label class="instelling-rij">
       <span>{t("instellingen.thema")}</span>
@@ -255,18 +271,12 @@
     <p>{t("instellingen.versie", { versie: APP_VERSIE })} · {BRAND.name}</p>
     <details>
       <summary>{t("instellingen.changelog")}</summary>
-      <p>M04: sessies, startwizard, rollen, instellingen en offline gebruik.</p>
+      <p>{t("instellingen.changelog.tekst")}</p>
     </details>
     <OverProject />
     <details>
       <summary>{t("instellingen.privacy")}</summary>
-      <p>
-        Je pakketten, sessies en thema's blijven op dit apparaat. De app heeft
-        geen account, geen tracking en geen analytics. Bij spelen tussen
-        apparaten gaan berichten rechtstreeks van browser naar browser, dus
-        deelnemers kunnen elkaars IP-adres zien. De gehoste site loopt via
-        Cloudflare en die bewaart gewone bezoeklogs.
-      </p>
+      <p>{t("instellingen.privacy.tekst")}</p>
     </details>
     <h3>{t("instellingen.zelftest")}</h3>
     <button
@@ -280,7 +290,7 @@
       <ul class="zelftest">
         {#each zelftestRegels as regel (regel.naam)}
           <li class:is-fout={!regel.ok}>
-            <strong>{regel.naam}</strong>: {regel.detail}
+            <strong>{t(regel.naam)}</strong>: {t(regel.detail)}
           </li>
         {/each}
       </ul>

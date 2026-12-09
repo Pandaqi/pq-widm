@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
+  import { t } from "../core/i18n";
   import type { WidmRecord } from "../core/widm";
   import {
     MEDIA_LEESMIJ,
@@ -127,17 +128,20 @@
   ]);
 
   let statusTekst = $derived.by(() => {
-    if (stand.zwart) return "Het scherm staat op zwart.";
+    if (stand.zwart) return t("media.view.status.zwart");
     if (stand.wachtOpStart) {
-      return "De browser wacht op één klik. Druk op Start met geluid.";
+      return t("media.view.status.wacht");
     }
-    if (stand.bezig && stand.gepauzeerd) return "De media staat op pauze.";
+    if (stand.bezig && stand.gepauzeerd) return t("media.view.status.pauze");
     if (stand.bezig) {
       return definitie.duur > 0
-        ? `Speelt · ${klok(stand.tijd)} van ${klok(definitie.duur)}`
-        : `Speelt · ${klok(stand.tijd)}`;
+        ? t("media.view.status.speelt", {
+            tijd: klok(stand.tijd),
+            totaal: klok(definitie.duur),
+          })
+        : t("media.view.status.speeltZonderTotaal", { tijd: klok(stand.tijd) });
     }
-    return "Klaar om te starten.";
+    return t("media.view.status.klaar");
   });
 
   function klok(ms: number): string {
@@ -168,7 +172,7 @@
   function start(): void {
     const uitkomst = startMediaMetGebaar(stand, definitie, Date.now());
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "De media kan niet starten.";
+      melding = uitkomst.bericht ?? t("media.view.fout.start");
       return;
     }
     melding = "";
@@ -192,7 +196,7 @@
       })
       .catch(() => {
         videoGeblokkeerd = true;
-        melding = "De video start niet vanzelf. Druk op Start geluid.";
+        melding = t("media.view.fout.geluid");
       });
   }
 
@@ -204,7 +208,7 @@
 
   function openTweedeVenster(): void {
     if (!toonTweedeVenster) {
-      melding = "Deze presentatie is alleen voor de spelleider. Zet Doel op Scherm of Beide.";
+      melding = t("media.view.fout.alleenSpelleider");
       return;
     }
     if (tweedeVenster && !tweedeVenster.closed) {
@@ -219,8 +223,7 @@
       "popup=yes,width=1280,height=720",
     );
     if (!venster) {
-      melding =
-        "De browser blokkeert het tweede venster. Sta pop-ups toe voor deze site.";
+      melding = t("media.view.fout.popup");
       return;
     }
     tweedeVenster = venster;
@@ -254,7 +257,7 @@
       ? hervatMedia(stand, Date.now())
       : pauzeerMedia(stand, Date.now());
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "Dat kan nu niet.";
+      melding = uitkomst.bericht ?? t("media.view.fout.nuNiet");
       return;
     }
     melding = "";
@@ -272,7 +275,7 @@
   function herhaal(): void {
     const uitkomst = herhaalMedia(stand, definitie, Date.now());
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "De media kan niet herhalen.";
+      melding = uitkomst.bericht ?? t("media.view.fout.herhaal");
       return;
     }
     bewaarState(uitkomst.state);
@@ -283,7 +286,7 @@
   function volgende(): void {
     const uitkomst = volgendeMoment(stand, definitie, Date.now());
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "Er is geen volgend moment.";
+      melding = uitkomst.bericht ?? t("media.view.fout.volgende");
       return;
     }
     bewaarState(uitkomst.state);
@@ -292,7 +295,7 @@
   function openNu(moment: MediaMoment): void {
     const uitkomst = openMoment(stand, definitie, moment.id, Date.now(), true);
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "Het moment kan niet openen.";
+      melding = uitkomst.bericht ?? t("media.view.fout.open");
       return;
     }
     bewaarState(uitkomst.state);
@@ -316,7 +319,7 @@
       if (!document.fullscreenElement) await stage?.requestFullscreen();
       else await document.exitFullscreen();
     } catch {
-      melding = "De browser weigert volledig scherm. Gebruik de toets F11.";
+      melding = t("media.view.fout.volledig");
     }
   }
 
@@ -472,44 +475,36 @@
     <div class="projectie-balk">
       <p>{definitie.naam} · {statusTekst}</p>
       {#if toonTweedeVenster}
-        <button class="knop" type="button" onclick={volledig}>Volledig scherm</button>
+        <button class="knop" type="button" onclick={volledig}>{t("media.volledigScherm")}</button>
       {/if}
-      <button class="knop" type="button" onclick={sluitVenster}>Sluit venster</button>
+      <button class="knop" type="button" onclick={sluitVenster}>{t("media.view.sluitVenster")}</button>
     </div>
   {/if}
 
   {#if alsScherm && !toonTweedeVenster}
     <section class="alleen-spelleider">
-      <p class="meta">Presentatie</p>
+      <p class="meta">{t("media.view.presentatie")}</p>
       <h1>{definitie.naam}</h1>
-      <p>
-        Deze presentatie staat alleen op het scherm van de spelleider. Zet
-        <code>Doel => Scherm</code> of <code>Doel => Beide</code> in je pakket
-        voor een tweede venster.
-      </p>
+      <p>{t("media.view.alleenSpelleider")}</p>
     </section>
   {:else}
     {#if !alsScherm}
       <header class="kop">
-        <p class="meta">Presentatie</p>
+        <p class="meta">{t("media.view.presentatie")}</p>
         <h1>{definitie.naam}</h1>
-        <p class="uitleg">
-          Zet dit scherm op de beamer en druk op Start. De media uit je pakket
-          blijven lokaal. Gebruik je een extern adres, dan haalt de browser dat
-          bestand van internet.
-        </p>
+        <p class="uitleg">{t("media.view.uitleg")}</p>
       </header>
     {/if}
 
     <section class="paneel speler" aria-labelledby="media-scherm">
       <div class="balk">
-        <h2 id="media-scherm">Het scherm</h2>
+        <h2 id="media-scherm">{t("media.view.scherm")}</h2>
         <p class="status" role="status">{statusTekst}</p>
       </div>
 
       {#if !alsScherm && voorbeeld}
         <p class="voorbeeld-hint">
-          Voorbeeld. Open het tweede venster voor het grote scherm.
+          {t("media.view.voorbeeld")}
         </p>
       {/if}
 
@@ -686,10 +681,6 @@
     max-width: 40rem;
     margin: 0 auto;
     line-height: 1.6;
-  }
-
-  .alleen-spelleider code {
-    white-space: nowrap;
   }
 
   @media (max-width: 720px) {

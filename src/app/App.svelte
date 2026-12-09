@@ -1,10 +1,34 @@
+<script module lang="ts">
+  import { koppelTaalSignaal } from "../core/i18n";
+
+  /**
+   * De actieve taal als rune. Elk scherm dat `t()` gebruikt leest dit signaal
+   * en tekent daardoor opnieuw zonder dat de app opnieuw hoeft te mounten.
+   * Dat laatste zou ingevulde formulieren wissen.
+   */
+  const taalStand = $state({ versie: 0 });
+
+  koppelTaalSignaal(
+    () => taalStand.versie,
+    () => {
+      taalStand.versie += 1;
+    },
+  );
+</script>
+
 <script lang="ts">
   import { onMount, tick, type Component } from "svelte";
   import { BRAND } from "../brand";
   import { APP_VERSIE } from "../versie";
   import { bestandsnaamVoor } from "../core/bestandsnamen";
   import type { GeladenPakket } from "../core/package-runtime";
-  import { t } from "../core/i18n";
+  import {
+    beschikbareTalen,
+    huidigeTaal,
+    kiesStartTaal,
+    laadTaal,
+    t,
+  } from "../core/i18n";
   import { ToolRegistry } from "../core/tool-registry";
   import { decodeerDeel } from "../core/widm/delen";
   import { VOORBEELD_WIDM } from "../core/widm/voorbeeld";
@@ -234,6 +258,7 @@
     leesPakketten as leesBewaardePakketten,
   } from "./pakket-opslag";
   import { huidigeRoute, linkVoor, navigeer, volgLink } from "./router";
+  import { groepeerPakketten, kiesPakketVoorTaal } from "./pakket-taal";
   import { routePad, type Route } from "./routes";
   import type { PakketRecord } from "./types";
   import type { SessieStartConfig } from "./sessie-start";
@@ -381,6 +406,10 @@
   let hostHoofdkwartierSessies = $derived(hoofdkwartierSessiesVanSessie(hostSessie));
   let hostHoofdkwartierOpnames = $derived(hoofdkwartierOpnamesVanSessie(hostSessie));
   let hostHoofdkwartierChats = $derived(hoofdkwartierChatsVanSessie(hostSessie));
+  // Eén kaart per avond, ook als er een Nederlands en een Engels bestand zijn.
+  let hubPakketten = $derived(
+    groepeerPakketten(pakketten, huidigeTaal()).map((groep) => groep.record),
+  );
   let schermLink = $state("");
   let toonOnboarding = $derived(!onboardingGezien && sessies.length === 0);
   let toegang = $derived(rolHeeftToegang(rol, route));
@@ -460,7 +489,6 @@
     window.addEventListener("hashchange", sync);
     window.addEventListener("popstate", sync);
     window.addEventListener("pq:navigatie", sync);
-
     opslag = leesSessieOpslag();
     opslagLaag = sessieOpslagLaag();
     sessies = opslag.sessies;
@@ -1538,7 +1566,7 @@
     vraagId: string,
   ): { ok: boolean; bericht?: string } {
     const sessie = hostSessie;
-    if (!sessie) return { ok: false, bericht: "Er loopt geen sessie." };
+    if (!sessie) return { ok: false, bericht: t("app.geenSessie") };
     const metSpellen = hostSpellenSessie
       ? sessie
       : hostSpellen[0]
@@ -1712,9 +1740,22 @@
   }
 
   function wijzigInstellingen(next: AppInstellingen): void {
+    const taalWijziging = next.taal !== instellingen.taal;
     instellingen = next;
     bewaarInstellingen(next);
     pasInstellingenToe(next);
+    if (!taalWijziging) return;
+    const code = kiesStartTaal(next.taal);
+    void laadTaal(code).then((gelukt) => {
+      if (!gelukt) return;
+      const naam =
+        beschikbareTalen().find((taal) => taal.code === code)?.naam ?? code;
+      toonMelding(t("instellingen.taalGewijzigd", { naam }));
+    });
+  }
+
+  function kiesUiTaal(code: string): void {
+    wijzigInstellingen({ ...instellingen, taal: code });
   }
 
   async function exporteerAlles(): Promise<void> {
@@ -1912,7 +1953,11 @@
       const record: PakketRecord = {
         ...resultaat.record,
         ...(opties.kopie
-          ? { naam: `${resultaat.record.naam} (kopie)` }
+          ? {
+              naam: `${resultaat.record.naam} (kopie)`,
+              // Een kopie is een eigen avond, geen taalvariant van het origineel.
+              groep: `${resultaat.record.groep ?? resultaat.record.naam} (kopie)`,
+            }
           : {}),
         bron: opties.galerijId ? "meegeleverd" : "import",
         ...(opties.galerijId ? { galerijId: opties.galerijId } : {}),
@@ -2067,7 +2112,10 @@
   }
 
   function vindPakket(id: string): PakketRecord | undefined {
-    return pakketten.find((pakket) => pakket.id === id);
+    const record = pakketten.find((pakket) => pakket.id === id);
+    return record
+      ? kiesPakketVoorTaal(record, pakketten, huidigeTaal())
+      : undefined;
   }
 
   function vergeetPakket(record: PakketRecord): void {
@@ -2135,6 +2183,18 @@
     >
       <span class="merk-logo" aria-hidden="true"></span>PQ <span>WIDM</span>
     </a>
+    <span class="taal-kiezer">
+      <select
+        aria-label={t("app.nav.taal")}
+        value={huidigeTaal()}
+        onchange={(event) =>
+          kiesUiTaal((event.currentTarget as HTMLSelectElement).value)}
+      >
+        {#each beschikbareTalen() as taal (taal.code)}
+          <option value={taal.code}>{taal.naam}</option>
+        {/each}
+      </select>
+    </span>
     <button
       class="menu-knop"
       type="button"
@@ -2309,7 +2369,7 @@
       <RolGuard rol="scherm" />
     {:else if route.naam === "hub"}
       <Hub
-        {pakketten}
+        pakketten={hubPakketten}
         {builtins}
         {sessies}
         {actieveSessieId}

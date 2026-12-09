@@ -131,6 +131,10 @@ export interface WidmPakket {
   /** Duur in milliseconden. */
   duur?: number;
   bijgewerkt?: string;
+  /** De taal van dit pakket, bijvoorbeeld `nl` of `en`. */
+  taal?: string;
+  /** Pakketten met dezelfde groep horen bij elkaar als taalvarianten. */
+  groep?: string;
   spelers: WidmSpeler[];
   mol?: string;
   opdrachten: WidmOpdracht[];

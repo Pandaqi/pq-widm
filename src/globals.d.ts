@@ -25,6 +25,9 @@ declare const __PQ_MEDIA__: boolean;
 declare const __PQ_OPDRACHTEN__: boolean;
 declare const __PQ_PRODUCTIE__: boolean;
 declare const __PQ_PAD_ROUTER__: boolean;
+/** Alleen de talen die deze build meeneemt. */
+declare const __PQ_HEEFT_EN__: boolean;
+declare const __PQ_TALEN__: string[];
 
 /** De app-versie uit package.json, ingevuld door de build. */
 declare const __PQ_VERSIE__: string;

@@ -17,6 +17,11 @@ import type { molTeksten } from "../../tools/mol/teksten";
 import type { herinneringenTeksten } from "../../app/teksten/herinneringen";
 import type { spelleiderTeksten } from "../../app/teksten/spelleider";
 import type { pakkettenTeksten } from "../../app/teksten/pakketten";
+import type { toolMetaTeksten } from "../../tools/teksten";
+import type { spelUiTeksten } from "../../app/teksten/spel-ui";
+import type { mediaUiTeksten } from "../../app/teksten/media-ui";
+import type { kernUiTeksten } from "../../app/teksten/kern-ui";
+import type { schemaUiTeksten } from "../../app/teksten/schema-ui";
 
 /**
  * Alle sleutels die in de app kunnen voorkomen. Dit is een type-only lijst:
@@ -41,4 +46,9 @@ export type BerichtSleutel =
   | keyof typeof molTeksten
   | keyof typeof herinneringenTeksten
   | keyof typeof spelleiderTeksten
-  | keyof typeof pakkettenTeksten;
+  | keyof typeof pakkettenTeksten
+  | keyof typeof toolMetaTeksten
+  | keyof typeof spelUiTeksten
+  | keyof typeof mediaUiTeksten
+  | keyof typeof kernUiTeksten
+  | keyof typeof schemaUiTeksten;

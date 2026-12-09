@@ -2,6 +2,7 @@
   import { untrack } from "svelte";
   import type { VeldDef } from "../core/types";
   import { t } from "../core/i18n";
+  import { schemaHelp, schemaLabel } from "./schema-taal";
   import { veldTekst, veldWaarde } from "../core/widm/vorm";
 
   interface Props {
@@ -85,7 +86,7 @@
 
 <div class="veld">
   <label class="veld-label" for={id}>
-    {veld.label}
+    {schemaLabel(veld.label)}
     {#if veld.verplicht}<span class="veld-verplicht" aria-hidden="true">*</span>{/if}
   </label>
 
@@ -111,7 +112,7 @@
         onwijzig(gekozen === "" ? undefined : gekozen);
       }}
     >
-      <option value="">geen</option>
+      <option value="">{t("kernui.veld.geen")}</option>
       {#each veld.waarden ?? [] as keuze (keuze)}
         <option value={keuze}>{keuze}</option>
       {/each}
@@ -140,7 +141,7 @@
         : veld.type === "lijst"
           ? "A | B"
           : veld.type === "kleur"
-            ? "groen of #1f5c40"
+            ? t("schema.placeholder.kleur")
             : undefined}
       aria-invalid={fout ? "true" : undefined}
       aria-describedby={beschrijving || undefined}
@@ -151,7 +152,7 @@
   {/if}
 
   {#if veld.help}
-    <p class="veld-help" id={`${id}-help`}>{veld.help}</p>
+    <p class="veld-help" id={`${id}-help`}>{schemaHelp(veld.help)}</p>
   {/if}
   {#if fout}
     <p class="veld-fout" id={`${id}-fout`} role="alert">{fout}</p>

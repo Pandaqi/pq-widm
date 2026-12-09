@@ -22,6 +22,7 @@
     bewaarOpdrachtState,
     leesOpdrachtSessie,
   } from "./opdrachten-sessie";
+  import { t } from "../core/i18n";
 
   interface Props {
     waarden?: Record<string, unknown>;
@@ -50,8 +51,9 @@
   );
 
   const spelers =
-    eersteSessie?.spelers.map((speler) => speler.naam) ?? ["Speler 1"];
-  let speler = $state(spelers[0] ?? "Speler 1");
+    eersteSessie?.spelers.map((speler) => speler.naam) ??
+    [t("spel.knop.speler", { nummer: 1 })];
+  let speler = $state(spelers[0] ?? t("spel.knop.speler", { nummer: 1 }));
   let opdrachtId = $state(definitie.opdrachten[0]?.id ?? "");
   let melding = $state("");
   let bestandsUrls = $state<Record<string, string>>({});
@@ -65,6 +67,7 @@
       return (
         !voor ||
         voor === "iedereen" ||
+        voor === "everyone" ||
         voor === speler.trim().toLowerCase()
       );
     }),
@@ -163,25 +166,25 @@
       Date.now(),
     );
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "Dit bestand kan niet.";
+      melding = uitkomst.bericht ?? t("spel.inzending.fout.bestand");
       return;
     }
     const nieuw = uitkomst.state.inzendingen[uitkomst.state.inzendingen.length - 1]!;
     try {
       await bewaarInzendingBytes(nieuw.id, bestand);
     } catch {
-      melding = "Het bestand bewaren lukt niet in deze browser.";
+      melding = t("spel.inzending.fout.bewaren");
       return;
     }
     bewaarState(uitkomst.state);
     await laadBeelden();
-    melding = "Inzending toegevoegd.";
+    melding = t("spel.inzending.toegevoegd");
   }
 
   function beoordeel(id: string, cijfer: number): void {
     const uitkomst = beoordeelInzending(stand, id, cijfer);
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "Dat cijfer kan niet.";
+      melding = uitkomst.bericht ?? t("spel.inzending.fout.cijfer");
       return;
     }
     bewaarState(uitkomst.state);
@@ -206,7 +209,7 @@
       // De metadata is al weg. Een achtergebleven blob ruimt de browser op.
     }
     bewaarState(uitkomst.state);
-    melding = "Inzending verwijderd.";
+    melding = t("spel.inzending.verwijderd");
   }
 
   let aantal = $derived(stand.inzendingen.length);
@@ -215,28 +218,32 @@
 <section class="opdracht">
   <header class="kop">
     <div>
-      <p class="meta">{soort === "foto" ? "Foto-opdracht" : "Video-opdracht"}</p>
+      <p class="meta">{soort === "foto" ? t("spel.inzending.foto.meta") : t("spel.inzending.video.meta")}</p>
       <h1>{definitie.naam}</h1>
-      <p>{definitie.opdracht || "Stuur je beste inzending in."}</p>
+      <p>{definitie.opdracht || t("spel.inzending.intro")}</p>
     </div>
     <p class="meta">
-      {aantal} van {definitie.maxInzendingen} inzendingen · maximaal
-      {Math.round(definitie.maxBytes / 1024 / 1024)} MB per bestand
-      {#if soort === "video"}
-        · maximaal {formaatDuur(definitie.maxDuur)}
-      {/if}
+      {t("spel.inzending.telling", {
+        aantal,
+        maximum: definitie.maxInzendingen,
+        mb: Math.round(definitie.maxBytes / 1024 / 1024),
+      })}{#if soort === "video"
+        }{t("spel.inzending.max.duur", { duur: formaatDuur(definitie.maxDuur) })}{/if}
     </p>
   </header>
 
   {#if definitie.opdrachten.length > 0}
     <section class="paneel">
-      <h2>Opdrachten</h2>
+      <h2>{t("spel.inzending.opdrachten")}</h2>
       <ul class="opdrachten">
         {#each definitie.opdrachten as opdracht (opdracht.id)}
           <li>
             <strong>{opdracht.naam}</strong>
             <span>{opdracht.tekst}</span>
-            <span class="meta">{opdracht.punten} punten · {opdracht.voor}</span>
+            <span class="meta">{t("spel.inzending.punten", {
+              punten: opdracht.punten,
+              voor: opdracht.voor,
+            })}</span>
           </li>
         {/each}
       </ul>
@@ -244,10 +251,10 @@
   {/if}
 
   <section class="paneel">
-    <h2>Insturen</h2>
+    <h2>{t("spel.inzending.insturen")}</h2>
     <div class="formulier">
       <label class="veld">
-        <span>Speler</span>
+        <span>{t("spel.inzending.speler")}</span>
         <select bind:value={speler}>
           {#each spelers as naam (naam)}
             <option value={naam}>{naam}</option>
@@ -256,7 +263,7 @@
       </label>
       {#if kiesbareOpdrachten.length > 0}
         <label class="veld">
-          <span>Opdracht</span>
+          <span>{t("spel.inzending.opdracht")}</span>
           <select bind:value={opdrachtId}>
             {#each kiesbareOpdrachten as opdracht (opdracht.id)}
               <option value={opdracht.id}>{opdracht.naam}</option>
@@ -265,11 +272,11 @@
         </label>
       {:else if definitie.opdrachten.length > 0}
         <p class="melding veld--breed">
-          Deze speler heeft geen opdracht in deze ronde.
+          {t("spel.inzending.geen.opdracht")}
         </p>
       {/if}
       <label class="veld veld--breed">
-        <span>Bestand</span>
+        <span>{t("spel.inzending.bestand")}</span>
         <input
           type="file"
           accept={soort === "foto" ? "image/*" : "video/*"}
@@ -287,9 +294,9 @@
   </section>
 
   <section class="paneel">
-    <h2>Galerij</h2>
+    <h2>{t("spel.inzending.galerij")}</h2>
     {#if stand.inzendingen.length === 0}
-      <p>Er zijn nog geen inzendingen.</p>
+      <p>{t("spel.inzending.leeg")}</p>
     {:else}
       <div class="galerij">
         {#each stand.inzendingen as inzending (inzending.id)}
@@ -299,8 +306,8 @@
                 <img
                   src={bestandsUrls[inzending.id]}
                   alt={definitie.toonNamen
-                    ? `Inzending van ${inzending.speler}`
-                    : "Inzending"}
+                    ? t("spel.inzending.van", { naam: inzending.speler })
+                    : t("spel.inzending.inzending")}
                   loading="lazy"
                 />
               {:else}
@@ -312,18 +319,18 @@
                 ></video>
               {/if}
             {:else}
-              <p class="geen-beeld">Beeld laden…</p>
+              <p class="geen-beeld">{t("spel.inzending.beeld.laden")}</p>
             {/if}
             <div class="inzending-kop">
               {#if definitie.toonNamen}
                 <strong>{inzending.speler}</strong>
               {:else}
-                <strong>Inzending</strong>
+                <strong>{t("spel.inzending.inzending")}</strong>
               {/if}
-              {#if inzending.winnaar}<span class="badge">Winnaar</span>{/if}
+              {#if inzending.winnaar}<span class="badge">{t("spel.inzending.winnaar")}</span>{/if}
             </div>
             {#if definitie.beoordeling !== "Winnaar"}
-              <div class="cijfers" aria-label="Cijfer">
+              <div class="cijfers" aria-label={t("spel.inzending.cijfer")}>
                 {#each [1, 2, 3, 4, 5] as cijfer (cijfer)}
                   <button
                     class="cijfer"
@@ -340,13 +347,13 @@
                   class="knop knop--primair"
                   type="button"
                   onclick={() => kiesWinnaar(inzending.id)}
-                >Kies als winnaar</button>
+                >{t("spel.inzending.kies.winnaar")}</button>
               {/if}
               <button
                 class="knop knop--gevaar"
                 type="button"
                 onclick={() => verwijder(inzending.id)}
-              >Verwijder</button>
+              >{t("spel.inzending.verwijder")}</button>
             </div>
           </article>
         {/each}

@@ -86,7 +86,11 @@
   /** Een lege definitie houdt de template vrij van null-controles. */
   const LEGE: ExecutieDefinitie = executieDefinitieVanWaarden(
     {},
-    { toolId: "executie", toolNaam: "Executie", naam: "Executie" },
+    {
+      toolId: "executie",
+      toolNaam: t("kernui.executie.titel"),
+      naam: t("kernui.executie.titel"),
+    },
   );
   const actief = $derived(
     executie && executies.some((item) => item.toolId === executie.toolId)
@@ -156,15 +160,24 @@
     if (ceremonie.stap === "kandidaat") {
       const naam = ceremonie.volgorde[ceremonie.index] ?? "";
       const kleur = ceremonie.onthuld ? (ceremonie.kleuren[naam] ?? "open") : "open";
-      return `Kandidaat ${ceremonie.index + 1} van ${ceremonie.volgorde.length}: ${naam}. ${kleurLabel(kleur).tekst}`;
+      return t("kernui.executie.status.kandidaat", {
+        nummer: ceremonie.index + 1,
+        totaal: ceremonie.volgorde.length,
+        naam,
+        kleur: kleurLabel(kleur).tekst,
+      });
     }
     if (ceremonie.stap === "afvaller") {
       return ceremonie.afvallers.length > 0
-        ? `Afvaller: ${ceremonie.afvallers.join(", ")}.`
-        : "Geen afvaller deze ronde.";
+        ? t("kernui.executie.status.afvaller", {
+            namen: ceremonie.afvallers.join(", "),
+          })
+        : t("kernui.executie.status.geenAfvaller");
     }
     if (ceremonie.stap === "mol") {
-      return ceremonie.mol ? `De mol is ${ceremonie.mol}.` : "";
+      return ceremonie.mol
+        ? t("kernui.executie.status.mol", { naam: ceremonie.mol })
+        : "";
     }
     if (ceremonie.stap === "terugblik") return t("executie.terugblik.titel");
     return ceremonie.pauze ? t("executie.status.pauze") : "";
@@ -532,11 +545,11 @@
 
       {#if zwartGekozen}
         <div class="kies-blok">
-          <h3>Zwarte vrijstelling</h3>
+          <h3>{t("kernui.executie.zwart.titel")}</h3>
           <p class="zacht">
-            {zwartGekozen} wijst een speler aan die deze ronde afvalt.
+            {t("kernui.executie.zwart.uitleg", { naam: zwartGekozen })}
           </p>
-          <label>Doelwit
+          <label>{t("kernui.executie.zwart.doelwit")}
             <select bind:value={zwartDoel}>
               {#each spelers.filter((naam) => naam !== zwartGekozen && naam !== mol) as naam}
                 <option>{naam}</option>

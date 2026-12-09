@@ -23,6 +23,7 @@
     bewaarOpdrachtState,
     leesOpdrachtSessie,
   } from "./opdrachten-sessie";
+  import { t } from "../core/i18n";
 
   interface Props {
     waarden?: Record<string, unknown>;
@@ -104,7 +105,7 @@
         await bewaarInzendingBytes(nieuwFotoId, fotoBestand);
         foto = nieuwFotoId;
       } catch {
-        melding = "De foto bewaren lukt niet in deze browser.";
+        melding = t("spel.speurtocht.fout.foto");
         return;
       }
     }
@@ -119,10 +120,10 @@
       if (nieuwFotoId) {
         void verwijderInzendingBytes(nieuwFotoId).catch(() => undefined);
       }
-      melding = uitkomst.bericht ?? "Dat klopt niet.";
+      melding = uitkomst.bericht ?? t("spel.speurtocht.fout.code");
       return;
     }
-    melding = uitkomst.bericht ?? "Gehaald.";
+    melding = uitkomst.bericht ?? t("spel.speurtocht.gehaald");
     hint = "";
     code = "";
     if (nieuwFotoId && fotoUrl) {
@@ -143,11 +144,11 @@
     invoer.value = "";
     if (!bestand) return;
     if (!bestand.type.startsWith("image/")) {
-      melding = "Kies een afbeelding als bewijs.";
+      melding = t("spel.speurtocht.kies.foto");
       return;
     }
     if (bestand.size > 20 * 1024 * 1024) {
-      melding = "De foto is groter dan 20 MB. Verklein hem en probeer opnieuw.";
+      melding = t("spel.speurtocht.foto.groot");
       return;
     }
     if (fotoUrl) URL.revokeObjectURL(fotoUrl);
@@ -165,7 +166,7 @@
       "Speler",
     );
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "De hint is niet beschikbaar.";
+      melding = uitkomst.bericht ?? t("spel.speurtocht.fout.hint");
       return;
     }
     hint = uitkomst.bericht ?? "";
@@ -178,10 +179,10 @@
 
   function gebruikGps(): void {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
-      melding = "Deze browser heeft geen GPS. Typ de code.";
+      melding = t("spel.speurtocht.geen.gps");
       return;
     }
-    melding = "Locatie ophalen…";
+    melding = t("spel.speurtocht.locatie.bezig");
     navigator.geolocation.getCurrentPosition(
       (positie) => {
         void keur({
@@ -192,7 +193,7 @@
         });
       },
       () => {
-        melding = "Geen toestemming voor je locatie. Typ de code.";
+        melding = t("spel.speurtocht.geen.locatie");
       },
       { enableHighAccuracy: true, timeout: 8000 },
     );
@@ -210,10 +211,10 @@
       window as unknown as { BarcodeDetector?: BarcodeDetectorCtor }
     ).BarcodeDetector;
     if (!Detector || !navigator.mediaDevices?.getUserMedia) {
-      melding = "Scannen kan hier niet. Typ de code van de QR-kaart.";
+      melding = t("spel.speurtocht.geen.scan");
       return;
     }
-    melding = "Camera starten…";
+    melding = t("spel.speurtocht.camera.bezig");
     let stream: MediaStream | undefined;
     try {
       stream = await navigator.mediaDevices.getUserMedia({
@@ -231,10 +232,10 @@
         code = waarde;
         await keur();
       } else {
-        melding = "Geen QR gevonden. Typ de code.";
+        melding = t("spel.speurtocht.geen.qr");
       }
     } catch {
-      melding = "De camera werkt niet. Typ de code van de QR-kaart.";
+      melding = t("spel.speurtocht.camera.fout");
     } finally {
       stream?.getTracks().forEach((track) => track.stop());
     }
@@ -248,12 +249,15 @@
 <section class="opdracht">
   <header class="kop">
     <div>
-      <p class="meta">Speurtocht</p>
+      <p class="meta">{t("spel.speurtocht.meta")}</p>
       <h1>{definitie.naam}</h1>
       <p>
-        {voortgangStand.gehaald} van {voortgangStand.totaal} checkpoints gehaald.
+        {t("spel.speurtocht.voortgang", {
+          gehaald: voortgangStand.gehaald,
+          totaal: voortgangStand.totaal,
+        })}
         {#if definitie.timer > 0}
-          De klok staat op {formaatDuur(definitie.timer)}.
+          {t("spel.speurtocht.klok", { tijd: formaatDuur(definitie.timer) })}
         {/if}
       </p>
     </div>
@@ -267,21 +271,27 @@
   {#if huidig}
     <article class="paneel">
       <p class="meta">
-        Checkpoint {voortgangStand.gehaald + 1} van {voortgangStand.totaal}
+        {t("spel.speurtocht.checkpoint", {
+          nummer: voortgangStand.gehaald + 1,
+          totaal: voortgangStand.totaal,
+        })}
       </p>
       <h2>{huidig.naam}</h2>
       {#if huidig.tekst}<p>{huidig.tekst}</p>{/if}
       {#if huidig.locatie}
         <p class="meta">
-          Locatie: {huidig.locatie.lat.toFixed(5)}, {huidig.locatie.lon.toFixed(5)}
-          · radius {definitie.radius} m
+          {t("spel.speurtocht.locatie", {
+            lat: huidig.locatie.lat.toFixed(5),
+            lon: huidig.locatie.lon.toFixed(5),
+            radius: definitie.radius,
+          })}
         </p>
       {/if}
 
       {#if fotoNodig}
         <div class="foto">
           <label class="veld">
-            <span>Foto als bewijs</span>
+            <span>{t("spel.speurtocht.foto")}</span>
             <input
               type="file"
               accept="image/*"
@@ -290,16 +300,14 @@
             />
           </label>
           {#if fotoUrl}
-            <img src={fotoUrl} alt="Gekozen foto als bewijs" />
+            <img src={fotoUrl} alt={t("spel.speurtocht.foto.alt")} />
           {/if}
-          <p class="meta">
-            Dit checkpoint vraagt een foto. De spelleider kan het ook vrijgeven.
-          </p>
+          <p class="meta">{t("spel.speurtocht.foto.uitleg")}</p>
         </div>
       {/if}
 
       <label class="veld">
-        <span>Code</span>
+        <span>{t("spel.speurtocht.code")}</span>
         <input
           type="text"
           inputmode="text"
@@ -313,21 +321,21 @@
 
       <div class="acties">
         <button class="knop knop--primair" type="button" onclick={() => void keur()}>
-          Controleer
+          {t("spel.speurtocht.controleer")}
         </button>
         <button class="knop" type="button" onclick={gebruikGps}>
-          Gebruik mijn locatie
+          {t("spel.speurtocht.gps")}
         </button>
         <button class="knop" type="button" onclick={scanQr}>
-          Scan QR
+          {t("spel.speurtocht.scan")}
         </button>
         {#if huidig.hint}
           <button class="knop" type="button" onclick={gebruikHint}>
-            Hint
+            {t("spel.speurtocht.hint")}
           </button>
         {/if}
         <button class="knop knop--gevaar" type="button" onclick={vrijgeven}>
-          Geef vrij
+          {t("spel.speurtocht.vrij")}
         </button>
       </div>
 
@@ -340,24 +348,26 @@
     </article>
   {:else}
     <article class="paneel klaar">
-      <h2>Alle checkpoints zijn gehaald.</h2>
-      <p>Meld je bij de spelleider voor de volgende opdracht.</p>
+      <h2>{t("spel.speurtocht.klaar.titel")}</h2>
+      <p>{t("spel.speurtocht.klaar.tekst")}</p>
     </article>
   {/if}
 
   {#if gehaald.length > 0}
     <section class="paneel">
-      <h2>Gehaald</h2>
+      <h2>{t("spel.speurtocht.gehaald.titel")}</h2>
       <ul class="lijst">
         {#each gehaald as checkpoint (checkpoint.id)}
           <li>
             <strong>{checkpoint.naam}</strong>
-            <span class="meta">via {stand.gehaald[checkpoint.id]?.via}</span>
+            <span class="meta">{t("spel.speurtocht.via", {
+              via: stand.gehaald[checkpoint.id]?.via ?? "",
+            })}</span>
             {#if fotoUrls[checkpoint.id]}
               <img
                 class="bewijs"
                 src={fotoUrls[checkpoint.id]}
-                alt="Fotobewijs voor {checkpoint.naam}"
+                alt={t("spel.speurtocht.bewijs.alt", { naam: checkpoint.naam })}
               />
             {/if}
           </li>
@@ -368,7 +378,7 @@
 
   {#if stand.log.length > 0}
     <section class="paneel">
-      <h2>Logboek</h2>
+      <h2>{t("spel.logboek")}</h2>
       <ul class="lijst log">
         {#each stand.log.slice(-8).reverse() as regel}
           <li>{regel.tekst}</li>

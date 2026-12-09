@@ -1,4 +1,9 @@
-import { herkenBestand, type Bestandssoort } from "../core/bestandsnamen";
+import {
+  basisVanBestandsnaam,
+  herkenBestand,
+  taalVanBestandsnaam,
+  type Bestandssoort,
+} from "../core/bestandsnamen";
 import {
   leesWidmThema,
   parseRolBestand,
@@ -246,6 +251,14 @@ export async function importeerBestand({
     }
   }
 
+  // Een los bestand per taal (`avond.en.widm`) en een `Taal`-sleutel in het
+  // pakket doen hetzelfde. De groep houdt de varianten bij elkaar.
+  const taal = resultaat.pakket.taal ?? taalVanBestandsnaam(file.name);
+  const groep =
+    resultaat.pakket.groep ?? basisVanBestandsnaam(file.name) ?? resultaat.pakket.naam;
+  if (taal && !resultaat.pakket.taal) resultaat.pakket.taal = taal;
+  if (groep && !resultaat.pakket.groep) resultaat.pakket.groep = groep;
+
   const record: PakketRecord = {
     id: geladen?.packageId ?? installatieId,
     naam: resultaat.pakket.naam,
@@ -254,6 +267,8 @@ export async function importeerBestand({
     pakket: resultaat.pakket,
     diagnoses: resultaat.diagnoses,
     bron: "import",
+    ...(taal ? { taal } : {}),
+    groep,
     ...(geladen ? { geladen } : {}),
     ...(code !== undefined ? { code } : {}),
     ...(bestanden ? { bestanden } : {}),

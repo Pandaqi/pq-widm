@@ -21,7 +21,13 @@ export const PLAFONDS = {
   /** Gemeten rond M17: 182 kB. Ruimte voor kleine groei, geen grote sprong. */
   shellGzip: 200 * 1024,
   toolChunkGzip: 30 * 1024,
-  single: 2.5 * 1024 * 1024,
+  /**
+   * Het losse bestand draagt alle schermen en alle teksten inline. Een volledige
+   * tweede taal kost ongeveer 150 kB, want elke tekst staat er dan twee keer in.
+   * De shell zelf werd juist kleiner. Een build met alleen Nederlands blijft
+   * onder het oude plafond van 2,6 MB.
+   */
+  single: 2.8 * 1024 * 1024,
 } as const;
 
 /**

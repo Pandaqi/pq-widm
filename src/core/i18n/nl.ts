@@ -1,5 +1,5 @@
 /**
- * De Nederlandse kern. Onderdelen en tools registreren hun eigen teksten; zie
- * `teksten/kern.ts`. Deze re-export blijft bestaan voor bestaande imports.
+ * De Nederlandse catalogus. Deze re-export blijft bestaan voor bestaande
+ * imports en tests.
  */
-export { kern as nl } from "./teksten/kern";
+export { default as nl } from "./talen/nl";

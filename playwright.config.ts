@@ -8,6 +8,9 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:5174",
     channel: "chrome",
     headless: true,
+    // De app volgt de apparaattaal. De bestaande flows zijn Nederlands, dus de
+    // testbrowser praat Nederlands. De taaltest kiest zelf Engels.
+    locale: "nl-NL",
   },
   webServer: {
     command: "bun run dev -- --host 127.0.0.1 --port 5174",

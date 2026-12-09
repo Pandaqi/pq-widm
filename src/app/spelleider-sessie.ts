@@ -4,6 +4,7 @@
  * mee, want er zitten geen rollen of molgeheimen in.
  */
 import type { WidmSessieBestand } from "../core/formaten/sessie";
+import { t } from "../core/i18n";
 import { parseWidm } from "../core/widm";
 import {
   activeerNoodstop,
@@ -146,7 +147,7 @@ export function stopSpelleiderSessie(
 ): WidmSessieBestand {
   const deel = spelleiderSessieVanSessie(sessie);
   if (!deel) return sessie;
-  const naam = definitieVoor(sessie, deel)?.naam ?? "Spelleider";
+  const naam = definitieVoor(sessie, deel)?.naam ?? t("app.spelleider.titel");
   const { [SPEL_SLEUTEL]: _deel, ...rest } = sessie.extra;
   return logRegel(
     {

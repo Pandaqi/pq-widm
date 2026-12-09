@@ -16,6 +16,7 @@
     startHintsSessie,
   } from "./hints-sessie";
   import { actieveSessie, bewaarSessie, bronVoor, formaatBedrag } from "./opdrachten-hulp";
+  import { t } from "../core/i18n";
 
   interface Props {
     waarden?: Record<string, unknown>;
@@ -65,21 +66,26 @@
 
   function hintVoorSpeler(hint: HintsHint): boolean {
     const voor = hint.voor.trim().toLowerCase();
-    return !voor || voor === "iedereen" || voor === speler.trim().toLowerCase();
+    return (
+      !voor ||
+      voor === "iedereen" ||
+      voor === "everyone" ||
+      voor === speler.trim().toLowerCase()
+    );
   }
 
   function prijsTekst(hint: HintsHint): string {
-    if (hint.betaal === "Gratis") return "Gratis";
+    if (hint.betaal === "Gratis") return t("spel.hints.gratis");
     if (hint.betaal === "Punten") {
       return `${hint.prijs} ${definitie.puntennaam}`;
     }
-    if (hint.betaal === "Joker") return "1 joker";
+    if (hint.betaal === "Joker") return t("spel.hints.joker");
     return formaatBedrag(hint.prijs);
   }
 
   function koop(hint: HintsHint): void {
     if (!sessie) {
-      melding = "Open eerst een sessie om te betalen.";
+      melding = t("spel.hints.fout.sessie");
       return;
     }
     const uitkomst = koopHintSessie(
@@ -89,22 +95,22 @@
       speler,
     );
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "De hint kan niet worden gekocht.";
+      melding = uitkomst.bericht ?? t("spel.hints.fout.koop");
       return;
     }
     sessie = uitkomst.sessie;
     bewaarSessie(sessie);
-    melding = `Hint "${hint.naam}" gekocht.`;
+    melding = t("spel.hints.gekocht", { naam: hint.naam });
   }
 
   function geefGratis(hint: HintsHint): void {
     if (!sessie) {
-      melding = "Open eerst een sessie om een hint te geven.";
+      melding = t("spel.hints.fout.sessie.geef");
       return;
     }
     if (
       typeof window !== "undefined" &&
-      !window.confirm(`Geef "${hint.naam}" gratis aan ${speler}?`)
+      !window.confirm(t("spel.hints.confirm.geef", { naam: hint.naam, speler }))
     ) {
       return;
     }
@@ -115,53 +121,47 @@
       speler,
     );
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "De hint kan niet gratis worden gegeven.";
+      melding = uitkomst.bericht ?? t("spel.hints.fout.geef");
       return;
     }
     sessie = uitkomst.sessie;
     bewaarSessie(sessie);
-    melding = `Hint "${hint.naam}" gratis gegeven aan ${speler}.`;
+    melding = t("spel.hints.gegeven", { naam: hint.naam, speler });
   }
 
   function terug(aankoopId: string): void {
     if (!sessie) return;
     if (
       typeof window !== "undefined" &&
-      !window.confirm("Weet je zeker dat je deze aankoop wilt terugbetalen?")
+      !window.confirm(t("spel.hints.confirm.terug"))
     ) {
       return;
     }
     const uitkomst = betaalHintTerugSessie(sessie, aankoopId);
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "Terugbetalen kan niet.";
+      melding = uitkomst.bericht ?? t("spel.hints.fout.terug");
       return;
     }
     sessie = uitkomst.sessie;
     bewaarSessie(sessie);
-    melding = "De hint is terugbetaald.";
+    melding = t("spel.hints.terugbetaald");
   }
 </script>
 
 <section class="opdracht">
   <header class="kop">
     <div>
-      <p class="meta">Hintwinkel</p>
+      <p class="meta">{t("spel.hints.meta")}</p>
       <h1>{definitie.naam}</h1>
-      <p>
-        Koop een hint met punten, geld of een joker. De spelleider kan een hint
-        ook gratis geven of terugbetalen.
-      </p>
+      <p>{t("spel.hints.intro")}</p>
     </div>
   </header>
 
   {#if !sessie}
-    <p class="paneel waarschuwing">
-      Open eerst een sessie. Zonder sessie is er geen geld, geen punten en geen
-      joker om mee te betalen.
-    </p>
+    <p class="paneel waarschuwing">{t("spel.hints.geen.sessie")}</p>
   {:else}
     <section class="paneel">
-      <h2>Wie koopt er?</h2>
+      <h2>{t("spel.hints.wie")}</h2>
       <div class="spelers">
         {#each spelers as naam (naam)}
           <button
@@ -174,8 +174,8 @@
       </div>
       <dl class="middelen">
         <div><dt>{definitie.puntennaam}</dt><dd>{middelen.punten}</dd></div>
-        <div><dt>Geld</dt><dd>{formaatBedrag(middelen.geld)}</dd></div>
-        <div><dt>Jokers</dt><dd>{middelen.jokers}</dd></div>
+        <div><dt>{t("spel.hints.geld")}</dt><dd>{formaatBedrag(middelen.geld)}</dd></div>
+        <div><dt>{t("spel.hints.jokers")}</dt><dd>{middelen.jokers}</dd></div>
       </dl>
     </section>
   {/if}
@@ -185,9 +185,9 @@
   {/if}
 
   <section class="paneel">
-    <h2>Te koop</h2>
+    <h2>{t("spel.hints.tekoop")}</h2>
     {#if definitie.hints.length === 0}
-      <p>Deze hintwinkel heeft nog geen hints.</p>
+      <p>{t("spel.hints.leeg")}</p>
     {:else}
       <div class="hints">
         {#each definitie.hints as hint (hint.id)}
@@ -200,12 +200,12 @@
             </div>
             <p class="meta">
               {hint.categorie} · {hint.moment}
-              {#if hint.voor && hint.voor !== "Iedereen"} · alleen {hint.voor}{/if}
+              {#if hint.voor && hint.voor !== "Iedereen" && hint.voor !== "Everyone"}{t("spel.hints.alleen", { voor: hint.voor })}{/if}
             </p>
             {#if alGekocht}
               <p class="tekst">{hint.tekst}</p>
             {:else}
-              <p class="tekst">De tekst verschijnt na de koop.</p>
+              <p class="tekst">{t("spel.hints.na.koop")}</p>
             {/if}
             <div class="acties">
               {#if !alGekocht}
@@ -214,18 +214,18 @@
                   type="button"
                   disabled={!sessie || !betaalbaar || !hintVoorSpeler(hint)}
                   onclick={() => koop(hint)}
-                >Koop hint</button>
+                >{t("spel.hints.koop")}</button>
                 <details class="host-acties">
-                  <summary>Spelleider</summary>
+                  <summary>{t("spel.spelleider")}</summary>
                   <button
                     class="knop knop--klein"
                     type="button"
                     disabled={!sessie || !hintVoorSpeler(hint)}
                     onclick={() => geefGratis(hint)}
-                  >Geef gratis</button>
+                  >{t("spel.hints.geef")}</button>
                 </details>
               {:else}
-                <span class="badge">Gekocht</span>
+                <span class="badge">{t("spel.hints.badge.gekocht")}</span>
               {/if}
             </div>
           </article>
@@ -236,7 +236,7 @@
 
   {#if gekocht.length > 0}
     <section class="paneel">
-      <h2>Aankopen</h2>
+      <h2>{t("spel.hints.aankopen")}</h2>
       <ul class="lijst">
         {#each gekocht as aankoop (aankoop.id)}
           <li>
@@ -244,13 +244,13 @@
             <span>{definitie.hints.find((hint) => hint.id === aankoop.hintId)?.naam ?? aankoop.hintId}</span>
             <span class="meta">{aankoop.betaal.toLowerCase()} · {aankoop.prijs}</span>
             {#if aankoop.terugbetaald}
-              <span class="badge">Terugbetaald</span>
+              <span class="badge">{t("spel.hints.badge.terug")}</span>
             {:else}
               <button
                 class="knop knop--klein"
                 type="button"
                 onclick={() => terug(aankoop.id)}
-              >Terugbetalen</button>
+              >{t("spel.hints.terug")}</button>
             {/if}
           </li>
         {/each}

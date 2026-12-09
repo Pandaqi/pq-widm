@@ -24,6 +24,7 @@
   } from "./opdrachten-sessie";
   import HostGrendel from "./HostGrendel.svelte";
   import { heeftHostcode } from "./hostcode";
+  import { t } from "../core/i18n";
 
   interface Props {
     waarden?: Record<string, unknown>;
@@ -37,11 +38,8 @@
   let sessie = $state(eersteSessie);
   const bron = untrack(() => bronVoor(eersteSessie, "knop", waarden, records));
   const spelers =
-    eersteSessie?.spelers.map((speler) => speler.naam) ?? [
-      "Speler 1",
-      "Speler 2",
-      "Speler 3",
-    ];
+    eersteSessie?.spelers.map((speler) => speler.naam) ??
+    [1, 2, 3].map((nummer) => t("spel.knop.speler", { nummer }));
   const definitie = knopDefinitieVanWaarden(bron.waarden, bron.records, {
     toolId: "knop",
     naam: "Knop",
@@ -79,10 +77,10 @@
   function start(): void {
     const uitkomst = startKnopRonde(stand, definitie, rondeId, Date.now());
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "De ronde kan niet starten.";
+      melding = uitkomst.bericht ?? t("spel.knop.fout.start");
       return;
     }
-    melding = "De ronde loopt.";
+    melding = t("spel.knop.gestart");
     hostOntgrendeld = false;
     bewaarState(uitkomst.state);
   }
@@ -111,7 +109,7 @@
   function druk(speler: string): void {
     const uitkomst = drukKnop(stand, speler, Date.now());
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "Deze druk telt niet.";
+      melding = uitkomst.bericht ?? t("spel.knop.fout.druk");
       return;
     }
     speelPiep();
@@ -121,7 +119,7 @@
   function sluit(): void {
     const uitkomst = sluitKnopRonde(stand, Date.now());
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "De ronde kan niet sluiten.";
+      melding = uitkomst.bericht ?? t("spel.knop.fout.sluit");
       return;
     }
     const laatsteRonde = uitkomst.state.rondes[
@@ -129,20 +127,20 @@
     ];
     melding =
       definitie.onthul === "Nooit"
-        ? "De ronde is gesloten. De uitslag blijft bij de spelleider."
+        ? t("spel.knop.gesloten.verborgen")
         : laatsteRonde?.winnaar
-          ? `${laatsteRonde.winnaar} wint.`
-          : "De ronde is gesloten.";
+          ? t("spel.knop.wint", { naam: laatsteRonde.winnaar })
+          : t("spel.knop.gesloten");
     bewaarState(uitkomst.state);
   }
 
   function beslis(speler: string): void {
     const uitkomst = beslisKnop(stand, speler, Date.now());
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "De host kan dit niet beslissen.";
+      melding = uitkomst.bericht ?? t("spel.knop.fout.beslis");
       return;
     }
-    melding = `${speler} is door de host gekozen.`;
+    melding = t("spel.knop.gekozen", { naam: speler });
     bewaarState(uitkomst.state);
   }
 
@@ -176,10 +174,7 @@
     <div>
       <p class="meta">Push-the-button</p>
       <h1>{definitie.naam}</h1>
-      <p>
-        Iedereen drukt zo snel mogelijk. Binnen {stand.venster} ms telt als
-        gelijk. De host beslist dan.
-      </p>
+      <p>{t("spel.knop.intro", { venster: stand.venster })}</p>
     </div>
   </header>
 
@@ -188,22 +183,22 @@
       <section class="paneel">
         <HostGrendel
           titel={vasteHostcode
-            ? "Spelleider: voer de hostcode in"
-            : "Spelleider: zet de hostcode"}
+            ? t("spel.knop.host.titel.vast")
+            : t("spel.knop.host.titel.zet")}
           uitleg={vasteHostcode
-            ? "Deze knop verbergt de uitslag. Voer de hostcode uit het pakket in voordat de eerste ronde start."
-            : "Deze knop verbergt de uitslag. Zet eerst de hostcode, voordat de eerste ronde start."}
+            ? t("spel.knop.host.uitleg.vast")
+            : t("spel.knop.host.uitleg.zet")}
           verwacht={vasteHostcode}
           onontgrendeld={() => (hostCodeKlaar = true)}
         />
       </section>
     {:else}
       <section class="paneel start">
-        <h2>Start een ronde</h2>
+        <h2>{t("spel.knop.start.titel")}</h2>
         <p>{gekozenRonde?.vraag ?? definitie.vraag}</p>
         <div class="start-rij">
           <label class="veld">
-            <span>Ronde</span>
+            <span>{t("spel.knop.start.ronde")}</span>
             <select bind:value={rondeId}>
               {#each definitie.rondes as ronde (ronde.id)}
                 <option value={ronde.id}>{ronde.naam}</option>
@@ -211,16 +206,16 @@
             </select>
           </label>
           <button class="knop knop--primair" type="button" onclick={start}>
-            Start ronde
+            {t("spel.knop.start.knop")}
           </button>
         </div>
       </section>
     {/if}
   {:else}
     <section class="paneel ronde">
-      <p class="meta">Ronde loopt</p>
+      <p class="meta">{t("spel.knop.loopt")}</p>
       <h2>{actief.vraag}</h2>
-      <p>De eerste druk wint. Bij een gelijkstand beslist de host.</p>
+      <p>{t("spel.knop.uitleg")}</p>
       <div class="knoppen">
         {#each spelers as naam, index (naam)}
           {@const gedrukt = actief.drukken.some(
@@ -235,21 +230,23 @@
           >
             <strong>{naam}</strong>
             {#if definitie.toetsen[index]}
-              <span>toets {definitie.toetsen[index]}</span>
+              <span>{t("spel.knop.toets", { toets: definitie.toetsen[index] })}</span>
             {:else}
-              <span>druk</span>
+              <span>{t("spel.knop.druk")}</span>
             {/if}
           </button>
         {/each}
       </div>
       {#if definitie.onthul === "Direct" && actief.drukken.length > 0}
         <p class="meta">
-          Al gedrukt: {actief.drukken.map((druk) => druk.speler).join(", ")}.
+          {t("spel.knop.algedrukt", {
+            namen: actief.drukken.map((druk) => druk.speler).join(", "),
+          })}
         </p>
       {/if}
       <div class="acties">
         <button class="knop knop--primair" type="button" onclick={sluit}>
-          Sluit ronde
+          {t("spel.knop.sluit")}
         </button>
       </div>
     </section>
@@ -257,42 +254,42 @@
 
   {#if laatste?.gesloten && definitie.onthul === "Nooit"}
     <section class="paneel">
-      <h2>Ronde gesloten</h2>
-      <p>De uitslag blijft verborgen voor de spelers.</p>
+      <h2>{t("spel.knop.gesloten.titel")}</h2>
+      <p>{t("spel.knop.gesloten.uitleg")}</p>
       {#if !hostOntgrendeld}
         <HostGrendel
-          titel="Spelleider: bekijk de uitslag"
-          uitleg="Alleen de host ziet de uitslag. Voer de hostcode in."
+          titel={t("spel.knop.host.bekijk.titel")}
+          uitleg={t("spel.knop.host.bekijk.uitleg")}
           niveau={3}
           verwacht={vasteHostcode}
           onontgrendeld={() => (hostOntgrendeld = true)}
         />
       {:else}
         {#if laatste.winnaar}
-          <p class="uitslag">{laatste.winnaar} wint.</p>
+          <p class="uitslag">{t("spel.knop.wint", { naam: laatste.winnaar })}</p>
         {:else if laatste.gelijk.length > 1}
-          <p class="uitslag">Gelijk: {laatste.gelijk.join(", ")}.</p>
-          <p>De host kiest één winnaar.</p>
+          <p class="uitslag">{t("spel.knop.gelijk", { namen: laatste.gelijk.join(", ") })}</p>
+          <p>{t("spel.knop.host.kiest")}</p>
           <div class="acties">
             {#each laatste.gelijk as naam (naam)}
               <button
                 class="knop knop--primair"
                 type="button"
                 onclick={() => beslis(naam)}
-              >{naam} wint</button>
+              >{t("spel.knop.wint.knop", { naam })}</button>
             {/each}
           </div>
         {:else}
-          <p>Niemand drukte in deze ronde.</p>
+          <p>{t("spel.knop.niemand")}</p>
         {/if}
-        {#if laatste.beloning}<p class="meta">Beloning: {laatste.beloning}</p>{/if}
-        {#if laatste.straf}<p class="meta">Straf: {laatste.straf}</p>{/if}
+        {#if laatste.beloning}<p class="meta">{t("spel.knop.beloning", { waarde: laatste.beloning })}</p>{/if}
+        {#if laatste.straf}<p class="meta">{t("spel.knop.straf", { waarde: laatste.straf })}</p>{/if}
         <div class="acties">
           <button
             class="knop"
             type="button"
             onclick={() => (hostOntgrendeld = false)}
-          >Verberg uitslag</button>
+          >{t("spel.knop.verberg")}</button>
         </div>
       {/if}
     </section>
@@ -300,26 +297,26 @@
 
   {#if laatste?.gesloten && definitie.onthul !== "Nooit"}
     <section class="paneel">
-      <h2>Uitslag</h2>
+      <h2>{t("spel.knop.uitslag")}</h2>
       {#if laatste.winnaar}
-        <p class="uitslag">{laatste.winnaar} wint.</p>
+        <p class="uitslag">{t("spel.knop.wint", { naam: laatste.winnaar })}</p>
       {:else if laatste.gelijk.length > 1}
-        <p class="uitslag">Gelijk: {laatste.gelijk.join(", ")}.</p>
-        <p>De host kiest één winnaar.</p>
+        <p class="uitslag">{t("spel.knop.gelijk", { namen: laatste.gelijk.join(", ") })}</p>
+        <p>{t("spel.knop.host.kiest")}</p>
         <div class="acties">
           {#each laatste.gelijk as naam (naam)}
             <button
               class="knop knop--primair"
               type="button"
               onclick={() => beslis(naam)}
-            >{naam} wint</button>
+            >{t("spel.knop.wint.knop", { naam })}</button>
           {/each}
         </div>
       {:else}
-        <p>Niemand drukte in deze ronde.</p>
+        <p>{t("spel.knop.niemand")}</p>
       {/if}
-      {#if laatste.beloning}<p class="meta">Beloning: {laatste.beloning}</p>{/if}
-      {#if laatste.straf}<p class="meta">Straf: {laatste.straf}</p>{/if}
+      {#if laatste.beloning}<p class="meta">{t("spel.knop.beloning", { waarde: laatste.beloning })}</p>{/if}
+      {#if laatste.straf}<p class="meta">{t("spel.knop.straf", { waarde: laatste.straf })}</p>{/if}
     </section>
   {/if}
 
@@ -329,7 +326,7 @@
 
   {#if stand.log.length > 0 && definitie.onthul !== "Nooit"}
     <section class="paneel">
-      <h2>Logboek</h2>
+      <h2>{t("spel.logboek")}</h2>
       <ul class="lijst log">
         {#each stand.log.slice(-8).reverse() as regel}
           <li>{regel.tekst}</li>

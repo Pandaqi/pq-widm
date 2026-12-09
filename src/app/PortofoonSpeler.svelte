@@ -192,27 +192,27 @@
     if (!bestand) return;
     const soort = mediaSoort(bestand.name);
     if (!soort || soort === "ondertitel") {
-      bestandFout = "Kies een foto, een video of een geluidsbestand.";
+      bestandFout = t("kernui.portofoon.bestand.soort");
       return;
     }
     if (soort === "beeld" && !projectie.afbeeldingen) {
-      bestandFout = "Foto's sturen staat uit voor deze chat.";
+      bestandFout = t("kernui.portofoon.bestand.fotosUit");
       return;
     }
     if (soort === "video" && !projectie.video) {
-      bestandFout = "Video's sturen staat uit voor deze chat.";
+      bestandFout = t("kernui.portofoon.bestand.videosUit");
       return;
     }
     if (soort === "audio" && !projectie.audio) {
-      bestandFout = "Audio sturen staat uit voor deze chat.";
+      bestandFout = t("kernui.portofoon.bestand.audioUit");
       return;
     }
     if (bestand.size <= 0) {
-      bestandFout = "Dit bestand is leeg.";
+      bestandFout = t("kernui.portofoon.bestand.leeg");
       return;
     }
     if (bestand.size > MEDIA_MAX_BYTES) {
-      bestandFout = "Dit bestand is groter dan 50 MB. Verklein het eerst.";
+      bestandFout = t("kernui.portofoon.bestand.teGroot");
       return;
     }
     bijlage = {
@@ -232,7 +232,7 @@
 
   function verstuur(): void {
     if (bijlage && !bijlageAlt.trim()) {
-      live = "Geef eerst een korte beschrijving van het bestand.";
+      live = t("kernui.portofoon.bestand.beschrijvingNodig");
       return;
     }
     if (!kanSturen) {
@@ -243,7 +243,7 @@
     }
     if (!verbonden) {
       if (bijlage) {
-        live = "Een bestand sturen kan pas als je verbonden bent.";
+        live = t("kernui.portofoon.bestand.nietVerbonden");
         return;
       }
       wachtrij = [
@@ -418,7 +418,7 @@
               {#if bericht.tekst}<p class="tekst">{bericht.tekst}</p>{/if}
               {#if bericht.bijlage}
                 <p class="bijlage">
-                  <span class="bijlage-label">Bestand</span>
+                  <span class="bijlage-label">{t("kernui.portofoon.bestand.label")}</span>
                   <strong>{bericht.bijlage.bestandsnaam}</strong>
                   <span>{Math.max(1, Math.ceil(bericht.bijlage.bytes / 1024))} kB</span>
                   <span>{bericht.bijlage.alt}</span>
@@ -437,7 +437,9 @@
             </p>
             {#if wachtendeTekst}<p class="tekst">{wachtendeTekst}</p>{/if}
             {#if wachtendeBijlage}
-              <p class="bijlage">Bestand: {wachtendeBijlage}</p>
+              <p class="bijlage">
+                {t("kernui.portofoon.bestand.met", { naam: wachtendeBijlage })}
+              </p>
             {/if}
           </div>
         </li>
@@ -468,7 +470,7 @@
       {#if projectie.afbeeldingen || projectie.video || projectie.audio}
         <div class="bestand">
           <label class="knop bestand-knop">
-            Bestand kiezen
+            {t("kernui.portofoon.bestand.kiezen")}
             <input
               class="visueel-verborgen"
               type="file"
@@ -489,14 +491,18 @@
                 <strong>{bijlage.bestandsnaam}</strong>
                 <span>{Math.max(1, Math.ceil(bijlage.bytes / 1024))} kB</span>
               </p>
-              <label for="portofoon-bijlage-alt">Beschrijving voor wie het niet ziet of hoort</label>
+              <label for="portofoon-bijlage-alt">
+                {t("kernui.portofoon.bestand.beschrijving")}
+              </label>
               <input
                 id="portofoon-bijlage-alt"
                 bind:value={bijlageAlt}
                 maxlength="200"
-                placeholder="Bijvoorbeeld: de blauwe deur met het nummer 12"
+                placeholder={t("kernui.portofoon.bestand.voorbeeld")}
               />
-              <button class="knop" type="button" onclick={wisBestand}>Bestand weghalen</button>
+              <button class="knop" type="button" onclick={wisBestand}>
+                {t("kernui.portofoon.bestand.weghalen")}
+              </button>
             </div>
           {/if}
           {#if bestandFout}

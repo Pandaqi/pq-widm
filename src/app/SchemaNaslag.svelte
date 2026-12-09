@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from "../core/i18n";
+  import { toolNaam } from "../tools/meta-teksten";
   import type { ToolSchema } from "../core/types";
   import {
     maakReferentie,
@@ -70,7 +71,7 @@
   {#each referentie.tools as tool (tool.id)}
     <details class="naslag-blok">
       <summary>
-        <strong>{tool.naam}</strong>
+        <strong>{toolNaam(tool.id)}</strong>
         {#if tool.beschrijving}<span class="naslag-beschrijving">{tool.beschrijving}</span>{/if}
       </summary>
       {@render veldTabel(tool.velden)}

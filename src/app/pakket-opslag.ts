@@ -19,6 +19,8 @@ interface BewaardPakket {
   vertrouwd?: boolean;
   bron?: "meegeleverd" | "import";
   galerijId?: string;
+  taal?: string;
+  groep?: string;
   themaVoorstel?: { id: string; naam: string };
   beeldWaarschuwing?: string;
   bestandPaden: string[];
@@ -53,6 +55,8 @@ export function bewaarPakketten(pakketten: readonly PakketRecord[]): boolean {
       vertrouwd: Boolean(record.geladen),
       ...(record.bron ? { bron: record.bron } : {}),
       ...(record.galerijId ? { galerijId: record.galerijId } : {}),
+      ...(record.taal ? { taal: record.taal } : {}),
+      ...(record.groep ? { groep: record.groep } : {}),
       ...(record.themaVoorstel
         ? { themaVoorstel: record.themaVoorstel }
         : {}),
@@ -140,6 +144,8 @@ export async function leesPakketten(): Promise<PakketRecord[]> {
         : {}),
       ...(item.bron ? { bron: item.bron } : {}),
       ...(item.galerijId ? { galerijId: item.galerijId } : {}),
+      ...(item.taal ? { taal: item.taal } : {}),
+      ...(item.groep ? { groep: item.groep } : {}),
     });
   }
 

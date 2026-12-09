@@ -28,6 +28,7 @@
   } from "./opdrachten-hulp";
   import HostGrendel from "./HostGrendel.svelte";
   import { verwijderHostcode } from "./hostcode";
+  import { t } from "../core/i18n";
 
   interface Props {
     waarden?: Record<string, unknown>;
@@ -40,11 +41,8 @@
   const vasteHostcode = hostcodeUitSessie(eersteSessie);
   let sessie = $state(eersteSessie);
   const spelers =
-    eersteSessie?.spelers.map((speler) => speler.naam) ?? [
-      "Speler 1",
-      "Speler 2",
-      "Speler 3",
-    ];
+    eersteSessie?.spelers.map((speler) => speler.naam) ??
+    [1, 2, 3].map((nummer) => t("spel.knop.speler", { nummer }));
   const bron = untrack(() => bronVoor(eersteSessie, "molboekje", waarden, records));
   const definitie = molboekjeDefinitieVanWaarden(bron.waarden, bron.records, {
     toolId: "molboekje",
@@ -59,7 +57,9 @@
     bewaard ? leesMolboekjeState(basis, bewaard.state) : basis,
   );
 
-  let vasthouder = $state(spelers[0] ?? "Speler 1");
+  let vasthouder = $state(
+    spelers[0] ?? t("spel.knop.speler", { nummer: 1 }),
+  );
   let ronde = $state(1);
   let verdachte = $state(
     spelers.find((naam) => naam !== vasthouder) ?? spelers[0] ?? "",
@@ -121,7 +121,7 @@
     if (isOntgrendeld) return;
     if (heeftPin) {
       if (!molboekjePinKlopt(stand, vasthouder, pin)) {
-        pinMelding = "Die pincode klopt niet.";
+        pinMelding = t("spel.molboekje.pin.fout");
         return;
       }
       ontgrendeld = vasthouder;
@@ -130,12 +130,12 @@
       return;
     }
     if (pin !== pinHerhaal) {
-      pinMelding = "De twee pincodes zijn niet gelijk.";
+      pinMelding = t("spel.molboekje.pin.ongelijk");
       return;
     }
     const uitkomst = stelMolboekjePinIn(stand, vasthouder, pin, Date.now());
     if (!uitkomst.ok) {
-      pinMelding = uitkomst.bericht ?? "De pincode kan niet worden ingesteld.";
+      pinMelding = uitkomst.bericht ?? t("spel.molboekje.pin.instellen.fout");
       return;
     }
     ontgrendeld = vasthouder;
@@ -143,7 +143,7 @@
     pinHerhaal = "";
     pinMelding = "";
     bewaarState(uitkomst.state);
-    melding = "Boekje geopend. Bewaar je pincode goed.";
+    melding = t("spel.molboekje.geopend");
   }
 
   function stelPinVoor(): void {
@@ -154,18 +154,18 @@
       Date.now(),
     );
     if (!uitkomst.ok) {
-      hostMelding = uitkomst.bericht ?? "De pincode kan niet worden ingesteld.";
+      hostMelding = uitkomst.bericht ?? t("spel.molboekje.pin.instellen.fout");
       return;
     }
     bewaarState(uitkomst.state);
     hostPin = "";
-    hostMelding = `Pincode voor ${hostPinVoor} ingesteld. Geef hem aan de speler.`;
+    hostMelding = t("spel.molboekje.host.pin.gezet", { naam: hostPinVoor });
   }
 
   function wijzigHostcode(): void {
     if (
       typeof window !== "undefined" &&
-      !window.confirm("Hostcode wissen? Je kiest daarna een nieuwe.")
+      !window.confirm(t("spel.molboekje.hostcode.confirm"))
     ) {
       return;
     }
@@ -176,23 +176,23 @@
   function resetPinVoor(naam: string): void {
     if (
       typeof window !== "undefined" &&
-      !window.confirm(`Pincode van ${naam} wissen?`)
+      !window.confirm(t("spel.molboekje.pin.reset.confirm", { naam }))
     ) {
       return;
     }
     const uitkomst = resetMolboekjePin(stand, naam, Date.now());
     if (!uitkomst.ok) {
-      hostMelding = uitkomst.bericht ?? "De pincode kan niet worden gewist.";
+      hostMelding = uitkomst.bericht ?? t("spel.molboekje.pin.reset.fout");
       return;
     }
     if (vasthouder === naam) ontgrendeld = null;
     bewaarState(uitkomst.state);
-    hostMelding = `Pincode van ${naam} gewist.`;
+    hostMelding = t("spel.molboekje.pin.reset.klaar", { naam });
   }
 
   function bewaarNotitie(): void {
     if (!isOntgrendeld) {
-      melding = "Open eerst je boekje met je pincode.";
+      melding = t("spel.molboekje.notitie.open");
       return;
     }
     const uitkomst = noteerVerdachte(
@@ -205,17 +205,17 @@
       Date.now(),
     );
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "De notitie kan niet worden bewaard.";
+      melding = uitkomst.bericht ?? t("spel.molboekje.notitie.fout");
       return;
     }
-    melding = "Notitie bewaard. Alleen jij ziet hem.";
+    melding = t("spel.molboekje.notitie.bewaard");
     reden = "";
     bewaarState(uitkomst.state);
   }
 
   function exporteer(): void {
     if (!isOntgrendeld) {
-      melding = "Open eerst je boekje met je pincode.";
+      melding = t("spel.molboekje.notitie.open");
       return;
     }
     const tekst = exporteerMolboekje(stand, vasthouder);
@@ -244,35 +244,32 @@
 <section class="opdracht">
   <header class="kop">
     <div>
-      <p class="meta">Molboekje</p>
+      <p class="meta">{t("spel.molboekje.meta")}</p>
       <h1>{definitie.naam}</h1>
-      <p>
-        Iedere speler houdt een eigen boekje bij, met een eigen pincode. De
-        spelleider ziet alleen aantallen, nooit de redenen.
-      </p>
+      <p>{t("spel.molboekje.intro")}</p>
     </div>
   </header>
 
-  <nav class="modus" aria-label="Kies je rol">
+  <nav class="modus" aria-label={t("spel.molboekje.kies.rol")}>
     <button
       class="modus-knop"
       class:gekozen={modus === "speler"}
       type="button"
       aria-pressed={modus === "speler"}
       onclick={() => kiesModus("speler")}
-    >Speler</button>
+    >{t("spel.molboekje.speler")}</button>
     <button
       class="modus-knop"
       class:gekozen={modus === "spelleider"}
       type="button"
       aria-pressed={modus === "spelleider"}
       onclick={() => kiesModus("spelleider")}
-    >Spelleider</button>
+    >{t("spel.molboekje.spelleider")}</button>
   </nav>
 
   {#if modus === "speler"}
   <section class="paneel">
-    <h2>Van wie is dit boekje?</h2>
+    <h2>{t("spel.molboekje.vanwie")}</h2>
     <div class="spelers">
       {#each spelers as naam (naam)}
         <button
@@ -284,22 +281,23 @@
       {/each}
     </div>
     <p class="meta">
-      Geef de telefoon aan {vasthouder}. Alleen {vasthouder} kent de pincode.
-      De andere boekjes blijven verborgen.
+      {t("spel.molboekje.geef.telefoon", { naam: vasthouder })}
     </p>
   </section>
 
   {#if !isOntgrendeld}
     <section class="paneel">
-      <h2>{heeftPin ? "Open je boekje" : "Kies een pincode"}</h2>
+      <h2>{heeftPin
+        ? t("spel.molboekje.open.titel")
+        : t("spel.molboekje.kies.pin.titel")}</h2>
       <p class="meta">
         {heeftPin
-          ? `Voer de pincode van ${vasthouder} in.`
-          : `Kies een pincode van vier cijfers. ${vasthouder} houdt hem geheim.`}
+          ? t("spel.molboekje.open.uitleg", { naam: vasthouder })
+          : t("spel.molboekje.kies.pin.uitleg", { naam: vasthouder })}
       </p>
       <div class="formulier">
         <label class="veld">
-          <span>Pincode</span>
+          <span>{t("spel.molboekje.pincode")}</span>
           <input
             type="password"
             inputmode="numeric"
@@ -313,7 +311,7 @@
         </label>
         {#if !heeftPin}
           <label class="veld">
-            <span>Herhaal pincode</span>
+            <span>{t("spel.molboekje.herhaal")}</span>
             <input
               type="password"
               inputmode="numeric"
@@ -329,7 +327,7 @@
       </div>
       <div class="acties">
         <button class="knop knop--primair" type="button" onclick={openBoekje}>
-          Open boekje
+          {t("spel.molboekje.open.knop")}
         </button>
       </div>
       {#if pinMelding}
@@ -338,10 +336,10 @@
     </section>
   {:else}
     <section class="paneel">
-      <h2>Notitie voor {vasthouder}</h2>
+      <h2>{t("spel.molboekje.notitie.titel", { naam: vasthouder })}</h2>
     <div class="formulier">
       <label class="veld">
-        <span>Ronde</span>
+        <span>{t("spel.molboekje.ronde")}</span>
         <select bind:value={ronde}>
           {#each definitie.rondes as item, index (item.id)}
             <option value={index + 1}>{item.naam}</option>
@@ -349,7 +347,7 @@
         </select>
       </label>
       <label class="veld">
-        <span>Ik verdenk</span>
+        <span>{t("spel.molboekje.verdenk")}</span>
         <select bind:value={verdachte}>
           {#each andereSpelers as naam (naam)}
             <option value={naam}>{naam}</option>
@@ -358,12 +356,12 @@
       </label>
       {#if definitie.reden}
         <label class="veld veld--breed">
-          <span>Waarom</span>
+          <span>{t("spel.molboekje.waarom")}</span>
           <input
             type="text"
             bind:value={reden}
             maxlength="500"
-            placeholder="Kort en eerlijk"
+            placeholder={t("spel.molboekje.waarom.placeholder")}
             onkeydown={(event) => {
               if (event.key === "Enter") bewaarNotitie();
             }}
@@ -373,7 +371,7 @@
     </div>
     <div class="acties">
       <button class="knop knop--primair" type="button" onclick={bewaarNotitie}>
-        Bewaar notitie
+        {t("spel.molboekje.bewaar")}
       </button>
     </div>
     {#if melding}
@@ -382,14 +380,14 @@
   </section>
 
   <section class="paneel">
-    <h2>Jouw notities</h2>
+    <h2>{t("spel.molboekje.notities.titel")}</h2>
     {#if notities.length === 0}
-      <p>Nog geen notities.</p>
+      <p>{t("spel.molboekje.notities.leeg")}</p>
     {:else}
       <ol class="lijst">
         {#each notities as notitie (notitie.id)}
           <li>
-            <span class="ronde">Ronde {notitie.ronde}</span>
+            <span class="ronde">{t("spel.molboekje.ronde.kort", { nummer: notitie.ronde })}</span>
             <strong>{notitie.verdachte}</strong>
             {#if notitie.reden}<span>{notitie.reden}</span>{/if}
           </li>
@@ -399,7 +397,7 @@
     {#if definitie.export}
       <div class="acties">
         <button class="knop" type="button" onclick={exporteer}>
-          Exporteer mijn boekje
+          {t("spel.molboekje.export")}
         </button>
       </div>
       {#if exportTekst}
@@ -413,36 +411,36 @@
   {#if !hostOntgrendeld}
     <section class="paneel">
       <HostGrendel
-        titel="Spelleider"
-        uitleg="De spelleider opent deze stand met de hostcode. Geef de code niet aan spelers."
+        titel={t("spel.molboekje.spelleider")}
+        uitleg={t("spel.molboekje.host.uitleg")}
         verwacht={vasteHostcode}
         onontgrendeld={() => (hostOntgrendeld = true)}
       />
     </section>
   {:else}
   <section class="paneel">
-    <h2>Voor de spelleider</h2>
-    <p class="host-melding">
-      Je ziet hier alleen aantallen. Open geen boekje van een speler en geef
-      de telefoon terug na het bekijken.
-    </p>
+    <h2>{t("spel.molboekje.host.titel")}</h2>
+    <p class="host-melding">{t("spel.molboekje.host.alleen")}</p>
     <p>
-      {samenvatting.spelers} spelers · {samenvatting.notities} notities.
+      {t("spel.molboekje.host.telling", {
+        spelers: samenvatting.spelers,
+        notities: samenvatting.notities,
+      })}
     </p>
     {#if samenvattingZichtbaar.length === 0}
-      <p>Er zijn nog geen verdenkingen.</p>
+      <p>{t("spel.molboekje.geen.verdenkingen")}</p>
     {:else}
       <ul class="lijst">
         {#each samenvattingZichtbaar as verdachte (verdachte.naam)}
-          <li><strong>{verdachte.naam}</strong><span>{verdachte.aantal}× genoemd</span></li>
+          <li><strong>{verdachte.naam}</strong><span>{t("spel.molboekje.genoemd", { aantal: verdachte.aantal })}</span></li>
         {/each}
       </ul>
     {/if}
     {#if definitie.samenvatting === "Beide"}
-      <h3>Notities per speler</h3>
+      <h3>{t("spel.molboekje.per.speler")}</h3>
       <ul class="lijst">
         {#each perSpeler as speler (speler.naam)}
-          <li><strong>{speler.naam}</strong><span>{speler.aantal} notities</span></li>
+          <li><strong>{speler.naam}</strong><span>{t("spel.molboekje.notities", { aantal: speler.aantal })}</span></li>
         {/each}
       </ul>
     {/if}
@@ -451,26 +449,21 @@
         class="knop"
         type="button"
         onclick={() => (hostOntgrendeld = false)}
-      >Vergrendel hoststand</button>
+      >{t("spel.molboekje.vergrendel")}</button>
       {#if !vasteHostcode}
         <button class="knop" type="button" onclick={wijzigHostcode}>
-          Wijzig hostcode
+          {t("spel.molboekje.wijzig.hostcode")}
         </button>
       {/if}
     </div>
   </section>
 
   <section class="paneel">
-    <h2>Pincodes</h2>
-    <p class="meta">
-      Stel vóór de avond per speler een pincode in en geef hem aan die speler.
-      Als je alle pincodes vooraf instelt, kan niemand een nog open boekje
-      claimen. Een vergeten pincode kun je hier wissen; de notities blijven
-      staan. De pincode zelf is nergens te zien.
-    </p>
+    <h2>{t("spel.molboekje.pincodes.titel")}</h2>
+    <p class="meta">{t("spel.molboekje.pincodes.uitleg")}</p>
     <div class="formulier">
       <label class="veld">
-        <span>Speler</span>
+        <span>{t("spel.molboekje.speler")}</span>
         <select bind:value={hostPinVoor}>
           {#each spelers as naam (naam)}
             <option value={naam}>{naam}</option>
@@ -478,7 +471,7 @@
         </select>
       </label>
       <label class="veld">
-        <span>Nieuwe pincode</span>
+        <span>{t("spel.molboekje.nieuwe.pin")}</span>
         <input
           type="password"
           inputmode="numeric"
@@ -497,7 +490,7 @@
         type="button"
         disabled={heeftMolboekjePin(stand, hostPinVoor)}
         onclick={stelPinVoor}
-      >Stel pincode in</button>
+      >{t("spel.molboekje.stel.in")}</button>
     </div>
     {#if hostMelding}
       <p class="melding" role="status">{hostMelding}</p>
@@ -508,15 +501,15 @@
           <strong>{speler.naam}</strong>
           <span>
             {heeftMolboekjePin(stand, speler.naam)
-              ? "heeft een pincode"
-              : "nog geen pincode"}
+              ? t("spel.molboekje.heeft.pin")
+              : t("spel.molboekje.geen.pin")}
           </span>
           {#if heeftMolboekjePin(stand, speler.naam)}
             <button
               class="knop knop--klein"
               type="button"
               onclick={() => resetPinVoor(speler.naam)}
-            >Reset pincode</button>
+            >{t("spel.molboekje.reset.pin")}</button>
           {/if}
         </li>
       {/each}
@@ -525,17 +518,19 @@
 
   {#if definitie.finale}
     <section class="paneel">
-      <h2>Finale</h2>
+      <h2>{t("spel.molboekje.finale.titel")}</h2>
       <p>
-        De finale leest de laatste notitie per speler.
-        {finale.klaar ? "De samenvatting is klaar." : "Er zijn nog geen notities."}
+        {t("spel.molboekje.finale.uitleg")}
+        {finale.klaar
+          ? t("spel.molboekje.finale.klaar")
+          : t("spel.molboekje.finale.leeg")}
       </p>
       {#if finale.verdachten.length === 0}
-        <p>Nog geen laatste keuzes.</p>
+        <p>{t("spel.molboekje.finale.geen")}</p>
       {:else}
         <ul class="lijst">
           {#each finale.verdachten as verdachte (verdachte.naam)}
-            <li><strong>{verdachte.naam}</strong><span>{verdachte.aantal}× laatst gekozen</span></li>
+            <li><strong>{verdachte.naam}</strong><span>{t("spel.molboekje.laatst.gekozen", { aantal: verdachte.aantal })}</span></li>
           {/each}
         </ul>
       {/if}

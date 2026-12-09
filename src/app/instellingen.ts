@@ -1,3 +1,4 @@
+import type { BerichtSleutel } from "../core/i18n";
 import { standaardOpslag } from "./opslag-lagen";
 
 /**
@@ -20,6 +21,8 @@ export interface AppInstellingen {
   projectorVeilig: boolean;
   alleenLokaal: boolean;
   mediaVanSpelers: boolean;
+  /** `systeem` volgt de apparaattaal. Anders een taalcode zoals `nl` of `en`. */
+  taal: string;
 }
 
 export const STANDAARD_INSTELLINGEN: AppInstellingen = {
@@ -31,7 +34,17 @@ export const STANDAARD_INSTELLINGEN: AppInstellingen = {
   projectorVeilig: false,
   alleenLokaal: false,
   mediaVanSpelers: false,
+  taal: "systeem",
 };
+
+const TAAL_PATROON = /^[a-z]{2,3}$/;
+
+function isTaal(waarde: unknown): waarde is string {
+  return (
+    typeof waarde === "string" &&
+    (waarde === "systeem" || TAAL_PATROON.test(waarde))
+  );
+}
 
 function isBeweging(waarde: unknown): waarde is Beweging {
   return waarde === "systeem" || waarde === "aan" || waarde === "uit";
@@ -82,6 +95,9 @@ export function leesInstellingen(): AppInstellingen {
         typeof object.mediaVanSpelers === "boolean"
           ? object.mediaVanSpelers
           : STANDAARD_INSTELLINGEN.mediaVanSpelers,
+      taal: isTaal(object.taal)
+        ? object.taal
+        : STANDAARD_INSTELLINGEN.taal,
     };
   } catch {
     return { ...STANDAARD_INSTELLINGEN };
@@ -130,69 +146,71 @@ export function formatteerBytes(bytes: number): string {
 
 /** Alleen voor de zelftest: welke browserfuncties zijn er? */
 export interface ZelftestRegel {
-  naam: string;
+  naam: BerichtSleutel;
   ok: boolean;
-  detail: string;
+  detail: BerichtSleutel;
 }
 
 export function zelftest(): ZelftestRegel[] {
+  // De waarden zijn sleutels. De UI vertaalt ze, zodat de zelftest in elke
+  // taal hetzelfde meet en alleen de woorden verschillen.
   const regels: ZelftestRegel[] = [];
   const actieveLaag = standaardOpslag().laag;
   regels.push({
-    naam: "Actieve opslag",
+    naam: "zelftest.opslag.naam",
     ok: actieveLaag !== "geheugen",
     detail:
       actieveLaag === "lokaal"
-        ? "Vaste opslag. Je sessies blijven na een herlaad."
+        ? "zelftest.opslag.vast"
         : actieveLaag === "tabblad"
-          ? "Alleen dit tabblad. Sluit je het tabblad, dan ben je je sessies kwijt."
-          : "Alleen deze pagina. Exporteer je sessie voordat je sluit.",
+          ? "zelftest.opslag.tabblad"
+          : "zelftest.opslag.geheugen",
   });
   try {
     localStorage.setItem("pqwidm:zelftest", "1");
     localStorage.removeItem("pqwidm:zelftest");
-    regels.push({ naam: "Lokale opslag", ok: true, detail: "Werkt." });
+    regels.push({ naam: "zelftest.lokaal.naam", ok: true, detail: "zelftest.ok" });
   } catch {
     regels.push({
-      naam: "Lokale opslag",
+      naam: "zelftest.lokaal.naam",
       ok: false,
-      detail: "Geblokkeerd. De app valt terug op het tabblad of het geheugen.",
+      detail: "zelftest.lokaal.geblokkeerd",
     });
   }
   try {
     sessionStorage.setItem("pqwidm:zelftest", "1");
     sessionStorage.removeItem("pqwidm:zelftest");
-    regels.push({ naam: "Tabbladopslag", ok: true, detail: "Werkt." });
+    regels.push({ naam: "zelftest.tabblad.naam", ok: true, detail: "zelftest.ok" });
   } catch {
     regels.push({
-      naam: "Tabbladopslag",
+      naam: "zelftest.tabblad.naam",
       ok: false,
-      detail: "Geblokkeerd. De app valt terug op het geheugen.",
+      detail: "zelftest.tabblad.geblokkeerd",
     });
   }
   regels.push({
-    naam: "IndexedDB",
+    naam: "zelftest.indexeddb.naam",
     ok: typeof indexedDB !== "undefined",
     detail:
       typeof indexedDB === "undefined"
-        ? "Niet beschikbaar. Thema-assets worden niet bewaard."
-        : "Beschikbaar.",
+        ? "zelftest.indexeddb.geen"
+        : "zelftest.ok",
   });
   regels.push({
-    naam: "Crypto",
+    naam: "zelftest.crypto.naam",
     ok: typeof crypto !== "undefined" && "randomUUID" in crypto,
     detail:
       typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? "Beschikbaar."
-        : "Geen randomUUID. De app gebruikt een terugvaloptie.",
+        ? "zelftest.ok"
+        : "zelftest.crypto.geen",
   });
   regels.push({
-    naam: "Scherm wakker houden",
+    naam: "zelftest.wakker.naam",
     ok: "wakeLock" in navigator,
     detail:
       "wakeLock" in navigator
-        ? "Beschikbaar."
-        : "Niet beschikbaar in deze browser.",
+        ? "zelftest.ok"
+        : "zelftest.wakker.geen",
   });
   return regels;
 }

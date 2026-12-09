@@ -131,7 +131,6 @@ a:hover {
   align-items: center;
   gap: 0.55rem;
   min-height: 3rem;
-  margin-left: auto;
   padding: 0.45rem 0.75rem;
   border: 1px solid var(--thema-lijn);
   border-radius: 0.5rem;
@@ -181,6 +180,34 @@ a:hover {
 
 html[data-heeft-logo] .merk-logo {
   display: inline-block;
+}
+
+.taal-kiezer {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.taal-kiezer select {
+  max-inline-size: 7.5rem;
+  min-width: 0;
+  padding: 0.35rem 0.4rem;
+  border: 1px solid var(--thema-lijn);
+  border-radius: 0.4rem;
+  background: var(--thema-paneel);
+  color: var(--thema-tekst);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.visueel-verborgen {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .site-nav {

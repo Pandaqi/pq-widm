@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { t } from "../core/i18n";
+  import { toolNaam } from "../tools/meta-teksten";
   import type { ToolSchema, VeldDef } from "../core/types";
   import {
     FORMAAT_TOOLS,
@@ -25,6 +26,7 @@
     stelVeld,
   } from "../core/widm/vorm";
   import VeldInvoer from "./VeldInvoer.svelte";
+  import { schemaLabel } from "./schema-taal";
 
   interface Props {
     startTekst: string;
@@ -40,7 +42,7 @@
   let model = $state<WidmPakket>(kloonPakket(begin.pakket));
 
   let beschikbareTools = $derived([
-    ...FORMAAT_TOOLS.map((tool) => ({ id: tool.id, naam: tool.naam })),
+    ...FORMAAT_TOOLS.map((tool) => ({ id: tool.id, naam: toolNaam(tool.id) })),
     ...Object.entries(opties?.schemas ?? {})
       .filter(([id]) => !FORMAAT_TOOLS.some((tool) => tool.id === id))
       .map(([id]) => ({ id, naam: opties?.toolNamen?.[id] ?? id })),
@@ -362,7 +364,7 @@
               <div class="vorm-koprij">
                 <h3>
                   {tool.typeNaam}
-                  <span class="meta">{tool.naam}</span>
+                  <span class="meta">{toolNaam(tool.id)}</span>
                 </h3>
                 <button
                   class="knop knop--gevaar"
@@ -404,7 +406,7 @@
                       {@const recordSchema = toolSchema.records[record.soort]}
                       <fieldset class="vorm-record">
                         <legend>
-                          {recordSchema?.label ?? record.soort}:
+                          {schemaLabel(recordSchema?.label ?? record.soort)}:
                           {record.naam}
                         </legend>
                         <VeldInvoer
@@ -453,7 +455,7 @@
                   >
                     <option value="">{t("vorm.recordToevoegen")}</option>
                     {#each Object.entries(toolSchema.records) as [soort, recordSchema] (soort)}
-                      <option value={soort}>{recordSchema.label}</option>
+                      <option value={soort}>{schemaLabel(recordSchema.label)}</option>
                     {/each}
                   </select>
                 {/if}
@@ -475,7 +477,7 @@
         >
           <option value="">{t("vorm.toolToevoegen")}</option>
           {#each beschikbareTools as tool (tool.id)}
-            <option value={tool.id}>{tool.naam}</option>
+            <option value={tool.id}>{toolNaam(tool.id)}</option>
           {/each}
         </select>
 

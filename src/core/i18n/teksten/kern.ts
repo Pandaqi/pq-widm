@@ -10,6 +10,7 @@ export const kern = {
   "app.skip": "Naar de inhoud",
   "app.home": "{naam} home",
   "app.nav.label": "Hoofdnavigatie",
+  "app.nav.taal": "Taal",
   "app.menu": "Menu",
   "app.nav.hub": "Home",
   "app.nav.editor": "Editor",
@@ -40,6 +41,10 @@ export const kern = {
   "app.instellingen.titel": "Instellingen",
   "app.instellingen.tekst": "Deze pagina is nog niet af. Je editorconcept en geladen pakketten blijven in dit tabblad.",
   "app.spelleider.titel": "Spelleider",
+  "app.geenSessie": "Er loopt geen sessie.",
+  "meta.beschrijving":
+    "Een gratis, open source hulpmiddel voor het organiseren van een Wie is de Mol?-achtige avond.",
+  "meta.alt": "PQ WIDM, een avond voor wie zelf de mol zoekt.",
   "app.spelleider.tekst": "Open de spelleider voor het draaiboek, de pot en de noodknop.",
   "app.speler.titel": "Speler",
   "app.speler.tekst": "Er is nog geen lobby of spelerspagina.",

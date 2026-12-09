@@ -58,6 +58,7 @@
     startSpellenSessie,
   } from "./spellen-sessie";
   import { standaardOpslag } from "./opslag-lagen";
+  import { t } from "../core/i18n";
 
   interface Props {
     waarden?: Record<string, unknown>;
@@ -161,42 +162,47 @@
   );
   let vrijDoel = $state(spelers[1] ?? spelers[0] ?? "");
 
-  const systeemNamen = [
-    ["jokers", definitie.jokers],
-    ["vrijstellingen", definitie.vrijstellingen.length > 0],
-    ["pasvragen", definitie.pasvragen],
-    ["verdubbelaars", definitie.verdubbelaars],
-    ["veiling", definitie.veiling],
-    ["koffers", definitie.koffers],
-    ["bommen", definitie.bommen],
-    ["dilemmas", definitie.dilemmas],
-    ["jury", definitie.jury !== "nee"],
-    ["finale", definitie.finale],
-  ].filter(([, aan]) => Boolean(aan)) as [string, boolean][];
+  let systeemNamen = $derived.by(() => [
+    [t("spel.spellen.systeem.jokers"), definitie.jokers],
+    [
+      t("spel.spellen.systeem.vrijstellingen"),
+      definitie.vrijstellingen.length > 0,
+    ],
+    [t("spel.spellen.systeem.pasvragen"), definitie.pasvragen],
+    [t("spel.spellen.systeem.verdubbelaars"), definitie.verdubbelaars],
+    [t("spel.spellen.systeem.veiling"), definitie.veiling],
+    [t("spel.spellen.systeem.koffers"), definitie.koffers],
+    [t("spel.spellen.systeem.bommen"), definitie.bommen],
+    [t("spel.spellen.systeem.dilemmas"), definitie.dilemmas],
+    [t("spel.spellen.systeem.jury"), definitie.jury !== "nee"],
+    [t("spel.spellen.systeem.finale"), definitie.finale],
+  ].filter(([, aan]) => Boolean(aan)) as [string, boolean][]);
 
-  const TABS: readonly [string, string][] = [
-    ["spel", "Spel"],
+  let TABS = $derived.by((): readonly [string, string][] => [
+    ["spel", t("spel.spellen.tab.spel")],
     ...(definitie.jokers ||
     definitie.vrijstellingen.length > 0 ||
     definitie.pasvragen ||
     definitie.verdubbelaars
-      ? [["bezit", "Bezit"] as [string, string]]
+      ? [["bezit", t("spel.spellen.tab.bezit")] as [string, string]]
       : []),
-    ["geld", "Kas"],
+    ["geld", t("spel.spellen.tab.geld")],
     ...(definitie.veiling
-      ? [["veiling", "Veiling"] as [string, string]]
+      ? [["veiling", t("spel.spellen.tab.veiling")] as [string, string]]
       : []),
     ...(definitie.koffers
-      ? [["koffers", "Koffers"] as [string, string]]
+      ? [["koffers", t("spel.spellen.tab.koffers")] as [string, string]]
       : []),
-    ...(definitie.bommen ? [["bom", "Bom"] as [string, string]] : []),
+    ...(definitie.bommen
+      ? [["bom", t("spel.spellen.tab.bom")] as [string, string]]
+      : []),
     ...(definitie.dilemmas
-      ? [["dilemma", "Dilemma"] as [string, string]]
+      ? [["dilemma", t("spel.spellen.tab.dilemma")] as [string, string]]
       : []),
     ...(definitie.jury !== "nee"
-      ? [["jury", "Jury"] as [string, string]]
+      ? [["jury", t("spel.spellen.tab.jury")] as [string, string]]
       : []),
-  ];
+  ]);
 
   function geld(waarde: number): string {
     return new Intl.NumberFormat("nl-NL", {
@@ -233,7 +239,7 @@
 
   function pas(uitkomst: SpellenUitkomst): void {
     if (!uitkomst.ok) {
-      melding = uitkomst.bericht ?? "Dat kan niet.";
+      melding = uitkomst.bericht ?? t("spel.spellen.fout.algemeen");
       return;
     }
     stand = uitkomst.state;
@@ -405,7 +411,7 @@
   function nieuweVeiling(): void {
     zet(
       maakVeiling(stand, {
-        naam: "Nieuwe veiling",
+        naam: t("spel.spellen.nieuwe.veiling.naam"),
         kavel: "Joker",
         startbod: 100,
         stap: 50,
@@ -441,24 +447,20 @@
 </script>
 
 <section class="spellen-pane" aria-labelledby="spellen-kop">
-  <span class="meta">Spellen en geld</span>
-  <h1 id="spellen-kop">Spellen</h1>
-  <p class="intro">
-    Jokers, vrijstellingen, kas, veiling, koffers, bommen, dilemma's en de
-    jury. Elke wijziging komt in het log en is terug te draaien.
-  </p>
+  <span class="meta">{t("spel.spellen.meta")}</span>
+  <h1 id="spellen-kop">{t("spel.spellen.titel")}</h1>
+  <p class="intro">{t("spel.spellen.intro")}</p>
 
   {#if melding}
     <p class="melding" role="status">{melding}</p>
   {/if}
   {#if opslagFout}
     <p class="melding fout" role="alert">
-      De spellenstand kon niet worden bewaard. Exporteer de sessie voordat je
-      de pagina sluit.
+      {t("spel.spellen.opslag.fout")}
     </p>
   {/if}
 
-  <div class="tabbladen" role="tablist" aria-label="Spelonderdelen">
+  <div class="tabbladen" role="tablist" aria-label={t("spel.spellen.tabs.label")}>
     {#each TABS as [naam, label]}
       <button
         type="button"
@@ -472,30 +474,32 @@
 
   {#if tab === "spel"}
     <section class="vlak" aria-labelledby="spel-kop">
-      <h2 id="spel-kop">Nu</h2>
+      <h2 id="spel-kop">{t("spel.spellen.nu")}</h2>
       <div class="cijfers">
-        <div><span>Pot</span><strong>{geld(stand.pot)}</strong></div>
-        <div><span>Kas</span><strong>{geld(stand.kas)}</strong></div>
-        <div><span>Log</span><strong>{stand.log.length}</strong></div>
+        <div><span>{t("spel.spellen.pot")}</span><strong>{geld(stand.pot)}</strong></div>
+        <div><span>{t("spel.spellen.kas")}</span><strong>{geld(stand.kas)}</strong></div>
+        <div><span>{t("spel.spellen.log")}</span><strong>{stand.log.length}</strong></div>
       </div>
       <p class="muted">
-        Actief: {systeemNamen.length
-          ? systeemNamen.map(([naam]) => naam).join(", ")
-          : "nog geen systeem"}.
+        {t("spel.spellen.actief", {
+          namen: systeemNamen.length
+            ? systeemNamen.map(([naam]) => naam).join(", ")
+            : t("spel.spellen.geen.systeem"),
+        })}
       </p>
       {#if stand.afgevallen.length}
-        <p class="muted">Afgevallen: {stand.afgevallen.join(", ")}.</p>
+        <p class="muted">{t("spel.spellen.afgevallen", { namen: stand.afgevallen.join(", ") })}</p>
       {/if}
       <div class="rij">
         <button class="knop" type="button" onclick={() => pas(draaiTerug(stand))}>
-          Laatste stap terug
+          {t("spel.spellen.laatste.terug")}
         </button>
       </div>
     </section>
 
     <section class="vlak" aria-labelledby="afgevallen-kop">
-      <h2 id="afgevallen-kop">Afgevallen spelers</h2>
-      <p class="muted">De jury bestaat uit de afgevallen spelers.</p>
+      <h2 id="afgevallen-kop">{t("spel.spellen.afgevallen.titel")}</h2>
+      <p class="muted">{t("spel.spellen.afgevallen.uitleg")}</p>
       <div class="chips">
         {#each spelers as naam}
           <label class="chip">
@@ -511,7 +515,7 @@
     </section>
 
     <section class="vlak" aria-labelledby="log-kop">
-      <h2 id="log-kop">Laatste wijzigingen</h2>
+      <h2 id="log-kop">{t("spel.spellen.log.titel")}</h2>
       <ol class="log">
         {#each stand.log.slice(-8).reverse() as regel}
           <li>{regel.tekst}</li>
@@ -520,7 +524,7 @@
     </section>
   {:else if tab === "bezit"}
     <section class="vlak" aria-labelledby="bezit-kop">
-      <h2 id="bezit-kop">Bezit per speler</h2>
+      <h2 id="bezit-kop">{t("spel.spellen.bezit.titel")}</h2>
       <div class="spelers">
         {#each spelers as naam}
           {@const bezit = stand.bezit[naam]}
@@ -528,25 +532,28 @@
             <article class="speler-kaart">
               <h3>{naam}</h3>
               <p class="muted">
-                {geld(bezit.geld)} · schuld {geld(bezit.schuld)}
+                {t("spel.spellen.schuld", {
+                  geld: geld(bezit.geld),
+                  schuld: geld(bezit.schuld),
+                })}
               </p>
               {#if definitie.jokers}
                 <div class="teller">
-                  <span>Jokers: {bezit.jokers}</span>
+                  <span>{t("spel.spellen.jokers", { aantal: bezit.jokers })}</span>
                   <button type="button" onclick={() => joker(naam, 1)}>+1</button>
                   <button type="button" onclick={() => joker(naam, -1)}>-1</button>
                 </div>
               {/if}
               {#if definitie.pasvragen}
                 <div class="teller">
-                  <span>Pasvragen: {bezit.pasvragen}</span>
+                  <span>{t("spel.spellen.pasvragen", { aantal: bezit.pasvragen })}</span>
                   <button type="button" onclick={() => pasvraag(naam, 1)}>+1</button>
                   <button type="button" onclick={() => pasvraag(naam, -1)}>-1</button>
                 </div>
               {/if}
               {#if definitie.verdubbelaars}
                 <div class="teller">
-                  <span>Verdubbelaars: {bezit.verdubbelaars}</span>
+                  <span>{t("spel.spellen.verdubbelaars", { aantal: bezit.verdubbelaars })}</span>
                   <button type="button" onclick={() => verdubbelaar(naam, 1)}>+1</button>
                   <button type="button" onclick={() => verdubbelaar(naam, -1)}>-1</button>
                 </div>
@@ -554,28 +561,30 @@
               {#if definitie.vrijstellingen.length}
                 <div class="teller">
                   <span>
-                    Vrijstellingen: {bezit.vrijstellingen.groen} groen,
-                    {bezit.vrijstellingen.zwart} zwart,
-                    {bezit.vrijstellingen.groep} groep
+                    {t("spel.spellen.vrijstellingen", {
+                      groen: bezit.vrijstellingen.groen,
+                      zwart: bezit.vrijstellingen.zwart,
+                      groep: bezit.vrijstellingen.groep,
+                    })}
                   </span>
                 </div>
                 <div class="chips">
                   <button type="button" onclick={() => vrijstelling(naam, "groen")}>
-                    Groen +1
+                    {t("spel.spellen.groen")}
                   </button>
                   <button type="button" onclick={() => vrijstelling(naam, "zwart")}>
-                    Zwart +1
+                    {t("spel.spellen.zwart")}
                   </button>
                   <button type="button" onclick={() => vrijstelling(naam, "groep")}>
-                    Groep +1
+                    {t("spel.spellen.groep")}
                   </button>
                 </div>
               {/if}
               {#if bezit.molboekje.length}
                 <p class="muted">
-                  Molboekje: {bezit.molboekje
-                    .map((regel) => regel.verdachte)
-                    .join(", ")}
+                  {t("spel.spellen.molboekje", {
+                    namen: bezit.molboekje.map((regel) => regel.verdachte).join(", "),
+                  })}
                 </p>
               {/if}
             </article>
@@ -585,32 +594,32 @@
     </section>
 
     <section class="vlak" aria-labelledby="inzet-kop">
-      <h2 id="inzet-kop">Joker, pasvraag of verdubbelaar inzetten</h2>
+      <h2 id="inzet-kop">{t("spel.spellen.inzet.titel")}</h2>
       <div class="velden">
-        <label>Speler
+        <label>{t("spel.spellen.speler")}
           <select bind:value={speler}>
             {#each spelers as naam}<option>{naam}</option>{/each}
           </select>
         </label>
-        <label>Vraag
+        <label>{t("spel.spellen.vraag")}
           <input bind:value={vraagId} />
         </label>
-        <label>Antwoord
-          <input bind:value={antwoord} placeholder="Alleen bij een joker" />
+        <label>{t("spel.spellen.antwoord")}
+          <input bind:value={antwoord} placeholder={t("spel.spellen.antwoord.placeholder")} />
         </label>
       </div>
       <div class="chips">
         {#if definitie.jokers}
-          <button class="knop" type="button" onclick={zetJoker}>Joker inzetten</button>
+          <button class="knop" type="button" onclick={zetJoker}>{t("spel.spellen.joker.inzetten")}</button>
         {/if}
         {#if definitie.pasvragen}
-          <button type="button" onclick={gebruikPasvraagNu}>Pasvraag gebruiken</button>
+          <button type="button" onclick={gebruikPasvraagNu}>{t("spel.spellen.pasvraag.gebruiken")}</button>
         {/if}
         {#if definitie.verdubbelaars}
-          <button type="button" onclick={zetVerdubbelaar}>Verdubbelaar inzetten</button>
+          <button type="button" onclick={zetVerdubbelaar}>{t("spel.spellen.verdubbelaar.inzetten")}</button>
         {/if}
         {#if definitie.vrijstellingen.length}
-          <label>Vrijstelling
+          <label>{t("spel.spellen.vrijstelling")}
             <select bind:value={vrijstellingSoort}>
               {#each definitie.vrijstellingen as soort}
                 <option value={soort}>{soort}</option>
@@ -618,7 +627,7 @@
             </select>
           </label>
           {#if vrijstellingSoort === "zwart"}
-            <label>Doelwit
+            <label>{t("spel.spellen.doelwit")}
               <select bind:value={vrijDoel}>
                 {#each spelers.filter((naam) => naam !== speler) as naam}
                   <option>{naam}</option>
@@ -626,13 +635,13 @@
               </select>
             </label>
           {:else if vrijstellingSoort === "groep"}
-            <p class="muted">De houder beschermt zijn eigen team.</p>
+            <p class="muted">{t("spel.spellen.team.beschermd")}</p>
           {/if}
-          <button type="button" onclick={gebruikVrij}>Vrijstelling gebruiken</button>
+          <button type="button" onclick={gebruikVrij}>{t("spel.spellen.vrijstelling.gebruiken")}</button>
         {/if}
-        <button type="button" onclick={molboekje}>Verdachte noteren</button>
+        <button type="button" onclick={molboekje}>{t("spel.spellen.verdachte.noteren")}</button>
       </div>
-      <label>Doelwit of team
+      <label>{t("spel.spellen.doelwit.team")}
         <select bind:value={doel}>
           {#each [...spelers, ...teams] as naam}<option>{naam}</option>{/each}
         </select>
@@ -641,92 +650,94 @@
 
     {#if definitie.jokers}
       <section class="vlak" aria-labelledby="jokerruil-kop">
-        <h2 id="jokerruil-kop">Joker ruilen of uitbetalen</h2>
+        <h2 id="jokerruil-kop">{t("spel.spellen.jokerruil.titel")}</h2>
         <div class="velden">
-          <label>Van
+          <label>{t("spel.spellen.van")}
             <select bind:value={ruilVan}>
               {#each spelers as naam}<option>{naam}</option>{/each}
             </select>
           </label>
-          <label>Naar
+          <label>{t("spel.spellen.naar")}
             <select bind:value={ruilNaar}>
               {#each spelers as naam}<option>{naam}</option>{/each}
             </select>
           </label>
-          <label>Aantal
+          <label>{t("spel.spellen.aantal")}
             <input type="number" min="1" step="1" bind:value={ruilAantal} />
           </label>
-          <label>Prijs
+          <label>{t("spel.spellen.prijs")}
             <input type="number" min="0" step="50" bind:value={ruilPrijs} />
           </label>
         </div>
         <div class="chips">
-          <button class="knop" type="button" onclick={ruilJokerNu}>Ruil joker</button>
+          <button class="knop" type="button" onclick={ruilJokerNu}>{t("spel.spellen.ruil.joker")}</button>
         </div>
         <div class="velden">
-          <label>Speler
+          <label>{t("spel.spellen.speler")}
             <select bind:value={speler}>
               {#each spelers as naam}<option>{naam}</option>{/each}
             </select>
           </label>
-          <label>Bedrag
+          <label>{t("spel.spellen.bedrag")}
             <input type="number" min="1" step="50" bind:value={uitbetaalBedrag} />
           </label>
         </div>
         <div class="chips">
-          <button type="button" onclick={betaalJokerUit}>Betaal joker uit</button>
+          <button type="button" onclick={betaalJokerUit}>{t("spel.spellen.betaal.joker")}</button>
         </div>
       </section>
     {/if}
   {:else if tab === "geld"}
     <section class="vlak" aria-labelledby="kas-kop">
-      <h2 id="kas-kop">Kas en pot</h2>
+      <h2 id="kas-kop">{t("spel.spellen.kas.titel")}</h2>
       <div class="cijfers">
-        <div><span>Pot</span><strong>{geld(stand.pot)}</strong></div>
-        <div><span>Kas</span><strong>{geld(stand.kas)}</strong></div>
-        <div><span>Schulden</span><strong>{geld(
+        <div><span>{t("spel.spellen.pot")}</span><strong>{geld(stand.pot)}</strong></div>
+        <div><span>{t("spel.spellen.kas")}</span><strong>{geld(stand.kas)}</strong></div>
+        <div><span>{t("spel.spellen.schulden")}</span><strong>{geld(
           Object.values(stand.bezit).reduce((som, item) => som + item.schuld, 0),
         )}</strong></div>
       </div>
       <div class="velden">
-        <label>Penningmeester
+        <label>{t("spel.spellen.penningmeester")}
           <select bind:value={penningmeester}>
             {#each spelers as naam}<option>{naam}</option>{/each}
           </select>
         </label>
       </div>
       <p class="muted">
-        Huidige penningmeester: {stand.penningmeester || "nog niemand"}.
+        {t("spel.spellen.huidige.penningmeester", {
+          naam: stand.penningmeester || t("spel.spellen.niemand"),
+        })}
       </p>
       <div class="chips">
         <button class="knop" type="button" onclick={wisselPenningmeesterActie}>
-          Wissel penningmeester
+          {t("spel.spellen.wissel.penningmeester")}
         </button>
       </div>
       <div class="velden">
-        <label>Bedrag
+        <label>{t("spel.spellen.bedrag")}
           <input type="number" min="1" step="1" bind:value={bedrag} />
         </label>
-        <label>Reden
+        <label>{t("spel.spellen.reden")}
           <input bind:value={reden} />
         </label>
-        <label>Speler
+        <label>{t("spel.spellen.speler")}
           <select bind:value={speler}>
             {#each spelers as naam}<option>{naam}</option>{/each}
           </select>
         </label>
       </div>
       <div class="chips">
-        <button class="knop" type="button" onclick={voegPot}>Pot + bedrag</button>
-        <button type="button" onclick={voegKas}>Kas + bedrag</button>
-        <button type="button" onclick={betaal}>Betaal uit kas</button>
-        <button type="button" onclick={wissel}>Kas naar speler</button>
-        <button type="button" onclick={inzetten}>Inzet op vraag</button>
+        <button class="knop" type="button" onclick={voegPot}>{t("spel.spellen.pot.bedrag")}</button>
+        <button type="button" onclick={voegKas}>{t("spel.spellen.kas.bedrag")}</button>
+        <button type="button" onclick={betaal}>{t("spel.spellen.betaal.kas")}</button>
+        <button type="button" onclick={wissel}>{t("spel.spellen.kas.speler")}</button>
+        <button type="button" onclick={inzetten}>{t("spel.spellen.inzet.vraag")}</button>
       </div>
     </section>
 
     <section class="vlak" aria-labelledby="mutaties-kop">
-      <h2 id="mutaties-kop">Mutaties</h2>
+      <h2 id="mutaties-kop">{t("spel.spellen.mutaties.titel")}</h2>
       {#if stand.transacties.length}
         <ul class="mutaties">
           {#each stand.transacties.slice(-12).reverse() as regel}
@@ -737,33 +748,40 @@
           {/each}
         </ul>
       {:else}
-        <p class="muted">Nog geen mutaties.</p>
+        <p class="muted">{t("spel.spellen.mutaties.leeg")}</p>
       {/if}
     </section>
   {:else if tab === "veiling"}
     <section class="vlak" aria-labelledby="veiling-kop">
-      <h2 id="veiling-kop">Veiling</h2>
-      <button type="button" onclick={nieuweVeiling}>Nieuwe veiling</button>
+      <h2 id="veiling-kop">{t("spel.spellen.veiling.titel")}</h2>
+      <button type="button" onclick={nieuweVeiling}>{t("spel.spellen.nieuwe.veiling")}</button>
       {#each stand.veilingen as veiling}
         <article class="speler-kaart">
           <h3>{veiling.naam} · {veiling.kavel}</h3>
           <p class="muted">
-            Startbod {geld(veiling.startbod)} · stap {geld(veiling.stap)} ·
-            {veiling.status}
+            {t("spel.spellen.startbod", {
+              bedrag: geld(veiling.startbod),
+              stap: geld(veiling.stap),
+              status: veiling.status,
+            })}
           </p>
           <p>
-            Hoogste bod:
-            {veiling.hoogste
-              ? `${veiling.hoogste.speler} voor ${geld(veiling.hoogste.bod)}`
-              : "nog geen"}
+            {t("spel.spellen.hoogste", {
+              bod: veiling.hoogste
+                ? t("spel.spellen.bod.van", {
+                    speler: veiling.hoogste.speler,
+                    bedrag: geld(veiling.hoogste.bod),
+                  })
+                : t("spel.spellen.nog.geen"),
+            })}
           </p>
           <p class="muted">
-            Klok: {veiling.klok}s
-            {veiling.loopt ? "· loopt" : "· staat stil"}
+            {t("spel.spellen.klok", { seconden: veiling.klok })}
+            {veiling.loopt ? t("spel.spellen.loopt") : t("spel.spellen.stil")}
           </p>
           {#if veiling.status === "open"}
             <div class="velden">
-              <label>Seconden
+              <label>{t("spel.spellen.seconden")}
                 <input
                   type="number"
                   min="1"
@@ -774,26 +792,26 @@
             </div>
             <div class="chips">
               <button type="button" onclick={() => startKlok(veiling.id)}>
-                Start klok
+                {t("spel.spellen.start.klok")}
               </button>
               <button class="knop" type="button" onclick={() => stopKlok(veiling.id)}>
-                Stop klok
+                {t("spel.spellen.stop.klok")}
               </button>
             </div>
             <div class="velden">
-              <label>Speler
+              <label>{t("spel.spellen.speler")}
                 <select bind:value={speler}>
                   {#each spelers as naam}<option>{naam}</option>{/each}
                 </select>
               </label>
-              <label>Bod
+              <label>{t("spel.spellen.bod")}
                 <input type="number" min="0" step={veiling.stap} bind:value={bod} />
               </label>
             </div>
             <div class="chips">
-              <button type="button" onclick={() => kiesBod(veiling.id)}>Bod uitbrengen</button>
+              <button type="button" onclick={() => kiesBod(veiling.id)}>{t("spel.spellen.bod.uitbrengen")}</button>
               <button class="knop" type="button" onclick={() => sluit(veiling.id)}>
-                Sluit veiling
+                {t("spel.spellen.sluit.veiling")}
               </button>
             </div>
           {/if}
@@ -802,154 +820,169 @@
     </section>
   {:else if tab === "koffers"}
     <section class="vlak" aria-labelledby="koffers-kop">
-      <h2 id="koffers-kop">Koffers</h2>
+      <h2 id="koffers-kop">{t("spel.spellen.koffers.titel")}</h2>
       {#if !stand.koffers.length}
         <button
           type="button"
           onclick={() =>
             zet(
               maakKoffers(stand, [
-                { naam: "Koffer 1", bedrag: 500 },
-                { naam: "Koffer 2", bedrag: 1000 },
-                { naam: "Koffer 3", bedrag: 1500 },
+                { naam: t("spel.spellen.koffer.naam", { nummer: 1 }), bedrag: 500 },
+                { naam: t("spel.spellen.koffer.naam", { nummer: 2 }), bedrag: 1000 },
+                { naam: t("spel.spellen.koffer.naam", { nummer: 3 }), bedrag: 1500 },
               ]),
             )}
-        >Drie koffers maken</button>
+        >{t("spel.spellen.drie.koffers")}</button>
       {/if}
       <div class="spelers">
         {#each stand.koffers as koffer}
           <article class="speler-kaart">
             <h3>{koffer.naam}</h3>
             <p class="muted">
-              {geld(koffer.bedrag)} · {koffer.open ? "open" : "dicht"} ·
-              {koffer.gekozenDoor ?? "nog niemand"}
+              {t("spel.spellen.koffer.status", {
+                bedrag: geld(koffer.bedrag),
+                status: koffer.open ? t("spel.spellen.open") : t("spel.spellen.dicht"),
+                gekozen: koffer.gekozenDoor ?? t("spel.spellen.niemand"),
+              })}
             </p>
             <button type="button" onclick={() => (kofferId = koffer.id)}>
-              Kies deze koffer
+              {t("spel.spellen.kies.koffer")}
             </button>
           </article>
         {/each}
       </div>
       <div class="velden">
-        <label>Speler
+        <label>{t("spel.spellen.speler")}
           <select bind:value={speler}>
             {#each spelers as naam}<option>{naam}</option>{/each}
           </select>
         </label>
-        <label>Koffer
+        <label>{t("spel.spellen.koffer")}
           <select bind:value={kofferId}>
             {#each stand.koffers as koffer}<option value={koffer.id}>{koffer.naam}</option>{/each}
           </select>
         </label>
       </div>
       <div class="velden">
-        <label>Ruil met
+        <label>{t("spel.spellen.ruil.met")}
           <select bind:value={ruilDoel}>
             {#each spelers as naam}<option>{naam}</option>{/each}
           </select>
         </label>
       </div>
       <div class="chips">
-        <button class="knop" type="button" onclick={kiesKofferNu}>Kies</button>
-        <button type="button" onclick={open}>Open</button>
-        <button type="button" onclick={steel}>Steel</button>
-        <button type="button" onclick={ruilKoffer}>Ruil koffers</button>
+        <button class="knop" type="button" onclick={kiesKofferNu}>{t("spel.spellen.kies")}</button>
+        <button type="button" onclick={open}>{t("spel.spellen.open.knop")}</button>
+        <button type="button" onclick={steel}>{t("spel.spellen.steel")}</button>
+        <button type="button" onclick={ruilKoffer}>{t("spel.spellen.ruil.koffers")}</button>
       </div>
     </section>
   {:else if tab === "bom"}
     <section class="vlak" aria-labelledby="bom-kop">
-      <h2 id="bom-kop">Bommen</h2>
+      <h2 id="bom-kop">{t("spel.spellen.bom.titel")}</h2>
       {#each stand.bommen as bom}
         <article class="speler-kaart">
           <h3>{bom.naam}</h3>
           <p class="muted">
-            {Math.ceil(bom.resteert / 1000)} s · {geld(bom.geld)} ·
-            {bom.zichtbaar ? "zichtbaar" : "verborgen"} · {bom.status}
+            {t("spel.spellen.bom.status", {
+              seconden: Math.ceil(bom.resteert / 1000),
+              geld: geld(bom.geld),
+              status: bom.zichtbaar
+                ? t("spel.spellen.zichtbaar")
+                : t("spel.spellen.verborgen"),
+              bomstatus: bom.status,
+            })}
           </p>
-          <button type="button" onclick={() => (bomId = bom.id)}>Kies deze bom</button>
+          <button type="button" onclick={() => (bomId = bom.id)}>{t("spel.spellen.kies.bom")}</button>
         </article>
       {/each}
       <div class="chips">
-        <button class="knop" type="button" onclick={bomStart}>Start</button>
-        <button type="button" onclick={bomTik}>Tik 10 seconden</button>
-        <button type="button" onclick={bomStop}>Stop</button>
+        <button class="knop" type="button" onclick={bomStart}>{t("spel.spellen.start")}</button>
+        <button type="button" onclick={bomTik}>{t("spel.spellen.tik")}</button>
+        <button type="button" onclick={bomStop}>{t("spel.spellen.stop")}</button>
         <button
           type="button"
           onclick={() =>
             zet(
               maakBom(stand, {
-                naam: "Nieuwe bom",
+                naam: t("spel.spellen.nieuwe.bom"),
                 tijd: 60_000,
                 geld: 250,
                 zichtbaar: true,
               }),
             )}
-        >Nieuwe bom</button>
+        >{t("spel.spellen.nieuwe.bom")}</button>
       </div>
     </section>
   {:else if tab === "dilemma"}
     <section class="vlak" aria-labelledby="dilemma-kop">
-      <h2 id="dilemma-kop">Dilemma's</h2>
+      <h2 id="dilemma-kop">{t("spel.spellen.dilemma.titel")}</h2>
       {#each stand.dilemmas as dilemma}
         <article class="speler-kaart">
           <h3>{dilemma.naam}</h3>
           <p><strong>A:</strong> {dilemma.optieA} · {dilemma.gevolgA}</p>
           <p><strong>B:</strong> {dilemma.optieB} · {dilemma.gevolgB}</p>
           <p class="muted">
-            {dilemma.keuze ? `Keuze ${dilemma.keuze}: ${dilemma.gevolg}` : "Nog geen keuze."}
+            {dilemma.keuze
+              ? t("spel.spellen.keuze", {
+                  keuze: dilemma.keuze,
+                  gevolg: dilemma.gevolg,
+                })
+              : t("spel.spellen.nog.geen.keuze")}
           </p>
           <button type="button" onclick={() => (dilemmaId = dilemma.id)}>
-            Kies dit dilemma
+            {t("spel.spellen.kies.dilemma")}
           </button>
         </article>
       {/each}
       <div class="velden">
-        <label>Speler
+        <label>{t("spel.spellen.speler")}
           <select bind:value={speler}>
             {#each spelers as naam}<option>{naam}</option>{/each}
           </select>
         </label>
-        <label>Keuze
+        <label>{t("spel.spellen.keuze.kort")}
           <select bind:value={keuze}>
             <option value="A">A</option>
             <option value="B">B</option>
           </select>
         </label>
       </div>
-      <button class="knop" type="button" onclick={kiesDilemmaNu}>Keuze vastleggen</button>
+      <button class="knop" type="button" onclick={kiesDilemmaNu}>{t("spel.spellen.vastleggen")}</button>
     </section>
   {:else if tab === "jury"}
     <section class="vlak" aria-labelledby="jury-kop">
-      <h2 id="jury-kop">Jury</h2>
-      <p class="muted">
-        Alleen afgevallen spelers stemmen. De stem zelf blijft geheim.
-      </p>
+      <h2 id="jury-kop">{t("spel.spellen.jury.titel")}</h2>
+      <p class="muted">{t("spel.spellen.jury.uitleg")}</p>
       <div class="velden">
-        <label>Stemmer
+        <label>{t("spel.spellen.stemmer")}
           <select bind:value={speler}>
             {#each stand.afgevallen as naam}<option>{naam}</option>{/each}
           </select>
         </label>
-        <label>Stem op
+        <label>{t("spel.spellen.stem.op")}
           <select bind:value={juryDoel}>
             {#each spelers as naam}<option>{naam}</option>{/each}
           </select>
         </label>
       </div>
       <div class="chips">
-        <button class="knop" type="button" onclick={stem}>Stem uitbrengen</button>
+        <button class="knop" type="button" onclick={stem}>{t("spel.spellen.stem.uitbrengen")}</button>
         <button type="button" onclick={() => zet(maakJury(stand, "afgevallen"))}>
-          Jury: afgevallen
+          {t("spel.spellen.jury.afgevallen")}
         </button>
         <button type="button" onclick={() => zet(maakJury(stand, "tienMollen"))}>
-          Jury: tien mollen
+          {t("spel.spellen.jury.tien")}
         </button>
       </div>
       {#if stand.jury.stemmen.length}
-        <h3>Uitslag</h3>
+        <h3>{t("spel.spellen.uitslag")}</h3>
         <ul>
           {#each juryUitslag(stand) as regel}
-            <li>{regel.naam}: {regel.stemmen} stem(men)</li>
+            <li>{t("spel.spellen.stemmen", {
+              naam: regel.naam,
+              aantal: regel.stemmen,
+            })}</li>
           {/each}
         </ul>
       {/if}

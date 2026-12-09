@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { MediaCue, MediaDefinitie } from "../core/media";
+  import { t } from "../core/i18n";
 
   interface Props {
     definitie: MediaDefinitie;
@@ -19,15 +20,12 @@
 </script>
 
 {#if definitie.problemen.length > 0}
-  <p class="tip">
-    Los de meldingen hierboven op in je pakket. De show blijft werken, maar
-    een ontbrekend bestand toont een plaatsaanduiding.
-  </p>
+  <p class="tip">{t("media.info.tip")}</p>
 {/if}
 
 {#if problemen.length > 0}
   <section class="paneel waarschuwing" aria-labelledby="media-controle">
-    <h2 id="media-controle">Controleer dit voor je start</h2>
+    <h2 id="media-controle">{t("media.info.controle")}</h2>
     <ul>
       {#each problemen as regel}
         <li>{regel}</li>
@@ -37,7 +35,7 @@
 {/if}
 
 <details class="paneel alternatief">
-  <summary>Tekstalternatief en ondertitels</summary>
+  <summary>{t("media.info.alternatief")}</summary>
   <pre>{tekstAlternatief}</pre>
   {#if cues.length > 0}
     <ol class="cue-lijst">
@@ -46,7 +44,7 @@
       {/each}
     </ol>
   {:else}
-    <p>Er zijn geen ondertitels geladen. De video speelt zonder tekst.</p>
+    <p>{t("media.info.geenOndertitels")}</p>
   {/if}
 </details>
 

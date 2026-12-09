@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../core/i18n";
   import {
     MAX_GROEPEN,
     groepenStand,
@@ -77,9 +78,7 @@
 
   function verwijder(id: string, naam: string): void {
     if (
-      window.confirm(
-        `Groep "${naam}" verwijderen? De stand van de groep gaat ook weg.`,
-      )
+      window.confirm(t("spel.groepen.confirm.verwijder", { naam }))
     ) {
       onVerwijder(id);
     }
@@ -94,48 +93,39 @@
 <section class="vlak" aria-labelledby="groepen-kop">
   <div class="vlak-kop">
     <div>
-      <h2 id="groepen-kop">Groepen en kanalen</h2>
-      <p class="muted">
-        Elke groep heeft een eigen kanaalnaam, een eigen portofoonkanaal en een
-        eigen stand. Punten van de ene groep raken de andere nooit.
-      </p>
+      <h2 id="groepen-kop">{t("spel.groepen.titel")}</h2>
+      <p class="muted">{t("spel.groepen.intro")}</p>
     </div>
     {#if !groepen}
       <button class="knop" type="button" onclick={onStart}>
-        Maak {aantalTeMaken}
-        {aantalTeMaken === 1 ? "groep" : "groepen"}
+        {t("spel.groepen.maak", { aantal: aantalTeMaken })}
       </button>
     {/if}
   </div>
 
   {#if !groepen}
     <p class="muted">
-      De planning zegt {teams || 0} teams. Maak ze aan om per groep een
-      kanaalnaam en een stand te beheren. De indeling staat in de sessie, dus
-      een herlaad of een tweede venster ziet dezelfde groepen.
+      {t("spel.groepen.planning", { teams: teams || 0 })}
     </p>
   {:else}
     <div class="toewijzing">
       <div>
-        <h3>Spelers en hun groep</h3>
-        <p class="muted">
-          Alleen leden van een groep zien het portofoonkanaal van die groep.
-          Zonder groep krijgt een speler geen groepschat.
-        </p>
+        <h3>{t("spel.groepen.spelers.titel")}</h3>
+        <p class="muted">{t("spel.groepen.spelers.uitleg")}</p>
       </div>
       {#if spelers.length === 0}
-        <p class="muted">Dit pakket heeft nog geen spelers.</p>
+        <p class="muted">{t("spel.groepen.geen.spelers")}</p>
       {:else}
         <ul class="spelerlijst">
           {#each spelers as speler (speler)}
             <li>
               <span class="spelernaam">{speler}</span>
               <select
-                aria-label={`Groep van ${speler}`}
+                aria-label={t("spel.groepen.aria.speler", { naam: speler })}
                 value={groepVanSpeler(groepen, speler)?.id ?? ""}
                 onchange={(event) => wijs(event, speler)}
               >
-                <option value="">Geen groep</option>
+                <option value="">{t("spel.groepen.geen")}</option>
                 {#each groepen.groepen as groep (groep.id)}
                   <option value={groep.id}>{groep.naam}</option>
                 {/each}
@@ -148,23 +138,23 @@
 
     <div class="velden">
       <label>
-        Nieuwe groep
+        {t("spel.groepen.nieuw")}
         <input
           type="text"
           bind:value={nieuweGroepNaam}
-          placeholder="Team rood"
+          placeholder={t("spel.groepen.nieuw.placeholder")}
         />
       </label>
       <label>
-        Kanaalnaam
+        {t("spel.groepen.kanaalnaam")}
         <input
           type="text"
           bind:value={nieuweGroepKanaal}
-          placeholder="Laat leeg voor een eigen kanaalnaam"
+          placeholder={t("spel.groepen.kanaal.placeholder")}
         />
       </label>
       <button class="knop" type="button" onclick={voeg}>
-        Voeg groep toe
+        {t("spel.groepen.voeg")}
       </button>
     </div>
 
@@ -173,19 +163,22 @@
         <article
           class="kaart"
           data-groep={groep.id}
-          aria-label={`Groep ${index + 1}: ${groep.naam}`}
+          aria-label={t("spel.groepen.aria.groep", {
+            nummer: index + 1,
+            naam: groep.naam,
+          })}
         >
           <div class="groep-kop">
-            <p class="nummer">Groep {index + 1}</p>
-            {#if groep.opPapier}<span class="chip">Op papier</span>{/if}
+            <p class="nummer">{t("spel.groepen.groep", { nummer: index + 1 })}</p>
+            {#if groep.opPapier}<span class="chip">{t("spel.groepen.papier")}</span>{/if}
           </div>
           <h3>{groep.naam}</h3>
-          <p class="kanaal">Kanaalnaam <code>{groep.kanaal}</code></p>
+          <p class="kanaal">{t("spel.groepen.kanaal", { kanaal: groep.kanaal })}</p>
 
           <div class="leden">
-            <h4>Spelers</h4>
+            <h4>{t("spel.groepen.spelers")}</h4>
             {#if spelersVanGroep(groepen, groep.id).length === 0}
-              <p class="muted">Nog geen spelers.</p>
+              <p class="muted">{t("spel.groepen.nog.geen")}</p>
             {:else}
               <div class="spelerchips">
                 {#each spelersVanGroep(groepen, groep.id) as speler (speler)}
@@ -199,19 +192,19 @@
             <button
               class="knop rustig"
               type="button"
-              aria-label={`Min een punt voor groep ${index + 1}`}
+              aria-label={t("spel.groepen.aria.min", { nummer: index + 1 })}
               onclick={() => onStap(groep.id, -1)}>−1</button
             >
             <strong>{groepen.standen[groep.id] ?? 0}</strong>
             <button
               class="knop rustig"
               type="button"
-              aria-label={`Plus een punt voor groep ${index + 1}`}
+              aria-label={t("spel.groepen.aria.plus", { nummer: index + 1 })}
               onclick={() => onStap(groep.id, 1)}>+1</button
             >
           </div>
           <label>
-            Stand van groep {index + 1}
+            {t("spel.groepen.stand", { nummer: index + 1 })}
             <input
               type="number"
               value={groepen.standen[groep.id] ?? 0}
@@ -220,9 +213,9 @@
             />
           </label>
           <details class="wijzig">
-            <summary>Wijzig naam of kanaal</summary>
+            <summary>{t("spel.groepen.wijzig")}</summary>
             <label>
-              Naam van groep {index + 1}
+              {t("spel.groepen.naam", { nummer: index + 1 })}
               <input
                 type="text"
                 value={groep.naam}
@@ -230,7 +223,7 @@
               />
             </label>
             <label>
-              Kanaalnaam van groep {index + 1}
+              {t("spel.groepen.kanaal.van", { nummer: index + 1 })}
               <input
                 type="text"
                 value={groep.kanaal}
@@ -240,7 +233,7 @@
           </details>
           <div class="papier">
             <label>
-              Papieren punten voor groep {index + 1}
+              {t("spel.groepen.papier.punten", { nummer: index + 1 })}
               <input
                 type="number"
                 value={papierPunten[groep.id] ?? 0}
@@ -256,21 +249,21 @@
               type="button"
               onclick={() => onPapier(groep.id, !groep.opPapier)}
             >
-              {groep.opPapier ? "Weer online" : "Op papier verder"}
+              {groep.opPapier ? t("spel.groepen.online") : t("spel.groepen.papier.verder")}
             </button>
             <button
               class="knop rustig"
               type="button"
               onclick={() => samenvoegen(groep.id)}
             >
-              Voeg papier samen
+              {t("spel.groepen.papier.samen")}
             </button>
             <button
               class="knop gevaar-knop"
               type="button"
               onclick={() => verwijder(groep.id, groep.naam)}
             >
-              Verwijder groep {index + 1}
+              {t("spel.groepen.verwijder", { nummer: index + 1 })}
             </button>
           </div>
         </article>
@@ -278,26 +271,33 @@
     </div>
 
     <div class="stand-overzicht">
-      <h3>Stand</h3>
+      <h3>{t("spel.groepen.stand.titel")}</h3>
       <p class="muted">
         {#if koploperNu}
-          {koploperNu.gedeeld ? "Gedeelde koploper" : "Koploper"}:
-          {koploperNu.naam} met {koploperNu.punten} punten.
+          {t("spel.groepen.koploper.regel", {
+            soort: koploperNu.gedeeld
+              ? t("spel.groepen.koploper.gedeeld")
+              : t("spel.groepen.koploper"),
+            naam: koploperNu.naam,
+            punten: koploperNu.punten,
+          })}
         {:else}
-          Nog geen groepen in de stand.
+          {t("spel.groepen.stand.leeg")}
         {/if}
       </p>
       <ol class="lijst">
         {#each standNu as regel (regel.id)}
           <li>
-            {regel.naam} · {regel.punten} punten · kanaalnaam {regel.kanaal}{regel.opPapier
-              ? " · op papier"
-              : ""}
+            {t("spel.groepen.regel", {
+              naam: regel.naam,
+              punten: regel.punten,
+              kanaal: regel.kanaal,
+            })}{regel.opPapier ? t("spel.groepen.op.papier") : ""}
           </li>
         {/each}
       </ol>
       <p class="muted">
-        Er passen maximaal {MAX_GROEPEN} groepen in één avond.
+        {t("spel.groepen.max", { maximum: MAX_GROEPEN })}
       </p>
     </div>
   {/if}
@@ -495,12 +495,6 @@
   .kanaal {
     margin: 0;
     overflow-wrap: anywhere;
-  }
-
-  .kanaal code {
-    padding: 0.1rem 0.4rem;
-    border-radius: 0.4rem;
-    background: var(--thema-paneel);
   }
 
   .leden {

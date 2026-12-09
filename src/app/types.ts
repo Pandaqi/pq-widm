@@ -23,4 +23,8 @@ export interface PakketRecord {
   bron?: "meegeleverd" | "import";
   /** De id van het meegeleverde galerijpakket, als het daaruit komt. */
   galerijId?: string;
+  /** De taal van dit bestand, bijvoorbeeld `nl` of `en`. */
+  taal?: string;
+  /** Varianten met dezelfde groep horen bij elkaar. */
+  groep?: string;
 }

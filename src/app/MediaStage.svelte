@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../core/i18n";
   import type {
     FotomuurItem,
     MediaDefinitie,
@@ -96,9 +97,9 @@
     {@const moment = samenvatting.moment}
     {#if moment.soort === "RoodGroen"}
       <div class="uitslag">
-        <p class="meta">De uitslag</p>
-        <h3>{moment.tekst || "Rood of groen?"}</h3>
-        <p>Kies linksonder rood of groen, of druk op 1 of 2. Het hele scherm volgt die kleur.</p>
+        <p class="meta">{t("media.stage.uitslag")}</p>
+        <h3>{moment.tekst || t("media.stage.roodGroenVraag")}</h3>
+        <p>{t("media.stage.roodGroenUitleg")}</p>
       </div>
     {:else if moment.soort === "Countdown"}
       <div class="aftelling">
@@ -110,7 +111,7 @@
       <div class="fotomuur">
         <p class="meta">{moment.naam}</p>
         {#if fotomuur.length === 0}
-          <p class="leeg">Er zijn nog geen foto's of video's.</p>
+          <p class="leeg">{t("media.stage.geenFotos")}</p>
         {:else}
           <ul>
             {#each fotomuur as item (item.id)}
@@ -121,7 +122,7 @@
                     <div class="plaats" role="img" aria-label={item.alt}>
                       <span>{item.bestandsnaam}</span>
                       {#if videoFouten[`foto-${item.id}`]}
-                        <span>De video kan niet worden geladen.</span>
+                        <span>{t("media.stage.videoFout")}</span>
                       {/if}
                     </div>
                   {:else if item.soort === "video"}
@@ -146,22 +147,27 @@
         {/if}
         {#if fotomuurTotaal > fotomuur.length}
           <p class="leeg">
-            De fotomuur toont de laatste {fotomuur.length} van {fotomuurTotaal} inzendingen.
+            {t("media.stage.fotomuurTeller", {
+              aantal: fotomuur.length,
+              totaal: fotomuurTotaal,
+            })}
           </p>
         {/if}
       </div>
     {:else if !stand.geopend.includes(moment.id)}
       <div class="dicht">
-        <p class="meta">Nog dicht</p>
+        <p class="meta">{t("media.stage.nogDicht")}</p>
         <h3>{moment.naam}</h3>
         <p>
           {moment.op >= 0
-            ? `De brief opent na ${Math.max(1, Math.ceil(moment.op / 1000))} seconden.`
-            : "De host opent de brief op het juiste moment."}
+            ? t("media.stage.briefOpent", {
+                aantal: Math.max(1, Math.ceil(moment.op / 1000)),
+              })
+            : t("media.stage.briefHandmatig")}
         </p>
         {#if bedienbaar}
           <button class="knop knop--primair" type="button" onclick={() => onOpen(moment)}>
-            Open de brief nu
+            {t("media.stage.openBrief")}
           </button>
         {/if}
       </div>
@@ -185,7 +191,7 @@
           <div class="plaats" role="img" aria-label={moment.alt || moment.naam}>
             <span>{moment.beeld || moment.video || moment.naam}</span>
             {#if moment.video && videoFouten[moment.id]}
-              <span>De video kan niet worden geladen.</span>
+              <span>{t("media.stage.videoFout")}</span>
             {/if}
           </div>
         {/if}
@@ -202,7 +208,7 @@
         playsinline
         preload="metadata"
         muted={projectie || gedempt}
-        aria-label={`Leader: ${definitie.naam}`}
+        aria-label={t("media.stage.leaderAria", { naam: definitie.naam })}
         onerror={() => videoFout("leader")}
       >
         {#if ondertitelUrl}
@@ -219,25 +225,25 @@
       {/if}
     </div>
   {:else if leaderUrl}
-    <div class="plaats" role="img" aria-label="De leader kan niet worden geladen">
-      <p class="meta">Video niet geladen</p>
+    <div class="plaats" role="img" aria-label={t("media.stage.leaderFoutAria")}>
+      <p class="meta">{t("media.stage.videoNietGeladen")}</p>
       <p>{definitie.leader.split("/").pop()}</p>
-      <p>De video kan niet worden geladen. Controleer het adres of je internet.</p>
+      <p>{t("media.stage.videoFoutUitleg")}</p>
     </div>
   {:else if muziekUrl}
     <div class="muziek">
-      <p class="meta">Muziek</p>
+      <p class="meta">{t("media.stage.muziek")}</p>
       <h3>{definitie.naam}</h3>
       <p>{definitie.muziek.split("/").pop()}</p>
-      <p class="bezig">De muziek speelt. Er is geen leader.</p>
+      <p class="bezig">{t("media.stage.muziekSpeelt")}</p>
     </div>
   {:else}
-    <div class="plaats" role="img" aria-label="Nog geen leader">
-      <p class="meta">Geen leader</p>
+    <div class="plaats" role="img" aria-label={t("media.stage.geenLeaderAria")}>
+      <p class="meta">{t("media.stage.geenLeader")}</p>
       <p>
         {definitie.leader
           ? definitie.leader.split("/").pop()
-          : "Zet een Leader in je pakket, bijvoorbeeld media/leader.mp4."}
+          : t("media.stage.leaderTip")}
       </p>
     </div>
   {/if}

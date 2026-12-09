@@ -118,6 +118,7 @@ export const molTeksten = {
   "mol.paneel.jokers.uitleg":
     "Elke mutatie krijgt een regel in het logboek. Zo blijft het grootboek eerlijk.",
   "mol.paneel.jokers.reden": "Reden",
+  "mol.paneel.jokers.handmatig": "Handmatig",
   "mol.paneel.jokers.joker": "Joker",
   "mol.paneel.jokers.vrijstelling": "Vrijstelling",
   "mol.paneel.jokers.plus": "Eén erbij",

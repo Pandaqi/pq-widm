@@ -117,7 +117,12 @@
   }
 
   function voegToe(speler: string, soort: MolTellerSoort, aantal: number): void {
-    onJoker(speler, soort, aantal, reden.trim() || "Handmatig");
+    onJoker(
+      speler,
+      soort,
+      aantal,
+      reden.trim() || t("mol.paneel.jokers.handmatig"),
+    );
   }
 </script>
 
@@ -518,7 +523,7 @@
           type="text"
           maxlength="120"
           bind:value={reden}
-          placeholder="Handmatig"
+          placeholder={t("mol.paneel.jokers.handmatig")}
         />
         <ul class="jokerlijst">
           {#each spelers as speler (speler)}
@@ -612,7 +617,7 @@
             type="button"
             onclick={() => (bevestigStop = false)}
           >
-            Annuleer
+            {t("trust.annuleer")}
           </button>
         </div>
       {:else}

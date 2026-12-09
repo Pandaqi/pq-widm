@@ -175,7 +175,16 @@
   function csv(): string {
     if (!uitslag) return "";
     const regels = [
-      ["Rang", "Speler", "Score", "Goed", "Fout", "Leeg", "Tijd", "Troeven"],
+      [
+        t("test.csv.rang"),
+        t("test.csv.speler"),
+        t("test.csv.score"),
+        t("test.csv.goed"),
+        t("test.csv.fout"),
+        t("test.csv.leeg"),
+        t("test.csv.tijd"),
+        t("test.csv.troeven"),
+      ],
       ...uitslag.regels.map((regel) => [
         String(regel.rang),
         regel.speler,

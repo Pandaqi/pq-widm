@@ -31,6 +31,8 @@ export const wizardTeksten = {
   "wizard.opdrachtVerwijderen": "Verwijderen",
   "wizard.tools": "Tools",
   "wizard.eersteOpdracht": "De eerste opdracht",
+  "wizard.standaardNaam": "Mijn molavond",
+  "wizard.opdrachtStandaard": "Opdracht {nummer}",
   "wizard.thema": "Thema",
   "wizard.themaHelp": "Kies de sfeer van de app. Je kunt hem later altijd wisselen bij Thema.",
   "wizard.controle": "Controleren",
