@@ -113,19 +113,35 @@ terugverdienen.
 
 ## Release
 
-De workflow **Release** doet dit:
+Je start een release met de hand. Een push naar `main` publiceert niets.
 
-1. Bumpt de versie in `package.json` en `CHANGELOG.md`.
-2. Draait `bun run check:fast`.
-3. Bouwt de site, de losse tools en de documentatie.
-4. Maakt de releasebestanden in `dist/`.
-5. Commit en tag `vX.Y.Z`.
+1. Zet de wijziging in `CHANGELOG.md`, in dezelfde commit als de code.
+2. Draai `bun run check` en zorg dat die groen is.
+3. Open de repository op GitHub en kies **Actions**.
+4. Kies links de workflow **Release**.
+5. Klik op **Run workflow**, kies de branch `main` en kies `patch`, `minor` of
+   `major`.
+6. Wacht tot de run klaar is.
+
+De workflow doet daarna dit:
+
+1. Bumpt de versie in `package.json`. Staat die versie al op npm, dan gaat het
+   nummer één stap omhoog. Is de versie nieuw, dan blijft hij staan. Zo is de
+   eerste release de versie die in het bestand staat.
+2. Bouwt de site en de losse tools. De sitebuild maakt ook `dist/index.html`,
+   `dist/pq-widm.html` en de publieke bestanden. Er is geen tweede build nodig.
+3. Maakt de releasebestanden in `dist/` en stopt als een bestand leeg is.
+4. Commit de nieuwe versie als `Release vX.Y.Z`, zet de tag `vX.Y.Z` en pusht
+   beide.
+5. Publiceert naar npm als `@pandaqi/pq-widm`.
 6. Maakt een GitHub Release met `pq-widm.html`, `pq-widm.zip`,
    `pq-widm-tools.zip` en `SHA256SUMS.txt`.
-7. Start de deploy van de site en de docs.
-8. Publiceert naar npm als `NPM_TOKEN` bestaat.
+7. Start de workflows **Deploy** en **Documentatie**, zodat de site en de docs
+   meegaan. De push van de versie start die zelf niet, want GitHub Actions
+   start geen workflow voor een push met het eigen token.
 
-Een **dry run** bouwt alles en bewaart de bestanden, zonder te publiceren.
+Er is geen dry run meer. Wil je alleen de bestanden, draai dan lokaal
+`bun run build:site`, `bun run build:tools` en `bun run release:artifacts`.
 
 ## Bugclassificatie
 

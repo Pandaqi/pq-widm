@@ -1,24 +1,28 @@
 name: Release
 
+# Manual release: bumps the version, commits and tags it, publishes to npm, and opens a GitHub
+# release. Nothing else releases: pushing to main never publishes. Run it from
+# Actions -> Release -> Run workflow, on the default branch.
+#
+# One-time setup, in this repository: Settings -> Secrets and variables -> Actions -> New repository
+# secret named `NPM_TOKEN`. A granular npm access token with "Read and write" on this package is
+# enough (npm -> Access Tokens -> Generate New Token -> Granular).
+
 on:
   workflow_dispatch:
     inputs:
       bump:
-        description: "Soort versie"
+        description: "Which part of the version to bump"
         type: choice
         options:
           - patch
           - minor
           - major
         default: patch
-      dry_run:
-        description: "Alleen bouwen en de bestanden bewaren"
-        type: boolean
-        default: false
 
 permissions:
-  contents: write
-  actions: write
+  contents: write # push the version commit and tag, create the release
+  actions: write # start the deploy and docs workflows
 
 concurrency:
   group: release
@@ -26,119 +30,136 @@ concurrency:
 
 jobs:
   release:
+    # A release must come from the default branch, so the tag always points at published history.
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
-    timeout-minutes: 45
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Bun
-        uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version: latest
 
-      - name: Installeren
-        run: bun install --frozen-lockfile
-
-      - name: Git instellen
-        if: ${{ !inputs.dry_run }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-      - name: Versie bumpen
-        id: versie
-        run: |
-          bun run versie:bump "${{ inputs.bump }}"
-          VERSIE=$(node -p "require('./package.json').version")
-          echo "versie=$VERSIE" >> "$GITHUB_OUTPUT"
-          echo "Nieuwe versie: $VERSIE" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Snelle controle
-        run: bun run check:fast
-
-      - name: Site bouwen
-        run: bun run build:site
-
-      - name: Losse tools bouwen
-        run: bun run build:tools
-
-      - name: Documentatie bouwen
-        run: bun run docs:build
-
-      - name: Releasebestanden maken
-        run: bun run release:artifacts
-
-      - name: Proefrun bewaren
-        if: ${{ inputs.dry_run }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: pq-widm-proefrun-${{ steps.versie.outputs.versie }}
-          path: |
-            dist/pq-widm.html
-            dist/pq-widm.zip
-            dist/pq-widm-tools.zip
-            dist/SHA256SUMS.txt
-          if-no-files-found: error
-
-      - name: Committen en taggen
-        if: ${{ !inputs.dry_run }}
-        run: |
-          git add package.json CHANGELOG.md
-          git commit -m "Release v${{ steps.versie.outputs.versie }}"
-          git tag "v${{ steps.versie.outputs.versie }}"
-          git push origin HEAD:main
-          git push origin "v${{ steps.versie.outputs.versie }}"
-
-      - name: GitHub Release maken
-        if: ${{ !inputs.dry_run }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "v${{ steps.versie.outputs.versie }}" \
-            dist/pq-widm.html \
-            dist/pq-widm.zip \
-            dist/pq-widm-tools.zip \
-            dist/SHA256SUMS.txt \
-            --title "PQ WIDM v${{ steps.versie.outputs.versie }}" \
-            --notes "Release v${{ steps.versie.outputs.versie }}. Zie CHANGELOG.md voor de wijzigingen."
-
-      - name: Publicaties starten
-        if: ${{ !inputs.dry_run }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh workflow run deploy.yml --ref main || echo "De deploy starten mislukte. Start de workflow zelf."
-          gh workflow run docs.yml --ref main || echo "De docs starten mislukte. Start de workflow zelf."
-
-      - name: npm controleren
-        id: npm
-        if: ${{ !inputs.dry_run }}
-        env:
-          TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -n "$TOKEN" ]; then
-            echo "aanwezig=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "aanwezig=false" >> "$GITHUB_OUTPUT"
-            {
-              echo "### NPM_TOKEN ontbreekt"
-              echo ""
-              echo "De npm-publicatie is overgeslagen. Zet NPM_TOKEN als repository-secret om automatisch te publiceren."
-            } >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-      - name: Node
-        if: ${{ !inputs.dry_run && steps.npm.outputs.aanwezig == 'true' }}
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
 
-      - name: npm publiceren
-        if: ${{ !inputs.dry_run && steps.npm.outputs.aanwezig == 'true' }}
+      - name: Check the npm token
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::No NPM_TOKEN secret. Add one under Settings -> Secrets and variables -> Actions, then run this again."
+            exit 1
+          fi
+
+      - name: Install
+        run: |
+          if git ls-files --error-unmatch bun.lock > /dev/null 2>&1; then
+            bun install --frozen-lockfile
+          else
+            bun install
+          fi
+
+      # No build here: the version bump below changes the number the build writes into the app, so
+      # every build waits for it.
+
+      # A package that is not on npm yet publishes the version already in package.json, so the first
+      # release is v1.0.0 instead of skipping to 1.0.1; every later run bumps.
+      #
+      # The version is bumped by hand instead of with `npm version`, which refuses a dirty working
+      # tree: the first `bun install` of a repository without a lockfile leaves an untracked
+      # `bun.lock`, so that file is committed along with the version instead of blocking the release.
+      - name: Bump version, commit and tag
+        id: version
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          NAME=$(jq -r .name package.json)
+          VERSION=$(jq -r .version package.json)
+
+          if npm view "$NAME@$VERSION" version > /dev/null 2>&1; then
+            MAJOR=${VERSION%%.*}
+            REST=${VERSION#*.}
+            MINOR=${REST%%.*}
+            PATCH=${REST#*.}
+            case "${{ inputs.bump }}" in
+              major) NEW="$((MAJOR + 1)).0.0" ;;
+              minor) NEW="$MAJOR.$((MINOR + 1)).0" ;;
+              *)     NEW="$MAJOR.$MINOR.$((PATCH + 1))" ;;
+            esac
+
+            echo "Bumping $NAME $VERSION -> $NEW"
+            jq --arg version "$NEW" '.version = $version' package.json > package.json.tmp
+            mv package.json.tmp package.json
+            git add package.json
+          else
+            NEW="$VERSION"
+            echo "First release: $NAME@$VERSION is not on npm yet, so it is tagged as it is."
+          fi
+
+          # `bun install` writes a lockfile when the repository has none. Commit it with the release
+          # so later installs are reproducible and the next bump starts from a clean tree.
+          if [ -f bun.lock ] && ! git ls-files --error-unmatch bun.lock > /dev/null 2>&1; then
+            git add bun.lock
+          fi
+
+          if git diff --cached --quiet; then
+            echo "Nothing to commit; tagging the current commit."
+          else
+            git commit -m "Release v$NEW"
+          fi
+
+          git tag -a "v$NEW" -m "Release $NEW"
+          echo "version=$NEW" >> "$GITHUB_OUTPUT"
+
+      # One build makes every file: `build:site` writes dist/index.html, the pages, the offline copy
+      # dist/pq-widm.html and the public files, and `build:tools` adds dist/offline. Both run after
+      # the bump, because the app reads its version from package.json at build time. A missing or
+      # empty file stops the run before the push, so a tag never points at a release that has no
+      # downloads.
+      - name: Build the download files
+        run: |
+          bun run build:site
+          bun run build:tools
+          bun run release:artifacts
+          test -s dist/pq-widm.html
+          test -s dist/pq-widm.zip
+          test -s dist/pq-widm-tools.zip
+          test -s dist/SHA256SUMS.txt
+
+      - name: Push the version commit and tag
+        run: git push origin HEAD --follow-tags
+
+      # `prepublishOnly` rebuilds from the bumped sources where a package defines it, so the tarball
+      # always matches the tag.
+      - name: Publish to npm
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          gh release create "v$VERSION" \
+            --title "PQ WIDM v$VERSION" \
+            --generate-notes \
+            "dist/pq-widm.html#The whole app in one file" \
+            "dist/pq-widm.zip#The site for your own hosting" \
+            "dist/pq-widm-tools.zip#The loose offline tools" \
+            "dist/SHA256SUMS.txt#Checksums"
+
+      # The push above uses the workflow token, so it starts no other workflow. The site and the docs
+      # are published here instead. A failure is a warning: the release itself is done.
+      - name: Start the site and docs publishes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run deploy.yml --ref "${{ github.event.repository.default_branch }}" || echo "::warning::The site deploy did not start. Start the Deploy workflow by hand."
+          gh workflow run docs.yml --ref "${{ github.event.repository.default_branch }}" || echo "::warning::The docs build did not start. Start the Documentatie workflow by hand."

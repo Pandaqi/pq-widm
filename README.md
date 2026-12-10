@@ -12,7 +12,7 @@ Gebruik het voor een custom test en executie. Gebruik het slechts voor een timer
 
 De meeste mensen kunnen **direct aan de slag** met de [Snelstart](https://github.com/pandaqi/pq-widm/blob/main/docs/handleiding/snelstart.md).
 
-Ik heb een artikel geschreven [op mijn blog (TiamoPastoor)](https://tiamopastoor.com/blog/2026/12) met **details, achtergrondinformatie, en andere opmerkingen** die je misschien interessant vindt.
+Ik heb een artikel geschreven [op mijn blog (TiamoPastoor)](https://tiamopastoor.com/blog/2026/12/pq-widm-tools-voor-wie-is-de-mol-activiteiten/) met **details, achtergrondinformatie, en andere opmerkingen** die je misschien interessant vindt.
 
 Je hoeft dit systeem niet perse zelf te downloaden. Ik **host altijd de laatste versie** op [widm.pandaqi.com](https://widm.pandaqi.com). Deze is natuurlijk "leeg", want je moet je eigen activiteit naar wens samenstellen, of een pakket uploaden.
 
@@ -20,11 +20,13 @@ Je hoeft dit systeem niet perse zelf te downloaden. Ik **host altijd de laatste 
 
 ![Screenshot van thema kiezer + Trol Ontwaakt thema.](./assets/marketing/pq-widm-thema.webp)
 
-De documentatie noemt het systeem vaak een "app". In werkelijkheid is het gewoon een webpagina (`pq-widm.html` + `pq-widm.js`). Je kan deze openen in elke browser. Geen internet nodig, geen installatie nodig.
+De documentatie noemt het systeem vaak een "app". In werkelijkheid is het gewoon een webpagina (`pq-widm.html`). Je kan deze openen in elke browser. Geen internet nodig, geen installatie nodig.
 
 > Dubbelklik het bestand. Of rechtermuisklik + "Openen met" en kies je browser naar keuze.
 
-Je kan dit bestand downloaden van de [laatste release](https://github.com/Pandaqi/pq-widm/releases/latest/). Elke release bevat ook de andere scripts of bestanden die het nodig heeft, zoals een `.js` bestand voor functionaliteit, of plaatjes en lettertypes voor een mooie weergave.
+Je kan dit bestand downloaden van de [laatste release](https://github.com/Pandaqi/pq-widm/releases/latest/). 
+
+> Elke release bevat ook de andere scripts of bestanden die je nodig hebt als je op andere manier speelt, zoals een `.js` bestand voor functionaliteit, of plaatjes en lettertypes voor een mooie weergave. De "alles-in-één" release heeft dat allemaal in één `.html` bestand.
 
 ### Je hebt een pakket gekregen
 

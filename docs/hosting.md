@@ -60,7 +60,6 @@ Zonder die twee secrets blijft de workflow groen. Hij bouwt de site, bewaart
 `dist` als artifact en slaat de deploy over met een uitleg in de samenvatting.
 Zo werkt de controle al voordat je Cloudflare koppelt.
 
-De workflow draait eerst `bun run check:fast` en daarna de volledige sitebuild.
 Draai de volledige `bun run check` voordat je **Release** start. De bump-commit
 van de release start zelf geen nieuwe **Kwaliteit**-run, omdat GitHub Actions
 geen nieuwe run start voor een push met het eigen token.
@@ -70,31 +69,34 @@ dan wint de laatste deploy.
 
 ## Een nieuwe versie uitbrengen
 
-1. Open de repository op GitHub en kies **Actions**.
-2. Kies links de workflow **Release**.
-3. Klik op **Run workflow**.
-4. Kies `patch`, `minor` of `major`.
-5. Controleer dat **Kwaliteit** groen is op de commit vóór de release.
-6. Laat **dry run** aan staan voor de eerste keer. Dan bouwt de workflow alles
-   en bewaart de bestanden, zonder iets te publiceren.
-7. Zet **dry run** uit en start opnieuw als de proefrun goed is. Kies bij de
-   eerste release `major`, zodat de versie v1.0.0 wordt.
+Een push naar `main` publiceert niets. Je start een release met de hand.
+
+1. Zet de wijziging in `CHANGELOG.md`, in dezelfde commit als de code.
+2. Draai `bun run check` en zorg dat die groen is.
+3. Open de repository op GitHub en kies **Actions**.
+4. Kies links de workflow **Release**.
+5. Klik op **Run workflow**, kies de branch `main` en kies `patch`, `minor` of
+   `major`.
+6. Controleer dat **Kwaliteit** groen is op de commit vóór de release.
 
 De workflow doet daarna het volgende:
 
-- De versie in `package.json` gaat omhoog. `CHANGELOG.md` gaat mee.
-- De snelle controle en alle builds draaien. De volledige `bun run check`
-  draait al op dezelfde commit in **Kwaliteit**.
-- De documentatie wordt opnieuw gebouwd.
-- De releasebestanden en checksums komen in `dist/`.
-- De bump gaat als commit naar `main`, met een tag `vX.Y.Z`.
-- Er komt een GitHub Release met de bestanden.
-- De site en de docs krijgen een nieuwe publicatie.
+- De versie in `package.json` gaat omhoog als die al op npm staat. Is de
+  versie nieuw, dan blijft hij staan.
+- De site en de losse tools worden gebouwd, met de nieuwe versie erin. De
+  sitebuild maakt ook de losse app `pq-widm.html`.
+- De releasebestanden en checksums komen in `dist/`. Een leeg bestand stopt de
+  run.
+- De nieuwe versie gaat als commit `Release vX.Y.Z` naar `main`, met een tag
+  `vX.Y.Z`.
 - Het pakket gaat naar npm als `@pandaqi/pq-widm`.
+- Er komt een GitHub Release met de bestanden.
+- De workflows **Deploy** en **Documentatie** starten, zodat de site en de docs
+  meegaan.
 
-Voor npm heb je één secret nodig: `NPM_TOKEN`. Zonder dat token slaat de
-workflow de publicatie over en zegt hij dat in de samenvatting. De rest van de
-release gaat gewoon door.
+Voor npm heb je één secret nodig: `NPM_TOKEN`. Zonder dat token stopt de run
+meteen met een foutmelding. Zet het token onder Settings → Secrets and
+variables → Actions en start de release opnieuw.
 
 ### Wat je in een release vindt
 
@@ -124,8 +126,9 @@ cookies en er is geen cookiebanner.
   `/pq-widm/`.
 - De npm-versie opent met `npx @pandaqi/pq-widm`. Het commando opent
   `dist/pq-widm.html` in je browser en print het pad als dat niet lukt.
-- De checksums maak je lokaal opnieuw met `bun run release:artifacts`. De
-  bestanden komen dan in `dist/`.
+- De checksums maak je lokaal opnieuw met `bun run build:site`, daarna
+  `bun run build:tools` en dan `bun run release:artifacts`. De bestanden komen
+  dan in `dist/`.
 - De versie bumpen zonder GitHub kan met `bun run versie:bump patch`.
 
 Zie ook [Kwaliteit en release](/release) voor de volledige controle en
