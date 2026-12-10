@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { maakZip } from "../../scripts/zip";
+import { openPaneel } from "./helpers";
 
 const WIDM = `# Pakket
 Naam => Eigen code
@@ -62,6 +63,7 @@ test("een pakketoverride vervangt de losse codepagina", async ({ page }) => {
   await expect(page).toHaveURL(/#\/pakket\//);
 
   await page.getByRole("link", { name: "Home", exact: true }).click();
+  await openPaneel(page, "Hulpmiddelen");
   await page.getByRole("link", { name: "Open code", exact: true }).click();
 
   await expect(page).toHaveURL(/\/tool\/code\/?$/);

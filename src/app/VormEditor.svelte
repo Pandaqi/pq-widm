@@ -26,20 +26,49 @@
     stelVeld,
   } from "../core/widm/vorm";
   import VeldInvoer from "./VeldInvoer.svelte";
+  import "./teksten/editor";
+  import "./teksten/editor-en-lader";
+  import {
+    docsVoorPakketVeld,
+    docsVoorTool,
+    docsVoorVeld,
+  } from "./docs-links";
   import { schemaLabel } from "./schema-taal";
 
   interface Props {
     startTekst: string;
     opties?: WidmOpties;
     onwijzig: (tekst: string) => void;
+    /** Toon alleen dit hulpmiddel, voor direct instellen naast de tool. */
+    alleenTool?: string;
   }
 
-  let { startTekst, opties, onwijzig }: Props = $props();
+  let { startTekst, opties, onwijzig, alleenTool }: Props = $props();
+
+  const DOCS_PAKKET = docsVoorPakketVeld("pakket");
+  const DOCS_SPELER = docsVoorPakketVeld("speler");
+  const DOCS_OPDRACHT = docsVoorPakketVeld("opdracht");
+  const DOCS_TOOL = docsVoorPakketVeld("tool");
+  const DOCS_EIGENSCHAP = docsVoorPakketVeld("eigenschap");
 
   const NAAM_VELD: VeldDef = { type: "tekst", label: "Naam", verplicht: true };
 
   const begin = untrack(() => parseWidm(startTekst, opties));
   let model = $state<WidmPakket>(kloonPakket(begin.pakket));
+
+  const gekozen = $derived.by(() => {
+    if (!alleenTool) return undefined;
+    for (let opdrachtIndex = 0; opdrachtIndex < model.opdrachten.length; opdrachtIndex += 1) {
+      const opdracht = model.opdrachten[opdrachtIndex];
+      if (!opdracht) continue;
+      const toolIndex = opdracht.tools.findIndex(
+        (tool) => tool.type === alleenTool,
+      );
+      const tool = opdracht.tools[toolIndex];
+      if (tool) return { opdracht, opdrachtIndex, tool, toolIndex };
+    }
+    return undefined;
+  });
 
   let beschikbareTools = $derived([
     ...FORMAAT_TOOLS.map((tool) => ({ id: tool.id, naam: toolNaam(tool.id) })),
@@ -175,52 +204,188 @@
   }
 </script>
 
-<div class="vorm">
+{#snippet toolBlok(opdracht: WidmOpdracht, tool: WidmTool, toolIndex: number, opdrachtIndex: number)}
+  {@const toolSchema = schemaVoorTool(tool)}
+  <div class="vorm-tool" data-docs={docsVoorTool(tool.type)}>
+    <div class="vorm-koprij">
+      <h3>
+        {tool.typeNaam}
+        <span class="meta">{toolNaam(tool.id)}</span>
+      </h3>
+      {#if !alleenTool}
+        <button
+          class="knop knop--gevaar"
+          type="button"
+          onclick={() => verwijderTool(opdracht, toolIndex)}
+        >
+          {t("vorm.verwijderen")}
+        </button>
+      {/if}
+    </div>
+
+    <VeldInvoer
+      id={`vorm-tool-${opdrachtIndex}-${toolIndex}-instantie-naam`}
+      veld={NAAM_VELD}
+      waarde={tool.naam}
+      docs={DOCS_TOOL}
+      onwijzig={(waarde) => {
+        tool.naam = String(waarde ?? "");
+        wijzig();
+      }}
+    />
+
+    {#if toolSchema}
+      <div class="veldrij veldrij--twee">
+        {#each Object.entries(toolSchema.sleutels) as [sleutel, veldDef] (sleutel)}
+          <VeldInvoer
+            id={`vorm-tool-${opdrachtIndex}-${toolIndex}-${sleutel}`}
+            veld={veldDef}
+            waarde={tool.waarden[sleutel]}
+            docs={docsVoorVeld(tool.type, sleutel)}
+            onwijzig={(waarde) => {
+              stelVeld(tool.waarden, sleutel, waarde);
+              wijzig();
+            }}
+          />
+        {/each}
+      </div>
+
+      {#if Object.keys(toolSchema.records).length > 0}
+        <div class="vorm-records">
+          {#each tool.records as record, recordIndex (record.soort + record.naam + recordIndex)}
+            {@const recordSchema = toolSchema.records[record.soort]}
+            <fieldset class="vorm-record">
+              <legend>
+                {schemaLabel(recordSchema?.label ?? record.soort)}:
+                {record.naam}
+              </legend>
+              <VeldInvoer
+                id={`vorm-record-${opdrachtIndex}-${toolIndex}-${recordIndex}-instantie-naam`}
+                veld={NAAM_VELD}
+                waarde={record.naam}
+                docs={DOCS_EIGENSCHAP}
+                onwijzig={(waarde) => {
+                  record.naam = String(waarde ?? "");
+                  wijzig();
+                }}
+              />
+              {#if recordSchema}
+                <div class="veldrij veldrij--twee">
+                  {#each Object.entries(recordSchema.velden) as [sleutel, veldDef] (sleutel)}
+                    <VeldInvoer
+                      id={`vorm-record-${opdrachtIndex}-${toolIndex}-${recordIndex}-${sleutel}`}
+                      veld={veldDef}
+                      waarde={record.waarden[sleutel]}
+                      docs={docsVoorVeld(tool.type, sleutel, "record")}
+                      onwijzig={(waarde) => {
+                        stelVeld(record.waarden, sleutel, waarde);
+                        wijzig();
+                      }}
+                    />
+                  {/each}
+                </div>
+              {/if}
+              <button
+                class="knop knop--gevaar"
+                type="button"
+                onclick={() => verwijderRecord(tool, recordIndex)}
+              >
+                {t("vorm.verwijderen")}
+              </button>
+            </fieldset>
+          {/each}
+        </div>
+
+        <select
+          class="vorm-toevoegen"
+          aria-label={t("vorm.recordToevoegen")}
+          value=""
+          onchange={(event) => {
+            voegRecordToe(tool, event.currentTarget.value);
+            event.currentTarget.value = "";
+          }}
+        >
+          <option value="">{t("vorm.recordToevoegen")}</option>
+          {#each Object.entries(toolSchema.records) as [soort, recordSchema] (soort)}
+            <option value={soort}>{schemaLabel(recordSchema.label)}</option>
+          {/each}
+        </select>
+      {/if}
+    {:else}
+      <p class="vorm-leeg">{t("vorm.onbekendeTool")}</p>
+    {/if}
+  </div>
+{/snippet}
+
+{#if alleenTool}
+  <div class="vorm is-compact" data-docs={DOCS_PAKKET}>
+    {#if gekozen}
+      {@render toolBlok(
+        gekozen.opdracht,
+        gekozen.tool,
+        gekozen.toolIndex,
+        gekozen.opdrachtIndex,
+      )}
+    {:else}
+      <p class="vorm-leeg">{t("vorm.onbekendeTool")}</p>
+    {/if}
+  </div>
+{:else}
+<div class="vorm" data-docs={DOCS_PAKKET}>
   <p class="vorm-uitleg">{t("vorm.uitleg")}</p>
 
   <section class="vorm-blok" aria-labelledby="vorm-pakket-kop">
-    <h2 id="vorm-pakket-kop">{t("vorm.pakket")}</h2>
+    <div class="paneel-kop">
+      <h2 id="vorm-pakket-kop">{t("vorm.pakket")}</h2>
+    </div>
     <div class="veldrij veldrij--twee">
       <VeldInvoer
         id="vorm-pakket-naam"
         veld={veld(PAKKET_VELDEN, "naam")}
         waarde={pakketWaarde("naam")}
+        docs={DOCS_PAKKET}
         onwijzig={(waarde) => zetPakket("naam", waarde)}
       />
       <VeldInvoer
         id="vorm-pakket-thema"
         veld={veld(PAKKET_VELDEN, "thema")}
         waarde={pakketWaarde("thema")}
+        docs={DOCS_PAKKET}
         onwijzig={(waarde) => zetPakket("thema", waarde)}
       />
       <VeldInvoer
         id="vorm-pakket-versie"
         veld={veld(PAKKET_VELDEN, "versie")}
         waarde={pakketWaarde("versie")}
+        docs={DOCS_PAKKET}
         onwijzig={(waarde) => zetPakket("versie", waarde)}
       />
       <VeldInvoer
         id="vorm-pakket-spelleider"
         veld={veld(PAKKET_VELDEN, "spelleider")}
         waarde={pakketWaarde("spelleider")}
+        docs={DOCS_PAKKET}
         onwijzig={(waarde) => zetPakket("spelleider", waarde)}
       />
       <VeldInvoer
         id="vorm-pakket-aantalspelers"
         veld={veld(PAKKET_VELDEN, "aantalspelers")}
         waarde={pakketWaarde("aantalspelers")}
+        docs={DOCS_PAKKET}
         onwijzig={(waarde) => zetPakket("aantalspelers", waarde)}
       />
       <VeldInvoer
         id="vorm-pakket-duur"
         veld={veld(PAKKET_VELDEN, "duur")}
         waarde={pakketWaarde("duur")}
+        docs={DOCS_PAKKET}
         onwijzig={(waarde) => zetPakket("duur", waarde)}
       />
       <VeldInvoer
         id="vorm-pakket-bijgewerkt"
         veld={veld(PAKKET_VELDEN, "bijgewerkt")}
         waarde={pakketWaarde("bijgewerkt")}
+        docs={DOCS_PAKKET}
         onwijzig={(waarde) => zetPakket("bijgewerkt", waarde)}
       />
     </div>
@@ -228,14 +393,15 @@
       id="vorm-pakket-beschrijving"
       veld={veld(PAKKET_VELDEN, "beschrijving")}
       waarde={pakketWaarde("beschrijving")}
+      docs={DOCS_PAKKET}
       onwijzig={(waarde) => zetPakket("beschrijving", waarde)}
     />
   </section>
 
-  <section class="vorm-blok" aria-labelledby="vorm-spelers-kop">
-    <div class="vorm-koprij">
+  <section class="vorm-blok" aria-labelledby="vorm-spelers-kop" data-paneel-standaard="dicht">
+    <div class="vorm-koprij paneel-kop">
       <h2 id="vorm-spelers-kop">{t("vorm.spelers")}</h2>
-      <button class="knop" type="button" onclick={voegSpelerToe}>
+      <button class="knop vorm-paneel-actie" type="button" onclick={voegSpelerToe}>
         {t("vorm.spelerToevoegen")}
       </button>
     </div>
@@ -253,12 +419,14 @@
               id={`vorm-speler-${index}-naam`}
               veld={NAAM_VELD}
               waarde={speler.naam}
+              docs={DOCS_SPELER}
               onwijzig={(waarde) => hernoemSpeler(speler, String(waarde ?? ""))}
             />
             <VeldInvoer
               id={`vorm-speler-${index}-kleur`}
               veld={veld(SPELER_VELDEN, "kleur")}
               waarde={speler.kleur}
+              docs={DOCS_SPELER}
               onwijzig={(waarde) => {
                 speler.kleur = waarde as string | undefined;
                 wijzig();
@@ -268,6 +436,7 @@
               id={`vorm-speler-${index}-team`}
               veld={veld(SPELER_VELDEN, "team")}
               waarde={speler.team}
+              docs={DOCS_SPELER}
               onwijzig={(waarde) => {
                 speler.team = waarde as string | undefined;
                 wijzig();
@@ -277,6 +446,7 @@
               id={`vorm-speler-${index}-code`}
               veld={veld(SPELER_VELDEN, "code")}
               waarde={speler.code}
+              docs={DOCS_SPELER}
               onwijzig={(waarde) => {
                 speler.code = waarde as string | undefined;
                 wijzig();
@@ -312,10 +482,10 @@
     </div>
   </section>
 
-  <section class="vorm-blok" aria-labelledby="vorm-opdrachten-kop">
-    <div class="vorm-koprij">
+  <section class="vorm-blok" aria-labelledby="vorm-opdrachten-kop" data-paneel-standaard="dicht">
+    <div class="vorm-koprij paneel-kop">
       <h2 id="vorm-opdrachten-kop">{t("vorm.opdrachten")}</h2>
-      <button class="knop" type="button" onclick={voegOpdrachtToe}>
+      <button class="knop vorm-paneel-actie" type="button" onclick={voegOpdrachtToe}>
         {t("vorm.opdrachtToevoegen")}
       </button>
     </div>
@@ -332,6 +502,7 @@
             id={`vorm-opdracht-${opdrachtIndex}-naam`}
             veld={NAAM_VELD}
             waarde={opdracht.naam}
+            docs={DOCS_OPDRACHT}
             onwijzig={(waarde) => {
               opdracht.naam = String(waarde ?? "");
               wijzig();
@@ -341,6 +512,7 @@
             id={`vorm-opdracht-${opdrachtIndex}-pot`}
             veld={veld(OPDRACHT_VELDEN, "pot")}
             waarde={opdracht.pot}
+            docs={DOCS_OPDRACHT}
             onwijzig={(waarde) => {
               opdracht.pot = waarde as number | undefined;
               wijzig();
@@ -351,6 +523,7 @@
           id={`vorm-opdracht-${opdrachtIndex}-intro`}
           veld={veld(OPDRACHT_VELDEN, "intro")}
           waarde={opdracht.intro}
+          docs={DOCS_OPDRACHT}
           onwijzig={(waarde) => {
             opdracht.intro = waarde as string | undefined;
             wijzig();
@@ -359,110 +532,7 @@
 
         <div class="vorm-tools">
           {#each opdracht.tools as tool, toolIndex (tool.id)}
-            {@const toolSchema = schemaVoorTool(tool)}
-            <div class="vorm-tool">
-              <div class="vorm-koprij">
-                <h3>
-                  {tool.typeNaam}
-                  <span class="meta">{toolNaam(tool.id)}</span>
-                </h3>
-                <button
-                  class="knop knop--gevaar"
-                  type="button"
-                  onclick={() => verwijderTool(opdracht, toolIndex)}
-                >
-                  {t("vorm.verwijderen")}
-                </button>
-              </div>
-
-              <VeldInvoer
-                id={`vorm-tool-${opdrachtIndex}-${toolIndex}-instantie-naam`}
-                veld={NAAM_VELD}
-                waarde={tool.naam}
-                onwijzig={(waarde) => {
-                  tool.naam = String(waarde ?? "");
-                  wijzig();
-                }}
-              />
-
-              {#if toolSchema}
-                <div class="veldrij veldrij--twee">
-                  {#each Object.entries(toolSchema.sleutels) as [sleutel, veldDef] (sleutel)}
-                    <VeldInvoer
-                      id={`vorm-tool-${opdrachtIndex}-${toolIndex}-${sleutel}`}
-                      veld={veldDef}
-                      waarde={tool.waarden[sleutel]}
-                      onwijzig={(waarde) => {
-                        stelVeld(tool.waarden, sleutel, waarde);
-                        wijzig();
-                      }}
-                    />
-                  {/each}
-                </div>
-
-                {#if Object.keys(toolSchema.records).length > 0}
-                  <div class="vorm-records">
-                    {#each tool.records as record, recordIndex (record.soort + record.naam + recordIndex)}
-                      {@const recordSchema = toolSchema.records[record.soort]}
-                      <fieldset class="vorm-record">
-                        <legend>
-                          {schemaLabel(recordSchema?.label ?? record.soort)}:
-                          {record.naam}
-                        </legend>
-                        <VeldInvoer
-                          id={`vorm-record-${opdrachtIndex}-${toolIndex}-${recordIndex}-instantie-naam`}
-                          veld={NAAM_VELD}
-                          waarde={record.naam}
-                          onwijzig={(waarde) => {
-                            record.naam = String(waarde ?? "");
-                            wijzig();
-                          }}
-                        />
-                        {#if recordSchema}
-                          <div class="veldrij veldrij--twee">
-                            {#each Object.entries(recordSchema.velden) as [sleutel, veldDef] (sleutel)}
-                              <VeldInvoer
-                                id={`vorm-record-${opdrachtIndex}-${toolIndex}-${recordIndex}-${sleutel}`}
-                                veld={veldDef}
-                                waarde={record.waarden[sleutel]}
-                                onwijzig={(waarde) => {
-                                  stelVeld(record.waarden, sleutel, waarde);
-                                  wijzig();
-                                }}
-                              />
-                            {/each}
-                          </div>
-                        {/if}
-                        <button
-                          class="knop knop--gevaar"
-                          type="button"
-                          onclick={() => verwijderRecord(tool, recordIndex)}
-                        >
-                          {t("vorm.verwijderen")}
-                        </button>
-                      </fieldset>
-                    {/each}
-                  </div>
-
-                  <select
-                    class="vorm-toevoegen"
-                    aria-label={t("vorm.recordToevoegen")}
-                    value=""
-                    onchange={(event) => {
-                      voegRecordToe(tool, event.currentTarget.value);
-                      event.currentTarget.value = "";
-                    }}
-                  >
-                    <option value="">{t("vorm.recordToevoegen")}</option>
-                    {#each Object.entries(toolSchema.records) as [soort, recordSchema] (soort)}
-                      <option value={soort}>{schemaLabel(recordSchema.label)}</option>
-                    {/each}
-                  </select>
-                {/if}
-              {:else}
-                <p class="vorm-leeg">{t("vorm.onbekendeTool")}</p>
-              {/if}
-            </div>
+            {@render toolBlok(opdracht, tool, toolIndex, opdrachtIndex)}
           {/each}
         </div>
 
@@ -492,6 +562,7 @@
     {/each}
   </section>
 </div>
+{/if}
 
 <style>
   .vorm {
@@ -506,6 +577,16 @@
     line-height: 1.6;
   }
 
+  .vorm.is-compact {
+    gap: 0;
+  }
+
+  .vorm.is-compact .vorm-tool {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
   .vorm-blok {
     display: grid;
     gap: 1rem;
@@ -518,6 +599,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
+  }
+
+  :global(section.is-ingeklapt) .vorm-paneel-actie {
+    display: none;
   }
 
   h2 {

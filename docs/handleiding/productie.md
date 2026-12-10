@@ -46,7 +46,7 @@ Dat is hetzelfde draaiboek in een kleiner lettertype.
 ## Materiaal en crew
 
 De materiaallijst telt de aantallen uit alle opdrachten. Een
-`#### Materiaal`-record voegt de bewaarplek en de verantwoordelijke toe.
+`#### Materiaal`-eigenschap voegt de bewaarplek en de verantwoordelijke toe.
 
 ```text
 #### Materiaal: enveloppen
@@ -146,7 +146,7 @@ krijgen dan **Speler 1**, **Speler 2** en zo verder.
 
 ## Checklist en proefdraaien
 
-De checklist komt uit drie plekken: het Productie-blok, de records en de
+De checklist komt uit drie plekken: het Productie-blok, de eigenschappen en de
 opdrachten. Je vinkt hem af in de tool. Elke afvinking komt in het logboek.
 
 Het proefdraaien heeft vijf vaste stappen:

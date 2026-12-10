@@ -1,0 +1,61 @@
+/* De banner en de iconenrij horen bij de Trol Ontwaakt-stijl van de app. */
+:root {
+  --vp-c-brand-1: #4f632f;
+  --vp-c-brand-2: #617a3a;
+  --vp-c-brand-3: #708b46;
+  --vp-c-brand-soft: rgba(163, 179, 106, 0.14);
+}
+
+.dark {
+  --vp-c-brand-1: #b7c983;
+  --vp-c-brand-2: #a3b36a;
+  --vp-c-brand-3: #93a55f;
+  --vp-c-brand-soft: rgba(163, 179, 106, 0.16);
+}
+
+.pq-banner {
+  margin: 1.5rem 0 2.5rem;
+}
+
+.pq-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.pq-tool-iconen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.pq-tool-iconen li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  font-size: 0.85rem;
+}
+
+.pq-tool-icoon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: #5b7034;
+}
+
+.dark .pq-tool-icoon {
+  color: #a3b36a;
+}
+
+.pq-tool-icoon svg {
+  width: 20px;
+  height: 20px;
+}

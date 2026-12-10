@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="logo-titel logo-beschrijving">
-  <title id="logo-titel">PQ WIDM</title>
-  <desc id="logo-beschrijving">Een donkergroen vierkant met een spotlight en de letters PQ WIDM.</desc>
-  <defs>
-    <radialGradient id="spot" cx="50%" cy="14%" r="78%">
-      <stop offset="0" stop-color="#8fd18a" stop-opacity="0.32" />
-      <stop offset="1" stop-color="#111411" stop-opacity="0" />
-    </radialGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="#111411" />
-  <rect width="512" height="512" rx="112" fill="url(#spot)" />
-  <path d="M256 52 L142 344 H370 Z" fill="#8fd18a" opacity="0.10" />
-  <text x="256" y="322" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="148" font-weight="700" letter-spacing="-8" fill="#edf3e9">PQ</text>
-  <rect x="156" y="354" width="200" height="4" rx="2" fill="#8fd18a" />
-  <text x="256" y="423" text-anchor="middle" font-family="'Courier New', monospace" font-size="44" letter-spacing="12" fill="#8fd18a">WIDM</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PQ WIDM">
+  <rect width="64" height="64" rx="14" fill="#111411"/>
+  <g fill="none" stroke="#b7f171" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+    <path d="M11 33a21 21 0 0 1 42 0"/>
+    <path d="M11 33v6"/>
+    <path d="M53 33v9"/>
+    <path d="M17 34a15 15 0 0 1 30 0"/>
+    <path d="M17 34v7"/>
+    <path d="M47 34v6"/>
+    <path d="M23 35a9 9 0 0 1 18 0"/>
+    <path d="M23 35v5"/>
+    <path d="M41 35v5"/>
+    <path d="M32 31v8"/>
+  </g>
+  <circle cx="32" cy="28" r="2.4" fill="#f4f1e8"/>
 </svg>

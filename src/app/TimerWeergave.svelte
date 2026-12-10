@@ -242,7 +242,8 @@
   }
 
   .compact .klok {
-    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-size: clamp(3.4rem, 11vw, 7rem);
+    font-weight: 800;
   }
 
   .compact .groot {

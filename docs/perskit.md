@@ -32,13 +32,13 @@ gebruikt.
 
 | Beeld | Wat je ziet |
 |-------|-------------|
-| ![De hub](/screenshots/hub.png) | De hub met een eerder pakket en de tools |
+| ![De hub](/screenshots/hub.png) | De hub met de sessie De Testavond |
 | ![De editor](/screenshots/editor.png) | De editor met het tekstformaat |
 | ![De spelleider](/screenshots/spelleider.png) | De spelleider met het draaiboek |
 | ![De timer](/screenshots/timer.png) | De grote timer |
 | ![De mol](/screenshots/mol.png) | Het molpaneel met de rollen |
 
-Het logo staat op `/logo.svg`.
+Het logo staat op `/logo.svg`. De brede banner staat op `/banner-widm.svg`.
 
 ## Gebruik
 

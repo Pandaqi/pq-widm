@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { openPaneel } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
+  await openPaneel(page, "Galerij");
 });
 
 test("de galerij toont de pakketten en zoekt op naam", async ({ page }) => {
@@ -93,6 +95,7 @@ test("start opent de startwizard en een kopie laadt de code", async ({
   ).toBeVisible();
 
   await page.goto("/");
+  await openPaneel(page, "Galerij");
   await galerij
     .getByRole("article")
     .filter({ hasText: "De Verdwenen Burgemeester" })
@@ -171,6 +174,7 @@ test("annuleren wist een hersteld galerijpakket niet", async ({ page }) => {
   });
   await page.reload();
   await page.goto("/#/");
+  await openPaneel(page, "Galerij");
 
   await galerij
     .getByRole("article")

@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import {
+  openPaneel,
   seedExecutieSessie,
   seedSessie,
   seedTestSessie,
@@ -141,6 +142,7 @@ test("de vertrouwensvraag houdt de focus vast en sluit met Escape", async ({
   page,
 }) => {
   await page.goto("/");
+  await openPaneel(page, "Galerij");
   const galerij = page.getByRole("region", { name: "Galerij" });
   await galerij
     .getByRole("article")

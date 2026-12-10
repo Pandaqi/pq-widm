@@ -13,9 +13,8 @@ mkdirSync(doel, { recursive: true });
 type Kleur = readonly [number, number, number, number];
 
 const ACHTERGROND: Kleur = [17, 20, 17, 255];
-const GROEN: Kleur = [31, 92, 64, 255];
-const GEEL: Kleur = [242, 193, 78, 255];
-const ROOD: Kleur = [192, 57, 43, 255];
+const GROEN: Kleur = [183, 241, 113, 255];
+const WIT: Kleur = [244, 241, 232, 255];
 
 function maakBuffer(size: number) {
   const data = new Uint8Array(size * size * 4);
@@ -42,23 +41,29 @@ function maakBuffer(size: number) {
       }
     }
   };
-  const ring = (
+  const boog = (
     cx: number,
     cy: number,
     r: number,
     dikte: number,
+    van: number,
+    tot: number,
     kleur: Kleur,
   ): void => {
-    const buiten = r * r;
-    const binnen = (r - dikte) * (r - dikte);
-    for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y += 1) {
-      for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x += 1) {
+    const buiten = (r + dikte / 2) ** 2;
+    const binnen = (r - dikte / 2) ** 2;
+    for (let y = Math.floor(cy - r - dikte); y <= Math.ceil(cy + r + dikte); y += 1) {
+      for (let x = Math.floor(cx - r - dikte); x <= Math.ceil(cx + r + dikte); x += 1) {
         const afstand = (x - cx) ** 2 + (y - cy) ** 2;
-        if (afstand <= buiten && afstand >= binnen) zet(x, y, kleur);
+        if (afstand > buiten || afstand < binnen) continue;
+        let hoek = (Math.atan2(y - cy, x - cx) * 180) / Math.PI;
+        if (hoek < 0) hoek += 360;
+        if (hoek < van) hoek += 360;
+        if (hoek >= van && hoek <= tot) zet(x, y, kleur);
       }
     }
   };
-  return { data, zet, vul, schijf, ring };
+  return { data, zet, vul, schijf, boog };
 }
 
 function crc32(bytes: Uint8Array): number {
@@ -87,26 +92,25 @@ function chunk(type: string, data: Uint8Array): Uint8Array {
 }
 
 function png(size: number): Uint8Array {
-  const { data, zet, vul, schijf, ring } = maakBuffer(size);
+  const { data, zet, vul, schijf, boog } = maakBuffer(size);
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) zet(x, y, ACHTERGROND);
   }
 
   const s = size / 512;
-  ring(256 * s, 256 * s, 168 * s, 26 * s, GROEN);
 
-  // De P van PQ.
-  vul(170 * s, 160 * s, 40 * s, 192 * s, GEEL);
-  vul(170 * s, 160 * s, 78 * s, 40 * s, GEEL);
-  vul(170 * s, 230 * s, 78 * s, 40 * s, GEEL);
-  vul(208 * s, 160 * s, 40 * s, 110 * s, GEEL);
-  schijf(286 * s, 204 * s, 28 * s, ACHTERGROND);
-  schijf(286 * s, 204 * s, 12 * s, GEEL);
-
-  // De Q met een rode molstip.
-  ring(330 * s, 280 * s, 62 * s, 26 * s, GEEL);
-  vul(350 * s, 306 * s, 62 * s, 26 * s, GEEL);
-  schijf(338 * s, 178 * s, 34 * s, ROOD);
+  // Een vingerafdruk met een klokwijzer: het merkteken van PQ WIDM.
+  boog(256 * s, 286 * s, 176 * s, 26 * s, 160, 380, GROEN);
+  vul(74 * s, 330 * s, 26 * s, 60 * s, GROEN);
+  vul(412 * s, 330 * s, 26 * s, 74 * s, GROEN);
+  boog(256 * s, 288 * s, 128 * s, 24 * s, 165, 375, GROEN);
+  vul(128 * s, 332 * s, 24 * s, 54 * s, GROEN);
+  vul(360 * s, 332 * s, 24 * s, 46 * s, GROEN);
+  boog(256 * s, 290 * s, 80 * s, 22 * s, 170, 370, GROEN);
+  vul(178 * s, 334 * s, 22 * s, 38 * s, GROEN);
+  vul(312 * s, 334 * s, 22 * s, 38 * s, GROEN);
+  vul(250 * s, 264 * s, 12 * s, 52 * s, WIT);
+  schijf(256 * s, 264 * s, 12 * s, WIT);
 
   const raw = new Uint8Array(size * (size * 4 + 1));
   for (let y = 0; y < size; y += 1) {

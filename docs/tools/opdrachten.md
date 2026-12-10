@@ -56,8 +56,8 @@ vorm van iemand anders, zet dan de bron en de licentie op de kaart.
 ## Zo werkt een opdracht
 
 Een opdracht begint met `## Naam`. Daarna volgt per tool een blok met `###` en
-de naam van de tool. Een tool met meerdere soorten records gebruikt
-`#### Soort: naam`. Een tool met één soort record mag `#### naam` gebruiken.
+de naam van de tool. Een tool met meerdere soorten eigenschappen gebruikt
+`#### Soort: naam`. Een tool met één soort eigenschap mag `#### naam` gebruiken.
 
 ```text
 # Opdrachten

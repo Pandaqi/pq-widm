@@ -7,6 +7,7 @@
     schemaLabel,
     schemaWaarde,
   } from "./schema-taal";
+  import Tooltip from "./Tooltip.svelte";
   import "./teksten/kern-ui";
   import "./teksten/kern-ui-en-lader";
   import "./teksten/schema-ui";
@@ -18,9 +19,11 @@
     waarde: unknown;
     id: string;
     onwijzig: (waarde: unknown) => void;
+    /** De precieze documentatiesectie bij dit veld. */
+    docs?: string;
   }
 
-  let { veld, waarde, id, onwijzig }: Props = $props();
+  let { veld, waarde, id, onwijzig, docs }: Props = $props();
 
   let ruw = $state(untrack(() => veldTekst(veld, waarde)));
   let fout = $state("");
@@ -35,9 +38,7 @@
   });
 
   let beschrijving = $derived(
-    [veld.help ? `${id}-help` : "", fout ? `${id}-fout` : ""]
-      .filter(Boolean)
-      .join(" "),
+    [fout ? `${id}-fout` : ""].filter(Boolean).join(" "),
   );
 
   function foutTekst(): string {
@@ -92,13 +93,17 @@
   }
 </script>
 
-<div class="veld">
-  <label class="veld-label" for={id}>
-    {schemaLabel(veld.label)}
-    {#if veld.verplicht}<span class="veld-verplicht" aria-hidden="true">*</span>{/if}
-  </label>
-
-  {#if veld.type === "jaNee"}
+{#if veld.type === "jaNee"}
+  <div class="veld veld--rij">
+    <span class="veld-kop">
+      <label class="veld-label" for={id}>
+        {schemaLabel(veld.label)}
+        {#if veld.verplicht}<span class="veld-verplicht" aria-hidden="true">*</span>{/if}
+      </label>
+      {#if veld.help}
+        <Tooltip tekst={schemaHelp(veld.help)} {docs} />
+      {/if}
+    </span>
     <label class="veld-check">
       <input
         {id}
@@ -109,74 +114,103 @@
       />
       <span>{waarde === true ? t("algemeen.ja") : t("algemeen.nee")}</span>
     </label>
-  {:else if veld.type === "keuze"}
-    <select
-      {id}
-      value={typeof waarde === "string" ? waarde : ""}
-      aria-invalid={fout ? "true" : undefined}
-      aria-describedby={beschrijving || undefined}
-      onchange={(event) => {
-        const gekozen = event.currentTarget.value;
-        onwijzig(gekozen === "" ? undefined : gekozen);
-      }}
-    >
-      <option value="">{t("kernui.veld.geen")}</option>
-      {#each veld.waarden ?? [] as keuze (keuze)}
-        <option value={keuze}>{schemaWaarde(keuze)}</option>
-      {/each}
-    </select>
-  {:else if veld.type === "tekstblok"}
-    <textarea
-      {id}
-      rows="3"
-      value={ruw}
-      aria-invalid={fout ? "true" : undefined}
-      aria-describedby={beschrijving || undefined}
-      onfocus={() => (gericht = true)}
-      oninput={opInvoer}
-      onblur={opBlur}
-    ></textarea>
-  {:else}
-    <input
-      {id}
-      type="text"
-      value={ruw}
-      spellcheck="false"
-      autocomplete="off"
-      inputmode={veld.type === "getal" ? "decimal" : undefined}
-      placeholder={veld.type === "duur"
-        ? "20m"
-        : veld.type === "lijst"
-          ? "A | B"
-          : veld.type === "kleur"
-            ? t("schema.placeholder.kleur")
-            : undefined}
-      aria-invalid={fout ? "true" : undefined}
-      aria-describedby={beschrijving || undefined}
-      onfocus={() => (gericht = true)}
-      oninput={opInvoer}
-      onblur={opBlur}
-    />
-  {/if}
+    {#if fout}
+      <p class="veld-fout" id={`${id}-fout`} role="alert">{fout}</p>
+    {/if}
+  </div>
+{:else}
+  <div class="veld">
+    <span class="veld-kop">
+      <label class="veld-label" for={id}>
+        {schemaLabel(veld.label)}
+        {#if veld.verplicht}<span class="veld-verplicht" aria-hidden="true">*</span>{/if}
+      </label>
+      {#if veld.help}
+        <Tooltip tekst={schemaHelp(veld.help)} {docs} />
+      {/if}
+    </span>
 
-  {#if veld.help}
-    <p class="veld-help" id={`${id}-help`}>{schemaHelp(veld.help)}</p>
-  {/if}
-  {#if fout}
-    <p class="veld-fout" id={`${id}-fout`} role="alert">{fout}</p>
-  {/if}
-</div>
+    {#if veld.type === "keuze"}
+      <select
+        {id}
+        value={typeof waarde === "string" ? waarde : ""}
+        aria-invalid={fout ? "true" : undefined}
+        aria-describedby={beschrijving || undefined}
+        onchange={(event) => {
+          const gekozen = event.currentTarget.value;
+          onwijzig(gekozen === "" ? undefined : gekozen);
+        }}
+      >
+        <option value="">{t("kernui.veld.geen")}</option>
+        {#each veld.waarden ?? [] as keuze (keuze)}
+          <option value={keuze}>{schemaWaarde(keuze)}</option>
+        {/each}
+      </select>
+    {:else if veld.type === "tekstblok"}
+      <textarea
+        {id}
+        rows="5"
+        value={ruw}
+        aria-invalid={fout ? "true" : undefined}
+        aria-describedby={beschrijving || undefined}
+        onfocus={() => (gericht = true)}
+        oninput={opInvoer}
+        onblur={opBlur}
+      ></textarea>
+    {:else}
+      <input
+        {id}
+        type="text"
+        value={ruw}
+        spellcheck="false"
+        autocomplete="off"
+        inputmode={veld.type === "getal" ? "decimal" : undefined}
+        placeholder={veld.type === "duur"
+          ? "20m"
+          : veld.type === "lijst"
+            ? "A | B"
+            : veld.type === "kleur"
+              ? t("schema.placeholder.kleur")
+              : undefined}
+        aria-invalid={fout ? "true" : undefined}
+        aria-describedby={beschrijving || undefined}
+        onfocus={() => (gericht = true)}
+        oninput={opInvoer}
+        onblur={opBlur}
+      />
+    {/if}
+
+    {#if fout}
+      <p class="veld-fout" id={`${id}-fout`} role="alert">{fout}</p>
+    {/if}
+  </div>
+{/if}
 
 <style>
   .veld {
     display: grid;
-    gap: 0.35rem;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .veld--rij {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    padding: 0.35rem 0;
+  }
+
+  .veld-kop {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
     min-width: 0;
   }
 
   .veld-label {
-    font-size: 0.9rem;
-    font-weight: 600;
+    font-size: 0.95rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
   }
 
   .veld-verplicht {
@@ -187,9 +221,10 @@
   textarea,
   select {
     inline-size: 100%;
-    padding: 0.55rem 0.65rem;
+    min-width: 0;
+    padding: 0.7rem 0.8rem;
     border: 1px solid var(--thema-lijn);
-    border-radius: 0.4rem;
+    border-radius: 0.5rem;
     background: var(--thema-achtergrond);
     color: var(--thema-tekst);
     font: inherit;
@@ -202,36 +237,36 @@
   }
 
   textarea {
-    resize: vertical;
+    min-block-size: 8rem;
+    resize: both;
     font-family: var(--thema-font-cijfers);
-    font-size: 0.88rem;
+    font-size: 0.92rem;
+    line-height: 1.55;
   }
 
   .veld-check {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.55rem;
+    flex: 0 0 auto;
+    font-weight: 600;
   }
 
   .veld-check input {
-    inline-size: 1.15rem;
-    block-size: 1.15rem;
+    inline-size: 1.35rem;
+    block-size: 1.35rem;
     accent-color: var(--thema-accent);
   }
 
-  .veld-help,
   .veld-fout {
     margin: 0;
-    font-size: 0.82rem;
+    font-size: 0.85rem;
     line-height: 1.45;
-  }
-
-  .veld-help {
-    color: var(--thema-tekst-zwak);
-  }
-
-  .veld-fout {
     color: var(--thema-gevaar);
+  }
+
+  .veld--rij .veld-fout {
+    grid-column: 1 / -1;
   }
 
   [aria-invalid="true"] {

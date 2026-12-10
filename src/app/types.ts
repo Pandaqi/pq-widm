@@ -19,8 +19,8 @@ export interface PakketRecord {
   themaVoorstel?: { id: string; naam: string };
   /** Beelden die niet mee konden, in gewone taal. */
   beeldWaarschuwing?: string;
-  /** Waar het pakket vandaan komt. */
-  bron?: "meegeleverd" | "import";
+  /** Waar het pakket vandaan komt. Een concept groeit vanuit de hulpmiddelen. */
+  bron?: "meegeleverd" | "import" | "concept";
   /** De id van het meegeleverde galerijpakket, als het daaruit komt. */
   galerijId?: string;
   /** De taal van dit bestand, bijvoorbeeld `nl` of `en`. */

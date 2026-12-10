@@ -59,7 +59,9 @@ test("de productie plant, print en bewaart de avond", async ({ page }) => {
   await page.getByRole("button", { name: "Open tweede bediening" }).click();
   const bediening = await tweedeBelofte;
   await expect(bediening).toHaveURL(/\/spelleider/);
-  await expect(bediening.getByText("Draaiboek").first()).toBeVisible();
+  await expect(
+    bediening.getByRole("heading", { name: "Lobby", exact: true }),
+  ).toBeVisible();
   await bediening.close();
 
   await page.getByRole("combobox", { name: "Leeftijd" }).selectOption("12-16");

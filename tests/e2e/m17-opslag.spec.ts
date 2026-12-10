@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
   KAMER,
+  openPaneel,
   seedAlleenLokaal,
   seedSessie,
   seedTestSessie,
@@ -140,6 +141,7 @@ test("een pakketopslagfout blijft na een geslaagde sessieopslag", async ({
     };
   });
   await page.goto("/");
+  await openPaneel(page, "Galerij");
 
   const galerij = page.getByRole("region", { name: "Galerij" });
   await galerij

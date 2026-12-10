@@ -43,9 +43,12 @@
   function toets(event: KeyboardEvent): void {
     if (event.key === "Escape") onSluit();
   }
-</script>
 
-<svelte:window onkeydown={toets} />
+  $effect(() => {
+    window.addEventListener("keydown", toets);
+    return () => window.removeEventListener("keydown", toets);
+  });
+</script>
 
 <div class="testloop-achtergrond">
   <div

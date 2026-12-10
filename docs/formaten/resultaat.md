@@ -61,7 +61,7 @@ Troef => Joker
 | `Score` | nee | De score van deze inzending |
 | `Pot` | nee | Wat deze inzending aan de pot toevoegt |
 
-Elk `##`-record onder `# Antwoorden` is één antwoord. De kop is het nummer of
+Elk `##`-eigenschap onder `# Antwoorden` is één antwoord. De kop is het nummer of
 de naam van de vraag.
 
 | Sleutel | Betekenis |

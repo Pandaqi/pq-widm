@@ -1,10 +1,20 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import type { WidmSessieBestand } from "../../src/core/formaten/sessie";
 import { maakGroepenState, wijsSpelerToe } from "../../src/core/groepen";
 import { VOORBEELD_WIDM } from "../../src/core/widm/voorbeeld";
 
 export const KAMER = "4F7K2M";
 export const SESSIE_ID = "e2e-sessie";
+
+/** Open een ingeklapt paneel op naam. */
+export async function openPaneel(page: Page, naam: string): Promise<void> {
+  const paneel = page.getByRole("region", { name: naam });
+  const knop = paneel.locator(".paneel-inklap");
+  if ((await knop.getAttribute("aria-expanded")) !== "true") {
+    await knop.click();
+  }
+  await expect(knop).toHaveAttribute("aria-expanded", "true");
+}
 
 /** Een pakket met acht scènes, zoals de acceptatie van M07 vraagt. */
 export const SCHERMEN_WIDM = `# Pakket

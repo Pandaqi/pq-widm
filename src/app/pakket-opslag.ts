@@ -17,7 +17,7 @@ export interface BewaardPakket {
   code?: string;
   /** De code is bij de import vertrouwd en mag na een herlaad opnieuw laden. */
   vertrouwd?: boolean;
-  bron?: "meegeleverd" | "import";
+  bron?: "meegeleverd" | "import" | "concept";
   galerijId?: string;
   taal?: string;
   groep?: string;

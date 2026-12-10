@@ -20,6 +20,7 @@
   import NormalisatieDialog from "./NormalisatieDialog.svelte";
   import SchemaNaslag from "./SchemaNaslag.svelte";
   import VormEditor from "./VormEditor.svelte";
+  import Icoon from "./Icoon.svelte";
   import {
     bewaarConcept,
     bewaarVormConcept,
@@ -279,12 +280,14 @@
       <p class="tool-intro">{t("editor.intro")}</p>
     </div>
     <div class="editor-acties">
-      <button class="knop" type="button" onclick={laadVoorbeeld}>{t("editor.voorbeeld")}</button>
+      <button class="knop" type="button" onclick={laadVoorbeeld}>
+        <Icoon naam="oog" maat={16} />{t("editor.voorbeeld")}
+      </button>
       <button class="knop" type="button" onclick={() => (toonTestloop = true)}>
-        {t("pakket.testloop.knop")}
+        <Icoon naam="play" maat={16} />{t("pakket.testloop.knop")}
       </button>
       <button class="knop" type="button" onclick={() => bestandInvoer?.click()}>
-        {t("editor.open")}
+        <Icoon naam="upload" maat={16} />{t("editor.open")}
       </button>
       <input
         bind:this={bestandInvoer}
@@ -295,9 +298,11 @@
         aria-hidden="true"
         onchange={importeer}
       />
-      <button class="knop" type="button" onclick={deelLink}>{t("editor.deel")}</button>
+      <button class="knop" type="button" onclick={deelLink}>
+        <Icoon naam="link" maat={16} />{t("editor.deel")}
+      </button>
       <button class="knop knop--primair" type="button" onclick={download}>
-        {t("editor.download")}
+        <Icoon naam="download" maat={16} />{t("editor.download")}
       </button>
     </div>
   </div>
@@ -327,7 +332,7 @@
       aria-selected={stand === "tekst"}
       onclick={() => kiesStand("tekst")}
     >
-      {t("editor.tab.tekst")}
+      <Icoon naam="tekst" maat={16} />{t("editor.tab.tekst")}
     </button>
     <button
       class="tab"
@@ -337,7 +342,7 @@
       aria-selected={stand === "vorm"}
       onclick={() => kiesStand("vorm")}
     >
-      {t("editor.tab.vorm")}
+      <Icoon naam="vorm" maat={16} />{t("editor.tab.vorm")}
     </button>
     <button
       class="tab"
@@ -347,7 +352,7 @@
       aria-selected={stand === "code"}
       onclick={() => kiesStand("code")}
     >
-      {t("editor.tab.code")}
+      <Icoon naam="code" maat={16} />{t("editor.tab.code")}
     </button>
     <button
       class="tab"
@@ -357,7 +362,7 @@
       aria-selected={stand === "naslag"}
       onclick={() => kiesStand("naslag")}
     >
-      {t("editor.tab.naslag")}
+      <Icoon naam="help" maat={16} />{t("editor.tab.naslag")}
     </button>
   </div>
 
@@ -383,8 +388,12 @@
         ></textarea>
       </div>
 
-      <aside class="editor-zij" aria-labelledby="controle-kop">
-        <h2 id="controle-kop">{t("editor.controle")}</h2>
+      <section class="editor-zij" aria-labelledby="controle-kop">
+        <div class="paneel-kop">
+          <h2 id="controle-kop">
+            <Icoon naam="check" maat={18} />{t("editor.controle")}
+          </h2>
+        </div>
         {#if resultaat.diagnoses.length === 0}
           <p class="goed">{t("editor.geldig")}</p>
         {:else}
@@ -408,7 +417,7 @@
           </ol>
         {/if}
 
-        <h2>{t("editor.hoe")}</h2>
+        <h2><Icoon naam="oog" maat={18} />{t("editor.hoe")}</h2>
         <pre class="codeblok">{`# Spelers
 ## Tiamo
 // ruimte voor extra gegevens
@@ -423,7 +432,7 @@ Kleur => groen
 ### Timer
 Duur => 20m`}</pre>
         <p class="uitleg">{t("editor.uitleg")}</p>
-      </aside>
+      </section>
     </div>
   </div>
 
@@ -483,6 +492,9 @@ Duur => 20m`}</pre>
   }
 
   .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     padding: 0.55rem 0.9rem;
     border: 1px solid transparent;
     border-block-end: 0;

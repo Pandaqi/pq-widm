@@ -29,6 +29,37 @@ export function duurNaarSeconden(duur: unknown): number {
   }
 }
 
+/**
+ * Leest een tijd die iemand zelf typt. `90` is negentig minuten, `1:30` is
+ * een minuut en dertig seconden, `1:05:00` is een uur en vijf minuten.
+ * Een onleesbare waarde geeft `null`.
+ */
+export function leesKlokInvoer(tekst: string): number | null {
+  const waarde = tekst.trim();
+  if (!waarde) return null;
+  const delen = waarde.split(":").map((deel) => deel.trim());
+  if (delen.some((deel) => !/^\d+$/.test(deel))) return null;
+
+  if (delen.length === 1) {
+    const minuten = Number(delen[0]);
+    return Number.isFinite(minuten) ? minuten * 60 : null;
+  }
+  if (delen.length === 2) {
+    const minuten = Number(delen[0]);
+    const seconden = Number(delen[1]);
+    if (seconden > 59) return null;
+    return minuten * 60 + seconden;
+  }
+  if (delen.length === 3) {
+    const uren = Number(delen[0]);
+    const minuten = Number(delen[1]);
+    const seconden = Number(delen[2]);
+    if (minuten > 59 || seconden > 59) return null;
+    return uren * 3600 + minuten * 60 + seconden;
+  }
+  return null;
+}
+
 export function secondenNaarKlok(seconden: number): string {
   const veilig = Math.max(0, Math.floor(seconden));
   const uren = Math.floor(veilig / 3600);

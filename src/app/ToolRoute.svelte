@@ -8,7 +8,13 @@
   import { focusKop } from "./focus-kop";
   import { vindTool, vindToolWaarden } from "./pakket-import";
   import PackageToolView from "./PackageToolView.svelte";
+  import VormEditor from "./VormEditor.svelte";
   import Placeholder from "./Placeholder.svelte";
+  import Icoon from "./Icoon.svelte";
+  import ToolIcoon from "./ToolIcoon.svelte";
+  import { linkVoor, volgLink } from "./router";
+  import "./teksten/kern-ui";
+  import "./teksten/kern-ui-en-lader";
   import type { PakketRecord } from "./types";
 
   interface Props {
@@ -16,6 +22,20 @@
     pakketten: PakketRecord[];
     builtins: ToolMeta[];
     registry: ToolRegistry;
+    /** Is er al een pakket geladen of geimporteerd? */
+    heeftPakket?: boolean;
+    /** De naam van de lopende sessie, als die er is. */
+    sessieNaam?: string | null;
+    /** De id van het conceptpakket, als dit pakket nog groeit. */
+    conceptId?: string | null;
+    /** Maakt een conceptpakket met deze tool. */
+    onBeginPakket?: (id: string) => void;
+    /** Bewaart het concept als bestand. */
+    onBewaarPakket?: () => void;
+    /** De tekst van het concept, voor direct instellen. */
+    conceptTekst?: string;
+    /** Schrijft een aanpassing terug naar het concept. */
+    onWijzigPakket?: (tekst: string) => void;
   }
 
   interface CodeOverrideProps {
@@ -26,7 +46,21 @@
     registry: ToolRegistry;
   }
 
-  let { id, pakketten, builtins, registry }: Props = $props();
+  let {
+    id,
+    pakketten,
+    builtins,
+    registry,
+    heeftPakket = false,
+    sessieNaam = null,
+    conceptId = null,
+    onBeginPakket,
+    onBewaarPakket,
+    conceptTekst = "",
+    onWijzigPakket,
+  }: Props = $props();
+
+  let instellenOpen = $state(false);
 
   let builtin = $derived(builtins.find((tool) => tool.id === id));
   let eigenaar = $derived(
@@ -309,6 +343,116 @@
 {#if laadFout}
   <p class="fout" role="alert">{laadFout}</p>
 {:else}
+<div
+  class="tool-modus"
+  class:is-actief={Boolean(sessieNaam)}
+  class:is-los={!sessieNaam && !heeftPakket}
+>
+  <span class="tool-modus-icoon" aria-hidden="true">
+    <Icoon
+      naam={sessieNaam
+        ? "play"
+        : conceptId
+          ? "toevoegen"
+          : heeftPakket
+            ? "pakket"
+            : "info"}
+      maat={22}
+    />
+  </span>
+  <div class="tool-modus-tekst">
+    <h2>
+      {sessieNaam
+        ? t("tool.modus.sessie.titel", { naam: sessieNaam })
+        : conceptId
+          ? t("tool.modus.concept.titel")
+          : heeftPakket
+            ? t("tool.modus.pakket.titel")
+            : t("tool.modus.geen.titel")}
+    </h2>
+    <p>
+      {sessieNaam
+        ? t("tool.modus.sessie.tekst")
+        : conceptId
+          ? t("tool.modus.concept.tekst")
+          : heeftPakket
+            ? t("tool.modus.pakket.tekst")
+            : t("tool.modus.geen.tekst")}
+    </p>
+  </div>
+  {#if conceptId}
+    {#if onWijzigPakket}
+      <button
+        class="knop knop--primair"
+        type="button"
+        aria-expanded={instellenOpen}
+        aria-controls="tool-instellingen"
+        onclick={() => (instellenOpen = !instellenOpen)}
+      >
+        <Icoon naam="instellingen" maat={16} />{t("tool.modus.instellen")}
+      </button>
+    {/if}
+    <a
+      class="knop"
+      href={linkVoor({ naam: "pakket", id: conceptId })}
+      onclick={(event) => volgLink(event, { naam: "pakket", id: conceptId })}
+    ><Icoon naam="pakket" maat={16} />{t("tool.modus.open")}</a>
+    <button class="knop" type="button" onclick={onBewaarPakket}>
+      <Icoon naam="download" maat={16} />{t("tool.modus.bewaar")}
+    </button>
+  {:else if !sessieNaam && !heeftPakket}
+    <button
+      class="knop knop--primair"
+      type="button"
+      onclick={() => onBeginPakket?.(id)}
+    >
+      <Icoon naam="toevoegen" maat={16} />{t("tool.modus.begin")}
+    </button>
+  {/if}
+</div>
+
+{#if conceptId && conceptTekst && onWijzigPakket}
+  <section
+    class="tool-instellingen"
+    class:is-open={instellenOpen}
+    id="tool-instellingen"
+    aria-labelledby="tool-instellingen-kop"
+  >
+    <div class="tool-instellingen-kop">
+      <span class="tool-instellingen-icoon" aria-hidden="true">
+        <ToolIcoon id={id} maat={22} />
+      </span>
+      <div class="tool-instellingen-tekst">
+        <h2 id="tool-instellingen-kop">
+          {t("tool.modus.instellen.titel", { naam: builtin?.naam ?? id })}
+        </h2>
+        <p>{t("tool.modus.instellen.uitleg")}</p>
+      </div>
+      <button
+        class="knop"
+        type="button"
+        aria-expanded={instellenOpen}
+        aria-controls="tool-instellingen-inhoud"
+        onclick={() => (instellenOpen = !instellenOpen)}
+      >
+        <Icoon naam={instellenOpen ? "check" : "chevron"} maat={16} />
+        {instellenOpen
+          ? t("tool.modus.instellen.klaar")
+          : t("tool.modus.instellen.open")}
+      </button>
+    </div>
+    {#if instellenOpen}
+      <div class="tool-instellingen-inhoud" id="tool-instellingen-inhoud">
+        <VormEditor
+          startTekst={conceptTekst}
+          alleenTool={id}
+          onwijzig={onWijzigPakket}
+        />
+      </div>
+    {/if}
+  </section>
+{/if}
+
 {#if __PQ_CODE__ && builtin?.id === "code" && codeOverridePakket}
   {@const pakket = codeOverridePakket}
   {#if CodeOverrideView}
@@ -449,3 +593,105 @@
   />
 {/if}
 {/if}
+
+<style>
+  .tool-modus {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 1rem;
+    margin: 0 0 1.75rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--thema-lijn);
+    border-left: 3px solid var(--thema-accent);
+    border-radius: 0.65rem;
+    background: var(--thema-paneel);
+  }
+
+  .tool-modus.is-actief {
+    border-left-color: var(--thema-accent);
+    background: var(--thema-accent-zacht);
+  }
+
+  .tool-modus.is-los {
+    border-left-color: var(--thema-waarschuwing);
+  }
+
+  .tool-modus-icoon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.3rem;
+    block-size: 2.3rem;
+    border-radius: 0.5rem;
+    background: var(--thema-paneel-2);
+    color: var(--thema-accent);
+  }
+
+  .tool-modus-tekst {
+    flex: 1 1 18rem;
+    min-width: 0;
+  }
+
+  .tool-modus h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.1rem;
+  }
+
+  .tool-modus p {
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+    line-height: 1.5;
+  }
+
+  .tool-instellingen {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0 0 1.75rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--thema-accent);
+    border-radius: 0.65rem;
+    background: var(--thema-paneel);
+  }
+
+  .tool-instellingen-kop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem 1rem;
+  }
+
+  .tool-instellingen-icoon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.3rem;
+    block-size: 2.3rem;
+    border-radius: 0.5rem;
+    background: var(--thema-paneel-2);
+    color: var(--thema-accent);
+  }
+
+  .tool-instellingen-tekst {
+    flex: 1 1 18rem;
+    min-width: 0;
+  }
+
+  .tool-instellingen-inhoud {
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--thema-lijn);
+  }
+
+  .tool-instellingen h2 {
+    margin: 0 0 0.3rem;
+    font-size: 1.15rem;
+  }
+
+  .tool-instellingen p {
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+    line-height: 1.5;
+  }
+</style>

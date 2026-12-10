@@ -47,6 +47,29 @@ for (const pad of paginas) {
   });
 }
 
+test("de home gebruikt de nieuwe banner en tooliconen", async ({ page }) => {
+  await openDocs(page, ".");
+  const banner = page.getByAltText(
+    "PQ WIDM. Bereid je avond voor, met een vingerafdruk.",
+  );
+  await expect(banner).toBeVisible();
+  const gegevens = await banner.evaluate((beeld: HTMLImageElement) => ({
+    src: beeld.getAttribute("src"),
+    breedte: beeld.naturalWidth,
+    verhouding: beeld.naturalHeight / beeld.naturalWidth,
+  }));
+  expect(gegevens.src, "banner is een eigen bestand").toContain(
+    "banner-widm.svg",
+  );
+  expect(gegevens.breedte, "banner is geladen").toBeGreaterThan(0);
+  expect(gegevens.verhouding, "banner heeft de nieuwe maat").toBeCloseTo(
+    0.4,
+    2,
+  );
+  await expect(page.locator(".pq-tool-iconen li")).toHaveCount(8);
+  await expect(page.locator(".pq-tool-iconen svg")).toHaveCount(8);
+});
+
 test("de pagina is met het toetsenbord te bereiken", async ({ page }) => {
   await openDocs(page, "handleiding/snelstart");
   await page.keyboard.press("Tab");

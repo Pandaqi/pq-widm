@@ -125,7 +125,7 @@ Vragen, antwoorden, troeven en scores.
 | `Terug` | jaNee | nee | Ja | geen |
 | `SchudAntwoorden` | jaNee | nee | Nee | geen |
 
-#### Record: Vraag
+#### Eigenschap: Vraag
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -186,7 +186,7 @@ Berichten en scènes op het grote scherm.
 | `Overgang` | keuze | nee | Zacht | Hard, Zacht, Zwart |
 | `Thema` | tekst | nee | geen | geen |
 
-#### Record: Scherm
+#### Eigenschap: Scherm
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -294,7 +294,7 @@ Sloten, codes en pogingen.
 | `Thema` | tekst | nee | geen | geen |
 | `Afsluiten` | keuze | nee | Automatisch | Automatisch, Handmatig |
 
-#### Record: Slot
+#### Eigenschap: Slot
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -401,7 +401,7 @@ Camera's en audio tussen apparaten.
 | `Welkom` | tekstblok | nee | geen | geen |
 | `Volgorde` | lijst | nee | geen | geen |
 
-#### Record: Kanaal
+#### Eigenschap: Kanaal
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -443,7 +443,7 @@ Hints en geheime opdrachten.
 | `Codes` | getal | nee | 1 | geen |
 | `MolpostLimiet` | getal | nee | 3 | geen |
 
-#### Record: Hint
+#### Eigenschap: Hint
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -455,7 +455,7 @@ Hints en geheime opdrachten.
 | `Onthul` | keuze | nee | Automatisch | Automatisch, Handmatig |
 | `Geluid` | jaNee | nee | Nee | geen |
 
-#### Record: Geheim
+#### Eigenschap: Geheim
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -539,7 +539,7 @@ Jokers, kas, veiling, koffers, bommen en de jury.
 | `Jury` | keuze | nee | Nee | Nee, Afgevallen, TienMollen |
 | `Finale` | jaNee | nee | Nee | geen |
 
-#### Record: Joker
+#### Eigenschap: Joker
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -547,7 +547,7 @@ Jokers, kas, veiling, koffers, bommen en de jury.
 | `Waarde` | tekst | nee | 1 punt | geen |
 | `Verhandelbaar` | jaNee | nee | Nee | geen |
 
-#### Record: Vrijstelling
+#### Eigenschap: Vrijstelling
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -555,14 +555,14 @@ Jokers, kas, veiling, koffers, bommen en de jury.
 | `Voor` | tekst | nee | geen | geen |
 | `Verloopt` | jaNee | nee | Ja | geen |
 
-#### Record: Koffer
+#### Eigenschap: Koffer
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
 | `Bedrag` | getal | nee | 0 | geen |
 | `Open` | jaNee | nee | Nee | geen |
 
-#### Record: Veiling
+#### Eigenschap: Veiling
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -571,7 +571,7 @@ Jokers, kas, veiling, koffers, bommen en de jury.
 | `Stap` | getal | nee | 50 | geen |
 | `Gesloten` | jaNee | nee | Nee | geen |
 
-#### Record: Bom
+#### Eigenschap: Bom
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -579,7 +579,7 @@ Jokers, kas, veiling, koffers, bommen en de jury.
 | `Geld` | getal | nee | 0 | geen |
 | `Zichtbaar` | jaNee | nee | Nee | geen |
 
-#### Record: Dilemma
+#### Eigenschap: Dilemma
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -588,14 +588,14 @@ Jokers, kas, veiling, koffers, bommen en de jury.
 | `GevolgA` | tekstblok | nee | geen | geen |
 | `GevolgB` | tekstblok | nee | geen | geen |
 
-#### Record: Schuld
+#### Eigenschap: Schuld
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
 | `Speler` | tekst | nee | geen | geen |
 | `Bedrag` | getal | nee | 0 | geen |
 
-#### Record: Transactie
+#### Eigenschap: Transactie
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -687,7 +687,7 @@ Checkpoints met QR, GPS of een code, in een vaste volgorde.
 | `Timer` | duur | nee | geen | geen |
 | `Kaart` | jaNee | nee | Nee | geen |
 
-#### Record: Checkpoint
+#### Eigenschap: Checkpoint
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -755,7 +755,7 @@ Foto's inzamelen, beoordelen en één winnaar kiezen.
 | `MaxGrootte` | getal | nee | 20 | geen |
 | `ToonNamen` | jaNee | nee | Ja | geen |
 
-#### Record: Opdracht
+#### Eigenschap: Opdracht
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -806,7 +806,7 @@ Video's inzamelen, beoordelen en één winnaar kiezen.
 | `ToonNamen` | jaNee | nee | Ja | geen |
 | `MaxDuur` | duur | nee | 30s | geen |
 
-#### Record: Opdracht
+#### Eigenschap: Opdracht
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -858,7 +858,7 @@ Eén gedeeld scherm waarop spelers zo snel mogelijk drukken.
 | `Toetsen` | lijst | nee | geen | geen |
 | `Geluid` | jaNee | nee | Ja | geen |
 
-#### Record: Ronde
+#### Eigenschap: Ronde
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -906,7 +906,7 @@ Vragen aan de mol, zonder dat de mol verraden wordt.
 | `Hint` | tekstblok | nee | geen | geen |
 | `MaxVragen` | getal | nee | 0 | geen |
 
-#### Record: Vraag
+#### Eigenschap: Vraag
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -957,7 +957,7 @@ Een privéboekje per speler dat de finale voedt.
 | `Finale` | jaNee | nee | Ja | geen |
 | `Samenvatting` | keuze | nee | PerSpeler | PerSpeler, Beide, Slim |
 
-#### Record: Ronde
+#### Eigenschap: Ronde
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -996,7 +996,7 @@ Hints kopen met punten, geld of een joker.
 | `Munteenheid` | tekst | nee | euro | geen |
 | `Puntennaam` | tekst | nee | punten | geen |
 
-#### Record: Hint
+#### Eigenschap: Hint
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -1056,7 +1056,7 @@ Een leader, muziek, ondertitels en sfeer op het scherm.
 | `Loop` | jaNee | nee | Nee | geen |
 | `Doel` | keuze | nee | Scherm | Scherm, Spelleider, Beide |
 
-#### Record: Moment
+#### Eigenschap: Moment
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -1124,7 +1124,7 @@ Draaiboek, materiaal, crew, locatie, budget en print voor de avond.
 | `Checklist` | lijst | nee | geen | geen |
 | `Reserve` | tekstblok | nee | geen | geen |
 
-#### Record: Taak
+#### Eigenschap: Taak
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -1132,7 +1132,7 @@ Draaiboek, materiaal, crew, locatie, budget en print voor de avond.
 | `Wanneer` | tekst | nee | geen | geen |
 | `Status` | keuze | nee | Open | Open, Bezig, Klaar |
 
-#### Record: Materiaal
+#### Eigenschap: Materiaal
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -1142,7 +1142,7 @@ Draaiboek, materiaal, crew, locatie, budget en print voor de avond.
 | `Wie` | tekst | nee | geen | geen |
 | `Status` | keuze | nee | Open | Open, Bezig, Klaar |
 
-#### Record: Crew
+#### Eigenschap: Crew
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -1150,7 +1150,7 @@ Draaiboek, materiaal, crew, locatie, budget en print voor de avond.
 | `Telefoon` | tekst | nee | geen | geen |
 | `Status` | keuze | nee | Open | Open, Bezig, Klaar |
 
-#### Record: Locatie
+#### Eigenschap: Locatie
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -1163,14 +1163,14 @@ Draaiboek, materiaal, crew, locatie, budget en print voor de avond.
 | `Wie` | tekst | nee | geen | geen |
 | `Status` | keuze | nee | Open | Open, Bezig, Klaar |
 
-#### Record: Checklist
+#### Eigenschap: Checklist
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
 | `Klaar` | jaNee | nee | geen | geen |
 | `Wie` | tekst | nee | geen | geen |
 
-#### Record: Budgetpost
+#### Eigenschap: Budgetpost
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|

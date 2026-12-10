@@ -9,6 +9,7 @@
     type SpelersFilter,
   } from "../core/pakketten/galerij";
   import { pakketStatus, type PakketKaart } from "../core/pakketten/meta";
+  import Icoon from "./Icoon.svelte";
   import "./teksten/pakketten";
   import "./teksten/pakketten-en-lader";
 
@@ -33,8 +34,18 @@
 
   const alleTools = $derived(uniekeTools(kaarten));
   const alleTags = $derived(uniekeTags(kaarten));
-  const zichtbaar = $derived(
-    sorteerPakketten(
+
+  // De drie meegeleverde pakketten zijn een stappenplan: eerst het kleinste
+  // pakket, daarna een volledige avond, daarna alles.
+  const STAP_VOLGORDE = ["leeg", "klassiek", "demo"];
+
+  function stapVan(kaart: PakketKaart): number {
+    const index = STAP_VOLGORDE.indexOf(kaart.groep ?? "");
+    return index < 0 ? 0 : index + 1;
+  }
+
+  const zichtbaar = $derived.by(() => {
+    const lijst = sorteerPakketten(
       filterPakketten(kaarten, {
         zoek,
         ...(duur ? { duur } : {}),
@@ -43,8 +54,13 @@
         ...(tag ? { tag } : {}),
         alleenCode,
       }),
-    ),
-  );
+    );
+    return [...lijst].sort((a, b) => {
+      const sa = stapVan(a) || 99;
+      const sb = stapVan(b) || 99;
+      return sa - sb || a.naam.localeCompare(b.naam, "nl", { sensitivity: "base" });
+    });
+  });
 
   function duurTekst(milliseconden?: number): string {
     if (milliseconden === undefined) return t("pakket.galerij.duurOnbekend");
@@ -57,11 +73,13 @@
 
 </script>
 
-<section class="galerij" aria-labelledby="galerij-kop">
-  <div class="sectie-kop">
+<section class="galerij" aria-labelledby="galerij-kop" data-paneel-standaard="dicht">
+  <div class="sectie-kop paneel-kop">
     <h2 id="galerij-kop">{t("pakket.galerij.titel")}</h2>
     <p>{t("pakket.galerij.intro")}</p>
   </div>
+
+  <p class="stappenplan">{t("pakket.stap.intro")}</p>
 
   <div class="galerij-filters">
     <label class="galerij-zoek">
@@ -134,6 +152,19 @@
         {@const status = pakketStatus(kaart)}
         <article class="galerij-kaart">
           <div class="galerij-badges">
+            {#if stapVan(kaart) > 0}
+              <span class="badge badge--stap">
+                <Icoon
+                  naam={stapVan(kaart) === 1
+                    ? "toevoegen"
+                    : stapVan(kaart) === 2
+                      ? "gereedschap"
+                      : "trofee"}
+                  maat={14}
+                />
+                {t("pakket.stap.kort", { nummer: stapVan(kaart) })}
+              </span>
+            {/if}
             {#if status.nieuw}<span class="badge badge--nieuw">{t("pakket.nieuw")}</span>{/if}
             {#if status.bijgewerkt}<span class="badge">{t("pakket.update")}</span>{/if}
             {#if kaart.heeftCode}
@@ -145,6 +176,13 @@
           </div>
 
           <h3>{kaart.naam}</h3>
+          {#if stapVan(kaart) === 1}
+            <p class="stap-hint">{t("pakket.stap.1.uitleg")}</p>
+          {:else if stapVan(kaart) === 2}
+            <p class="stap-hint">{t("pakket.stap.2.uitleg")}</p>
+          {:else if stapVan(kaart) === 3}
+            <p class="stap-hint">{t("pakket.stap.3.uitleg")}</p>
+          {/if}
           {#if kaart.beschrijving}<p class="galerij-tekst">{kaart.beschrijving}</p>{/if}
 
           <p class="galerij-meta">
@@ -299,6 +337,31 @@
   .badge--code {
     border-color: var(--thema-waarschuwing);
     color: var(--thema-waarschuwing);
+  }
+
+  .badge--stap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-color: var(--thema-accent);
+    background: var(--thema-accent-zacht);
+    color: var(--thema-tekst);
+    font-weight: 700;
+  }
+
+  .stappenplan {
+    margin: 0;
+    padding: 0.9rem 1.15rem;
+    border-left: 3px solid var(--thema-accent);
+    background: var(--thema-paneel);
+    line-height: 1.55;
+  }
+
+  .stap-hint {
+    margin: 0;
+    color: var(--thema-accent);
+    font-size: 0.85rem;
+    font-weight: 650;
   }
 
   .galerij-tekst {

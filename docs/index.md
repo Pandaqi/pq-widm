@@ -17,6 +17,10 @@ hero:
       link: /handleiding/importeren
 ---
 
+<div class="pq-banner">
+  <img src="/banner-widm.svg" alt="PQ WIDM. Bereid je avond voor, met een vingerafdruk." width="1200" height="480" />
+</div>
+
 ## In drie stappen
 
 1. **Open de app.** Dubbelklik op het bestand dat je hebt gekregen. De app
@@ -39,9 +43,16 @@ Je hoeft geen programmeur te zijn. Als je de kant-en-klare app hebt, hoef je
 niets te installeren. Een pakket zonder code is alleen tekst. Een pakket met
 code vraagt eerst of je de maker vertrouwt.
 
-![De hub van PQ WIDM met een eerder geopend pakket en de tools](/screenshots/hub.png)
+## Herkenbaar per hulpmiddel
 
-*De hub met een pakket dat je eerder opende. De namen zijn van het voorbeeld.*
+Elk hulpmiddel heeft een eigen lijnicoon. Je ziet hetzelfde icoon in de hub, in
+de header en op de pagina van het hulpmiddel.
+
+<ToolIconen />
+
+![De hub van PQ WIDM met de sessie De Testavond](/screenshots/hub.png)
+
+*De hub met de sessie De Testavond. De namen zijn van het voorbeeld.*
 
 ## Hulp nodig?
 

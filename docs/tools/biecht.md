@@ -60,7 +60,7 @@ Onderwerp => De gang
 
 | Sleutel | Type | Standaard | Betekenis |
 |---------|------|-----------|-----------|
-| `Vraag` | tekstblok | recordnaam | De vraag |
+| `Vraag` | tekstblok | eigenschapsnaam | De vraag |
 | `Van` | tekst | leeg | Wie de vraag stelt |
 | `Onderwerp` | tekst | leeg | Waar de vraag over gaat |
 | `Kosten` | getal | 0 | Prijs van deze vraag |

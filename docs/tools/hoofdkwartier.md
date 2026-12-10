@@ -33,7 +33,7 @@ een coördinatiepunt voor de organisatie.
 ## Kanalen
 
 Elk kanaal is een eigen tegel met een eigen naam, kleur en inhoud. Je maakt ze
-in het pakket met een `#### Kanaal`-record. Zonder records maakt de app het
+in het pakket met een `#### Kanaal`-eigenschap. Zonder eigenschappen maakt de app het
 aantal uit `Kanalen`, met namen als **Camera 1** en **Camera 2**.
 
 Per kanaal stel je in:
@@ -137,14 +137,14 @@ meelezen en de notities gebruiken.
 | `ZelfKiezen` | ja/nee | `Ja` | Spelers kiezen hun eigen kanaal. |
 | `Opslag` | ja/nee | `Ja` | Opnameknoppen tonen. |
 | `Raster` | ja/nee | `Ja` | Het raster als geheel opnemen. |
-| `Kanalen` | getal | `4` | Aantal lege camerakanalen zonder records. Geen bovengrens. |
+| `Kanalen` | getal | `4` | Aantal lege camerakanalen zonder eigenschappen. Geen bovengrens. |
 | `MaxTekens` | getal | `500` | Maximale berichtlengte. Nul betekent onbeperkt. |
 | `Geschiedenis` | getal | `0` | Eerdere berichten tonen. Nul betekent alles in het archief. De live-snapshot houdt de laatste berichten die in één bericht passen. |
 | `MaxOpnames` | getal | `0` | Maximale opnames. Nul betekent onbeperkt. |
 | `Welkom` | tekstblok | leeg | Korte uitleg op de telefoon van de speler. |
 | `Volgorde` | lijst | leeg | Volgorde van de kanalen. |
 
-Een `#### Kanaal`-record heeft deze sleutels:
+Een `#### Kanaal`-eigenschap heeft deze sleutels:
 
 | Sleutel | Type | Standaard | Betekenis |
 |---------|------|-----------|-----------|

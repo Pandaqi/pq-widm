@@ -34,7 +34,7 @@ De vormstand is voor als je niet wilt onthouden hoe de tekst eruitziet.
 
 1. Kies **Vorm**.
 2. Vul de velden in. Elk veld heeft een label en, waar nodig, uitleg.
-3. Voeg spelers, opdrachten, tools en records toe met de knoppen.
+3. Voeg spelers, opdrachten, tools en eigenschappen toe met de knoppen.
 4. Kies de mol uit de lijst met spelers.
 
 De vormstand houdt je wijzigingen vast. Als je de vormstand verlaat of
@@ -63,7 +63,7 @@ De naslagstand komt uit dezelfde beschrijving als de controle. Hij kan dus niet
 iets anders zeggen dan de editor zelf. Je vindt er per tool:
 
 - de sleutels met hun type, of ze verplicht zijn en de standaardwaarde;
-- de soorten records;
+- de soorten eigenschappen;
 - een werkend voorbeeld.
 
 ## Een melding lezen

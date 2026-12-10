@@ -10,6 +10,7 @@
   } from "../core/test";
   import { downloadBytes, downloadTekst } from "./pakket-import";
   import Icoon from "./Icoon.svelte";
+  import ToolIcoon from "./ToolIcoon.svelte";
   import "./teksten/test";
   import "./teksten/test-en-lader";
 
@@ -519,7 +520,7 @@
 
           <section class="resultaatblok afvaller" aria-labelledby="afvaller-kop">
             <div class="blok-kop">
-              <span class="blok-icoon"><Icoon naam="afvaller" maat={22} /></span>
+              <span class="blok-icoon"><ToolIcoon id="executie" maat={22} /></span>
               <div>
                 <h3 id="afvaller-kop">{t("test.afvaller.titel")}</h3>
                 <p class="zacht">{t("test.afvaller.uitleg")}</p>

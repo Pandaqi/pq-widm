@@ -103,8 +103,10 @@
   });
 
   function kleurVoor(kleur?: string): string {
-    if (!kleur) return "transparent";
-    return kleur.startsWith("#") ? kleur : (KLEUREN[kleur] ?? "transparent");
+    if (!kleur) return "var(--thema-lijn)";
+    return kleur.startsWith("#")
+      ? kleur
+      : (KLEUREN[kleur] ?? "var(--thema-lijn)");
   }
 
   function bewerk(): void {
@@ -192,23 +194,28 @@
   />
 {:else}
 <section class="pakket-detail" aria-labelledby="pakket-kop">
-  <div class="pakket-badges">
-    <span class="badge">{record.bron === "meegeleverd" ? t("pakket.bron.meegeleverd") : t("pakket.bron.import")}</span>
-    <span class="badge">{t("pakket.versie", { versie: record.pakket.versie })}</span>
-    {#if statusBadge.nieuw}<span class="badge badge--accent">{t("pakket.nieuw")}</span>{/if}
-    {#if statusBadge.bijgewerkt}<span class="badge">{t("pakket.update")}</span>{/if}
-    {#if record.geladen}
-      <span class="badge badge--code">{t("pakket.code", { hash: record.geladen.codeHash.slice(0, 8) })}</span>
-    {:else}
-      <span class="badge">{t("pakket.data")}</span>
+  <header class="pakket-kop">
+    <div class="pakket-badges">
+      <span class="badge">{record.bron === "meegeleverd" ? t("pakket.bron.meegeleverd") : t("pakket.bron.import")}</span>
+      <span class="badge">{t("pakket.versie", { versie: record.pakket.versie })}</span>
+      {#if statusBadge.nieuw}<span class="badge badge--accent">{t("pakket.nieuw")}</span>{/if}
+      {#if statusBadge.bijgewerkt}<span class="badge">{t("pakket.update")}</span>{/if}
+      {#if record.geladen}
+        <span class="badge badge--code">{t("pakket.code", { hash: record.geladen.codeHash.slice(0, 8) })}</span>
+      {:else}
+        <span class="badge">{t("pakket.data")}</span>
+      {/if}
+    </div>
+    <h1 id="pakket-kop">{record.naam}</h1>
+    <p class="bestand">{record.bestand}</p>
+    {#if record.pakket.beschrijving}<p class="intro">{record.pakket.beschrijving}</p>{/if}
+  </header>
+
+  <div class="pakket-meta">
+    {#if record.pakket.bijgewerkt}
+      <p class="meta">{t("pakket.bijgewerkt", { datum: record.pakket.bijgewerkt })}</p>
     {/if}
-  </div>
-  <h1 id="pakket-kop">{record.naam}</h1>
-  <p class="bestand">{record.bestand}</p>
-  {#if record.pakket.beschrijving}<p class="intro">{record.pakket.beschrijving}</p>{/if}
-  {#if record.pakket.bijgewerkt}
-    <p class="meta">{t("pakket.bijgewerkt", { datum: record.pakket.bijgewerkt })}</p>
-  {/if}
+    <div class="chips" aria-label={t("algemeen.samenvatting")}>
 
   {#if status}<p class="melding" role="status">{status}</p>{/if}
 
@@ -216,20 +223,20 @@
     <p class="waarschuwing" role="status">{record.beeldWaarschuwing}</p>
   {/if}
 
-  <div class="chips" aria-label={t("algemeen.samenvatting")}>
-    <span>{t("eenheid.speler", { aantal: record.pakket.spelers.length })}</span>
-    <span>{t("eenheid.opdracht", { aantal: record.pakket.opdrachten.length })}</span>
-    <span>{t("eenheid.tool", { aantal: aantalTools })}</span>
-    <span>{t("eenheid.record", { aantal: aantalRecords })}</span>
-    {#if record.pakket.thema}<span>{t("pakket.thema", { thema: record.pakket.thema })}</span>{/if}
-    {#if fouten > 0}
-      <span class="chip-fout">{t("eenheid.fout", { aantal: fouten })}</span>
-    {:else}
-      <span class="chip-goed">{t("editor.chip.geenFouten")}</span>
-    {/if}
-    {#if waarschuwingen > 0}
-      <span>{t("eenheid.waarschuwing", { aantal: waarschuwingen })}</span>
-    {/if}
+      <span>{t("eenheid.speler", { aantal: record.pakket.spelers.length })}</span>
+      <span>{t("eenheid.opdracht", { aantal: record.pakket.opdrachten.length })}</span>
+      <span>{t("eenheid.tool", { aantal: aantalTools })}</span>
+      <span>{t("eenheid.record", { aantal: aantalRecords })}</span>
+      {#if record.pakket.thema}<span>{t("pakket.thema", { thema: record.pakket.thema })}</span>{/if}
+      {#if fouten > 0}
+        <span class="chip-fout">{t("eenheid.fout", { aantal: fouten })}</span>
+      {:else}
+        <span class="chip-goed">{t("editor.chip.geenFouten")}</span>
+      {/if}
+      {#if waarschuwingen > 0}
+        <span>{t("eenheid.waarschuwing", { aantal: waarschuwingen })}</span>
+      {/if}
+    </div>
   </div>
 
   {#if record.themaVoorstel}
@@ -296,16 +303,24 @@
   {/if}
 
   {#if record.pakket.spelers.length > 0}
-    <h2>{t("pakket.spelers")}</h2>
-    <ul class="spelers">
-      {#each record.pakket.spelers as speler (speler.naam)}
-        <li>
-          <span class="stip" style={`--speler-kleur: ${kleurVoor(speler.kleur)}`}></span>
-          {speler.naam}
-          {#if speler.team}<span class="meta">· {speler.team}</span>{/if}
-        </li>
-      {/each}
-    </ul>
+    <section class="pakket-spelers-blok" aria-labelledby="pakket-spelers-kop">
+      <h2 id="pakket-spelers-kop">{t("pakket.spelers")}</h2>
+      <ul class="pakket-spelers">
+        {#each record.pakket.spelers as speler (speler.naam)}
+          <li class="pakket-speler">
+            <span
+              class="pakket-avatar"
+              style={`--speler-kleur: ${kleurVoor(speler.kleur)}`}
+              aria-hidden="true"
+            >{(speler.naam.trim().charAt(0) || "?").toUpperCase()}</span>
+            <span class="pakket-speler-tekst">
+              <span class="pakket-speler-naam">{speler.naam}</span>
+              {#if speler.team}<span class="pakket-speler-team">{speler.team}</span>{/if}
+            </span>
+          </li>
+        {/each}
+      </ul>
+    </section>
   {/if}
 
   {#each record.pakket.opdrachten as opdracht (opdracht.id)}
@@ -436,14 +451,103 @@
 
   .pakket-detail {
     display: grid;
-    gap: 1.75rem;
+    gap: 2rem;
     min-width: 0;
   }
 
-  .pakket-detail h1 {
-    margin: 0;
+  .pakket-kop {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .pakket-kop h1 {
+    margin: 0.35rem 0 0;
     font-size: clamp(2rem, 6vw, 3.2rem);
     overflow-wrap: anywhere;
+  }
+
+  .pakket-kop .bestand {
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+    font-family: var(--thema-font-cijfers);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+  }
+
+  .pakket-kop .intro {
+    margin: 0.3rem 0 0;
+    max-inline-size: 65ch;
+    line-height: 1.6;
+  }
+
+  .pakket-meta {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .pakket-meta .meta {
+    margin: 0;
+  }
+
+  .pakket-spelers-blok {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .pakket-spelers-blok h2 {
+    margin: 0;
+  }
+
+  .pakket-spelers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pakket-speler {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 0;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.65rem;
+    background: var(--thema-paneel);
+  }
+
+  .pakket-avatar {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    inline-size: 2.6rem;
+    block-size: 2.6rem;
+    border: 2px solid var(--speler-kleur);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--speler-kleur) 18%, var(--thema-paneel));
+    color: var(--thema-tekst);
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+
+  .pakket-speler-tekst {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .pakket-speler-naam {
+    font-size: 1.08rem;
+    font-weight: 650;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .pakket-speler-team {
+    color: var(--thema-tekst-zwak);
+    font-size: 0.85rem;
   }
 
   .thema-voorstel,

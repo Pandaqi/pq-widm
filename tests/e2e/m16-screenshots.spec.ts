@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -24,10 +24,21 @@ test.beforeAll(() => {
   mkdirSync(map, { recursive: true });
 });
 
+/** Een schermafbeelding hoort geen focusrand van het toetsenbord te tonen. */
+async function zonderFocus(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  });
+  await expect(page.locator(":focus")).toHaveCount(0);
+}
+
 test("de hub met een geopend pakket", async ({ page }) => {
   await seedSessie(page);
   await page.goto("/");
   await expect(page.locator("h1").first()).toBeVisible();
+  await zonderFocus(page);
   await page.screenshot({
     path: join(map, "hub.png"),
     animations: "disabled",
@@ -37,6 +48,7 @@ test("de hub met een geopend pakket", async ({ page }) => {
 test("de editor met de tekststand", async ({ page }) => {
   await page.goto("/editor");
   await expect(page.locator("h1").first()).toBeVisible();
+  await zonderFocus(page);
   await page.screenshot({
     path: join(map, "editor.png"),
     animations: "disabled",
@@ -58,6 +70,7 @@ test("de timer in het spelleiderpaneel", async ({ page }) => {
   await paneel.getByRole("button", { name: "Projectie openen" }).click();
   const scherm = await popup;
   await expect(scherm.locator(".projectie")).toBeVisible({ timeout: 15_000 });
+  await zonderFocus(page);
   await paneel.screenshot({
     path: join(map, "timer.png"),
     animations: "disabled",
@@ -77,6 +90,7 @@ test("het draaiboek van de spelleider", async ({ page }) => {
   ).toBeVisible();
   await paneel.locator(".draaiboek").scrollIntoViewIfNeeded();
   await page.waitForTimeout(150);
+  await zonderFocus(page);
   await page.screenshot({
     path: join(map, "spelleider.png"),
     animations: "disabled",
@@ -96,6 +110,7 @@ test("het molpaneel met de rolcodes", async ({ page }) => {
   ).toBeVisible();
   await page.evaluate(() => window.scrollBy(0, -90));
   await page.waitForTimeout(150);
+  await zonderFocus(page);
   await page.screenshot({
     path: join(map, "mol.png"),
     animations: "disabled",

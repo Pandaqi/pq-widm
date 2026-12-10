@@ -21,16 +21,24 @@
 
   let { waarden = {}, records = [] }: Props = $props();
 
-  const definitie = codeDefinitieVanWaarden(
-    untrack(() => waarden),
-    {
-      toolId: "code",
-      toolNaam: "Code",
-      naam: "Code",
-    },
-    untrack(() => records),
+  const definitie = $derived(
+    codeDefinitieVanWaarden(
+      waarden,
+      {
+        toolId: "code",
+        toolNaam: "Code",
+        naam: "Code",
+      },
+      records,
+    ),
   );
-  let state = $state<CodeState>(maakCodeState(definitie));
+  let state = $state<CodeState>(untrack(() => maakCodeState(definitie)));
+
+  // De instellingen kunnen naast de tool veranderen. Begin dan opnieuw,
+  // zodat de speler meteen de nieuwe code ziet.
+  $effect(() => {
+    state = maakCodeState(definitie);
+  });
   const projectie = $derived(codeProjectie(definitie, state));
 
   function antwoord(invoer: string[]): void {

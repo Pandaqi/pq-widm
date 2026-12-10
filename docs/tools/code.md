@@ -4,7 +4,7 @@ Je wilt een deur, kluis of hek open laten gaan met een code. Of je wilt een
 reeks codes achter elkaar zetten, zoals in een escape room. De code-tool doet
 dat met grote invoervelden, pogingen, hints en een ontsluitingsbericht.
 
-De kortste route: zet een `### Code`-blok met één of meer `#### Slot`-records in
+De kortste route: zet een `### Code`-blok met één of meer `#### Slot`-eigenschappen in
 je pakket, open de spelleider en druk op **Start de code**. Daarna typt een
 speler de code op zijn telefoon.
 
@@ -245,6 +245,6 @@ Een pakket kan de losse codepagina vervangen met `app.override('code', …)` in
 `code/main.js`. De override krijgt `ctx.tool` met `summary()`, `state()` en
 `command(naam, waarde)`. De commando's zijn `volgende`, `ontgrendel`, `reset`,
 `resetSlot`, `master` en `antwoord`. `ctx.waarden` bevat de Code-instellingen
-en onder `records` de `#### Slot`-records. Zonder override blijft de
+en onder `eigenschappen` de `#### Slot`-eigenschappen. Zonder override blijft de
 standaardweergave. De override vervangt de losse pagina, niet het
 spelleiderpaneel.

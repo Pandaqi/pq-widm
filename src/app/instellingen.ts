@@ -23,6 +23,10 @@ export interface AppInstellingen {
   mediaVanSpelers: boolean;
   /** `systeem` volgt de apparaattaal. Anders een taalcode zoals `nl` of `en`. */
   taal: string;
+  /** Hulpmiddelen die altijd in de header staan, in volgorde. */
+  quickAccess: string[];
+  /** Opent de uitleg bij een nieuwe pagina meteen. Standaard uit. */
+  uitlegOpen: boolean;
 }
 
 export const STANDAARD_INSTELLINGEN: AppInstellingen = {
@@ -34,7 +38,11 @@ export const STANDAARD_INSTELLINGEN: AppInstellingen = {
   projectorVeilig: false,
   alleenLokaal: false,
   mediaVanSpelers: false,
-  taal: "systeem",
+  // Een nieuwe installatie opent in het Nederlands, ook op een Engelstalig
+  // apparaat. Wie Engels wil, kiest dat in de instellingen.
+  taal: "nl",
+  quickAccess: [],
+  uitlegOpen: false,
 };
 
 const TAAL_PATROON = /^[a-z]{2,3}$/;
@@ -48,6 +56,22 @@ function isTaal(waarde: unknown): waarde is string {
 
 function isBeweging(waarde: unknown): waarde is Beweging {
   return waarde === "systeem" || waarde === "aan" || waarde === "uit";
+}
+
+const SNEL_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
+const MAX_SNELKOPPELINGEN = 8;
+
+/** Leest de snelkoppelingen uit opslag of uit een losse lijst. */
+export function leesSnelkoppelingen(waarde: unknown): string[] {
+  if (!Array.isArray(waarde)) return [];
+  const uit: string[] = [];
+  for (const item of waarde) {
+    if (typeof item !== "string" || !SNEL_ID.test(item)) continue;
+    if (uit.includes(item)) continue;
+    uit.push(item);
+    if (uit.length >= MAX_SNELKOPPELINGEN) break;
+  }
+  return uit;
 }
 
 /** Leest de instellingen; onbekende of kapotte waarden vallen terug op de standaard. */
@@ -98,6 +122,11 @@ export function leesInstellingen(): AppInstellingen {
       taal: isTaal(object.taal)
         ? object.taal
         : STANDAARD_INSTELLINGEN.taal,
+      quickAccess: leesSnelkoppelingen(object.quickAccess),
+      uitlegOpen:
+        typeof object.uitlegOpen === "boolean"
+          ? object.uitlegOpen
+          : STANDAARD_INSTELLINGEN.uitlegOpen,
     };
   } catch {
     return { ...STANDAARD_INSTELLINGEN };

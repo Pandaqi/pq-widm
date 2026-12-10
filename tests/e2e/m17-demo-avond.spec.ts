@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openPaneel } from "./helpers";
 
 /**
  * De demo-avond uit M17, van hub tot afronden. De test gebruikt het
@@ -10,6 +11,7 @@ test("de demo-avond start, speelt de eerste opdracht en sluit af", async ({
   page,
 }) => {
   await page.goto("/");
+  await openPaneel(page, "Galerij");
 
   const galerij = page.getByRole("region", { name: "Galerij" });
   await galerij

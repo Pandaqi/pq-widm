@@ -42,7 +42,7 @@ bij Tiamo, tot de volgende `##` of `#`. Er is geen `# Speler => Tiamo` en geen
 | 1 | `# Sectie` | Een vaste sectie van het pakket | `# Pakket`, `# Spelers`, `# Mol`, `# Opdrachten` |
 | 2 | `## Element` | Een speler, de mol of een opdracht | `## Tiamo`, `## Het gemeentehuis` |
 | 3 | `### Tool` | Een tool binnen de huidige opdracht | `### Timer`, `### Test` |
-| 4 | `#### Record` | Eén record binnen de huidige tool | `#### Wie is de mol?` |
+| 4 | `#### Eigenschap` | Eén eigenschap binnen de huidige tool | `#### Wie is de mol?` |
 
 Dieper dan vier niveaus bestaat niet. Een `#####`-kop is een fout (`TE_DIEP`).
 
@@ -91,7 +91,7 @@ Andere kopfouten:
 - Sleutels zijn **case-insensitive** en negeren spaties: `AantalSpelers`,
   `aantal spelers` en `AANTALSPELERS` zijn hetzelfde. Hetzelfde geldt voor
   sectienamen en toolnamen.
-- **Records** zijn koppen op niveau 4. Hun velden staan eronder.
+- **Eigenschappen** zijn koppen op niveau 4. Hun velden staan eronder.
 - **Onbekende sleutels** geven een waarschuwing en worden bewaard in `extra`.
   De parser probeert een "bedoelde je …?"-hint te geven.
 - **Onbekende tools** geven een waarschuwing. De tool blijft in het pakket
@@ -101,7 +101,7 @@ Andere kopfouten:
   bewaard en bij export teruggeschreven, zodat een nieuwer bestand niet
   stukgaat.
 - **Dubbele sleutels** in hetzelfde blok: de laatste wint, met een
-  waarschuwing. **Dubbele records** met dezelfde naam: de eerste blijft, met
+  waarschuwing. **Dubbele eigenschappen** met dezelfde naam: de eerste blijft, met
   een waarschuwing.
 
 ## Waarden
@@ -109,24 +109,27 @@ Andere kopfouten:
 | Type | Schrijfwijze | Intern |
 |------|--------------|--------|
 | `tekst` | Eén regel | string |
-| `tekstblok` | `Sleutel => >` en daaronder ingesprongen regels | string met regeleinden |
+| `tekstblok` | `Sleutel => tekst`, `Sleutel => regel 1 | regel 2` of `Sleutel =>` met ingesprongen regels | string met regeleinden |
 | `getal` | `3`, `2,5`, `-1` | number |
 | `duur` | `500ms`, `90s`, `20m`, `1u30m`, `2:30`, `1:02:03` | milliseconden |
 | `jaNee` | `Ja`, `Nee`, `Waar`, `Onwaar`, `Aan`, `Uit`, `true`, `false`, `1`, `0` | boolean |
 | `keuze` | Eén van de waarden uit het schema, case-insensitive | canonieke string |
 | `lijst` | `A \| B \| C` | string[] |
 | `kleur` | `#1f5c40`, `#abc` of een kleurnaam | genormaliseerde hex of naam |
-| `verwijzing` | Naam of id van een speler, tool of record | string, later gevalideerd |
+| `verwijzing` | Naam of id van een speler, tool of eigenschap | string, later gevalideerd |
 
 Een **kaal getal** bij een duur betekent minuten: `20` is twintig minuten.
 `2:30` is twee minuten en dertig seconden. `1:02:03` is een uur, twee minuten
 en drie seconden. `u` en `h` betekenen beide uur; `ms`, `s` en `m` zijn
 milliseconden, seconden en minuten.
 
-Een **tekstblok** stopt bij de eerste regel die niet is ingesprongen. De
-gemeenschappelijke inspringing wordt verwijderd; lege regels blijven bewaard.
-Een tekstblok mag met `#` of `=>` beginnen: alles tussen de blokregels is
-letterlijk tekst.
+Een **tekstblok** begint direct achter de pijl. Een letterlijke `\n` en een
+` | ` met spaties eromheen breken de regel. Zonder tekst na de pijl leest de
+app de ingesprongen regels eronder. Dat stopt bij de eerste regel die niet is
+ingesprongen. De gemeenschappelijke inspringing wordt verwijderd; lege regels
+blijven bewaard. De oude notatie `Sleutel => >` met een blok eronder blijft
+werken. Een tekstblok mag met `#` of `=>` beginnen: alles tussen de blokregels
+is letterlijk tekst.
 
 Een **lijst** splitst op `|`. Witruimte rond de items verdwijnt. Een
 letterlijke pipe schrijf je als `\|`. Een lijst die zelf met `>` of een
@@ -269,10 +272,10 @@ registreert de code zijn schema's, daarna leest de parser het tekstbestand.
 Zonder die registratie is de tool onbekend (`ONBEKENDE_TOOL`) en blijven haar
 sleutels in `extra` staan.
 
-### `#### Record`
+### `#### Eigenschap`
 
-Een record is één vraag, scherm, slot of hint. De kop op niveau 4 is de naam
-van het record.
+Een eigenschap is één vraag, scherm, slot of hint. De kop op niveau 4 is de naam
+van het eigenschap.
 
 ```text
 ### Test
@@ -281,8 +284,8 @@ Antwoorden => Tiamo | Noor | Bram | Jada
 Correct => Noor
 ```
 
-Heeft een tool **één recordsoort**, dan is de naam gewoon de kop. Heeft een
-tool **meerdere recordsoorten**, dan schrijf je `Soort: naam`:
+Heeft een tool **één eigenschapssoort**, dan is de naam gewoon de kop. Heeft een
+tool **meerdere eigenschapssoorten**, dan schrijf je `Soort: naam`:
 
 ```text
 ### Mol
@@ -298,12 +301,12 @@ Tekst => Leg de sleutel in de kluis.
 
 De soortnaam is de starter uit het schema (`Vraag`, `Scherm`, `Slot`, `Hint`,
 `Geheim`, …). Zonder soort voor de dubbele punt geeft de parser
-`RECORDSOORT_NODIG` en gebruikt hij de eerste soort; de rest van de kop wordt
-de naam. Een record onder een tool zonder records geeft `GEEN_RECORDSOORT`.
+`EIGENSCHAPSSOORT_NODIG` en gebruikt hij de eerste soort; de rest van de kop wordt
+de naam. Een eigenschap onder een tool zonder eigenschappen geeft `GEEN_EIGENSCHAPSSOORT`.
 
-Een dubbele recordnaam binnen dezelfde tool en soort geeft `DUBBELE_NAAM`; de
-eerste blijft staan. Een record onder een **onbekende** tool (zonder schema)
-wordt als generiek record bewaard, met zijn sleutels in `extra`. Zo gaat een
+Een dubbele eigenschapsnaam binnen dezelfde tool en soort geeft `DUBBELE_NAAM`; de
+eerste blijft staan. Een eigenschap onder een **onbekende** tool (zonder schema)
+wordt als generiek eigenschap bewaard, met zijn sleutels in `extra`. Zo gaat een
 pakkettool zonder geladen code niet verloren.
 
 ## Verwijzingen en controle
@@ -311,7 +314,7 @@ pakkettool zonder geladen code niet verloren.
 Na het lezen controleert de parser:
 
 - of de mol een speler is (`MOL_NIET_GEVONDEN`);
-- of namen in `Volgorde` echt records van die tool zijn
+- of namen in `Volgorde` echt eigenschappen van die tool zijn
   (`VERWIJZING_NIET_GEVONDEN`);
 - of een `Correct`-antwoord in de lijst met antwoorden staat
   (`ANTWOORD_NIET_IN_LIJST`);
@@ -329,7 +332,7 @@ laten de gebruiker beslissen. Zo blijft een bijna-goed pakket bruikbaar.
 |--------|--------|--------|
 | Bestandsgrootte | 2 MB | Eén `LIMIET`-fout, niets gelezen |
 | Regels | 2.000 | Eén `LIMIET`-fout, niets gelezen |
-| Records | 500 | De rest wordt niet gelezen, met een fout |
+| Eigenschappen | 500 | De rest wordt niet gelezen, met een fout |
 | Opdrachten | 200 | De rest wordt niet gelezen, met een fout |
 
 Deze grenzen zijn er voor snelheid en opslag, niet als beveiligingsgrens. Een
@@ -341,7 +344,7 @@ bestand van 2.000 regels parseert ruim binnen 100 ms.
 
 - vaste volgorde: `# Pakket`, `# Spelers`, `# Mol`, `# Opdrachten`, onbekende
   secties;
-- elke speler, opdracht, tool en record als eigen blok, met één lege regel
+- elke speler, opdracht, tool en eigenschap als eigen blok, met één lege regel
   ertussen;
 - commentaar en lege regels worden niet bewaard;
 - sleutels krijgen de labelnaam uit het schema, zonder spaties
@@ -358,7 +361,7 @@ parse(serialiseer(parse(tekst))) === parse(tekst)
 ```
 
 Commentaar, lege regels en de volgorde van sleutels mogen normaliseren.
-Waarden, records, verwijzingen en onbekende delen niet.
+Waarden, eigenschappen, verwijzingen en onbekende delen niet.
 
 ## Bestandsnamen
 
@@ -451,7 +454,7 @@ Antwoorden => Tiamo | Noor | Bram | Jada
 Correct => Noor
 ```
 
-Het grotere referentievoorbeeld met vier tools en zeven records staat in
+Het grotere referentievoorbeeld met vier tools en zeven eigenschappen staat in
 `src/core/widm/voorbeeld.ts` en is de golden file `tests/golden/demo.widm`.
 Het voorbeeld hierboven is een compacte variant met dezelfde grammar.
 
@@ -472,7 +475,7 @@ Het voorbeeld hierboven is een compacte variant met dezelfde grammar.
 - **Schema's:** `src/core/widm/schemas.ts` zijn de enige bron voor validatie,
   serialisatie, de vormstand en de [toolreferentie](/tools/referentie).
 - **Round-trip:** waarden-gelijk, niet byte-gelijk. Commentaar, lege regels en
-  de volgorde van sleutels mogen normaliseren; waarden, records, verwijzingen
+  de volgorde van sleutels mogen normaliseren; waarden, eigenschappen, verwijzingen
   en onbekende delen niet.
 - **Tests:** `tests/widm-parser.test.ts`, `tests/widm-roundtrip.test.ts`,
   `tests/widmpakket.test.ts` en `tests/golden/demo.widm`.

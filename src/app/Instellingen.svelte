@@ -7,6 +7,8 @@
   import { BRAND } from "../brand";
   import { APP_VERSIE } from "../versie";
   import OverProject from "./OverProject.svelte";
+  import { toolNaam } from "../tools/meta-teksten";
+  import type { ToolMeta } from "../core/types";
   import {
     formatteerBytes,
     zelftest,
@@ -21,6 +23,7 @@
     sessies: WidmSessieBestand[];
     themaId: string;
     instellingen: AppInstellingen;
+    builtins?: ToolMeta[];
     onThema: (id: string) => void;
     onInstellingen: (next: AppInstellingen) => void;
     onExportAlles: () => void;
@@ -31,6 +34,7 @@
     sessies,
     themaId,
     instellingen,
+    builtins = [],
     onThema,
     onInstellingen,
     onExportAlles,
@@ -65,6 +69,14 @@
 
   function wijzig(wijziging: Partial<AppInstellingen>): void {
     onInstellingen({ ...instellingen, ...wijziging });
+  }
+
+  function wisselSnel(id: string, aan: boolean): void {
+    const huidig = instellingen.quickAccess;
+    const volgende = aan
+      ? [...huidig.filter((item) => item !== id), id]
+      : huidig.filter((item) => item !== id);
+    wijzig({ quickAccess: volgende.slice(0, 8) });
   }
 
   function testtoon(): void {
@@ -143,6 +155,17 @@
     </label>
 
     <label class="instelling-rij">
+      <span>{t("instellingen.uitlegOpen")}</span>
+      <input
+        type="checkbox"
+        checked={instellingen.uitlegOpen}
+        onchange={(event) =>
+          wijzig({ uitlegOpen: (event.currentTarget as HTMLInputElement).checked })}
+      />
+    </label>
+    <p class="muted">{t("instellingen.uitlegOpen.uitleg")}</p>
+
+    <label class="instelling-rij">
       <span>{t("instellingen.beweging")}</span>
       <select
         value={instellingen.beweging}
@@ -156,6 +179,31 @@
         <option value="uit">{t("instellingen.beweging.uit")}</option>
       </select>
     </label>
+  </section>
+
+  <section class="instellingen-blok" aria-labelledby="snel-kop">
+    <h2 id="snel-kop">{t("instellingen.snel.titel")}</h2>
+    <p>{t("instellingen.snel.uitleg")}</p>
+    {#if builtins.length === 0}
+      <p class="muted">{t("instellingen.snel.leeg")}</p>
+    {:else}
+      <div class="snel-lijst">
+        {#each builtins as tool (tool.id)}
+          {@const gekozen = instellingen.quickAccess.includes(tool.id)}
+          <label class="snel-item" class:is-gekozen={gekozen}>
+            <input
+              type="checkbox"
+              checked={gekozen}
+              disabled={!gekozen && instellingen.quickAccess.length >= 8}
+              aria-label={t("instellingen.snel.kies", { naam: toolNaam(tool.id) })}
+              onchange={(event) =>
+                wisselSnel(tool.id, event.currentTarget.checked)}
+            />
+            <span>{toolNaam(tool.id)}</span>
+          </label>
+        {/each}
+      </div>
+    {/if}
   </section>
 
   <section class="instellingen-blok" aria-labelledby="geluid-kop">
@@ -296,14 +344,11 @@
         {/each}
       </ul>
     {/if}
-    {#if __PQ_HELP__}
-      <p>
-        <a
-          class="knop"
-          href={linkVoor({ naam: "help" })}
-          onclick={(event) => volgLink(event, { naam: "help" })}>{t("instellingen.help")}</a>
-      </p>
-    {/if}
+    <p>
+      <a class="knop" href={BRAND.docs} target="_blank" rel="noreferrer">
+        {t("instellingen.help")}
+      </a>
+    </p>
   </section>
 </section>
 
@@ -369,6 +414,36 @@
 
   .instellingen-blok > .knop {
     justify-self: start;
+  }
+
+  .snel-lijst {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .snel-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.45rem;
+    background: var(--thema-achtergrond);
+    cursor: pointer;
+  }
+
+  .snel-item.is-gekozen {
+    border-color: var(--thema-accent);
+    background: var(--thema-accent-zacht);
+  }
+
+  .snel-item input {
+    inline-size: 1.2rem;
+    block-size: 1.2rem;
+    accent-color: var(--thema-accent);
   }
 
   .knop--gevaar {

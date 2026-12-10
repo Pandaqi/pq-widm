@@ -11,7 +11,7 @@ telefoon hun eigen rol checken.
 ## Zo gebruik je het
 
 1. Open de spelleider en zoek het blok **De mol**.
-2. Controleer de naam, de schakelaars en de records. Pas je pakket aan als er
+2. Controleer de naam, de schakelaars en de eigenschappen. Pas je pakket aan als er
    iets niet klopt.
 3. Druk op **Start de mol**. De host maakt meteen persoonlijke rolcodes.
 4. Print de joinkaarten of deel ze als bestand. Elke speler krijgt een naam en
@@ -86,7 +86,7 @@ vraag stelde, ziet het antwoord.
 ## Hints
 
 Een hint is een aanwijzing voor één speler of voor iedereen. Je maakt ze in je
-pakket als `Hint`-records. Elke hint heeft een tekst, een ontvanger en een
+pakket als `Hint`-eigenschappen. Elke hint heeft een tekst, een ontvanger en een
 moment.
 
 Met `Na => 10m` komt de hint vanzelf vrij, tien minuten na de start van de

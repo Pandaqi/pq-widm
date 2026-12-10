@@ -21,7 +21,7 @@ Scan de code voor de volledige handleiding. Zonder scanner typ je het adres
 | 1 | `# Pakket`, `# Spelers`, `# Mol`, `# Opdrachten` | Een sectie |
 | 2 | `## Tiamo`, `## De avond` | Een speler of opdracht |
 | 3 | `### Timer`, `### Test` | Een tool |
-| 4 | `#### Slot: hek`, `#### Vraag` | Een record |
+| 4 | `#### Slot: hek`, `#### Vraag` | Een eigenschap |
 
 Een kop is alleen een naam. Zet er geen `=>` in.
 
@@ -49,13 +49,12 @@ dan `\|`.
 ## Tekstblokken
 
 ```text
-Intro =>
-  De groep staat klaar bij de deur.
-  De klok loopt zodra de eerste speler beweegt.
+Intro => De groep staat klaar bij de deur. | De klok loopt zodra de eerste speler beweegt.
 ```
 
-Begin met `>`, zet de tekst op de volgende regels en laat twee spaties
-inspringen. Regeleinden blijven bewaard.
+Zet de tekst direct achter de pijl. Een `\n` of een ` | ` met spaties eromheen
+begint een nieuwe regel. Je mag de tekst ook op de volgende regels zetten en
+twee spaties laten inspringen. Een `>` direct na de pijl werkt nog steeds.
 
 ## Veelgebruikte sleutels
 
@@ -68,7 +67,7 @@ inspringen. Regeleinden blijven bewaard.
 | `Correct` | `Correct => Noor` | Het juiste antwoord |
 | `Code` | `Code => 4711` | De code van een slot |
 | `Pogingen` | `Pogingen => 3` | Aantal kansen, nul is onbeperkt |
-| `Volgorde` | `Volgorde => welkom \| test` | Volgorde van records of scènes |
+| `Volgorde` | `Volgorde => welkom \| test` | Volgorde van eigenschappen of scènes |
 
 ## Sneltoetsen
 

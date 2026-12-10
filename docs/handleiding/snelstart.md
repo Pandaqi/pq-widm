@@ -74,7 +74,7 @@ Een pakket zonder code is de veiligste vorm om uit te wisselen.
 
 Na het openen zie je wat er in het pakket zit:
 
-- hoeveel spelers, opdrachten, tools en records er zijn;
+- hoeveel spelers, opdrachten, tools en eigenschappen er zijn;
 - welke spelers en welke mol erin staan;
 - per opdracht de intro, de pot en de tools;
 - of de tekst ergens niet klopt.

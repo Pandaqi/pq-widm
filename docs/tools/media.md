@@ -173,7 +173,7 @@ browser.
 
 ### Moment
 
-Elk moment krijgt een eigen record onder het media-blok.
+Elk moment krijgt een eigen eigenschap onder het media-blok.
 
 | Sleutel | Wat je invult | Standaard |
 |---------|---------------|-----------|

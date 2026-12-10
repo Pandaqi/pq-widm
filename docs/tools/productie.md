@@ -98,9 +98,9 @@ Status => Open
 | `Checklist` | lijst | Wat je vóór de start afvinkt. |
 | `Reserve` | tekstblok | Het algemene plan B. |
 
-## De records
+## De eigenschappen
 
-Een record begint met `####`. Heeft de tool meer soorten, zet dan de soort voor
+Een eigenschap begint met `####`. Heeft de tool meer soorten, zet dan de soort voor
 de dubbele punt, zoals `#### Taak: kluis testen`.
 
 ### Taak

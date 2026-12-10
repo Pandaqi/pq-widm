@@ -10,6 +10,8 @@ export const BRAND = {
   description:
     "Een gratis, open source hulpmiddel voor het organiseren van een Wie is de Mol?-achtige avond.",
   domain: "widm.pandaqi.com",
+  /** De volledige handleiding. De hulpknop verwijst hier rechtstreeks naartoe. */
+  docs: "https://pandaqi.github.io/pq-widm/",
   disclaimer:
     "PQ WIDM is niet verbonden aan AVROTROS, NPO, Woestijnvis of het televisieprogramma. Alle namen, logo's en beelden van derden zijn eigendom van hun rechthebbenden.",
 } as const;

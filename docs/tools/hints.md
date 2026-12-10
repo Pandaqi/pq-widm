@@ -4,7 +4,7 @@ Je wilt hints verkopen. Een hint kost punten, geld of een joker. De speler
 koopt hem, de host bevestigt en de tekst verschijnt. De spelleider kan een hint
 ook gratis geven of terugbetalen.
 
-De kortste route: zet een `### Hints`-blok met hint-records in je pakket, open de
+De kortste route: zet een `### Hints`-blok met hint-eigenschappen in je pakket, open de
 tool en kies een speler. Daarna koop je een hint met wat die speler heeft.
 
 ## Zo gebruik je het

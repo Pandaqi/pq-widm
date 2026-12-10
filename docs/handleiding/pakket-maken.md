@@ -81,7 +81,7 @@ een pakket als een document en kan de editor je bij de juiste regel wijzen.
 | 1 | `# Sectie` | Vaste sectie | `# Pakket`, `# Spelers`, `# Mol`, `# Opdrachten` |
 | 2 | `## Element` | Speler, mol of opdracht | `## Tiamo`, `## Het gemeentehuis` |
 | 3 | `### Tool` | Tool binnen de opdracht | `### Timer`, `### Test` |
-| 4 | `#### Record` | Vraag, scherm, slot of hint | `#### Wie is de mol?` |
+| 4 | `#### Eigenschap` | Vraag, scherm, slot of hint | `#### Wie is de mol?` |
 
 Dieper dan vier niveaus bestaat niet. Een `#####`-kop is een fout.
 
@@ -252,10 +252,10 @@ Duur => 5m
 
 Zo kun je dezelfde tool meerdere keren in één opdracht gebruiken.
 
-### `#### Record`
+### `#### Eigenschap`
 
-Een record is één vraag, scherm, slot of hint. De kop is de naam. Heeft een
-tool meerdere recordsoorten, zet dan de soort voor de dubbele punt:
+Een eigenschap is één vraag, scherm, slot of hint. De kop is de naam. Heeft een
+tool meerdere eigenschapssoorten, zet dan de soort voor de dubbele punt:
 
 ```text
 ### Mol
@@ -270,21 +270,21 @@ Tekst => Leg de sleutel in de kluis.
 ```
 
 De soortnamen staan in de beschrijving van de tool. Zonder soort gebruikt de
-app de eerste soort en geeft hij `RECORDSOORT_NODIG`.
+app de eerste soort en geeft hij `EIGENSCHAPSSOORT_NODIG`.
 
 ## Waarden
 
 | Type | Voorbeeld | Opmerking |
 |------|-----------|-----------|
 | Tekst | `Kleur => groen` | Eén regel |
-| Tekstblok | `Intro => >` en ingesprongen regels | Regeleinden blijven bewaard |
+| Tekstblok | `Intro => eerste regel | tweede regel` of `Intro =>` met ingesprongen regels | Regeleinden blijven bewaard |
 | Getal | `Pot => 500`, `2,5`, `-1` | Nederlandse komma mag |
 | Duur | `500ms`, `90s`, `20m`, `1u30m`, `2:30` | Kaal getal = minuten |
 | Ja/nee | `Ja`, `Nee`, `Waar`, `Onwaar`, `Aan`, `Uit` | Case-insensitive |
 | Keuze | Eén waarde uit de beschrijving van de tool | Case-insensitive |
 | Lijst | `A \| B \| C` | `\|` voor een letterlijke pipe |
 | Kleur | `#1f5c40`, `#abc`, `groen` | Hex of bekende naam |
-| Verwijzing | Naam of id van speler, tool of record | Later gecontroleerd |
+| Verwijzing | Naam of id van speler, tool of eigenschap | Later gecontroleerd |
 
 Een lege waarde betekent "niet gezet", behalve bij een lijst: dan is het een
 lege lijst. Een verplicht veld zonder waarde geeft `VERPLICHT_VELD`.
@@ -317,7 +317,7 @@ laten jou beslissen. Zo blijft een bijna-goed pakket bruikbaar.
 |--------|--------|
 | Bestandsgrootte | 2 MB |
 | Regels | 2.000 |
-| Records per pakket | 500 |
+| Eigenschappen per pakket | 500 |
 | Opdrachten per pakket | 200 |
 
 Bij overschrijding geeft de app één duidelijke `LIMIET`-melding. De grenzen
@@ -365,6 +365,6 @@ parse(serialiseer(parse(tekst))) === parse(tekst)
 ```
 
 Commentaar, lege regels en de volgorde van sleutels mogen normaliseren.
-Waarden, records, verwijzingen en onbekende delen niet. De schema's in
+Waarden, eigenschappen, verwijzingen en onbekende delen niet. De schema's in
 `src/core/widm/schemas.ts` zijn de enige bron voor validatie, serialisatie, de
 vormstand en de naslag.

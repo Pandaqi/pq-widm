@@ -152,6 +152,9 @@ export const sessieTeksten = {
   "instellingen.taalGewijzigd": "De taal is nu {naam}.",
   "instellingen.thema": "Thema",
   "instellingen.groteTekst": "Grote tekst",
+  "instellingen.uitlegOpen": "Uitleg meteen openen",
+  "instellingen.uitlegOpen.uitleg":
+    "Opent de uitleg bij een nieuwe pagina meteen. Je kunt hem altijd sluiten.",
   "instellingen.beweging": "Beweging",
   "instellingen.beweging.systeem": "Volg het systeem",
   "instellingen.beweging.aan": "Aan",

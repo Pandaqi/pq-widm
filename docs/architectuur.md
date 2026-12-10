@@ -188,11 +188,11 @@ sleutels staan als type in `sleutels.ts`. Zie [Taal en i18n](/i18n).
 ## Parser en formaat
 
 `src/core/widm/` is framework-vrij en de enige bron voor het tekstformaat.
-`parseWidm(tekst, opties)` leest koppen op vier niveaus, subkoppen en records,
+`parseWidm(tekst, opties)` leest koppen op vier niveaus, subkoppen en eigenschappen,
 coerceert waarden volgens het schema en geeft altijd een `WidmResultaat` terug.
 De parser gooit nooit.
 
-- `#` is een sectie, `##` een element, `###` een tool, `####` een record.
+- `#` is een sectie, `##` een element, `###` een tool, `####` een eigenschap.
   Een kop bevat geen `=>`.
 - Onbekende sleutels en secties worden bewaard, zodat een nieuwer bestand
   round-tript zonder verlies.

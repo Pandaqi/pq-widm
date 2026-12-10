@@ -240,7 +240,8 @@ export function standaardTaal(): string {
 
 /**
  * Kiest de taal bij het starten. Een opgeslagen keuze gaat voor. Zonder keuze
- * volgt de app de apparaattaal als die beschikbaar is. Anders Nederlands.
+ * start de app in het Nederlands. Alleen de keuze `systeem` volgt de
+ * apparaattaal.
  */
 export function kiesStartTaal(voorkeur?: string): string {
   const beschikbaar = beschikbareTalen().map((taal) => taal.code);
@@ -248,7 +249,7 @@ export function kiesStartTaal(voorkeur?: string): string {
     const gekozen = normaliseerTaalcode(voorkeur);
     if (gekozen && beschikbaar.includes(gekozen)) return gekozen;
   }
-  if (!voorkeur || voorkeur === "systeem") {
+  if (voorkeur === "systeem") {
     for (const code of apparaatTalen()) {
       if (beschikbaar.includes(code)) return code;
     }

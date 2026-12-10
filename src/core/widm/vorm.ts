@@ -882,7 +882,7 @@ export function schrijfReferentieMarkdown(): string {
     if (tool.beschrijving) blokken.push(tool.beschrijving, "");
     blokken.push(veldTabel(tool.velden), "");
     for (const record of tool.records) {
-      blokken.push(`#### Record: ${record.label}`, "");
+      blokken.push(`#### Eigenschap: ${record.label}`, "");
       blokken.push(veldTabel(record.velden), "");
     }
     if (tool.voorbeeld) {

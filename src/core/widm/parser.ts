@@ -190,7 +190,7 @@ function leesElementen(tekst: string, meld: DiagnoseMelder): Element[] {
       continue;
     }
 
-    if (waarde === ">") {
+    if (waarde === ">" || waarde === "") {
       const blok: string[] = [];
       let volgende = index + 1;
       for (; volgende < regels.length; volgende += 1) {
@@ -205,6 +205,9 @@ function leesElementen(tekst: string, meld: DiagnoseMelder): Element[] {
       while (blok.length > 0 && (blok[blok.length - 1] ?? "").trim() === "") {
         blok.pop();
       }
+      // `Sleutel =>` zonder tekst op dezelfde regel leest de inspringende
+      // regels eronder. Zo werkt het voorbeeld uit de documentatie, en is een
+      // lege waarde nog steeds gewoon leeg.
       elementen.push({
         soort: "sleutel",
         sleutel,
@@ -233,6 +236,19 @@ function leesElementen(tekst: string, meld: DiagnoseMelder): Element[] {
   }
 
   return elementen;
+}
+
+/**
+ * Een tekstblok mag op één regel staan. Twee tekens breken de regel: een
+ * letterlijke `\n` en een rechte streep met spaties eromheen (` | `). Een
+ * streep zonder spaties blijft gewone tekst.
+ */
+function tekstblokVanRegel(waarde: string): string {
+  if (!waarde.includes("\\n") && !/\s\|\s/.test(waarde)) return waarde;
+  return waarde
+    .replace(/\\n/g, "\n")
+    .replace(/\s\|\s/g, "\n")
+    .trim();
 }
 
 function veldMap(velden: Record<string, VeldDef>): Map<string, GevondenVeld> {
@@ -295,7 +311,13 @@ function verwerkVelden(
     );
   }
 
-  const uitkomst = leesWaarde(gevonden.veld, waarde, regel, meld, context);
+  const uitkomst = leesWaarde(
+    gevonden.veld,
+    gevonden.veld.type === "tekstblok" ? tekstblokVanRegel(waarde) : waarde,
+    regel,
+    meld,
+    context,
+  );
   if (uitkomst.gezet) doel.waarden[gevonden.sleutel] = uitkomst.waarde;
 }
 
@@ -606,10 +628,10 @@ export function parseWidm(tekst: string, opties: WidmOpties = {}): WidmResultaat
       meld(
         "fout",
         element.regel,
-        "GEEN_RECORDSOORT",
-        t("diagnose.GEEN_RECORDSOORT", { tool: tool.naam }),
+        "GEEN_EIGENSCHAPSSOORT",
+        t("diagnose.GEEN_EIGENSCHAPSSOORT", { tool: tool.naam }),
         {
-          hint: t("diagnose.GEEN_RECORDSOORT.hint"),
+          hint: t("diagnose.GEEN_EIGENSCHAPSSOORT.hint"),
         },
       );
       return null;
@@ -635,10 +657,10 @@ export function parseWidm(tekst: string, opties: WidmOpties = {}): WidmResultaat
         meld(
           "waarschuwing",
           element.regel,
-          "RECORDSOORT_NODIG",
-          t("diagnose.RECORDSOORT_NODIG", { tool: tool.naam }),
+          "EIGENSCHAPSSOORT_NODIG",
+          t("diagnose.EIGENSCHAPSSOORT_NODIG", { tool: tool.naam }),
           {
-            hint: t("diagnose.RECORDSOORT_NODIG.hint", { starters }),
+            hint: t("diagnose.EIGENSCHAPSSOORT_NODIG.hint", { starters }),
             voorbeeld: `#### ${soorten[0]?.[1]?.starter ?? "Soort"}: ${element.tekst}`,
           },
         );

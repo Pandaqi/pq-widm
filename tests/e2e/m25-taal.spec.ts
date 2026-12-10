@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { seedSessie } from "./helpers";
+import { openPaneel, seedSessie } from "./helpers";
 
 /** Een klein pakket per taal. De bestandsnaam en `Taal` zeggen welke taal het is. */
 function bewaardPakket(
@@ -69,7 +69,7 @@ test("een taalwissel bewaart wat je al invulde", async ({ page }) => {
 test("de taalkeuze staat ook bij de instellingen", async ({ page }) => {
   await page.goto("/instellingen");
   const keuze = page.locator("main select").first();
-  await expect(keuze).toHaveValue("systeem");
+  await expect(keuze).toHaveValue("nl");
 
   await keuze.selectOption("en");
   await expect(
@@ -112,6 +112,7 @@ test("taalvarianten van een pakket wisselen mee", async ({ page }) => {
 test("de drie demo's wisselen mee van taal", async ({ page }) => {
   await seedSessie(page);
   await page.goto("/");
+  await openPaneel(page, "Galerij");
   await expect(
     page.getByRole("heading", { name: "De Verdwenen Burgemeester", exact: true }),
   ).toBeVisible();

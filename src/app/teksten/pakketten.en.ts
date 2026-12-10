@@ -85,6 +85,15 @@ export const pakkettenTekstenEn = {
   "pakket.galerij.duurOnbekend": "duration unknown",
   "pakket.galerij.tags": "Tags: {tags}",
   "pakket.galerij.codeBestanden": "code: {bestanden}",
+  "pakket.stap.intro":
+    "The three example packages form a plan in three steps. Start at step 1.",
+  "pakket.stap.kort": "Step {nummer}",
+  "pakket.stap.1.uitleg":
+    "Start here. Four players, one challenge and one timer.",
+  "pakket.stap.2.uitleg":
+    "Continue with codes, screens, a quiz and the execution.",
+  "pakket.stap.3.uitleg":
+    "Everything together, including your own code and theme.",
 } as const satisfies Record<string, Bericht>;
 
 registreerTeksten(pakkettenTekstenEn, "en");

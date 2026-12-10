@@ -32,6 +32,7 @@
   } from "../core/i18n";
   import { ToolRegistry } from "../core/tool-registry";
   import { decodeerDeel } from "../core/widm/delen";
+  import { parseWidm } from "../core/widm";
   import { VOORBEELD_WIDM } from "../core/widm/voorbeeld";
   import { maakKamerId } from "../core/verbinding";
   import {
@@ -59,6 +60,8 @@
     themaStartMelding,
   } from "../core/thema";
   import Hub from "./Hub.svelte";
+  import Icoon from "./Icoon.svelte";
+  import ToolIcoon from "./ToolIcoon.svelte";
   import Placeholder from "./Placeholder.svelte";
   import TrustDialog from "./TrustDialog.svelte";
   import Instellingen from "./Instellingen.svelte";
@@ -249,6 +252,10 @@
   import { berekenUitslag } from "../core/test";
   import { zetWakker } from "./wakker";
   import { leesConcept, wisConceptOpties } from "./editor-opslag";
+  import { startPanelen } from "./panelen";
+  import { koppelVerlatenWaarschuwing, moetWaarschuwen } from "./verlaten";
+  import { toolNaam } from "../tools/meta-teksten";
+  import { startTekst, voegToolToe } from "../core/pakketten/start";
   import { downloadTekst } from "./pakket-import";
   import { GEBUNDELDE_PAKKETTEN } from "../core/pakketten/pakketten.generated";
   import { pakketKaart } from "../core/pakketten/meta";
@@ -290,6 +297,7 @@
 
   let route = $state<Route>(huidigeRoute());
   let pakketten = $state.raw<PakketRecord[]>([]);
+  let pakkettenGeladen = $state(false);
   let galerijKaarten = $derived(
     groepeerGebundeld(GEBUNDELDE_PAKKETTEN, huidigeTaal()).map(({ kaart }) =>
       pakketKaart(kaart.tekst, {
@@ -358,6 +366,13 @@
       pakketten: PakketRecord[];
       builtins: typeof builtins;
       registry: ToolRegistry;
+      heeftPakket?: boolean;
+      sessieNaam?: string | null;
+      conceptId?: string | null;
+      onBeginPakket?: (id: string) => void;
+      onBewaarPakket?: () => void;
+      conceptTekst?: string;
+      onWijzigPakket?: (tekst: string) => void;
     }> | null
   >(null);
   let laadFout = $state("");
@@ -432,6 +447,15 @@
   let schermLink = $state("");
   let toonOnboarding = $derived(!onboardingGezien && sessies.length === 0);
   let toegang = $derived(rolHeeftToegang(rol, route));
+  let hubToolIds = $derived.by(() => {
+    const ids = new Set<string>();
+    for (const record of hubPakketten) {
+      for (const opdracht of record.pakket.opdrachten) {
+        for (const tool of opdracht.tools) ids.add(tool.type);
+      }
+    }
+    return [...ids];
+  });
 
   $effect(() => {
     if (__PQ_EDITOR__ && route.naam === "editor" && !Editor) {
@@ -495,6 +519,24 @@
   });
 
   $effect(() => {
+    if (!pakkettenGeladen) return;
+    if (route.naam !== "tool") return;
+    maakConcept(route.id);
+  });
+
+  $effect(() =>
+    koppelVerlatenWaarschuwing(() =>
+      Boolean(
+        actieveSessie &&
+          moetWaarschuwen({
+            sessieStatus: actieveSessie.status,
+            conceptOpen: false,
+          }),
+      ),
+    ),
+  );
+
+  $effect(() => {
     const sessie = hostSessie;
     if (!sessie) {
       schermLink = "";
@@ -513,6 +555,7 @@
   });
 
   onMount(() => {
+    const stopPanelen = startPanelen();
     const sync = () => {
       route = huidigeRoute();
     };
@@ -531,7 +574,10 @@
     };
     window.addEventListener("pq:sessies-bijgewerkt", herlaadSessies);
     void leesBewaardePakketten().then((bewaard) => {
-      if (bewaard.length === 0) return;
+      if (bewaard.length === 0) {
+        pakkettenGeladen = true;
+        return;
+      }
       const bekend = new Set(pakketten.map((pakket) => pakket.id));
       const nieuw: PakketRecord[] = [];
       for (const pakket of bewaard) {
@@ -550,6 +596,9 @@
         }
       }
       pakketten = [...nieuw, ...pakketten];
+      pakkettenGeladen = true;
+    }).catch(() => {
+      pakkettenGeladen = true;
     });
     instellingen = leesInstellingen();
     pasInstellingenToe(instellingen);
@@ -635,6 +684,7 @@
       window.removeEventListener("online", opOnline);
       window.removeEventListener("offline", opOffline);
       clearInterval(molKlok);
+      stopPanelen();
       void zetWakker(false);
     };
   });
@@ -2131,6 +2181,83 @@
     toonMelding(t("pakket.thema.geactiveerd", { naam: id }));
   }
 
+  /**
+   * Een concept groeit terwijl iemand hulpmiddelen opent. Zo ontstaat een
+   * pakket zonder dat de gebruiker eerst een bestand hoeft te maken.
+   */
+  function maakConcept(toolId: string): void {
+    if (sessies.length > 0) return;
+    const naam = toolNaam(toolId);
+    const concept = pakketten.find((pakket) => pakket.bron === "concept");
+
+    if (!concept) {
+      if (pakketten.length > 0) return;
+      const tekst = startTekst(toolId, naam);
+      const resultaat = parseWidm(tekst);
+      const record: PakketRecord = {
+        id: `concept-${Date.now()}`,
+        naam: resultaat.pakket.naam,
+        bestand: bestandsnaamVoor("mijn-avond", "tekst"),
+        tekst,
+        pakket: resultaat.pakket,
+        diagnoses: resultaat.diagnoses,
+        bron: "concept",
+      };
+      pakketten = [...pakketten, record];
+      if (!bewaarPakketten(pakketten)) opslagFoutPakketten = true;
+      return;
+    }
+
+    const tekst = voegToolToe(concept.tekst, toolId, naam);
+    if (tekst === concept.tekst) return;
+    const resultaat = parseWidm(tekst);
+    pakketten = pakketten.map((pakket) =>
+      pakket.id === concept.id
+        ? {
+            ...pakket,
+            tekst,
+            pakket: resultaat.pakket,
+            diagnoses: resultaat.diagnoses,
+          }
+        : pakket,
+    );
+    if (!bewaarPakketten(pakketten)) opslagFoutPakketten = true;
+  }
+
+  function bewaarConcept(): void {
+    const concept = pakketten.find((pakket) => pakket.bron === "concept");
+    if (!concept) return;
+    downloadTekst(concept.tekst, concept.naam, "tekst");
+    toonMelding(t("tool.modus.bewaard"));
+  }
+
+  /** Een aanpassing in het directe instelpaneel hoort meteen in het concept. */
+  function wijzigConcept(tekst: string): void {
+    const concept = pakketten.find((pakket) => pakket.bron === "concept");
+    if (!concept) return;
+    const resultaat = parseWidm(tekst);
+    pakketten = pakketten.map((pakket) =>
+      pakket.id === concept.id
+        ? {
+            ...pakket,
+            tekst,
+            pakket: resultaat.pakket,
+            diagnoses: resultaat.diagnoses,
+          }
+        : pakket,
+    );
+    if (!bewaarPakketten(pakketten)) opslagFoutPakketten = true;
+  }
+
+  function beginPakket(toolId: string): void {
+    const naam = toolNaam(toolId);
+    void importeer(
+      new File([startTekst(toolId, naam)], bestandsnaamVoor("mijn-avond", "tekst"), {
+        type: "text/plain",
+      }),
+    );
+  }
+
   function startVanTekst(tekst: string, naam: string): void {
     void importeer(
       new File([tekst], bestandsnaamVoor(naam, "tekst"), {
@@ -2227,8 +2354,20 @@
       onclick={(event) => volgLinkEnSluit(event, ROUTE_HUB)}
       aria-label={t("app.home", { naam: BRAND.name })}
     >
-      <span class="merk-logo" aria-hidden="true"></span>PQ <span>WIDM</span>
+      <span class="merk-teken" aria-hidden="true"><ToolIcoon id="mol" maat={22} /></span>
+      <span class="merk-tekst">PQ <span>WIDM</span></span>
     </a>
+    {#if actieveSessie}
+      <span class="modus-chip is-actief">
+        {t("kernui.modus.sessie", { naam: actieveSessie.naam })}
+      </span>
+    {:else if hubPakketten.length > 0}
+      <span class="modus-chip">
+        {t("kernui.modus.pakket", { naam: hubPakketten[0]?.naam ?? "" })}
+      </span>
+    {:else}
+      <span class="modus-chip">{t("kernui.modus.geen")}</span>
+    {/if}
     <span class="taal-kiezer">
       <select
         aria-label={t("app.nav.taal")}
@@ -2248,9 +2387,7 @@
       aria-controls="hoofdmenu"
       onclick={() => (menuOpen = !menuOpen)}
     >
-      <span class="menu-teken" aria-hidden="true">
-        <span></span><span></span><span></span>
-      </span>
+      <Icoon naam={menuOpen ? "kruis" : "menu"} maat={18} />
       {t("app.menu")}
     </button>
     {#if rol === "spelleider"}
@@ -2263,35 +2400,44 @@
         <a
           href={linkVoor(ROUTE_HUB)}
           onclick={(event) => volgLinkEnSluit(event, ROUTE_HUB)}
-          aria-current={route.naam === "hub" ? "page" : undefined}>{t("app.nav.hub")}</a>
+          aria-current={route.naam === "hub" ? "page" : undefined}
+        ><Icoon naam="thuis" maat={16} />{t("app.nav.hub")}</a>
         {#if __PQ_EDITOR__}
           <a
             href={linkVoor(ROUTE_EDITOR)}
             onclick={(event) => volgLinkEnSluit(event, ROUTE_EDITOR)}
-            aria-current={route.naam === "editor" ? "page" : undefined}>{t("app.nav.editor")}</a>
+            aria-current={route.naam === "editor" ? "page" : undefined}
+          ><Icoon naam="potlood" maat={16} />{t("app.nav.editor")}</a>
         {/if}
-        {#if __PQ_TIMER__}
-          <a
-            href={linkVoor(ROUTE_TIMER)}
-            onclick={(event) => volgLinkEnSluit(event, ROUTE_TIMER)}
-            aria-current={route.naam === "tool" && route.id === "timer" ? "page" : undefined}>{t("app.nav.timer")}</a>
-        {/if}
-        {#if __PQ_HELP__}
-          <a
-            href={linkVoor(ROUTE_HELP)}
-            onclick={(event) => volgLinkEnSluit(event, ROUTE_HELP)}
-            aria-current={route.naam === "help" ? "page" : undefined}>{t("app.nav.help")}</a>
-        {/if}
+        {#each instellingen.quickAccess as id (id)}
+          {@const snel = builtins.find((tool) => tool.id === id)}
+          {#if snel}
+            <a
+              href={linkVoor({ naam: "tool", id })}
+              onclick={(event) => volgLinkEnSluit(event, { naam: "tool", id })}
+              aria-current={route.naam === "tool" && route.id === id ? "page" : undefined}
+            ><ToolIcoon id={id} maat={16} />{toolNaam(id)}</a>
+          {/if}
+        {/each}
+        <a
+          class="extern"
+          href={BRAND.docs}
+          target="_blank"
+          rel="noreferrer"
+          aria-current={route.naam === "help" ? "page" : undefined}
+        ><Icoon naam="help" maat={16} />{t("app.nav.help")}</a>
         {#if __PQ_THEMA__}
           <a
             href={linkVoor(ROUTE_THEMA)}
             onclick={(event) => volgLinkEnSluit(event, ROUTE_THEMA)}
-            aria-current={route.naam === "thema" ? "page" : undefined}>{t("app.nav.thema")}</a>
+            aria-current={route.naam === "thema" ? "page" : undefined}
+          ><Icoon naam="palet" maat={16} />{t("app.nav.thema")}</a>
         {/if}
         <a
           href={linkVoor(ROUTE_SETTINGS)}
           onclick={(event) => volgLinkEnSluit(event, ROUTE_SETTINGS)}
-          aria-current={route.naam === "instellingen" ? "page" : undefined}>{t("app.nav.settings")}</a>
+          aria-current={route.naam === "instellingen" ? "page" : undefined}
+        ><Icoon naam="instellingen" maat={16} />{t("app.nav.settings")}</a>
       </nav>
     {:else}
       <nav
@@ -2309,13 +2455,14 @@
             rol,
           )}
           onclick={() => (menuOpen = false)}
-        >{rol === "speler" ? t("rol.naarSpeler") : t("rol.naarScherm")}</a>
-        {#if __PQ_HELP__}
-          <a
-            href={linkVoor(ROUTE_HELP)}
-            onclick={(event) => volgLinkEnSluit(event, ROUTE_HELP)}
-          >{t("app.nav.help")}</a>
-        {/if}
+        ><Icoon naam={rol === "speler" ? "play" : "oog"} maat={16} />{rol === "speler"
+            ? t("rol.naarSpeler")
+            : t("rol.naarScherm")}</a>
+        <a
+          href={BRAND.docs}
+          target="_blank"
+          rel="noreferrer"
+        ><Icoon naam="help" maat={16} />{t("app.nav.help")}</a>
       </nav>
     {/if}
   </header>
@@ -2417,6 +2564,8 @@
       <Hub
         pakketten={hubPakketten}
         {builtins}
+        pakketToolIds={hubToolIds}
+        sessieNaam={actieveSessie?.naam ?? null}
         {sessies}
         {actieveSessieId}
         {importBezig}
@@ -2434,7 +2583,19 @@
       />
     {:else if route.naam === "tool"}
       {#if ToolRoute}
-        <ToolRoute id={route.id} {pakketten} {builtins} {registry} />
+        <ToolRoute
+          id={route.id}
+          {pakketten}
+          {builtins}
+          {registry}
+          heeftPakket={hubPakketten.length > 0}
+          sessieNaam={actieveSessie?.naam ?? null}
+          conceptId={hubPakketten.find((pakket) => pakket.bron === "concept")?.id ?? null}
+          conceptTekst={hubPakketten.find((pakket) => pakket.bron === "concept")?.tekst ?? ""}
+          onBeginPakket={beginPakket}
+          onBewaarPakket={bewaarConcept}
+          onWijzigPakket={wijzigConcept}
+        />
       {:else}
         <p>{laadFout || t("app.laden")}</p>
       {/if}
@@ -2489,6 +2650,7 @@
         {sessies}
         {themaId}
         {instellingen}
+        {builtins}
         onThema={wisselThema}
         onInstellingen={wijzigInstellingen}
         onExportAlles={exporteerAlles}
@@ -2644,13 +2806,8 @@
       <span class="offline-badge" class:is-offline={!online}>
         {online ? t("hub.status.online") : t("hub.status.offline")}
       </span>
-      {#if __PQ_HELP__}
-        ·
-        <a
-          href={linkVoor(ROUTE_HELP)}
-          onclick={(event) => volgLink(event, ROUTE_HELP)}
-        >{t("app.footer.help")}</a>
-      {/if}
+      ·
+      <a href={BRAND.docs} target="_blank" rel="noreferrer">{t("app.footer.help")}</a>
       ·
       <a href="https://github.com/pandaqi/pq-widm">{t("app.footer.source")}</a>
     </span>
