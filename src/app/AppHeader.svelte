@@ -9,7 +9,6 @@
   import type { Modus } from "../core/modus";
   import type { ToolMeta } from "../core/types";
   import { toolNaam } from "../tools/meta-teksten";
-  import type { AppInstellingen } from "./instellingen";
   import { rolUrl, type Rol } from "./rol";
   import { linkVoor, volgLink } from "./router";
   import type { Route } from "./routes";
@@ -22,7 +21,7 @@
     modusNaam: string;
     actieveOpdracht?: string;
     route: Route;
-    instellingen: AppInstellingen;
+    quickAccess: string[];
     builtins: ToolMeta[];
     onVerlaat: () => void;
     onTaal: (code: string) => void;
@@ -34,7 +33,7 @@
     modusNaam,
     actieveOpdracht = "",
     route,
-    instellingen,
+    quickAccess,
     builtins,
     onVerlaat,
     onTaal,
@@ -159,7 +158,7 @@
           aria-current={route.naam === "editor" ? "page" : undefined}
         ><Icoon naam="potlood" maat={16} />{t("app.nav.editor")}</a>
       {/if}
-      {#each instellingen.quickAccess as id (id)}
+      {#each quickAccess as id (id)}
         {@const snel = builtins.find((tool) => tool.id === id)}
         {#if snel}
           <a

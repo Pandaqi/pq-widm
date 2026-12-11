@@ -20,6 +20,8 @@
   import { bewaarConcept } from "./editor-opslag";
   import { downloadTekst } from "./pakket-import";
   import { navigeer } from "./router";
+  import WizardControle from "./WizardControle.svelte";
+  import { maakControle } from "./wizard-controle";
 
   interface Props {
     onStart: (tekst: string, naam: string) => void;
@@ -93,6 +95,15 @@
 
   let fouten = $derived(
     resultaat.parse.diagnoses.filter((item) => item.ernst === "fout"),
+  );
+
+  let controle = $derived.by(() =>
+    maakControle(
+      resultaat.parse.pakket,
+      spelers,
+      dubbeleSpelers,
+      duur * 60_000,
+    ),
   );
 
   let stapOk = $derived(
@@ -237,20 +248,7 @@
       </fieldset>
       <p class="wizard-help">{t("wizard.themaHelp")}</p>
     {:else}
-      <h2>{t("wizard.stap.5")}</h2>
-      <p class="wizard-help">{t("wizard.controleHelp")}</p>
-      {#if fouten.length === 0}
-        <p class="wizard-goed" role="status">{t("wizard.geenFouten")}</p>
-      {:else}
-        <p class="wizard-fout">{t("wizard.fouten")}</p>
-        <ul class="wizard-fouten">
-          {#each fouten as fout (fout.code + fout.regel)}
-            <li>{t("editor.diagnose.regel", { regel: fout.regel })}: {fout.bericht}</li>
-          {/each}
-        </ul>
-      {/if}
-      <pre class="wizard-voorbeeld">{resultaat.tekst}</pre>
-      <p class="wizard-help">{t("wizard.startHelp")}</p>
+      <WizardControle {controle} {fouten} voorbeeld={resultaat.tekst} />
     {/if}
   </div>
 
@@ -392,17 +390,6 @@
     line-height: 1.5;
   }
 
-  .wizard-goed {
-    margin: 0;
-    color: var(--thema-accent);
-  }
-
-  .wizard-fouten {
-    margin: 0;
-    padding-inline-start: 1.2rem;
-    color: var(--thema-gevaar);
-  }
-
   .wizard-opdracht,
   .wizard-thema {
     display: grid;
@@ -439,19 +426,6 @@
     inline-size: 1.1rem;
     block-size: 1.1rem;
     accent-color: var(--thema-accent);
-  }
-
-  .wizard-voorbeeld {
-    overflow-x: auto;
-    max-block-size: 24rem;
-    margin: 0;
-    padding: 0.9rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.4rem;
-    background: var(--thema-achtergrond);
-    font-family: var(--thema-font-cijfers);
-    font-size: 0.85rem;
-    line-height: 1.5;
   }
 
   .wizard-acties {

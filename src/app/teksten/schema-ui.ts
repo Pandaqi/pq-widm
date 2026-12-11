@@ -151,7 +151,7 @@ export const schemaUiTeksten = {
   "schema.label.noodknop": "Noodknop",
   "schema.label.draaiboek": "Draaiboek",
   "schema.label.munteenheid": "Munteenheid",
-  "schema.label.kas": "Kas",
+  "schema.label.kas": "Pot",
   "schema.label.jokers": "Jokers",
   "schema.label.vrijstellingen": "Vrijstellingen",
   "schema.label.pasvragen": "Pasvragen",

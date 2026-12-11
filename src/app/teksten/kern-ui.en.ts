@@ -137,6 +137,13 @@ export const kernUiTekstenEn = {
   "dashboard.opdrachtStart": "Start",
   "dashboard.opdrachtStop": "Stop",
   "dashboard.opdrachtOpen": "Open",
+  "dashboard.bewerk": "Edit this package",
+  "dashboard.bewerk.uitleg":
+    "The evening pauses and your progress is kept. Resume it later from Home.",
+  "dashboard.bewerk.klaar":
+    "The evening is paused. Edit the package and resume it later from Home.",
+  "dashboard.bewerk.geenPakket":
+    "This package is no longer loaded. Import it again to edit it.",
   "dashboard.stop": "Stop playing",
   "dashboard.afronden": "Finish the evening",
   "dashboard.afrondenConfirm":

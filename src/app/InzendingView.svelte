@@ -126,6 +126,8 @@
         klaar = true;
         if (timer !== undefined) clearTimeout(timer);
         video.onloadedmetadata = null;
+        video.ondurationchange = null;
+        video.onseeked = null;
         video.onerror = null;
         video.removeAttribute("src");
         video.load();
@@ -134,13 +136,23 @@
       };
       timer = window.setTimeout(() => afronden(undefined), 5000);
       video.preload = "metadata";
-      video.onloadedmetadata = () => {
+      const probeerDuur = (): boolean => {
         const duur = video.duration;
-        afronden(
-          Number.isFinite(duur) && duur > 0
-            ? Math.round(duur * 1000)
-            : undefined,
-        );
+        if (!Number.isFinite(duur) || duur <= 0) return false;
+        afronden(Math.round(duur * 1000));
+        return true;
+      };
+      video.onloadedmetadata = () => {
+        if (probeerDuur()) return;
+        // Een WebM uit MediaRecorder heeft soms geen duur in de metadata.
+        // Zoek het einde op, dan vult de browser de duur alsnog in.
+        video.currentTime = 1e101;
+      };
+      video.ondurationchange = () => {
+        probeerDuur();
+      };
+      video.onseeked = () => {
+        probeerDuur();
       };
       video.onerror = () => afronden(undefined);
       video.src = url;

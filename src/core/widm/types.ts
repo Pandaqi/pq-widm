@@ -72,6 +72,8 @@ export interface WidmSpeler {
   kleur?: string;
   team?: string;
   code?: string;
+  /** Alleen gezet als de speler met `Mol => Ja` is gemarkeerd. */
+  mol?: boolean;
   extra: Record<string, string>;
 }
 

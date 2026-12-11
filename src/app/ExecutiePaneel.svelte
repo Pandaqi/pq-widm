@@ -26,6 +26,7 @@
   import type { VrijstellingSoort } from "../core/spellen";
   import type { TestUitslag } from "../core/test";
   import ExecutieWeergave from "./ExecutieWeergave.svelte";
+  import SpelersLijst from "./SpelersLijst.svelte";
   import "./teksten/executie";
   import "./teksten/executie-en-lader";
 
@@ -345,6 +346,38 @@
   }
 </script>
 
+{#snippet vrijstellingActie(speler: { naam: string })}
+  {#each [...new Set(vrijstellingSoorten[speler.naam] ?? [])] as soort (soort)}
+    <button
+      class="knop is-klein"
+      class:is-aan={isGekozen(speler.naam, soort)}
+      type="button"
+      aria-pressed={isGekozen(speler.naam, soort)}
+      onclick={() => wisselVrijstelling(speler.naam, soort)}
+    >
+      {t("executie.vrijstelling.knop", {
+        naam: speler.naam,
+        aantal: vrijstellingen[speler.naam] ?? 0,
+      })}
+      ({soort})
+    </button>
+  {/each}
+  {#if (vrijstellingSoorten[speler.naam] ?? []).length === 0 && (vrijstellingen[speler.naam] ?? 0) > 0}
+    <button
+      class="knop is-klein"
+      class:is-aan={isGekozen(speler.naam)}
+      type="button"
+      aria-pressed={isGekozen(speler.naam)}
+      onclick={() => wisselVrijstelling(speler.naam)}
+    >
+      {t("executie.vrijstelling.knop", {
+        naam: speler.naam,
+        aantal: vrijstellingen[speler.naam] ?? 0,
+      })}
+    </button>
+  {/if}
+{/snippet}
+
 <section class="executie-paneel" aria-labelledby="executie-kop">
   <div class="paneel-kop">
     <div>
@@ -418,58 +451,51 @@
       <div class="kandidaten">
         <h3>{t("executie.kandidaten.titel")}</h3>
         <p class="zacht">{t("executie.kandidaten.uitleg")}</p>
-        <ol class="lijst">
-          {#each plan.volgorde as naam, index (naam)}
-            <li>
-              <span class="nummer">{index + 1}</span>
-              <span class="naam">{naam}</span>
-              {#if plan.afvallers.includes(naam)}
-                <span class="markeer fout">{t("executie.kandidaten.afvaller")}</span>
-              {:else if veilig.includes(naam)}
-                <span class="markeer goed">{t("executie.kandidaten.veilig")}</span>
-              {/if}
-            </li>
-          {/each}
-        </ol>
+        <SpelersLijst
+          variant="compact"
+          label={t("executie.kandidaten.titel")}
+          spelers={plan.volgorde.map((naam, index) => ({
+            naam,
+            nummer: index + 1,
+            badges: plan.afvallers.includes(naam)
+              ? [{ tekst: t("executie.kandidaten.afvaller"), toon: "fout" as const }]
+              : veilig.includes(naam)
+                ? [{ tekst: t("executie.kandidaten.veilig"), toon: "goed" as const }]
+                : [],
+          }))}
+        />
       </div>
 
       {#if plan.gedeeld}
         <div class="kies-blok">
           <h3>{t("executie.gedeeld.titel")}</h3>
           <p class="zacht">{t("executie.gedeeld.uitleg")}</p>
-          <div class="knoppen">
-            {#each plan.kandidaten as naam (naam)}
-              <button
-                class="knop"
-                class:is-aan={gekozenAfvaller.includes(naam)}
-                type="button"
-                aria-pressed={gekozenAfvaller.includes(naam)}
-                onclick={() => kiesAfvaller(naam)}
-              >
-                {naam}
-              </button>
-            {/each}
-          </div>
+          <SpelersLijst
+            variant="compact"
+            label={t("executie.gedeeld.titel")}
+            spelers={plan.kandidaten.map((naam) => ({
+              naam,
+              gekozen: gekozenAfvaller.includes(naam),
+            }))}
+            onKies={kiesAfvaller}
+          />
         </div>
       {:else if definitie.bron === "handmatig" || definitie.vrijstelling === "zwart"}
         <div class="kies-blok">
           <h3>{t("executie.afvallerKies.titel")}</h3>
           <p class="zacht">{t("executie.afvallerKies.uitleg")}</p>
-          <div class="knoppen">
-            {#each spelers as naam (naam)}
-              {#if naam !== mol || !definitie.molRegel}
-                <button
-                  class="knop"
-                  class:is-aan={gekozenAfvaller.includes(naam)}
-                  type="button"
-                  aria-pressed={gekozenAfvaller.includes(naam)}
-                  onclick={() => kiesAfvaller(naam)}
-                >
-                  {naam}
-                </button>
-              {/if}
-            {/each}
-          </div>
+          <SpelersLijst
+            variant="compact"
+            label={t("executie.afvallerKies.titel")}
+            spelers={spelers
+              .filter((naam) => naam !== mol || !definitie.molRegel)
+              .map((naam) => ({
+                naam,
+                mol: naam === mol,
+                gekozen: gekozenAfvaller.includes(naam),
+              }))}
+            onKies={kiesAfvaller}
+          />
           <p class="zacht">
             {gekozenAfvaller.length > 0
               ? t("executie.afvallerKies.gekozen", {
@@ -484,21 +510,18 @@
         <div class="kies-blok">
           <h3>{t("executie.veiligKies.titel")}</h3>
           <p class="zacht">{t("executie.veiligKies.uitleg")}</p>
-          <div class="knoppen">
-            {#each spelers as naam (naam)}
-              {#if naam !== mol || !definitie.molRegel}
-                <button
-                  class="knop"
-                  class:is-aan={veilig.includes(naam)}
-                  type="button"
-                  aria-pressed={veilig.includes(naam)}
-                  onclick={() => wisselVeilig(naam)}
-                >
-                  {naam}
-                </button>
-              {/if}
-            {/each}
-          </div>
+          <SpelersLijst
+            variant="compact"
+            label={t("executie.veiligKies.titel")}
+            spelers={spelers
+              .filter((naam) => naam !== mol || !definitie.molRegel)
+              .map((naam) => ({
+                naam,
+                mol: naam === mol,
+                gekozen: veilig.includes(naam),
+              }))}
+            onKies={wisselVeilig}
+          />
         </div>
       {/if}
 
@@ -506,40 +529,21 @@
         <div class="kies-blok">
           <h3>{t("executie.vrijstelling.titel")}</h3>
           <p class="zacht">{t("executie.vrijstelling.uitleg")}</p>
-          <div class="knoppen">
-            {#each spelers as naam (naam)}
-              {#if (vrijstellingSoorten[naam] ?? []).length > 0}
-                {#each [...new Set(vrijstellingSoorten[naam] ?? [])] as soort (soort)}
-                  <button
-                    class="knop"
-                    class:is-aan={isGekozen(naam, soort)}
-                    type="button"
-                    aria-pressed={isGekozen(naam, soort)}
-                    onclick={() => wisselVrijstelling(naam, soort)}
-                  >
-                    {t("executie.vrijstelling.knop", {
-                      naam,
-                      aantal: vrijstellingen[naam] ?? 0,
-                    })}
-                    ({soort})
-                  </button>
-                {/each}
-              {:else if (vrijstellingen[naam] ?? 0) > 0}
-                <button
-                  class="knop"
-                  class:is-aan={isGekozen(naam)}
-                  type="button"
-                  aria-pressed={isGekozen(naam)}
-                  onclick={() => wisselVrijstelling(naam)}
-                >
-                  {t("executie.vrijstelling.knop", {
-                    naam,
-                    aantal: vrijstellingen[naam] ?? 0,
-                  })}
-                </button>
-              {/if}
-            {/each}
-          </div>
+          <SpelersLijst
+            variant="compact"
+            label={t("executie.vrijstelling.titel")}
+            spelers={spelers
+              .filter(
+                (naam) =>
+                  (vrijstellingSoorten[naam] ?? []).length > 0 ||
+                  (vrijstellingen[naam] ?? 0) > 0,
+              )
+              .map((naam) => ({
+                naam,
+                badges: [{ tekst: `${vrijstellingen[naam] ?? 0}×`, toon: "let" as const }],
+              }))}
+            actie={vrijstellingActie}
+          />
           <p class="zacht">{t("executie.vrijstelling.note")}</p>
         </div>
       {/if}
@@ -672,20 +676,29 @@
       <div class="zij-kolom">
         <div class="onthullingen">
           <h3>{t("executie.kandidaten.titel")}</h3>
-          <ol class="lijst">
-            {#each ceremonie.volgorde as naam, index (naam)}
-              {#if index <= ceremonie.index}
-                <li class:huidig={index === ceremonie.index}>
-                  <span class="nummer">{index + 1}</span>
-                  <span class="naam">{naam}</span>
-                  <span class="kleur {kleurVoor(naam)}">
-                    <span aria-hidden="true">{kleurLabel(kleurVoor(naam)).icoon}</span>
-                    {kleurLabel(kleurVoor(naam)).tekst}
-                  </span>
-                </li>
-              {/if}
-            {/each}
-          </ol>
+          <SpelersLijst
+            variant="compact"
+            label={t("executie.kandidaten.titel")}
+            spelers={ceremonie.volgorde
+              .map((naam, index) => ({ naam, index }))
+              .filter(({ index }) => index <= ceremonie.index)
+              .map(({ naam, index }) => ({
+                naam,
+                nummer: index + 1,
+                gekozen: index === ceremonie.index,
+                badges: [
+                  {
+                    tekst: `${kleurLabel(kleurVoor(naam)).icoon} ${kleurLabel(kleurVoor(naam)).tekst}`,
+                    toon:
+                      kleurVoor(naam) === "groen"
+                        ? ("goed" as const)
+                        : kleurVoor(naam) === "rood"
+                          ? ("fout" as const)
+                          : ("let" as const),
+                  },
+                ],
+              }))}
+          />
         </div>
 
         {#if definitie.jury !== "nee"}
@@ -708,14 +721,14 @@
         {#if definitie.weergave === "eigenScherm"}
           <div class="eigen-scherm">
             <h3>{t("executie.speler.titel")}</h3>
-            <ul class="lijst">
-              {#each spelers as naam (naam)}
-                <li>
-                  <span class="naam">{naam}</span>
-                  <span class="kleur">{eigenSchermVoor(naam)}</span>
-                </li>
-              {/each}
-            </ul>
+            <SpelersLijst
+              variant="compact"
+              label={t("executie.speler.titel")}
+              spelers={spelers.map((naam) => ({
+                naam,
+                detail: eigenSchermVoor(naam),
+              }))}
+            />
           </div>
         {/if}
       </div>
@@ -733,31 +746,31 @@
           <div>
             <h4>{t("executie.terugblik.afvallers")}</h4>
             {#if terugblik.afvallers.length > 0}
-              <ul>
-                {#each terugblik.afvallers as naam (naam)}
-                  <li>{naam}</li>
-                {/each}
-              </ul>
+              <SpelersLijst
+                variant="compact"
+                spelers={terugblik.afvallers.map((naam) => ({
+                  naam,
+                  afgevallen: true,
+                }))}
+              />
             {:else}
               <p>{t("executie.terugblik.geen")}</p>
             {/if}
           </div>
           <div>
             <h4>{t("executie.terugblik.overgebleven")}</h4>
-            <ul>
-              {#each terugblik.overgebleven as naam (naam)}
-                <li>{naam}</li>
-              {/each}
-            </ul>
+            <SpelersLijst
+              variant="compact"
+              spelers={terugblik.overgebleven.map((naam) => ({ naam }))}
+            />
           </div>
           {#if terugblik.terugkomers.length > 0}
             <div>
               <h4>{t("executie.terugblik.terugkomers")}</h4>
-              <ul>
-                {#each terugblik.terugkomers as naam (naam)}
-                  <li>{naam}</li>
-                {/each}
-              </ul>
+              <SpelersLijst
+                variant="compact"
+                spelers={terugblik.terugkomers.map((naam) => ({ naam }))}
+              />
             </div>
           {/if}
         </div>
@@ -922,43 +935,6 @@
     color: var(--thema-tekst);
   }
 
-  .lijst {
-    display: grid;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .lijst li {
-    display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.55rem 0.7rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.5rem;
-    background: var(--thema-veld);
-    min-inline-size: 0;
-  }
-
-  .lijst li.huidig {
-    border-color: var(--thema-accent);
-    box-shadow: inset 3px 0 0 var(--thema-accent);
-  }
-
-  .nummer {
-    color: var(--thema-tekst-zwak);
-    font-family: var(--thema-font-cijfers);
-    font-size: 0.8rem;
-  }
-
-  .naam {
-    font-weight: 650;
-    overflow-wrap: anywhere;
-    min-inline-size: 0;
-  }
-
   .markeer {
     justify-self: end;
     padding: 0.15rem 0.5rem;
@@ -968,16 +944,6 @@
     font-size: 0.72rem;
     font-weight: 700;
     white-space: nowrap;
-  }
-
-  .markeer.fout {
-    background: color-mix(in srgb, var(--thema-gevaar) 18%, transparent);
-    color: var(--thema-gevaar);
-  }
-
-  .markeer.goed {
-    background: color-mix(in srgb, var(--thema-succes) 18%, transparent);
-    color: var(--thema-succes);
   }
 
   .knoppen {
@@ -1051,33 +1017,6 @@
     font-weight: 700;
   }
 
-  .kleur {
-    justify-self: end;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.15rem 0.5rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--thema-tekst) 8%, transparent);
-    font-size: 0.75rem;
-    white-space: nowrap;
-  }
-
-  .kleur.groen {
-    background: color-mix(in srgb, var(--thema-succes) 20%, transparent);
-    color: var(--thema-succes);
-  }
-
-  .kleur.rood {
-    background: color-mix(in srgb, var(--thema-gevaar) 20%, transparent);
-    color: var(--thema-gevaar);
-  }
-
-  .kleur.passeer {
-    background: color-mix(in srgb, var(--thema-waarschuwing) 18%, transparent);
-    color: var(--thema-waarschuwing);
-  }
-
   .terugblik {
     gap: 1.25rem;
   }
@@ -1093,13 +1032,6 @@
     border: 1px solid var(--thema-lijn);
     border-radius: 0.5rem;
     background: var(--thema-veld);
-  }
-
-  .overzicht ul {
-    display: grid;
-    gap: 0.3rem;
-    margin: 0;
-    padding-inline-start: 1.1rem;
   }
 
   .mol-tekst {
@@ -1121,13 +1053,7 @@
   }
 
   @media (max-width: 30rem) {
-    .lijst li {
-      grid-template-columns: 1.6rem minmax(0, 1fr);
-    }
-
-    .kleur,
     .markeer {
-      grid-column: 2;
       justify-self: start;
     }
   }

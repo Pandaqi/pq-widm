@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { seedSpellenSessie, SPELLEN_MINIMAAL_WIDM } from "./helpers";
 
-test("de spelleider beheert jokers, kas en een veiling en draait een stap terug", async ({
+test("de spelleider beheert jokers, de pot en een veiling en draait een stap terug", async ({
   page,
 }) => {
   await seedSpellenSessie(page);
@@ -15,13 +15,13 @@ test("de spelleider beheert jokers, kas en een veiling en draait een stap terug"
   await jokerTeller.getByRole("button", { name: "+1" }).click();
   await expect(jokerTeller).toContainText("Jokers: 1");
 
-  await page.getByRole("tab", { name: "Kas" }).click();
+  await page.getByRole("tab", { name: "Pot" }).click();
   await page.getByLabel("Bedrag").fill("250");
   await page.getByRole("button", { name: "Pot + bedrag" }).click();
   await expect(page.locator(".cijfers div", { hasText: "Pot" })).toContainText(
     "€ 250",
   );
-  await page.getByRole("button", { name: "Kas + bedrag" }).click();
+  await page.getByRole("button", { name: "Pot + bedrag" }).click();
 
   await page.getByRole("tab", { name: "Veiling" }).click();
   await page.getByRole("button", { name: "Nieuwe veiling" }).click();
@@ -87,7 +87,7 @@ test("de stand blijft na een herlaad en de veilingklok en penningmeester werken"
     page.locator(".speler-kaart", { hasText: "Noor" }).locator(".teller", { hasText: "Jokers" }),
   ).toContainText("Jokers: 1");
 
-  await page.getByRole("tab", { name: "Kas" }).click();
+  await page.getByRole("tab", { name: "Pot" }).click();
   await page.getByLabel("Penningmeester").selectOption("Bram");
   await page.getByRole("button", { name: "Wissel penningmeester" }).click();
   await expect(page.locator(".vlak", { hasText: "Huidige penningmeester" })).toContainText(

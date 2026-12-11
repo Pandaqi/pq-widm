@@ -40,12 +40,10 @@ describe("bestandsnamen", () => {
     expect(bestandsnaamVoor("", "tekst")).toBe("pakket.widm");
   });
 
-  test("de bestandskiezer accepteert oud en nieuw", () => {
-    expect(IMPORT_ACCEPT).toContain(".widm");
-    expect(IMPORT_ACCEPT).toContain(".widm-pakket");
-    expect(IMPORT_ACCEPT).toContain(".widmpakket");
-    expect(IMPORT_ACCEPT).toContain(".widm-thema");
-    expect(IMPORT_ACCEPT).toContain("application/zip");
+  test("de bestandskiezer toont elk bestand en het soort wordt geraden", () => {
+    expect(IMPORT_ACCEPT).toBe("*/*");
+    expect(herkenBestand("avond.txt")).toBe("onbekend");
+    expect(herkenBestand("avond.widm-thema")).toBe("thema");
   });
 
   test("alleen pakket en thema zijn zips", () => {

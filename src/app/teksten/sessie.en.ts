@@ -151,6 +151,9 @@ export const sessieTekstenEn = {
   "instellingen.thema": "Theme",
   "instellingen.thema.eigen": "custom theme",
   "instellingen.groteTekst": "Large text",
+  "instellingen.notificaties": "Show notifications",
+  "instellingen.notificaties.uitleg":
+    "Short messages about your last action appear as a floating notification. You can always close them.",
   "instellingen.uitlegOpen": "Open explanations right away",
   "instellingen.uitlegOpen.uitleg":
     "Opens the explanation on every new page. You can always close it.",

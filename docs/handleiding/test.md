@@ -161,6 +161,10 @@ Een vraag zonder `Correct` telt niet mee. De host ziet dat als waarschuwing
 vóór de start. Zo blijft een half ingevulde test bruikbaar zonder stilletjes
 verkeerde punten te geven.
 
+Bij een gelijke score verliest de langzaamste speler. De tijd die de speler
+voor de hele test nodig had telt dus mee als tiebreak. Zo hoeft de spelleider
+niet zelf een afvaller te kiezen wanneer twee spelers even goed scoren.
+
 ### Alle sleutels van de test
 
 | Sleutel | Wat je invult | Standaard |
@@ -169,7 +173,7 @@ verkeerde punten te geven.
 | `Modus` | `Live`, `Los` of `Gedeeld` | `Live` |
 | `Punten` | Punten voor een goed antwoord | `1` |
 | `Straf` | Punten die een fout antwoord kost | `0` |
-| `Winst` | `MeesteGoed`, `Snelste`, `SnelsteTijd`, `MinsteFouten` of `HoogsteScore` | `MeesteGoed` |
+| `Winst` | `MeesteGoed`, `Snelste` of `MinsteFouten` | `MeesteGoed` |
 | `Troeven` | Toegestane troeven, gescheiden door een pijp | leeg |
 | `TroefPerSpeler` | Aantal troeven per speler voor de hele test | `1` |
 | `Jokerpunten` | Extra punten van een joker | `1` |

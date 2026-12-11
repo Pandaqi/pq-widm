@@ -312,6 +312,7 @@ export async function seedTimerSessie(
 export async function seedExecutieSessie(
   page: Page,
   tekst: string = EXECUTIE_WIDM,
+  overschrijf = false,
 ): Promise<void> {
   const sessie = proefSessie();
   sessie.naam = "Executieavond";
@@ -328,13 +329,18 @@ export async function seedExecutieSessie(
     thema: "basis",
   };
   // Alleen de eerste keer zaaien, zodat een herlaad de bewaarde stand houdt.
-  await page.addInitScript((data) => {
-    if (localStorage.getItem("pqwidm:v1:sessies")) return;
-    localStorage.setItem(
-      "pqwidm:v1:sessies",
-      JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
-    );
-  }, sessie);
+  // Een test die al een andere sessie zaaide, kan met `overschrijf` toch
+  // deze sessie als actieve sessie klaarzetten.
+  await page.addInitScript(
+    ({ data, overschrijf }) => {
+      if (!overschrijf && localStorage.getItem("pqwidm:v1:sessies")) return;
+      localStorage.setItem(
+        "pqwidm:v1:sessies",
+        JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
+      );
+    },
+    { data: sessie, overschrijf },
+  );
   await seedAlleenLokaal(page);
 }
 
@@ -450,6 +456,40 @@ export async function seedTestSessie(
           ? VOORBEELD_WIDM.replace("Modus => Live", "Modus => Gedeeld")
           : VOORBEELD_WIDM,
     thema: "basis",
+  };
+  await page.addInitScript((data) => {
+    if (localStorage.getItem("pqwidm:v1:sessies")) return;
+    localStorage.setItem(
+      "pqwidm:v1:sessies",
+      JSON.stringify({ versie: 1, sessies: [data], actief: data.id }),
+    );
+  }, sessie);
+  await seedAlleenLokaal(page);
+}
+
+/** Een onthulde test met een gekozen afvaller, klaar voor de executie. */
+export async function seedTestExecutieSessie(
+  page: Page,
+  afvaller = "Bram",
+): Promise<void> {
+  const sessie = proefSessie();
+  sessie.pakket = {
+    naam: "Demo",
+    tekst: MOL_PANEEL_WIDM,
+    thema: "basis",
+  };
+  sessie.extra.test = {
+    versie: 1,
+    id: "test-1",
+    toolId: "test",
+    toolNaam: "Test",
+    naam: "De test",
+    status: "onthuld",
+    gestartOp: "2026-12-06T19:00:00.000Z",
+    onthuldOp: "2026-12-06T19:30:00.000Z",
+    afvaller,
+    executie: true,
+    antwoorden: {},
   };
   await page.addInitScript((data) => {
     if (localStorage.getItem("pqwidm:v1:sessies")) return;

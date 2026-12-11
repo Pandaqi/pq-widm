@@ -152,6 +152,9 @@ export const sessieTeksten = {
   "instellingen.thema": "Thema",
   "instellingen.thema.eigen": "eigen thema",
   "instellingen.groteTekst": "Grote tekst",
+  "instellingen.notificaties": "Meldingen tonen",
+  "instellingen.notificaties.uitleg":
+    "Korte berichten over wat je net deed verschijnen als zwevend bericht. Je kunt ze altijd wegklikken.",
   "instellingen.uitlegOpen": "Uitleg meteen openen",
   "instellingen.uitlegOpen.uitleg":
     "Opent de uitleg bij een nieuwe pagina meteen. Je kunt hem altijd sluiten.",

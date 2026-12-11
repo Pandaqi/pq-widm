@@ -290,6 +290,37 @@ describe("uitslag", () => {
     expect(uitslag.afvaller).toBeUndefined();
   });
 
+  test("bij een gelijke score verliest de langzaamste speler", () => {
+    const test = definitie();
+    const snel = {
+      ...stand({ v1: { waarde: "Op zolder" }, v2: { waarde: "12" } }),
+      tijd: 5_000,
+    };
+    const langzaam = {
+      ...stand({ v1: { waarde: "Op zolder" }, v2: { waarde: "12" } }),
+      tijd: 50_000,
+    };
+    const sessie = testsessie({
+      Tiamo: snel,
+      Noor: stand({ v1: { waarde: "Fout" } }),
+      Bram: langzaam,
+      Jada: stand({ v1: { waarde: "Fout" } }),
+    });
+    const uitslag = berekenUitslag(
+      test,
+      sessie,
+      pakket().spelers,
+      "Noor",
+    );
+    expect(uitslag.regels[0]?.speler).toBe("Tiamo");
+    expect(uitslag.afvaller).toBe("Jada");
+    expect(
+      uitslag.regels.find((regel) => regel.speler === "Bram")?.rang,
+    ).toBeGreaterThan(
+      uitslag.regels.find((regel) => regel.speler === "Tiamo")?.rang ?? 0,
+    );
+  });
+
   test("gebruikt de gekozen kandidaat bij een gelijke stand", () => {
     const test = definitie();
     const sessie = testsessie({

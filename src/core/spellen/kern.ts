@@ -876,7 +876,9 @@ export function stopVeilingKlok(
 
 function beschikbaarGeld(state: SpellenState, speler: string): number {
   if (state.kasSoort === "speler") return state.bezit[speler]?.geld ?? 0;
-  return state.kas;
+  // De pot en de kas zijn samen het geld van de groep. De pot is de zichtbare
+  // naam, de kas blijft bestaan voor oude pakketten en bestaande standen.
+  return state.kas + state.pot;
 }
 
 export function plaatsBod(
@@ -945,7 +947,7 @@ export function sluitVeiling(
   const betaalbaar =
     volgende.kasSoort === "speler"
       ? volgende.bezit[winnaar.speler]?.geld ?? 0
-      : volgende.kas;
+      : volgende.kas + volgende.pot;
   if (betaalbaar < winnaar.bod) {
     return fout(state, "De winnaar kan het bod niet meer betalen.");
   }
@@ -955,10 +957,15 @@ export function sluitVeiling(
       0,
       -volgende.bezit[winnaar.speler]!.geld,
     );
+    volgende.pot += winnaar.bod;
   } else {
-    volgende.kas -= winnaar.bod;
+    // Betaal eerst uit de kas en daarna uit de pot. Zo blijft een oude stand
+    // met alleen kas werken, en kan een nieuwe stand ook uit de pot bieden.
+    const uitKas = Math.min(volgende.kas, winnaar.bod);
+    volgende.kas -= uitKas;
+    volgende.pot = Math.max(0, volgende.pot - (winnaar.bod - uitKas));
+    volgende.pot += winnaar.bod;
   }
-  volgende.pot += winnaar.bod;
   transactie(volgende, betaalrekening, "pot", winnaar.bod, `Veiling ${doel.kavel}`, actor, tijd);
   voegKavelToe(volgende, winnaar.speler, doel.kavel);
   doel.status = "gesloten";
@@ -1303,6 +1310,19 @@ export function draaiTerug(
     },
   ];
   return { state: volgende, ok: true };
+}
+
+/**
+ * Oude standen bewaarden groepslgeld in `kas`. De zichtbare naam is nu de pot.
+ * Deze migratie maakt dat geld zichtbaar en uitgaveklaar zonder de oude stand
+ * te verliezen.
+ */
+export function migreerKasNaarPot(state: SpellenState): SpellenState {
+  if (state.kas <= 0) return state;
+  const volgende = kopie(state);
+  volgende.pot += volgende.kas;
+  volgende.kas = 0;
+  return volgende;
 }
 
 export function leesSpellenState(

@@ -256,6 +256,9 @@ function veldMap(velden: Record<string, VeldDef>): Map<string, GevondenVeld> {
   for (const [sleutel, veld] of Object.entries(velden)) {
     map.set(normaliseer(sleutel), { sleutel, veld });
     map.set(normaliseer(veld.label), { sleutel, veld });
+    for (const alias of veld.aliassen ?? []) {
+      map.set(normaliseer(alias), { sleutel, veld });
+    }
   }
   return map;
 }
@@ -322,10 +325,11 @@ function verwerkVelden(
 }
 
 function pasSpelerToe(speler: WidmSpeler, doel: Doel): void {
-  const { kleur, team, code } = doel.waarden;
+  const { kleur, team, code, mol } = doel.waarden;
   if (typeof kleur === "string") speler.kleur = kleur;
   if (typeof team === "string") speler.team = team;
   if (typeof code === "string") speler.code = code;
+  if (typeof mol === "boolean") speler.mol = mol;
 }
 
 function pasOpdrachtToe(opdracht: WidmOpdracht, doel: Doel): void {
@@ -1268,6 +1272,53 @@ export function parseWidm(tekst: string, opties: WidmOpties = {}): WidmResultaat
     }
   }
   pakket.extra = pakketDoel.extra;
+
+  // Een korte spelerslijst in het pakketblok is gelijk aan # Spelers.
+  const spelersUitPakket = pakketWaarden.spelers;
+  if (Array.isArray(spelersUitPakket)) {
+    for (const ruw of spelersUitPakket) {
+      const spelerNaam = String(ruw).trim();
+      if (!spelerNaam) continue;
+      if (pakket.spelers.some((speler) => zelfde(speler.naam, spelerNaam))) {
+        continue;
+      }
+      pakket.spelers.push({ naam: spelerNaam, extra: {} });
+    }
+  }
+
+  // De mol mag in het pakketblok staan of bij een speler met Mol => Ja.
+  const molUitPakket = tekstVan(pakketWaarden, "mol")?.trim();
+  if (molUitPakket) {
+    if (pakket.mol && !zelfde(pakket.mol, molUitPakket)) {
+      meld(
+        "waarschuwing",
+        pakketRegel || 1,
+        "DUBBELE_MOL",
+        t("diagnose.DUBBELE_MOL", {
+          oud: pakket.mol,
+          nieuw: molUitPakket,
+        }),
+      );
+    }
+    pakket.mol = molUitPakket;
+    molRegel = pakketRegel || 1;
+  }
+  const gemarkeerdeMol = pakket.spelers.find((speler) => speler.mol === true);
+  if (gemarkeerdeMol) {
+    if (pakket.mol && !zelfde(pakket.mol, gemarkeerdeMol.naam)) {
+      meld(
+        "waarschuwing",
+        pakketRegel || 1,
+        "DUBBELE_MOL",
+        t("diagnose.DUBBELE_MOL", {
+          oud: pakket.mol,
+          nieuw: gemarkeerdeMol.naam,
+        }),
+      );
+    }
+    pakket.mol = gemarkeerdeMol.naam;
+    molRegel = pakketRegel || 1;
+  }
 
   // Verwijzingen en verplichte velden controleren.
   if (pakket.mol) {

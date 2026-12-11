@@ -7,8 +7,10 @@
     type MolGeheimStatus,
     type MolHint,
     type MolSessie,
+    type MolTeller,
     type MolTellerSoort,
   } from "../core/mol";
+  import SpelersLijst from "./SpelersLijst.svelte";
   import "../tools/mol/teksten-lader";
 
   interface Props {
@@ -124,7 +126,57 @@
       reden.trim() || t("mol.paneel.jokers.handmatig"),
     );
   }
+
+  function tellerVoor(naam: string): MolTeller {
+    return mol
+      ? molTeller(mol.state, naam)
+      : { jokers: 0, vrijstellingen: 0 };
+  }
 </script>
+
+{#snippet codeActie(speler: { naam: string })}
+  <button class="knop klein" type="button" onclick={() => onRolBestand(speler.naam)}>
+    {t("mol.paneel.rolcheck.bestand")}
+  </button>
+{/snippet}
+
+{#snippet jokerActie(speler: { naam: string })}
+  {@const teller = tellerVoor(speler.naam)}
+  <button
+    class="knop klein"
+    type="button"
+    aria-label={`${speler.naam}: ${t("mol.paneel.jokers.joker")} ${t("mol.paneel.jokers.plus")}`}
+    onclick={() => voegToe(speler.naam, "joker", 1)}
+  >
+    + {t("mol.paneel.jokers.joker")}
+  </button>
+  <button
+    class="knop klein"
+    type="button"
+    disabled={teller.jokers === 0}
+    aria-label={`${speler.naam}: ${t("mol.paneel.jokers.joker")} ${t("mol.paneel.jokers.min")}`}
+    onclick={() => voegToe(speler.naam, "joker", -1)}
+  >
+    − {t("mol.paneel.jokers.joker")}
+  </button>
+  <button
+    class="knop klein"
+    type="button"
+    aria-label={`${speler.naam}: ${t("mol.paneel.jokers.vrijstelling")} ${t("mol.paneel.jokers.plus")}`}
+    onclick={() => voegToe(speler.naam, "vrijstelling", 1)}
+  >
+    + {t("mol.paneel.jokers.vrijstelling")}
+  </button>
+  <button
+    class="knop klein"
+    type="button"
+    disabled={teller.vrijstellingen === 0}
+    aria-label={`${speler.naam}: ${t("mol.paneel.jokers.vrijstelling")} ${t("mol.paneel.jokers.min")}`}
+    onclick={() => voegToe(speler.naam, "vrijstelling", -1)}
+  >
+    − {t("mol.paneel.jokers.vrijstelling")}
+  </button>
+{/snippet}
 
 <section class="mol-paneel" aria-labelledby="mol-paneel-kop">
   <span class="meta">{t("mol.meta")}</span>
@@ -227,32 +279,26 @@
           </button>
         </div>
         <p class="meta">{t("mol.paneel.rolcheck.uitlegCodes")}</p>
-        <ul class="codes">
-          {#each spelers as speler (speler)}
-            {@const codes = mol.state.codes.filter(
-              (item) => item.speler === speler,
-            )}
-            <li class="code-rij">
-              <span class="naam">{speler}</span>
-              {#if codesZichtbaar}
-                {#each codes as code (code.code)}
-                  <code class="code">{code.code}</code>
-                {:else}
-                  <code class="code">------</code>
-                {/each}
-              {:else}
-                <span class="code verborgen" aria-hidden="true">••••••</span>
-              {/if}
-              <button
-                class="knop"
-                type="button"
-                onclick={() => onRolBestand(speler)}
-              >
-                {t("mol.paneel.rolcheck.bestand")}
-              </button>
-            </li>
-          {/each}
-        </ul>
+        <SpelersLijst
+          variant="compact"
+          label={t("mol.paneel.rolcheck.titel")}
+          spelers={spelers.map((speler) => {
+            const codes = mol.state.codes.filter((item) => item.speler === speler);
+            return {
+              naam: speler,
+              klasse: "code-rij",
+              badges: codesZichtbaar
+                ? codes.length > 0
+                  ? codes.map((code) => ({
+                      tekst: code.code,
+                      code: true,
+                    }))
+                  : [{ tekst: "------", code: true }]
+                : [{ tekst: "••••••", code: true, klasse: "verborgen" }],
+            };
+          })}
+          actie={codeActie}
+        />
       </section>
     {/if}
 
@@ -525,56 +571,21 @@
           bind:value={reden}
           placeholder={t("mol.paneel.jokers.handmatig")}
         />
-        <ul class="jokerlijst">
-          {#each spelers as speler (speler)}
-            {@const teller = molTeller(mol.state, speler)}
-            <li class="joker-rij">
-              <span class="naam">{speler}</span>
-              <span class="teller">
-                {t("mol.paneel.jokers.teller", {
-                  jokers: teller.jokers,
-                  vrijstellingen: teller.vrijstellingen,
-                })}
-              </span>
-              <span class="joker-acties">
-                <button
-                  class="knop klein"
-                  type="button"
-                  aria-label={`${speler}: ${t("mol.paneel.jokers.joker")} ${t("mol.paneel.jokers.plus")}`}
-                  onclick={() => voegToe(speler, "joker", 1)}
-                >
-                  + {t("mol.paneel.jokers.joker")}
-                </button>
-                <button
-                  class="knop klein"
-                  type="button"
-                  disabled={teller.jokers === 0}
-                  aria-label={`${speler}: ${t("mol.paneel.jokers.joker")} ${t("mol.paneel.jokers.min")}`}
-                  onclick={() => voegToe(speler, "joker", -1)}
-                >
-                  − {t("mol.paneel.jokers.joker")}
-                </button>
-                <button
-                  class="knop klein"
-                  type="button"
-                  aria-label={`${speler}: ${t("mol.paneel.jokers.vrijstelling")} ${t("mol.paneel.jokers.plus")}`}
-                  onclick={() => voegToe(speler, "vrijstelling", 1)}
-                >
-                  + {t("mol.paneel.jokers.vrijstelling")}
-                </button>
-                <button
-                  class="knop klein"
-                  type="button"
-                  disabled={teller.vrijstellingen === 0}
-                  aria-label={`${speler}: ${t("mol.paneel.jokers.vrijstelling")} ${t("mol.paneel.jokers.min")}`}
-                  onclick={() => voegToe(speler, "vrijstelling", -1)}
-                >
-                  − {t("mol.paneel.jokers.vrijstelling")}
-                </button>
-              </span>
-            </li>
-          {/each}
-        </ul>
+        <SpelersLijst
+          label={t("mol.paneel.jokers.titel")}
+          spelers={spelers.map((speler) => {
+            const teller = tellerVoor(speler);
+            return {
+              naam: speler,
+              klasse: "joker-rij",
+              detail: t("mol.paneel.jokers.teller", {
+                jokers: teller.jokers,
+                vrijstellingen: teller.vrijstellingen,
+              }),
+            };
+          })}
+          actie={jokerActie}
+        />
         <div class="acties">
           <button class="knop" type="button" onclick={() => onPrint("joker")}>
             {t("mol.paneel.jokers.printJoker")}
@@ -656,9 +667,7 @@
   .startlijst,
   .vraaglijst,
   .hintlijst,
-  .geheimlijst,
-  .jokerlijst,
-  .codes {
+  .geheimlijst {
     display: grid;
     gap: 0.9rem;
     margin: 0;
@@ -715,39 +724,6 @@
     color: var(--thema-waarschuwing);
   }
 
-  .code-rij,
-  .joker-rij {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.7rem 0.85rem;
-    border-radius: 0.5rem;
-    background: var(--thema-paneel-2);
-    min-inline-size: 0;
-  }
-
-  .code-rij .naam,
-  .joker-rij .naam {
-    font-weight: 700;
-    overflow-wrap: anywhere;
-  }
-
-  .code {
-    font-family: var(--thema-font-cijfers);
-    font-size: 1.15rem;
-    letter-spacing: 0.16em;
-    padding: 0.25rem 0.45rem;
-    border-radius: 0.35rem;
-    background: var(--thema-achtergrond);
-    overflow-wrap: anywhere;
-  }
-
-  .code.verborgen {
-    letter-spacing: 0.2em;
-    color: var(--thema-tekst-zwak);
-  }
-
   .vraag,
   .hint,
   .geheim {
@@ -795,16 +771,6 @@
     background: var(--thema-paneel-2);
     color: var(--thema-tekst);
     font: inherit;
-  }
-
-  .joker-rij .teller {
-    overflow-wrap: anywhere;
-  }
-
-  .joker-acties {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
   }
 
   .knop.klein {

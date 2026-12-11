@@ -134,8 +134,8 @@ export const testTeksten = {
   "test.afvaller.bevestig": "Stuur {naam} naar de executie?",
   "test.executie.titel": "Naar de executie",
   "test.executie.uitleg":
-    "De ranglijst staat klaar. Stuur de afvaller naar het executiescherm.",
-  "test.executie.knop": "Stuur naar executie",
+    "De ranglijst, de tijd en de afvaller gaan automatisch mee. Je hoeft niets opnieuw in te stellen.",
+  "test.executie.knop": "Start de executie met deze uitslag",
   "test.executie.klaar": "De executie staat op het scherm.",
   "test.executie.opnieuw": "Nieuwe test",
   "test.executie.opnieuw.uitleg":

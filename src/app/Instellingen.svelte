@@ -186,6 +186,19 @@
     </label>
 
     <label class="instelling-rij">
+      <span>{t("instellingen.notificaties")}</span>
+      <input
+        type="checkbox"
+        checked={instellingen.notificaties}
+        onchange={(event) =>
+          wijzig({
+            notificaties: (event.currentTarget as HTMLInputElement).checked,
+          })}
+      />
+    </label>
+    <p class="muted">{t("instellingen.notificaties.uitleg")}</p>
+
+    <label class="instelling-rij">
       <span>{t("instellingen.uitlegOpen")}</span>
       <input
         type="checkbox"

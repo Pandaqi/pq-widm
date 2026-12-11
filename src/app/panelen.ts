@@ -59,6 +59,70 @@ export function maakPaneelSleutel(
   return sleutel;
 }
 
+/**
+ * Vergelijkt een kleine kop met de grote titel. Tekens als `·`, streepjes en
+ * dubbele spaties tellen niet mee, zodat `Test · resultaten` en `Test
+ * resultaten` als hetzelfde gelden.
+ */
+function schoneKoptekst(tekst: string | null | undefined): string {
+  return (tekst ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+}
+
+/** De titeltekst zonder de vraagknop en zonder de inklapknop. */
+function titelTekst(titel: HTMLElement): string {
+  const kloon = titel.cloneNode(true) as HTMLElement;
+  for (const knop of kloon.querySelectorAll(
+    ".paneel-tip, .paneel-inklap, button, a",
+  )) {
+    knop.remove();
+  }
+  return schoneKoptekst(kloon.textContent);
+}
+
+/** Verbergt een kleine kop die precies hetzelfde zegt als de grote titel. */
+function werkDubbeleKop(sectie: HTMLElement, kop: HTMLElement): void {
+  const titel = kop.matches("h1, h2, h3")
+    ? kop
+    : kop.querySelector<HTMLElement>("h1, h2, h3");
+  if (!titel) return;
+
+  const waarde = titelTekst(titel);
+  const kandidaten = new Set<HTMLElement>();
+  for (const kind of sectie.children) {
+    if (kind instanceof HTMLElement) kandidaten.add(kind);
+  }
+  for (const klein of kop.querySelectorAll<HTMLElement>(".meta, .boven")) {
+    kandidaten.add(klein);
+  }
+
+  for (const klein of kandidaten) {
+    if (klein === titel || titel.contains(klein)) continue;
+    if (!klein.matches(".meta, .boven")) continue;
+    if (klein.closest("button, a")) continue;
+    if (klein.dataset.paneelDubbel === undefined && klein.hidden) continue;
+    const kleinWaarde = schoneKoptekst(klein.textContent);
+    if (!kleinWaarde) continue;
+    const dubbel = Boolean(waarde) && kleinWaarde === waarde;
+    klein.hidden = dubbel;
+    klein.dataset.paneelDubbel = dubbel ? "1" : "0";
+  }
+}
+
+/** De kop van een paneel: een bestaande kop, een header of de titel zelf. */
+function paneelKopVan(sectie: HTMLElement): HTMLElement | null {
+  return (
+    sectie.querySelector<HTMLElement>(":scope > .paneel-kop") ??
+    sectie.querySelector<HTMLElement>(":scope > header.kop, :scope > .kop") ??
+    sectie.querySelector<HTMLElement>(":scope > h1, :scope > h2, :scope > h3")
+  );
+}
+
 /** Een stabiel pad door de DOM, voor panelen zonder eigen id. */
 function domPad(element: HTMLElement): string {
   const delen: string[] = [];
@@ -181,7 +245,7 @@ export function startPanelen(): () => void {
   };
 
   const zetKnop = (knop: HTMLButtonElement, dicht: boolean): void => {
-    knop.textContent = dicht ? "▸" : "▾";
+    knop.textContent = dicht ? "▼" : "▲";
     knop.setAttribute("aria-expanded", String(!dicht));
     knop.setAttribute(
       "aria-label",
@@ -199,6 +263,13 @@ export function startPanelen(): () => void {
       const sectie = knop.closest<HTMLElement>("section");
       const sleutel = sectie?.dataset.paneelSleutel;
       if (sectie && sleutel) zetKnop(knop, isDicht(sectie, sleutel));
+    }
+    // Een taalwissel kan van twee verschillende koppen ineens dezelfde maken.
+    for (const sectie of document.querySelectorAll<HTMLElement>(
+      "section[data-paneel-sleutel]",
+    )) {
+      const kop = paneelKopVan(sectie);
+      if (kop) werkDubbeleKop(sectie, kop);
     }
     for (const knop of document.querySelectorAll<HTMLButtonElement>(
       ".paneel-tip-knop",
@@ -222,11 +293,19 @@ export function startPanelen(): () => void {
 
   const versierSectie = (sectie: HTMLElement): void => {
     if (klaar.has(sectie)) return;
-    const kop = sectie.querySelector<HTMLElement>(":scope > .paneel-kop");
+    const kop = paneelKopVan(sectie);
     if (!kop) return;
     klaar.add(sectie);
-
-    const titel = kop.querySelector<HTMLElement>("h1, h2, h3");
+    // Elke kop gedraagt zich als een paneelkop, ook een bestaande header.kop.
+    const titelIsKop = kop.matches("h1, h2, h3");
+    // Een paginabreedte section met losse h2 en eigen subsecties is geen
+    // paneel. Die zou bij inklappen de hele pagina verbergen.
+    if (titelIsKop && sectie.querySelector(":scope section")) return;
+    kop.classList.add("paneel-kop");
+    const titel = titelIsKop
+      ? kop
+      : kop.querySelector<HTMLElement>("h1, h2, h3");
+    werkDubbeleKop(sectie, kop);
     const basis = sectie.id || titel?.id || domPad(sectie);
     const sleutel =
       sectie.dataset.paneelSleutel ??
@@ -256,12 +335,16 @@ export function startPanelen(): () => void {
       else kop.append(tip);
     }
 
-    let knop = kop.querySelector<HTMLButtonElement>(":scope > .paneel-inklap");
+    let knop = titelIsKop
+      ? sectie.querySelector<HTMLButtonElement>(":scope > .paneel-inklap")
+      : kop.querySelector<HTMLButtonElement>(":scope > .paneel-inklap");
     if (!knop) {
       knop = document.createElement("button");
       knop.type = "button";
       knop.className = "paneel-inklap";
-      kop.append(knop);
+      // Bij een losse titel staat de knop bovenaan in de tabvolgorde.
+      if (titelIsKop) sectie.prepend(knop);
+      else kop.append(knop);
       knop.addEventListener("click", () => {
         const dicht = !sectie.classList.contains("is-ingeklapt");
         sectie.classList.toggle("is-ingeklapt", dicht);

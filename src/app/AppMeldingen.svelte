@@ -7,11 +7,13 @@
     opslagLaag: OpslagLaag;
     aantalSessies: number;
     melding: string;
+    notificaties: boolean;
     offlineTip: boolean;
     wachtOpUpdate: boolean;
     importFout: { naam: string; bericht: string } | null;
     heeftMislukteFile: boolean;
     onExportAlles: () => void;
+    onSluitMelding: () => void;
     onSluitOfflineTip: () => void;
     onHerlaad: () => void;
     onHerprobeerImport: () => void;
@@ -23,11 +25,13 @@
     opslagLaag,
     aantalSessies,
     melding,
+    notificaties,
     offlineTip,
     wachtOpUpdate,
     importFout,
     heeftMislukteFile,
     onExportAlles,
+    onSluitMelding,
     onSluitOfflineTip,
     onHerlaad,
     onHerprobeerImport,
@@ -66,9 +70,79 @@
   </section>
 {/if}
 
-{#if melding}
-  <p class="melding" role="status">{melding}</p>
+{#if melding && notificaties}
+  <div class="toast" role="status" aria-live="polite">
+    <span>{melding}</span>
+    <button
+      class="toast-sluit"
+      type="button"
+      aria-label={t("app.melding.sluit")}
+      onclick={onSluitMelding}
+    >×</button>
+  </div>
 {/if}
+
+<style>
+  .toast {
+    position: fixed;
+    inset-inline: 50%;
+    inset-block-end: 1.25rem;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    inline-size: min(34rem, calc(100vw - 2rem));
+    padding: 0.8rem 0.85rem 0.8rem 1rem;
+    border: 1px solid var(--thema-accent);
+    border-radius: 0.75rem;
+    background: var(--thema-paneel);
+    color: var(--thema-tekst);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 22%);
+    transform: translateX(-50%);
+    animation: toast-in 180ms ease-out;
+  }
+
+  .toast span {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+
+  .toast-sluit {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 2.1rem;
+    block-size: 2.1rem;
+    padding: 0;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.45rem;
+    background: var(--thema-paneel-2);
+    color: var(--thema-tekst);
+    font: inherit;
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 0.6rem);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast {
+      animation: none;
+    }
+  }
+</style>
 
 {#if offlineTip}
   <section class="melding offline-tip" role="status">

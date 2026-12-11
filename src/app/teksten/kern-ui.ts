@@ -143,6 +143,13 @@ export const kernUiTeksten = {
   "dashboard.opdrachtStart": "Start",
   "dashboard.opdrachtStop": "Stop",
   "dashboard.opdrachtOpen": "Open",
+  "dashboard.bewerk": "Bewerk dit pakket",
+  "dashboard.bewerk.uitleg":
+    "De avond pauzeert en je voortgang blijft bewaard. Hervat daarna via Home.",
+  "dashboard.bewerk.klaar":
+    "De avond is gepauzeerd. Bewerk het pakket en hervat daarna via Home.",
+  "dashboard.bewerk.geenPakket":
+    "Dit pakket is niet meer geladen. Importeer het opnieuw om te bewerken.",
   "dashboard.stop": "Stop met spelen",
   "dashboard.afronden": "Rond de avond af",
   "dashboard.afrondenConfirm":

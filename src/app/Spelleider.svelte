@@ -1785,6 +1785,7 @@
       <p class="spelleider-melding" role="status">{spelleiderMelding}</p>
     {/if}
 
+    {#if spelleiders.length > 0}
     <SpelleiderPaneel
       {sessie}
       definities={spelleiders}
@@ -1800,7 +1801,9 @@
       onProjectieOpen={onScherm}
       onLogExport={spelleiderLogExport}
     />
+    {/if}
 
+    {#if hoofdkwartieren.length > 0}
     <HoofdkwartierPaneel
       definities={hoofdkwartieren}
       sessies={hoofdkwartierSessies}
@@ -1827,7 +1830,9 @@
       onOpnameStop={onHoofdkwartierOpnameStop}
       onOpnameVerwijderen={onHoofdkwartierOpnameVerwijderen}
     />
+    {/if}
 
+    {#if schermen.length > 0}
     <SchermenPaneel
       {schermen}
       show={schermenSessie}
@@ -1840,7 +1845,9 @@
       onStop={onSchermenStop}
       onOpenScherm={onScherm}
     />
+    {/if}
 
+    {#if testen.length > 0}
     <TestPaneel
       {testen}
       {testSessie}
@@ -1857,7 +1864,9 @@
       onOpenScherm={onScherm}
       {losLink}
     />
+    {/if}
 
+    {#if codes.length > 0}
     <CodePaneel
       {codes}
       {code}
@@ -1873,7 +1882,9 @@
       onMaster={onCodeMaster}
       onOpenScherm={onScherm}
     />
+    {/if}
 
+    {#if mollen.length > 0}
     <MolPaneel
       definities={mollen}
       {mol}
@@ -1895,7 +1906,9 @@
       onPrint={onMolPrint}
       onExportGeheimen={onMolExportGeheimen}
     />
+    {/if}
 
+    {#if portofoons.length > 0}
     <PortofoonPaneel
       {portofoons}
       {portofoon}
@@ -1909,6 +1922,7 @@
       onSluit={onPortofoonSluit}
       onExport={onPortofoonExport}
     />
+    {/if}
 
     <HerinneringenPaneel
       {sessie}
@@ -1918,6 +1932,7 @@
       onExport={onHerinneringenExport}
     />
 
+    {#if timers.length > 0}
     <TimerPaneel
       {timers}
       {timer}
@@ -1929,7 +1944,9 @@
       onStop={onTimerStop}
       onOpenScherm={onScherm}
     />
+    {/if}
 
+    {#if executies.length > 0}
     <ExecutiePaneel
       {executies}
       {executie}
@@ -1946,8 +1963,11 @@
       {vrijstellingen}
       teams={spellenTeams}
       vrijstellingSoorten={spellenVrijstellingSoorten}
-      gedwongenAfvaller={spellenSessie?.state.afvaller ?? undefined}
+      gedwongenAfvaller={spellenSessie?.state.afvaller ??
+        testSessie?.afvaller ??
+        undefined}
     />
+    {/if}
 
     {#if testModus !== "los"}
       <div class="lobby-grid">

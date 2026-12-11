@@ -33,6 +33,8 @@ gebruikt en kijk in de tabel. Een voorbeeld staat eronder.
 | `Bijgewerkt` | tekst | nee | geen | geen |
 | `Taal` | tekst | nee | geen | geen |
 | `Groep` | tekst | nee | geen | geen |
+| `Spelers` | lijst | nee | geen | geen |
+| `Mol` | tekst | nee | geen | geen |
 
 ### Speler
 
@@ -41,6 +43,7 @@ gebruikt en kijk in de tabel. Een voorbeeld staat eronder.
 | `Kleur` | kleur | nee | geen | geen |
 | `Team` | tekst | nee | geen | geen |
 | `Code` | tekst | nee | geen | geen |
+| `Mol` | jaNee | nee | geen | geen |
 
 ### Opdracht
 
@@ -524,7 +527,7 @@ Jokers, kas, veiling, koffers, bommen en de jury.
 |---------|------|-----------|-----------|---------|
 | `Naam` | tekst | nee | geen | geen |
 | `Munteenheid` | tekst | nee | euro | geen |
-| `Kas` | keuze | nee | groep | groep, team, speler |
+| `Pot` | keuze | nee | groep | groep, team, speler |
 | `PotDoel` | getal | nee | 0 | geen |
 | `Jokers` | jaNee | nee | Nee | geen |
 | `Vrijstellingen` | lijst | nee | geen | geen |
@@ -610,7 +613,7 @@ Voorbeeld:
 ### Spellen
 Naam => Spellen
 Munteenheid => euro
-Kas => groep
+Pot => groep
 PotDoel => 5000
 Jokers => Ja
 Vrijstellingen => Groen | Zwart | Groep

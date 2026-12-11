@@ -18,6 +18,7 @@
   } from "./hints-sessie";
   import { actieveSessie, bewaarSessie, bronVoor, formaatBedrag } from "./opdrachten-hulp";
   import { t } from "../core/i18n";
+  import SpelersLijst from "./SpelersLijst.svelte";
 
   interface Props {
     waarden?: Record<string, unknown>;
@@ -163,16 +164,15 @@
   {:else}
     <section class="paneel">
       <h2>{t("spel.hints.wie")}</h2>
-      <div class="spelers">
-        {#each spelers as naam (naam)}
-          <button
-            class="speler"
-            class:gekozen={naam === speler}
-            type="button"
-            onclick={() => (speler = naam)}
-          >{naam}</button>
-        {/each}
-      </div>
+      <SpelersLijst
+        variant="compact"
+        label={t("spel.hints.wie")}
+        spelers={spelers.map((naam) => ({
+          naam,
+          gekozen: naam === speler,
+        }))}
+        onKies={(naam) => (speler = naam)}
+      />
       <dl class="middelen">
         <div><dt>{definitie.puntennaam}</dt><dd>{middelen.punten}</dd></div>
         <div><dt>{t("spel.hints.geld")}</dt><dd>{formaatBedrag(middelen.geld)}</dd></div>
@@ -298,28 +298,6 @@
     margin: 0;
   }
 
-  .spelers {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
-
-  .speler {
-    padding: 0.65rem 0.95rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 999px;
-    background: var(--thema-achtergrond);
-    color: var(--thema-tekst);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .speler.gekozen {
-    background: var(--thema-accent);
-    border-color: var(--thema-accent);
-    color: var(--thema-op-accent, #fff);
-    font-weight: 700;
-  }
 
   .middelen {
     display: flex;

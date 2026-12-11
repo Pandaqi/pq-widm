@@ -6,7 +6,7 @@ test("een uitgeschakeld systeem heeft geen tab of teller", async ({ page }) => {
   await page.goto("/tool/spellen");
 
   await expect(page.getByRole("tab", { name: "Spel" })).toBeVisible();
-  await expect(page.getByRole("tab", { name: "Kas" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Pot" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Bezit" })).toHaveCount(0);
   await expect(page.getByRole("tab", { name: "Veiling" })).toHaveCount(0);
   await expect(page.getByRole("tab", { name: "Koffers" })).toHaveCount(0);

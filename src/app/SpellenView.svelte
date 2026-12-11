@@ -3,7 +3,6 @@
   import { untrack } from "svelte";
   import { spellenDefinitieVanWaarden } from "../core/spellen/definitie";
   import {
-    betaalVanKas,
     brengJuryStemUit,
     draaiTerug,
     gebruikPasvraag,
@@ -23,6 +22,7 @@
     maakKoffers,
     maakSpellenState,
     maakVeiling,
+    migreerKasNaarPot,
     neemJokerAf,
     neemPasvraagAf,
     neemVerdubbelaarAf,
@@ -60,6 +60,7 @@
   } from "./spellen-sessie";
   import { standaardOpslag } from "./opslag-lagen";
   import { t } from "../core/i18n";
+  import SpelersLijst from "./SpelersLijst.svelte";
 
   interface Props {
     waarden?: Record<string, unknown>;
@@ -129,7 +130,7 @@
     return basis;
   }
 
-  const beginstand = laad();
+  const beginstand = migreerKasNaarPot(laad());
   let stand = $state<SpellenState>(beginstand);
   let tab = $state("spel");
   let melding = $state("");
@@ -258,16 +259,8 @@
     pas(pasGeldToe(stand, "pot", bedrag, reden));
   }
 
-  function voegKas(): void {
-    pas(pasGeldToe(stand, "kas", bedrag, reden));
-  }
-
-  function betaal(): void {
-    pas(betaalVanKas(stand, bedrag, `speler:${speler}`, reden));
-  }
-
   function wissel(): void {
-    pas(verplaatsGeld(stand, "kas", `speler:${speler}`, bedrag, reden));
+    pas(verplaatsGeld(stand, "pot", `speler:${speler}`, bedrag, reden));
   }
 
   function joker(spelerNaam: string, aantal: number): void {
@@ -478,7 +471,6 @@
       <h2 id="spel-kop">{t("spel.spellen.nu")}</h2>
       <div class="cijfers">
         <div><span>{t("spel.spellen.pot")}</span><strong>{geld(stand.pot)}</strong></div>
-        <div><span>{t("spel.spellen.kas")}</span><strong>{geld(stand.kas)}</strong></div>
         <div><span>{t("spel.spellen.log")}</span><strong>{stand.log.length}</strong></div>
       </div>
       <p class="muted">
@@ -501,18 +493,23 @@
     <section class="vlak" aria-labelledby="afgevallen-kop">
       <h2 id="afgevallen-kop">{t("spel.spellen.afgevallen.titel")}</h2>
       <p class="muted">{t("spel.spellen.afgevallen.uitleg")}</p>
-      <div class="chips">
-        {#each spelers as naam}
-          <label class="chip">
-            <input
-              type="checkbox"
-              checked={stand.afgevallen.includes(naam)}
-              onchange={() => toggleAfgevallen(naam)}
-            />
-            {naam}
-          </label>
-        {/each}
-      </div>
+      <SpelersLijst
+        variant="compact"
+        label={t("spel.spellen.afgevallen.titel")}
+        spelers={spelers.map((naam) => {
+          const af = stand.afgevallen.includes(naam);
+          return {
+            naam,
+            afgevallen: af,
+            gekozen: af,
+            aria: `${naam}, ${t("spel.spellen.afgevallen.titel")}`,
+            badges: af
+              ? [{ tekst: t("spel.spellen.afgevallen.titel"), toon: "fout" as const }]
+              : [],
+          };
+        })}
+        onKies={toggleAfgevallen}
+      />
     </section>
 
     <section class="vlak" aria-labelledby="log-kop">
@@ -531,13 +528,18 @@
           {@const bezit = stand.bezit[naam]}
           {#if bezit}
             <article class="speler-kaart">
-              <h3>{naam}</h3>
-              <p class="muted">
-                {t("spel.spellen.schuld", {
-                  geld: geld(bezit.geld),
-                  schuld: geld(bezit.schuld),
-                })}
-              </p>
+              <SpelersLijst
+                variant="compact"
+                spelers={[
+                  {
+                    naam,
+                    detail: t("spel.spellen.schuld", {
+                      geld: geld(bezit.geld),
+                      schuld: geld(bezit.schuld),
+                    }),
+                  },
+                ]}
+              />
               {#if definitie.jokers}
                 <div class="teller">
                   <span>{t("spel.spellen.jokers", { aantal: bezit.jokers })}</span>
@@ -693,7 +695,6 @@
       <h2 id="kas-kop">{t("spel.spellen.kas.titel")}</h2>
       <div class="cijfers">
         <div><span>{t("spel.spellen.pot")}</span><strong>{geld(stand.pot)}</strong></div>
-        <div><span>{t("spel.spellen.kas")}</span><strong>{geld(stand.kas)}</strong></div>
         <div><span>{t("spel.spellen.schulden")}</span><strong>{geld(
           Object.values(stand.bezit).reduce((som, item) => som + item.schuld, 0),
         )}</strong></div>
@@ -730,8 +731,6 @@
       </div>
       <div class="chips">
         <button class="knop" type="button" onclick={voegPot}>{t("spel.spellen.pot.bedrag")}</button>
-        <button type="button" onclick={voegKas}>{t("spel.spellen.kas.bedrag")}</button>
-        <button type="button" onclick={betaal}>{t("spel.spellen.betaal.kas")}</button>
         <button type="button" onclick={wissel}>{t("spel.spellen.kas.speler")}</button>
         <button type="button" onclick={inzetten}>{t("spel.spellen.inzet.vraag")}</button>
       </div>
@@ -1182,23 +1181,6 @@
     margin: 0;
     padding-inline-start: 1.1rem;
     line-height: 1.5;
-  }
-
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-block-size: 2.75rem;
-    padding: 0.3rem 0.6rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.6rem;
-    background: var(--thema-paneel-2);
-  }
-
-  .chip input {
-    inline-size: 1.2rem;
-    block-size: 1.2rem;
-    min-block-size: 0;
   }
 
   @media (max-width: 480px) {

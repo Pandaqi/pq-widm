@@ -1,6 +1,7 @@
 import {
   basisVanBestandsnaam,
   herkenBestand,
+  raadBestandssoort,
   taalVanBestandsnaam,
   type Bestandssoort,
 } from "../core/bestandsnamen";
@@ -53,6 +54,35 @@ export interface ImportResultaat {
   resultaat?: WidmResultaatBestand;
   rol?: WidmRolBestand;
   diagnoses?: FormaatDiagnose[];
+}
+
+/** Leest bytes als tekst. Een NUL-byte of kapotte UTF-8 is geen tekst. */
+function leesAlsTekst(bytes: Uint8Array): string | undefined {
+  try {
+    const tekst = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return tekst.includes("\u0000") ? undefined : tekst;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Een expliciete extensie wint. Zonder bekende extensie kijkt de app naar de
+ * inhoud: zip, JSON-soort of WIDM-secties. Losse tekst blijft leesbaar, zodat
+ * een tikfout in een pakket nog steeds een bruikbare diagnose geeft.
+ */
+async function bepaalBestandssoort(file: File): Promise<Bestandssoort> {
+  const expliciet = herkenBestand(file.name);
+  if (expliciet !== "onbekend") return expliciet;
+
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const geraden = raadBestandssoort(file.name, bytes);
+  if (geraden !== "onbekend") return geraden;
+
+  if (leesAlsTekst(bytes) === undefined) {
+    throw new Error(t("app.import.binary"));
+  }
+  return "tekst";
 }
 
 function eersteFout(
@@ -165,7 +195,7 @@ export async function importeerBestand({
   toonMelding,
   bevestig,
 }: ImporteerOpties): Promise<ImportResultaat | null> {
-  const soort = herkenBestand(file.name);
+  const soort = await bepaalBestandssoort(file);
   if (
     soort === "thema" ||
     soort === "sessie" ||

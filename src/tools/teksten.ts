@@ -63,9 +63,9 @@ const mol = {
 
 const spellen = {
   "tool.spellen.naam": "Spellen",
-  "tool.spellen.blurb": "Jokers, kas, veiling, koffers, bommen en de jury.",
+  "tool.spellen.blurb": "Jokers, de pot, veiling, koffers, bommen en de jury.",
   "tool.spellen.familie": "spel",
-  "tool.spellen.tags": "joker, geld, veiling, koffer, jury, kas",
+  "tool.spellen.tags": "joker, geld, pot, veiling, koffer, jury",
 } as const satisfies Record<string, Bericht>;
 
 const speurtocht = {

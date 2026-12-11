@@ -40,22 +40,10 @@ Dit is genoeg voor een geldig pakket:
 ```text
 # Pakket
 Naam => Mijn avond
-
-# Spelers
-## Tiamo
-## Noor
-
-# Mol
-## Noor
-
-# Opdrachten
-## Het gemeentehuis
-### Timer
-Duur => 20m
 ```
 
-Een naam, twee spelers, een mol en één opdracht met een timer. De editor geeft
-geen fouten.
+Alleen een pakketnaam is genoeg. Spelers, een mol, opdrachten en tools zijn
+optioneel. De editor geeft geen fouten. Voeg daarna toe wat je nodig hebt.
 
 ## Twee soorten regels
 
@@ -190,6 +178,15 @@ Team => rood
 Kleur => blauw
 ```
 
+Je mag de spelers ook in het pakketblok zetten. Dat is handig voor een korte
+lijst:
+
+```text
+# Pakket
+Naam => Mijn avond
+Spelers => Tiamo | Noor | Bram
+```
+
 Een sleutel direct onder `# Spelers` is een fout (`SUBHEADER_NODIG`). Een
 speler zonder naam geeft `LEGE_NAAM`; een dubbele naam is een waarschuwing en
 de eerste blijft staan.
@@ -208,6 +205,25 @@ of:
 ```text
 # Mol
 Naam => Noor
+```
+
+Je mag de mol ook in het pakketblok noemen:
+
+```text
+# Pakket
+Naam => Mijn avond
+Spelers => Tiamo | Noor
+Mol => Noor
+```
+
+Of bij de speler zelf:
+
+```text
+# Spelers
+## Tiamo
+Mol => Ja
+## Noor
+Mol => Nee
 ```
 
 De naam moet bij de spelers staan. Anders krijg je `MOL_NIET_GEVONDEN`. Twee

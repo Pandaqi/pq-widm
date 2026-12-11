@@ -82,6 +82,37 @@ Kleur => rood
     expect(resultaat.pakket.mol).toBe("Noor");
   });
 
+  test("spelers en mol mogen in het pakketblok staan", () => {
+    const resultaat = parseWidm(`# Pakket
+Naam => Kort
+Spelers => Tiamo | Noor | Bram
+Mol => Noor
+`);
+
+    expect(resultaat.diagnoses).toEqual([]);
+    expect(resultaat.pakket.spelers.map((speler) => speler.naam)).toEqual([
+      "Tiamo",
+      "Noor",
+      "Bram",
+    ]);
+    expect(resultaat.pakket.mol).toBe("Noor");
+  });
+
+  test("een speler mag met Mol => Ja de mol zijn", () => {
+    const resultaat = parseWidm(`# Pakket
+Naam => Kort
+Spelers => Tiamo | Noor
+# Spelers
+## Tiamo
+Mol => Ja
+## Noor
+Mol => Nee
+`);
+
+    expect(resultaat.diagnoses).toEqual([]);
+    expect(resultaat.pakket.mol).toBe("Tiamo");
+  });
+
   test("een pijl in een kop is een fout met een concreet voorbeeld", () => {
     const resultaat = parseWidm(`# Pakket
 Naam => Oud

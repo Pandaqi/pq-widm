@@ -135,8 +135,8 @@ export const testTekstenEn = {
   "test.afvaller.bevestig": "Send {naam} to the elimination?",
   "test.executie.titel": "To the elimination",
   "test.executie.uitleg":
-    "The ranking is ready. Send the eliminated player to the elimination screen.",
-  "test.executie.knop": "Send to elimination",
+    "The ranking, the time and the eliminated player are included automatically. You do not need to set anything again.",
+  "test.executie.knop": "Start the elimination with this result",
   "test.executie.klaar": "The elimination is on the screen.",
   "test.executie.opnieuw": "New quiz",
   "test.executie.opnieuw.uitleg":

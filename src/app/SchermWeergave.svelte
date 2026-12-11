@@ -5,6 +5,7 @@
   import type { TestUitslagProjectie } from "../core/test";
   import type { TimerProjectie } from "../core/timer";
   import { speelCue } from "./geluid";
+  import SpelersLijst from "./SpelersLijst.svelte";
   import TimerWeergave from "./TimerWeergave.svelte";
   import "./teksten/schermen";
   import "./teksten/schermen-en-lader";
@@ -105,15 +106,20 @@
               {scène.boodschap || t("schermen.scene.uitslag")}
             </p>
             {#if uitslag}
-              <ol class="ranglijst">
-                {#each uitslag.regels as regel (regel.speler)}
-                  <li class:winnaar={regel.rang === 1 && regel.klaar}>
-                    <span class="rang">{regel.rang}</span>
-                    <span class="naam">{regel.speler}</span>
-                    <span class="score">{regel.score}</span>
-                  </li>
-                {/each}
-              </ol>
+              <div class="ranglijst">
+                <SpelersLijst
+                  variant="groot"
+                  spelers={uitslag.regels.map((regel) => ({
+                    naam: regel.speler,
+                    nummer: regel.rang,
+                    badges: [
+                      { tekst: String(regel.score), toon: "neutraal" as const },
+                    ],
+                    klasse:
+                      regel.rang === 1 && regel.klaar ? "winnaar" : "",
+                  }))}
+                />
+              </div>
             {:else}
               <p class="boodschap-klein">
                 {t("schermen.scene.uitslagWacht")}
@@ -282,45 +288,26 @@
   }
 
   .ranglijst {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    min-inline-size: 0;
   }
 
-  .ranglijst li {
-    display: flex;
-    align-items: baseline;
+  :global(.ranglijst .spelers-lijst) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  :global(.ranglijst .speler-rij) {
     gap: clamp(0.75rem, 2vw, 1.5rem);
     padding: clamp(0.5rem, 1.2vw, 1rem) clamp(0.75rem, 2vw, 1.5rem);
+    border: 0;
     border-radius: 0.6rem;
     background: color-mix(in srgb, currentColor 10%, transparent);
     font-size: clamp(1.1rem, 2.6vw, 2.4rem);
     text-align: left;
   }
 
-  .ranglijst li.winnaar {
+  :global(.ranglijst .speler-rij.winnaar) {
     box-shadow: inset 0 0 0 2px var(--thema-accent);
-  }
-
-  .rang {
-    min-inline-size: 2ch;
-    font-variant-numeric: tabular-nums;
-    opacity: 0.75;
-  }
-
-  .naam {
-    flex: 1;
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-    font-weight: 700;
-  }
-
-  .score {
-    font-variant-numeric: tabular-nums;
-    font-weight: 750;
   }
 
   .leeg {
@@ -389,7 +376,7 @@
     font-size: 0.72rem;
   }
 
-  .compact .ranglijst li {
+  .compact :global(.ranglijst .speler-rij) {
     font-size: clamp(0.85rem, 1.6vw, 1.05rem);
   }
 

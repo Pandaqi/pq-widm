@@ -1,11 +1,11 @@
 # Spellen en geld
 
-Je wilt jokers uitdelen, een kas bijhouden, een veiling draaien of koffers
+Je wilt jokers uitdelen, de pot bijhouden, een veiling draaien of koffers
 openen. De tool **Spellen** bundelt die systemen in één paneel. Je zet alleen aan
 wat je nodig hebt. De rest blijft onzichtbaar.
 
 De kortste route: zet een `### Spellen`-blok in je pakket, open de spelleider en
-kies het tabblad **Spel**. Daarna geef je jokers uit, houd je de kas bij en
+kies het tabblad **Spel**. Daarna geef je jokers uit, houd je de pot bij en
 doorloop je de veiling of de koffers.
 
 ## Zo gebruik je het
@@ -14,7 +14,7 @@ doorloop je de veiling of de koffers.
 2. Controleer welke systemen aan staan. Een systeem dat uit staat, heeft geen
    knop en geen teller.
 3. Geef jokers, pasvragen en verdubbelaars uit bij **Bezit**.
-4. Boek geld bij **Kas**. De pot en de kas blijven gescheiden.
+4. Boek geld bij **Pot**. De pot is het geld van de groep.
 5. Draai een veiling, kies een koffer of start een bom als je die systemen hebt
    aangezet.
 6. Laat afgevallen spelers stemmen bij **Jury**.
@@ -73,17 +73,18 @@ weigert de app de actie.
 Een vrijstelling verloopt aan het eind van de aflevering als je dat zo hebt
 ingesteld. De spelleider kan hem ook handmatig laten staan.
 
-## Kas, pot en schulden
+## Pot en schulden
 
-De **pot** is wat de groep samen verdient. De **kas** is wat de penningmeester
-beheert. Een speler kan een eigen bedrag hebben. Schulden staan apart en mogen
-onder nul komen, de kas niet.
+De **pot** is wat de groep samen verdient. De penningmeester beheert de pot.
+In oude pakketten heet dit veld `Kas`. De app leest die naam nog steeds.
+Een speler kan een eigen bedrag hebben. Schulden staan apart en mogen onder nul
+komen, de pot niet.
 
-Bij **Kas** boek je een bedrag bij de pot, betaal je uit de kas of verplaats je
+Bij **Pot** boek je een bedrag bij de pot, betaal je uit de pot of verplaats je
 geld naar een speler. Elke mutatie krijgt een reden en een tijd. De laatste
 mutaties staan onder het formulier.
 
-Met **Wissel penningmeester** kies je een andere speler. De kas blijft staan,
+Met **Wissel penningmeester** kies je een andere speler. De pot blijft staan,
 de rol gaat naar de nieuwe penningmeester en het log legt de wissel vast.
 
 De munteenheid staat standaard op euro. Je kunt in het pakket een andere naam
@@ -92,7 +93,7 @@ zetten. De app rekent altijd met hele getallen.
 ## Veiling
 
 Een veiling heeft een kavel, een startbod en een stap. De spelers brengen een
-bod uit. Het hoogste bod wint. Een bod boven de kas van de speler is ongeldig.
+bod uit. Het hoogste bod wint. Een bod boven het geld van de speler is ongeldig.
 
 Met **Nieuwe veiling** maak je een lege veiling. Daarna kies je een speler, vul
 je een bod in en druk je op **Bod uitbrengen**. Met **Sluit veiling** gaat de
@@ -152,7 +153,7 @@ nooit automatisch genoemd of uitgesloten.
 |---------|------|-----------|-----------|
 | `Naam` | tekst | `Spellen` | Naam van het blok in het draaiboek. |
 | `Munteenheid` | tekst | `euro` | Naam van de valuta in de UI. |
-| `Kas` | keuze | `groep` | Wie het geld bezit: `groep`, `team` of `speler`. |
+| `Pot` | keuze | `groep` | Wie het geld bezit: `groep`, `team` of `speler`. |
 | `PotDoel` | getal | `0` | Doelbedrag van de pot. Nul betekent geen doel. |
 | `Jokers` | ja/nee | `Nee` | Het jokersysteem aanzetten. |
 | `Vrijstellingen` | lijst | leeg | `Groen`, `Zwart` en `Groep`, gescheiden door een pijp. |
@@ -238,7 +239,7 @@ nooit automatisch genoemd of uitgesloten.
 ### Spellen
 Naam => Spellen
 Munteenheid => euro
-Kas => groep
+Pot => groep
 PotDoel => 5000
 Jokers => Ja
 Vrijstellingen => Groen | Zwart | Groep
@@ -304,9 +305,9 @@ De stand staat in `sessie.extra.spellen`, zodat de test, de executie en een
 herlaad dezelfde stand zien. De losse tool schrijft die sessie weg. Zonder
 sessie valt hij terug op `pqwidm:v1:spellen:<sessieId>`.
 
-De bedragen zijn gehele getallen. De pot, de kas en het spelersgeld zijn aparte
+De bedragen zijn gehele getallen. De pot en het spelersgeld zijn aparte
 rekeningen. Een joker kan punten of geld geven, maar nooit beide in één actie.
-Een speler of team kan een schuld hebben. De kas kan niet onder nul.
+Een speler of team kan een schuld hebben. De pot kan niet onder nul.
 
 Elke actie levert een `SpellenUitkomst` op met `ok`, `state` en een bericht. De
 UI toont het bericht als de actie niet mag. De geschiedenis bewaart de vorige

@@ -10,6 +10,7 @@
   } from "../core/test";
   import { downloadBytes, downloadTekst } from "./pakket-import";
   import Icoon from "./Icoon.svelte";
+  import SpelersLijst from "./SpelersLijst.svelte";
   import ToolIcoon from "./ToolIcoon.svelte";
   import "./teksten/test";
   import "./teksten/test-en-lader";
@@ -361,20 +362,27 @@
       </div>
     </div>
 
-    <div class="spelers">
-      {#each sessie.spelers as speler (speler.naam)}
-        <div class="speler" class:af={statusVan(speler.naam) === "klaar"}>
-          <span class="naam">{speler.naam}</span>
-          <span class="stand">{t(SPELER_STATUS_SLEUTEL[statusVan(speler.naam)])}</span>
-          <span class="aantal">
-            {beantwoord(speler.naam)} / {vraagAantal}
-          </span>
-        </div>
-      {/each}
-      {#if sessie.spelers.length === 0}
-        <p class="zacht">{t("test.actief.geenSpelers")}</p>
-      {/if}
-    </div>
+    {#if sessie.spelers.length === 0}
+      <p class="zacht">{t("test.actief.geenSpelers")}</p>
+    {:else}
+      <SpelersLijst
+        variant="compact"
+        spelers={sessie.spelers.map((speler) => {
+          const status = statusVan(speler.naam);
+          return {
+            naam: speler.naam,
+            detail: t(SPELER_STATUS_SLEUTEL[status]),
+            badges: [
+              {
+                tekst: `${beantwoord(speler.naam)} / ${vraagAantal}`,
+                toon: status === "klaar" ? ("goed" as const) : ("neutraal" as const),
+              },
+            ],
+            klasse: status === "klaar" ? "is-klaar" : "",
+          };
+        })}
+      />
+    {/if}
 
     {#if testSessie.status === "actief"}
       <p class="zacht">{t("test.actief.uitleg")}</p>
@@ -937,41 +945,8 @@
     transition: width 180ms ease;
   }
 
-  .spelers {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-  }
-
-  .speler {
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    align-items: baseline;
-    gap: 0.8rem;
-    background: var(--thema-paneel-2, #f7f5f0);
-    border-radius: 0.75rem;
-    padding: 0.9rem 1.1rem;
-    font-size: 0.92rem;
-  }
-
-  .speler.af {
+  :global(.spelers-lijst .speler-rij.is-klaar) {
     background: var(--thema-accent-zacht);
-  }
-
-  .speler .naam {
-    font-weight: 600;
-    overflow-wrap: anywhere;
-  }
-
-  .speler .stand {
-    color: var(--thema-tekst-zwak, #6f6d66);
-    font-size: 0.8rem;
-  }
-
-  .speler .aantal {
-    color: var(--thema-tekst-zwak, #6f6d66);
-    font-size: 0.8rem;
-    font-variant-numeric: tabular-nums;
   }
 
   .tabel-wrap {
@@ -1403,14 +1378,6 @@
   }
 
   @media (max-width: 30rem) {
-    .speler {
-      grid-template-columns: 1fr auto;
-    }
-
-    .speler .aantal {
-      display: none;
-    }
-
     .analyse-kop {
       grid-template-columns: 2rem minmax(0, 1fr);
     }

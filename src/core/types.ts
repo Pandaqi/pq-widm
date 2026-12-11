@@ -22,6 +22,8 @@ export interface VeldDef {
   verplicht?: boolean;
   default?: unknown;
   waarden?: readonly string[];
+  /** Oude of alternatieve namen die de parser ook accepteert. */
+  aliassen?: readonly string[];
   meerdere?: boolean;
   help?: string;
   min?: number;

@@ -28,6 +28,7 @@
   import { navigeer } from "./router";
   import type { PakketRecord } from "./types";
   import SessieStart from "./SessieStart.svelte";
+  import SpelersLijst from "./SpelersLijst.svelte";
   import Testloop from "./Testloop.svelte";
   import type { SessieStartConfig } from "./sessie-start";
 
@@ -64,19 +65,6 @@
       ),
   );
 
-  const KLEUREN: Record<string, string> = {
-    rood: "#c0392b",
-    groen: "#2e7d32",
-    blauw: "#1565c0",
-    geel: "#f2c14e",
-    wit: "#ffffff",
-    zwart: "#111111",
-    grijs: "#8a8a8a",
-    oranje: "#e67e22",
-    paars: "#7b3fa0",
-    turquoise: "#1abc9c",
-  };
-
   let aantalTools = $derived(telTools(record.pakket));
   let aantalRecords = $derived(telRecords(record.pakket));
   let fouten = $derived(
@@ -102,11 +90,24 @@
     };
   });
 
-  function kleurVoor(kleur?: string): string {
-    if (!kleur) return "var(--thema-lijn)";
-    return kleur.startsWith("#")
-      ? kleur
-      : (KLEUREN[kleur] ?? "var(--thema-lijn)");
+  /**
+   * De pakketweergave gebruikte eigen klassennamen voor de avatar en de naam.
+   * Bestaande opmaak en tests leunen daarop, dus de gedeelde lijst krijgt die
+   * klassen erbij. Zo blijft er één spelerscomponent zonder dubbel beeld.
+   */
+  function voegPakketKlassen(node: HTMLElement): { destroy: () => void } {
+    const zet = (): void => {
+      for (const avatar of node.querySelectorAll<HTMLElement>(".speler-avatar")) {
+        avatar.classList.add("pakket-avatar");
+      }
+      for (const naam of node.querySelectorAll<HTMLElement>(".speler-naam")) {
+        naam.classList.add("pakket-speler-naam");
+      }
+    };
+    zet();
+    const observer = new MutationObserver(zet);
+    observer.observe(node, { childList: true, subtree: true });
+    return { destroy: () => observer.disconnect() };
   }
 
   function bewerk(): void {
@@ -305,21 +306,16 @@
   {#if record.pakket.spelers.length > 0}
     <section class="pakket-spelers-blok" aria-labelledby="pakket-spelers-kop">
       <h2 id="pakket-spelers-kop">{t("pakket.spelers")}</h2>
-      <ul class="pakket-spelers">
-        {#each record.pakket.spelers as speler (speler.naam)}
-          <li class="pakket-speler">
-            <span
-              class="pakket-avatar"
-              style={`--speler-kleur: ${kleurVoor(speler.kleur)}`}
-              aria-hidden="true"
-            >{(speler.naam.trim().charAt(0) || "?").toUpperCase()}</span>
-            <span class="pakket-speler-tekst">
-              <span class="pakket-speler-naam">{speler.naam}</span>
-              {#if speler.team}<span class="pakket-speler-team">{speler.team}</span>{/if}
-            </span>
-          </li>
-        {/each}
-      </ul>
+      <div class="pakket-spelers" use:voegPakketKlassen>
+        <SpelersLijst
+          variant="groot"
+          spelers={record.pakket.spelers.map((speler) => ({
+            naam: speler.naam,
+            kleur: speler.kleur,
+            ...(speler.team ? { detail: speler.team } : {}),
+          }))}
+        />
+      </div>
     </section>
   {/if}
 
@@ -499,26 +495,10 @@
   }
 
   .pakket-spelers {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-    gap: 0.75rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    min-inline-size: 0;
   }
 
-  .pakket-speler {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    min-width: 0;
-    padding: 0.85rem 1rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.65rem;
-    background: var(--thema-paneel);
-  }
-
-  .pakket-avatar {
+  :global(.pakket-avatar) {
     flex: 0 0 auto;
     display: grid;
     place-items: center;
@@ -532,22 +512,11 @@
     font-weight: 800;
   }
 
-  .pakket-speler-tekst {
-    display: grid;
-    gap: 0.1rem;
-    min-width: 0;
-  }
-
-  .pakket-speler-naam {
+  :global(.pakket-speler-naam) {
     font-size: 1.08rem;
     font-weight: 650;
     line-height: 1.25;
     overflow-wrap: anywhere;
-  }
-
-  .pakket-speler-team {
-    color: var(--thema-tekst-zwak);
-    font-size: 0.85rem;
   }
 
   .thema-voorstel,

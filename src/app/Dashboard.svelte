@@ -12,6 +12,7 @@
   import type { SpeelVoortgang } from "../core/voortgang";
   import type { AvondTimer as AvondTimerStand } from "../core/avondtimer";
   import AvondTimer from "./AvondTimer.svelte";
+  import SpelersLijst from "./SpelersLijst.svelte";
   import "./teksten/kern-ui";
   import "./teksten/kern-ui-en-lader";
 
@@ -24,6 +25,7 @@
     afvallers?: string[];
     avondTimer?: AvondTimerStand | null;
     onStop: () => void;
+    onBewerk: () => void;
     onAfronden: () => void;
     onStartOpdracht: (id: string) => void;
     onStopOpdracht: (id: string) => void;
@@ -42,6 +44,7 @@
     afvallers = [],
     avondTimer = null,
     onStop,
+    onBewerk,
     onAfronden,
     onStartOpdracht,
     onStopOpdracht,
@@ -179,16 +182,18 @@
 
     <article class="kaart spelers-kaart" aria-labelledby="dashboard-spelers-kop">
       <h2 id="dashboard-spelers-kop">{t("dashboard.spelers")}</h2>
-      <ul class="spelers">
-        {#each samenvatting.spelers as speler (speler.naam)}
-          <li class:is-af={speler.afgevallen}>
-            <span>{speler.naam}</span>
-            {#if speler.afgevallen}
-              <span class="meta">{t("dashboard.afgevallen")}</span>
-            {/if}
-          </li>
-        {/each}
-      </ul>
+      <SpelersLijst
+        variant="groot"
+        label={t("dashboard.spelers")}
+        spelers={samenvatting.spelers.map((speler) => ({
+          naam: speler.naam,
+          kleur: sessie.spelers.find((item) => item.naam === speler.naam)?.kleur,
+          afgevallen: speler.afgevallen,
+          badges: speler.afgevallen
+            ? [{ tekst: t("dashboard.afgevallen"), toon: "fout" as const }]
+            : [],
+        }))}
+      />
     </article>
   </div>
 
@@ -259,6 +264,9 @@
   </section>
 
   <div class="acties">
+    <button class="knop" type="button" onclick={onBewerk}>
+      {t("dashboard.bewerk")}
+    </button>
     <button class="knop knop--gevaar" type="button" onclick={onStop}>
       {t("dashboard.stop")}
     </button>
@@ -266,6 +274,7 @@
       {t("dashboard.afronden")}
     </button>
   </div>
+  <p class="meta">{t("dashboard.bewerk.uitleg")}</p>
 </section>
 
 <style>
@@ -365,33 +374,6 @@
 
   .nu-kaart .knop {
     justify-self: start;
-  }
-
-  .spelers {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .spelers li {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.35rem;
-    padding: 0.4rem 0.7rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.55rem;
-    background: var(--thema-paneel-2);
-    font-weight: 600;
-    overflow-wrap: anywhere;
-  }
-
-  .spelers li.is-af {
-    border-color: var(--thema-gevaar);
-    color: var(--thema-tekst-zwak);
-    text-decoration: line-through;
   }
 
   .paneel-kop {

@@ -1,6 +1,7 @@
 <script lang="ts">
   import "./teksten/spel-ui-lader";
   import { t } from "../core/i18n";
+  import SpelersLijst from "./SpelersLijst.svelte";
   import {
     MAX_GROEPEN,
     groepenStand,
@@ -117,23 +118,24 @@
       {#if spelers.length === 0}
         <p class="muted">{t("spel.groepen.geen.spelers")}</p>
       {:else}
-        <ul class="spelerlijst">
-          {#each spelers as speler (speler)}
-            <li>
-              <span class="spelernaam">{speler}</span>
-              <select
-                aria-label={t("spel.groepen.aria.speler", { naam: speler })}
-                value={groepVanSpeler(groepen, speler)?.id ?? ""}
-                onchange={(event) => wijs(event, speler)}
-              >
-                <option value="">{t("spel.groepen.geen")}</option>
-                {#each groepen.groepen as groep (groep.id)}
-                  <option value={groep.id}>{groep.naam}</option>
-                {/each}
-              </select>
-            </li>
-          {/each}
-        </ul>
+        <SpelersLijst
+          variant="compact"
+          label={t("spel.groepen.spelers.titel")}
+          spelers={spelers.map((naam) => ({ naam }))}
+        >
+          {#snippet actie(speler)}
+            <select
+              aria-label={t("spel.groepen.aria.speler", { naam: speler.naam })}
+              value={groepVanSpeler(groepen, speler.naam)?.id ?? ""}
+              onchange={(event) => wijs(event, speler.naam)}
+            >
+              <option value="">{t("spel.groepen.geen")}</option>
+              {#each groepen.groepen as groep (groep.id)}
+                <option value={groep.id}>{groep.naam}</option>
+              {/each}
+            </select>
+          {/snippet}
+        </SpelersLijst>
       {/if}
     </div>
 
@@ -373,28 +375,6 @@
     min-inline-size: 0;
   }
 
-  .spelerlijst {
-    display: grid;
-    gap: 0.6rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .spelerlijst li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem 1rem;
-    min-inline-size: 0;
-  }
-
-  .spelernaam {
-    font-weight: 700;
-    overflow-wrap: anywhere;
-  }
-
   select {
     inline-size: auto;
     max-inline-size: 100%;
@@ -571,10 +551,6 @@
   @media (max-width: 480px) {
     .vlak {
       padding: 0.9rem;
-    }
-
-    .spelerlijst li {
-      align-items: stretch;
     }
 
     select {

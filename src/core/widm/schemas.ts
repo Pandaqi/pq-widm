@@ -463,7 +463,10 @@ const spellen: ToolSchema = {
   sleutels: {
     naam: tekst("Naam"),
     munteenheid: tekst("Munteenheid", { default: "euro" }),
-    kas: keuze("Kas", ["groep", "team", "speler"], "groep"),
+    kas: {
+      ...keuze("Pot", ["groep", "team", "speler"], "groep"),
+      aliassen: ["Kas"],
+    },
     potdoel: getal("PotDoel", { default: 0, min: 0 }),
     jokers: jaNee("Jokers", false),
     vrijstellingen: lijst("Vrijstellingen", {
@@ -914,6 +917,7 @@ export const SPELER_VELDEN: Record<string, VeldDef> = {
   kleur: kleur("Kleur"),
   team: tekst("Team"),
   code: tekst("Code"),
+  mol: jaNee("Mol"),
 };
 
 /** Velden van een opdracht. */
@@ -950,5 +954,11 @@ export const PAKKET_VELDEN: Record<string, VeldDef> = {
   }),
   groep: tekst("Groep", {
     help: "Pakketten met dezelfde groep en een andere taal horen bij elkaar.",
+  }),
+  spelers: lijst("Spelers", {
+    help: "Een korte spelerslijst, gescheiden door een pijp. Naast # Spelers.",
+  }),
+  mol: tekst("Mol", {
+    help: "De naam van de mol. Naast # Mol of Mol => Ja bij een speler.",
   }),
 };

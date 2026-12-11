@@ -513,7 +513,7 @@ Draaiboek => welkom | test | executie`,
   spellen: `### Spellen
 Naam => Spellen
 Munteenheid => euro
-Kas => groep
+Pot => groep
 PotDoel => 5000
 Jokers => Ja
 Vrijstellingen => Groen | Zwart | Groep

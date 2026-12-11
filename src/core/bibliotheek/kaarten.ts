@@ -730,7 +730,7 @@ Onderwerp => De gang`,
     fragment: `## Dilemma-ronde
 ### Spellen
 Naam => Dilemma
-Kas => groep
+Pot => groep
 Dilemmas => Ja
 Jury => Nee
 
@@ -757,7 +757,7 @@ GevolgB => De groep wint een joker.`,
 ### Spellen
 Naam => Onderhandeling
 Munteenheid => euro
-Kas => groep
+Pot => groep
 Veiling => Ja
 Jury => Nee
 
@@ -929,7 +929,7 @@ Pogingen => 3`,
 ### Spellen
 Naam => Veiling
 Munteenheid => euro
-Kas => groep
+Pot => groep
 Veiling => Ja
 Jury => Nee
 
@@ -962,7 +962,7 @@ Gesloten => Nee`,
 ### Spellen
 Naam => Koffers
 Munteenheid => euro
-Kas => groep
+Pot => groep
 Koffers => Ja
 Jury => Nee
 

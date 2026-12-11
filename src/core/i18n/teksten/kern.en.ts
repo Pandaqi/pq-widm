@@ -19,6 +19,7 @@ export const kernEn = {
   "app.nav.thema": "Theme",
   "app.nav.help": "Help",
   "app.nav.settings": "Settings",
+  "app.melding.sluit": "Close notification",
   "app.footer.version": "{naam} · v{versie}",
   "app.footer.help": "Help",
   "app.footer.source": "Source",
@@ -32,6 +33,7 @@ export const kernEn = {
     "other": ", {aantal} messages"
   },
   "app.import.failed": "The package could not be loaded.",
+  "app.import.binary": "This is not readable text and not a known package.",
   "app.import.errorTitle": "Import failed",
   "app.import.retry": "Try again",
   "app.import.close": "Close",

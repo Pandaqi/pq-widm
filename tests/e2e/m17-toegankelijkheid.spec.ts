@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import {
+  EXECUTIE_WIDM,
   openPaneel,
   seedExecutieSessie,
   seedSessie,
@@ -94,7 +95,9 @@ test("de timer, de code en de executie zijn toegankelijk", async ({ page }) => {
   ).toBeVisible();
   await controleer(page, "de code");
 
-  await seedExecutieSessie(page);
+  // De timer-sessie staat nog in deze context. Vervang hem, zodat de nieuwe
+  // executiesessie echt de actieve sessie wordt en het paneel zichtbaar is.
+  await seedExecutieSessie(page, EXECUTIE_WIDM, true);
   await page.goto("/spelleider/?als=spelleider");
   await expect(
     page.getByRole("heading", { name: "De executie" }),

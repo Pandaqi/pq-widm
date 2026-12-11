@@ -23,8 +23,10 @@ export interface AppInstellingen {
   mediaVanSpelers: boolean;
   /** `systeem` volgt de apparaattaal. Anders een taalcode zoals `nl` of `en`. */
   taal: string;
-  /** Hulpmiddelen die altijd in de header staan, in volgorde. */
+  /** Extra hulpmiddelen die altijd in de header staan, in volgorde. */
   quickAccess: string[];
+  /** Toont korte meldingen als een zwevend bericht. */
+  notificaties: boolean;
   /** Opent de uitleg bij een nieuwe pagina meteen. Standaard uit. */
   uitlegOpen: boolean;
 }
@@ -42,6 +44,7 @@ export const STANDAARD_INSTELLINGEN: AppInstellingen = {
   // apparaat. Wie Engels wil, kiest dat in de instellingen.
   taal: "nl",
   quickAccess: [],
+  notificaties: true,
   uitlegOpen: false,
 };
 
@@ -123,6 +126,10 @@ export function leesInstellingen(): AppInstellingen {
         ? object.taal
         : STANDAARD_INSTELLINGEN.taal,
       quickAccess: leesSnelkoppelingen(object.quickAccess),
+      notificaties:
+        typeof object.notificaties === "boolean"
+          ? object.notificaties
+          : STANDAARD_INSTELLINGEN.notificaties,
       uitlegOpen:
         typeof object.uitlegOpen === "boolean"
           ? object.uitlegOpen

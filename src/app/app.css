@@ -261,7 +261,9 @@ main {
 }
 
 /* Panelen zijn overal inklapbaar. De knop komt uit `panelen.ts`. */
-section:has(> .paneel-kop) {
+section:has(> .paneel-kop),
+section:has(> header.kop),
+section:has(> .paneel-inklap) {
   position: relative;
 }
 
@@ -269,33 +271,43 @@ section:has(> .paneel-kop) {
   padding-inline-end: 2.75rem;
 }
 
+/* De pijl staat los in de hoek: geen kader, geen knopvlak, alleen het teken. */
 .paneel-inklap {
   position: absolute;
-  inset-block-start: 0.7rem;
-  inset-inline-end: 0.7rem;
+  inset-block-start: 0.45rem;
+  inset-inline-end: 0.55rem;
   z-index: 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 2.1rem;
-  block-size: 2.1rem;
+  inline-size: 2rem;
+  block-size: 2rem;
   padding: 0;
-  border: 1px solid var(--thema-lijn);
-  border-radius: 0.45rem;
-  background: var(--thema-paneel-2);
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
   color: var(--thema-tekst-zwak);
   font: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
   line-height: 1;
+  opacity: 0.75;
   cursor: pointer;
 }
 
 .paneel-inklap:hover,
 .paneel-inklap:focus-visible {
-  border-color: var(--thema-accent);
-  color: var(--thema-tekst);
+  background: transparent;
+  color: var(--thema-accent);
+  opacity: 1;
 }
 
-section.is-ingeklapt > :not(.paneel-kop) {
+.paneel-inklap:focus-visible {
+  outline: 2px solid var(--thema-accent);
+  outline-offset: 2px;
+}
+
+section.is-ingeklapt > :not(.paneel-kop):not(.paneel-inklap) {
   display: none !important;
 }
 

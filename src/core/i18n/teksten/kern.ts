@@ -18,6 +18,7 @@ export const kern = {
   "app.nav.thema": "Thema",
   "app.nav.help": "Hulp",
   "app.nav.settings": "Instellingen",
+  "app.melding.sluit": "Melding sluiten",
   "app.footer.version": "{naam} · v{versie}",
   "app.footer.help": "Hulp",
   "app.footer.source": "Bron",
@@ -31,6 +32,7 @@ export const kern = {
     "other": ", {aantal} meldingen"
   },
   "app.import.failed": "Het pakket kon niet worden geladen.",
+  "app.import.binary": "Dit is geen leesbaar tekstbestand en geen bekend pakket.",
   "app.import.errorTitle": "Import mislukt",
   "app.import.retry": "Opnieuw proberen",
   "app.import.close": "Sluiten",

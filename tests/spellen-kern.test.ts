@@ -23,6 +23,7 @@ import {
   maakKoffers,
   maakSpellenState,
   maakVeiling,
+  migreerKasNaarPot,
   noteerVerdachte,
   openKoffer,
   pasGeldToe,
@@ -128,6 +129,14 @@ describe("de spellenstand", () => {
     expect(state.bommen).toHaveLength(1);
     expect(state.dilemmas).toHaveLength(1);
     expect(state.transacties).toHaveLength(0);
+  });
+
+  test("maakt oud kasgeld zichtbaar in de pot", () => {
+    const state = basis();
+    const migratie = migreerKasNaarPot(state);
+    expect(migratie.pot).toBe(1000);
+    expect(migratie.kas).toBe(0);
+    expect(state.kas).toBe(1000);
   });
 
   test("voegt geld toe aan de pot en houdt een transactie en log bij", () => {
@@ -391,6 +400,16 @@ describe("veiling", () => {
     const veiling = state.veilingen[0]!;
     expect(plaatsBod(state, veiling.id, "Noor", 50, 2000).ok).toBe(false);
     expect(plaatsBod(state, veiling.id, "Noor", 1500, 2000).ok).toBe(false);
+  });
+
+  test("een bod mag uit de pot komen als de kas leeg is", () => {
+    const state = maakSpellenState(definitie(), { kas: 0, pot: 500, nu: 1000 });
+    const veiling = state.veilingen[0]!;
+    const bod = plaatsBod(state, veiling.id, "Noor", 150, 2000);
+    expect(bod.ok).toBe(true);
+    const gesloten = sluitVeiling(bod.state, veiling.id, "Noor", 3000);
+    expect(gesloten.ok).toBe(true);
+    expect(gesloten.state.pot).toBe(500);
   });
 
   test("de hoogste bieder krijgt het kavel en de pot het geld", () => {
