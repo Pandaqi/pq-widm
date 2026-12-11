@@ -2,7 +2,13 @@
   import { onMount } from "svelte";
   import type { WidmSessieBestand } from "../core/formaten/sessie";
   import { beschikbareTalen, t } from "../core/i18n";
-  import { STANDAARD_IDS, standaardThemaData } from "../core/thema";
+  import {
+    STANDAARD_IDS,
+    huidigThema,
+    lijstEigenThemas,
+    standaardThemaData,
+  } from "../core/thema";
+  import { bouwThemaKeuzes, type ThemaNaam } from "./thema-keuzes";
   import { linkVoor, volgLink } from "./router";
   import { BRAND } from "../brand";
   import { APP_VERSIE } from "../versie";
@@ -44,15 +50,36 @@
   let opslag = $state<{ gebruikt: number; totaal: number } | null>(null);
   let opslagFout = $state(false);
   let zelftestRegels = $state<ZelftestRegel[] | null>(null);
+  let eigenThemas = $state<ThemaNaam[]>([]);
 
-  const THEMAS = STANDAARD_IDS.map((id) => ({
+  const STANDAARD_THEMAS: ThemaNaam[] = STANDAARD_IDS.map((id) => ({
     id,
     naam: standaardThemaData(id)?.naam ?? id,
   }));
 
+  let themaKeuzes = $derived.by(() => {
+    const actief = huidigThema();
+    return bouwThemaKeuzes(STANDAARD_THEMAS, eigenThemas, {
+      id: themaId,
+      naam: actief?.id === themaId ? actief.thema.naam : themaId,
+    });
+  });
+
   onMount(() => {
     void leesOpslag();
+    void leesEigenThemas();
   });
+
+  async function leesEigenThemas(): Promise<void> {
+    try {
+      eigenThemas = (await lijstEigenThemas()).map((thema) => ({
+        id: thema.id,
+        naam: thema.naam,
+      }));
+    } catch {
+      // Zonder opslag blijven de standaardthema's werken.
+    }
+  }
 
   async function leesOpslag(): Promise<void> {
     try {
@@ -138,8 +165,12 @@
         value={themaId}
         onchange={(event) => onThema((event.currentTarget as HTMLSelectElement).value)}
       >
-        {#each THEMAS as thema (thema.id)}
-          <option value={thema.id}>{thema.naam}</option>
+        {#each themaKeuzes as thema (thema.id)}
+          <option value={thema.id}>
+            {thema.naam}{thema.soort === "eigen"
+              ? ` · ${t("instellingen.thema.eigen")}`
+              : ""}
+          </option>
         {/each}
       </select>
     </label>

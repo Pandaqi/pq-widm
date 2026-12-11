@@ -1,5 +1,5 @@
 // Startpakket: een geldig skelet om zelf te vullen.
-// Vervang de namen, de opdracht en de timer door je eigen avond.
+// Vervang de namen, de opdracht en de hulpmiddelen door je eigen avond.
 
 # Pakket
 Naam => Startpakket
@@ -28,12 +28,6 @@ Duur => 10m
 Intro => >
   Beschrijf hier wat de groep gaat doen.
 Pot => 500
-
-### Timer
-Duur => 10m
-Aftellen => Ja
-Interactief => Stop
-Alarm => Ja
 
 ### Spellen
 Kas => groep

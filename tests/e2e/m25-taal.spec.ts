@@ -28,7 +28,7 @@ test("de app wisselt van taal en onthoudt de keuze", async ({ page }) => {
     page.getByRole("heading", { name: /Bereid je/ }),
   ).toBeVisible();
 
-  await page.getByLabel("Taal").selectOption("en");
+  await page.locator(".taal-kiezer select").selectOption("en");
 
   await expect(
     page.getByRole("heading", { name: /Prepare your/ }),
@@ -47,7 +47,7 @@ test("de app wisselt van taal en onthoudt de keuze", async ({ page }) => {
   ).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
-  await page.getByLabel("Language").selectOption("nl");
+  await page.locator(".taal-kiezer select").selectOption("nl");
   await expect(
     page.getByRole("heading", { name: /Bereid je/ }),
   ).toBeVisible();
@@ -59,7 +59,7 @@ test("een taalwissel bewaart wat je al invulde", async ({ page }) => {
   await page.goto("/nieuw/");
   await page.locator("#wizard-naam").fill("Testavond");
 
-  await page.getByLabel("Taal").selectOption("en");
+  await page.locator(".taal-kiezer select").selectOption("en");
   await expect(
     page.getByRole("heading", { name: "New evening", level: 1 }),
   ).toBeVisible();
@@ -100,7 +100,7 @@ test("taalvarianten van een pakket wisselen mee", async ({ page }) => {
   const kaart = page.locator(".kaarten article").filter({ hasText: "Avond" });
   await expect(kaart.getByRole("heading", { name: "Avond" })).toBeVisible();
 
-  await page.getByLabel("Taal").selectOption("en");
+  await page.locator(".taal-kiezer select").selectOption("en");
   await expect(
     page.getByRole("heading", { name: "Evening", exact: true }),
   ).toBeVisible();
@@ -117,7 +117,7 @@ test("de drie demo's wisselen mee van taal", async ({ page }) => {
     page.getByRole("heading", { name: "De Verdwenen Burgemeester", exact: true }),
   ).toBeVisible();
 
-  await page.getByLabel("Taal").selectOption("en");
+  await page.locator(".taal-kiezer select").selectOption("en");
   await expect(
     page.getByRole("heading", { name: "The Missing Mayor", exact: true }),
   ).toBeVisible();
@@ -139,7 +139,7 @@ test("een taalwissel herlaadt de app niet", async ({ page }) => {
     (window as Window & { __taalProef?: string }).__taalProef = "blijft";
   });
 
-  await page.getByLabel("Taal").selectOption("en");
+  await page.locator(".taal-kiezer select").selectOption("en");
   await expect(
     page.getByRole("heading", { name: /Prepare your/ }),
   ).toBeVisible();
@@ -153,7 +153,14 @@ test("de taalkiezer past op 320 pixels zonder overloop", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await seedAlleenLokaal(page);
   await page.goto("/");
-  await expect(page.getByLabel("Taal")).toBeVisible();
+  await expect(page.locator(".taal-kiezer")).toBeHidden();
+  await page.locator(".menu-knop").click();
+  const keuze = page.locator(".taal-menu select");
+  await expect(keuze).toBeVisible();
+  await keuze.selectOption("en");
+  await expect(
+    page.getByRole("heading", { name: /Prepare your/ }),
+  ).toBeVisible();
   const overloop = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );

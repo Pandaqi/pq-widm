@@ -70,7 +70,7 @@ export const kern = {
   "route.onbekend": "Onbekende route",
   "hub.hero.titel.1": "Bereid je",
   "hub.hero.titel.2": "avond voor.",
-  "hub.hero.intro": "Spelers, opdrachten, een mol en een timer. De app houdt het bij elkaar. Jij bepaalt hoe de avond loopt.",
+  "hub.hero.intro": "Spelers, opdrachten en een mol. De app houdt het bij elkaar. Jij bepaalt hoe de avond loopt.",
   "hub.start.titel": "Wat wil je doen?",
   "hub.start.intro": "Open een pakket om te beginnen.",
   "hub.builtin.meta": "Ingebouwd · {familie}",

@@ -206,7 +206,7 @@ describe("filteren en zoeken", () => {
       "klassiek",
     ]);
     expect(filterPakketten(alle, { zoek: "timer" }).map((item) => item.id)).toEqual(
-      expect.arrayContaining(["demo", "klassiek", "leeg"]),
+      expect.arrayContaining(["demo", "klassiek"]),
     );
   });
 

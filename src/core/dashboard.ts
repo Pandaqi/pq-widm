@@ -6,6 +6,7 @@ import type {
   SpelleiderState,
   SpelleiderTool,
 } from "./spelleider";
+import type { SpeelVoortgang } from "./voortgang";
 
 /**
  * De vaste gegevens van het speelscherm. Pot, opdrachten en spelers staan op
@@ -46,36 +47,51 @@ export interface DashboardInvoer {
   state?: SpelleiderState | null;
   /** Terugval als het pakket geen spelleiderblok heeft. */
   pakket?: WidmPakket | null;
+  /** De simpele start/stop-stand als het draaiboek niet loopt. */
+  voortgang?: SpeelVoortgang | null;
   afvallers?: readonly string[];
 }
 
 /** De opdrachten uit het pakket, als er geen draaiboek is. */
-function pakketOpdrachten(pakket: WidmPakket | null | undefined) {
-  return (pakket?.opdrachten ?? []).map((opdracht, index) => ({
-    nummer: index + 1,
-    id: opdracht.id || `opdracht-${index + 1}`,
-    naam: opdracht.naam,
-    intro: opdracht.intro ?? "",
-    tools: opdracht.tools.map((tool) => ({
-      id: tool.id,
-      type: tool.type,
-      naam:
-        (typeof tool.waarden.naam === "string" &&
-        tool.waarden.naam.trim()) ||
-        tool.naam ||
-        tool.typeNaam ||
-        tool.type,
-    })),
-    status: "teDoen" as const,
-  }));
+function pakketOpdrachten(
+  pakket: WidmPakket | null | undefined,
+  voortgang: SpeelVoortgang | null = null,
+) {
+  return (pakket?.opdrachten ?? []).map((opdracht, index) => {
+    const id = opdracht.id || `opdracht-${index + 1}`;
+    return {
+      nummer: index + 1,
+      id,
+      naam: opdracht.naam,
+      intro: opdracht.intro ?? "",
+      tools: opdracht.tools.map((tool) => ({
+        id: tool.id,
+        type: tool.type,
+        naam:
+          (typeof tool.waarden.naam === "string" &&
+          tool.waarden.naam.trim()) ||
+          tool.naam ||
+          tool.typeNaam ||
+          tool.type,
+      })),
+      status:
+        voortgang?.statussen[id]?.status ?? ("teDoen" as const),
+    };
+  });
 }
 
 export function dashboardSamenvatting(
   invoer: DashboardInvoer,
 ): DashboardSamenvatting {
-  const { sessie, definitie = null, state = null, pakket = null } = invoer;
+  const {
+    sessie,
+    definitie = null,
+    state = null,
+    pakket = null,
+    voortgang = null,
+  } = invoer;
   const afvallers = [...(invoer.afvallers ?? [])];
-  const actiefId = state?.actief ?? null;
+  const actiefId = state?.actief ?? voortgang?.actief ?? null;
 
   const bron =
     definitie && definitie.draaiboek.length > 0
@@ -85,9 +101,12 @@ export function dashboardSamenvatting(
           naam: item.naam,
           intro: item.intro,
           tools: item.tools,
-          status: state?.draaiboek[item.id]?.status ?? ("teDoen" as const),
+          status:
+            state?.draaiboek[item.id]?.status ??
+            voortgang?.statussen[item.id]?.status ??
+            ("teDoen" as const),
         }))
-      : pakketOpdrachten(pakket);
+      : pakketOpdrachten(pakket, voortgang);
 
   const opdrachten = bron.map((item, index) => ({
     ...item,

@@ -136,12 +136,22 @@ export function voegInzendingToe(
   const opdracht = gekozen.opdracht;
 
   const volgende = kopie(state);
+  // Foto, video en audio hebben elk een eigen opslag. Zonder het hulpmiddel
+  // in het id zouden twee inzendingen elkaars bytes overschrijven.
+  const voorvoegsel = `inzending-${definitie.toolId
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-") || "media"}`;
   let nummer = volgende.inzendingen.length + 1;
-  while (volgende.inzendingen.some((item) => item.id === `inzending-${nummer}`)) {
+  while (
+    volgende.inzendingen.some(
+      (item) => item.id === `${voorvoegsel}-${nummer}`,
+    )
+  ) {
     nummer += 1;
   }
   const inzending: Inzending = {
-    id: `inzending-${nummer}`,
+    id: `${voorvoegsel}-${nummer}`,
     opdrachtId: opdracht?.id ?? "",
     speler,
     bestandsnaam: invoer.bestandsnaam.trim() || "inzending",

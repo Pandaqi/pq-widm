@@ -13,6 +13,7 @@
   import Icoon from "./Icoon.svelte";
   import ToolIcoon from "./ToolIcoon.svelte";
   import { linkVoor, volgLink } from "./router";
+  import { leesRol } from "./rol";
   import "./teksten/kern-ui";
   import "./teksten/kern-ui-en-lader";
   import type { PakketRecord } from "./types";
@@ -165,6 +166,7 @@
   let CodeView = $state<Component<{
     waarden: Record<string, unknown>;
     records: readonly WidmRecord[];
+    magReset?: boolean;
   }> | null>(null);
   let PortofoonView = $state<Component<{
     waarden: Record<string, unknown>;
@@ -470,7 +472,11 @@
   {/if}
 {:else if __PQ_CODE__ && builtin?.id === "code"}
   {#if CodeView}
-    <CodeView waarden={codeWaarden} records={codeRecords} />
+    <CodeView
+      waarden={codeWaarden}
+      records={codeRecords}
+      magReset={leesRol() === "spelleider"}
+    />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}

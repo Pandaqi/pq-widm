@@ -561,7 +561,9 @@ export function startHoofdkwartierOpname(
   ) {
     return { state, uitslag: "maximum" };
   }
-  const opnameId = `hq-opname-${nu.toString(36)}-${state.revisie + 1}`;
+  // Het hulpmiddel zit in het id, zodat twee controlekamers elkaars opname
+  // nooit in de opslag overschrijven.
+  const opnameId = `hq-opname-${state.toolId}-${nu.toString(36)}-${state.revisie + 1}`;
   const opname: HoofdkwartierOpname = {
     id: opnameId,
     kanaalId: invoer.kanaalId,

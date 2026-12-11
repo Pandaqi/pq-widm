@@ -167,9 +167,6 @@
             {/if}
             {#if status.nieuw}<span class="badge badge--nieuw">{t("pakket.nieuw")}</span>{/if}
             {#if status.bijgewerkt}<span class="badge">{t("pakket.update")}</span>{/if}
-            {#if kaart.heeftCode}
-              <span class="badge badge--code">{t("pakket.galerij.codeBadge")}</span>
-            {/if}
             {#if geopend.has(kaart.groep ?? kaart.id)}
               <span class="badge">{t("pakket.galerij.open")}</span>
             {/if}
@@ -332,11 +329,6 @@
   .badge--nieuw {
     border-color: var(--thema-accent);
     color: var(--thema-accent);
-  }
-
-  .badge--code {
-    border-color: var(--thema-waarschuwing);
-    color: var(--thema-waarschuwing);
   }
 
   .badge--stap {

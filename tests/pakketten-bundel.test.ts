@@ -5,6 +5,7 @@ import { kiesPakketBeelden } from "../src/core/pakketten/beelden";
 import { leesWidmpakket } from "../src/core/widmpakket";
 import { schrijfWidmpakket } from "../src/core/widmpakket-schrijven";
 import { parseWidm } from "../src/core/widm";
+import { codeDefinitieVanTool } from "../src/core/code";
 import { laadPakket } from "../src/core/package-runtime";
 import { bouwPakketOpties } from "../src/app/pakket-import";
 import { maakOpslag, maakUi } from "./helpers";
@@ -133,6 +134,25 @@ describe("gebundelde pakketten als bestand", () => {
     expect(Object.keys(opSchijf.bestanden).sort()).toEqual(
       ["LEESMIJ.txt", "beelden/plattegrond.svg", "code/main.js", "pakket.widm", "thema/thema.txt"].sort(),
     );
+  });
+
+  test("de demo heeft twee geldige code-sloten", () => {
+    const demo = GEBUNDELDE_PAKKETTEN.find((pakket) => pakket.id === "demo")!;
+    const pakket = parseWidm(demo.tekst).pakket;
+    const code = pakket.opdrachten
+      .flatMap((opdracht) => opdracht.tools)
+      .find((tool) => tool.type === "code");
+    expect(code).toBeDefined();
+    const definitie = codeDefinitieVanTool(code!);
+    expect(definitie.slots.map((slot) => slot.naam)).toEqual(["hek", "kluis"]);
+    expect(definitie.problemen).toEqual([]);
+  });
+
+  test("het startpakket heeft precies één opdracht", () => {
+    const leeg = GEBUNDELDE_PAKKETTEN.find((pakket) => pakket.id === "leeg")!;
+    const pakket = parseWidm(leeg.tekst).pakket;
+    expect(pakket.opdrachten).toHaveLength(1);
+    expect(pakket.opdrachten[0]?.naam).toBe("Opdracht 1");
   });
 
   test("de klassieke avond bevat geen officieel WIDM-materiaal", () => {

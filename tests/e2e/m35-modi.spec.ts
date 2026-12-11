@@ -169,7 +169,9 @@ test("de modus staat ook op 320 pixels en de pagina loopt niet over", async ({
   await expect(modusLabel(page)).toHaveText("Spelen");
   await expect(page.locator(".modus-chip")).toBeVisible();
   await expect(page.locator(".modus-rol")).toBeHidden();
-  await expect(page.getByLabel("Taal")).toBeVisible();
+  await expect(page.locator(".taal-kiezer")).toBeHidden();
+  await page.locator(".menu-knop").click();
+  await expect(page.locator(".taal-menu select")).toBeVisible();
 
   const overloop = await page.evaluate(
     () =>

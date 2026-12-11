@@ -9,6 +9,7 @@
     HoofdkwartierOpnameHerinnering,
   } from "../core/herinneringen";
   import HerinneringenPaneel from "./HerinneringenPaneel.svelte";
+  import AfterpartyGalerij from "./AfterpartyGalerij.svelte";
   import "./teksten/herinneringen";
   import "./teksten/herinneringen-en-lader";
   import "./teksten/kern-ui";
@@ -109,6 +110,10 @@
     {:else}
       <p class="meta">{t("afterparty.leeg")}</p>
     {/if}
+  </section>
+
+  <section class="galerij-blok" aria-labelledby="afterparty-galerij-kop">
+    <AfterpartyGalerij {sessie} />
   </section>
 
   <section class="herinneringen-blok" aria-labelledby="afterparty-herinneringen-kop">
@@ -239,6 +244,7 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .galerij-blok,
   .herinneringen-blok {
     display: grid;
     gap: 1rem;

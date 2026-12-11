@@ -12,12 +12,9 @@
     onActie: (actie: SessieActie) => void;
   }
 
-  let {
-    sessie,
-    codeOntbreekt = false,
-    compact = false,
-    onActie,
-  }: Props = $props();
+  // `codeOntbreekt` blijft in de props voor bestaande aanroepen. De melding
+  // staat één keer bij het starten, niet op elke sessiekaart.
+  let { sessie, compact = false, onActie }: Props = $props();
 
   const STATUS_LABEL = {
     nieuw: "sessie.status.nieuw",
@@ -58,10 +55,6 @@
     {t("sessie.paneel.resultaten", { aantal: sessie.resultaten.length })} ·
     {t("sessie.paneel.bijgewerkt", { tijd: bijgewerkt })}
   </p>
-
-  {#if codeOntbreekt}
-    <p class="sessie-waarschuwing" role="status">{t("sessie.paneel.codeOntbreekt")}</p>
-  {/if}
 
   <div class="acties">
     {#if sessie.status === "gepauzeerd" || sessie.status === "lobby"}
@@ -151,14 +144,6 @@
     margin: 0;
     color: var(--thema-tekst-zwak);
     font-size: 0.88rem;
-    line-height: 1.5;
-  }
-
-  .sessie-waarschuwing {
-    margin: 0;
-    padding: 0.7rem 0.85rem;
-    border-left: 3px solid var(--thema-waarschuwing);
-    background: var(--thema-paneel-2);
     line-height: 1.5;
   }
 

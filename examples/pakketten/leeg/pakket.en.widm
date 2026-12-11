@@ -1,5 +1,5 @@
 // Starter package: a valid skeleton to fill in yourself.
-// Replace the names, the challenge and the timer with your own evening.
+// Replace the names, the challenge and the tools with your own evening.
 
 # Pakket
 Naam => Starter Package
@@ -28,12 +28,6 @@ Duur => 10m
 Intro => >
   Describe here what the group will do.
 Pot => 500
-
-### Timer
-Duur => 10m
-Aftellen => Ja
-Interactief => Stop
-Alarm => Ja
 
 ### Spellen
 Kas => groep

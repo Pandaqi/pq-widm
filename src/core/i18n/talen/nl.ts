@@ -21,6 +21,7 @@ import { spelUiTeksten } from "../../../app/teksten/spel-ui";
 import { mediaUiTeksten } from "../../../app/teksten/media-ui";
 import { kernUiTeksten } from "../../../app/teksten/kern-ui";
 import { schemaUiTeksten } from "../../../app/teksten/schema-ui";
+import { avondtimerTeksten } from "../../../app/teksten/avondtimer";
 import { codeTeksten } from "../../../tools/code/teksten";
 import { hoofdkwartierTeksten } from "../../../tools/hoofdkwartier/teksten";
 import { molTeksten } from "../../../tools/mol/teksten";
@@ -41,6 +42,7 @@ const nl: Catalogus = {
   ...mediaUiTeksten,
   ...kernUiTeksten,
   ...schemaUiTeksten,
+  ...avondtimerTeksten,
   ...schermenTeksten,
   ...executieTeksten,
   ...spelleiderTeksten,

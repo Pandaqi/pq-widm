@@ -80,8 +80,6 @@
   let zoek = $state("");
   let toonAlle = $state(false);
 
-  const LOSSE_TOOLS = new Set(["timer"]);
-
   let bewerken = $derived(modus === "editen" && actiefPakket !== null);
 
   let eigenToolIds = $derived.by(() => {
@@ -96,10 +94,11 @@
     builtins.filter((tool) => eigenToolIds.includes(tool.id)),
   );
 
+  // Alleen hulpmiddelen uit een geladen pakket zijn meteen bruikbaar. Losse
+  // hulpmiddelen staan achter "Alle hulpmiddelen", zodat de timer niet
+  // opdringerig in beeld komt.
   let bruikbareTools = $derived(
-    builtins.filter(
-      (tool) => LOSSE_TOOLS.has(tool.id) || pakketToolIds.includes(tool.id),
-    ),
+    builtins.filter((tool) => pakketToolIds.includes(tool.id)),
   );
 
   let zichtbareTools = $derived.by(() => {

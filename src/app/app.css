@@ -803,6 +803,30 @@ html[data-beweging="uit"] *::after {
     width: min(100% - 1.5rem, 68rem);
   }
 
+  .taal-kiezer {
+    display: none;
+  }
+
+  .site-header {
+    gap: 0.4rem;
+  }
+
+  .modus-chip {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-inline-size: 0;
+  }
+
+  .modus-label {
+    flex: none;
+  }
+
+  .modus-opdracht {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .menu-knop {
     display: inline-flex;
   }

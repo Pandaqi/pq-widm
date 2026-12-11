@@ -10,6 +10,11 @@ import {
   stopOpdracht,
 } from "../src/core/spelleider";
 import { maakSessie as maakSessieBestand } from "../src/core/sessie/cyclus";
+import {
+  maakSpeelVoortgang,
+  startVoortgang,
+  stopVoortgang,
+} from "../src/core/voortgang";
 
 const WIDM = `# Pakket
 Naam => Regieavond
@@ -173,6 +178,64 @@ describe("dashboardSamenvatting", () => {
     expect(samenvatting.opdrachten[1]?.status).toBe("overgeslagen");
     expect(samenvatting.opdrachten[2]?.status).toBe("teDoen");
     expect(samenvatting.volgende?.naam).toBe("De test");
+  });
+
+  test("zonder spelleiderblok start en stopt het dashboard via de voortgang", () => {
+    const { pakket } = parseWidm(WIDM);
+    const gestart = startVoortgang(maakSpeelVoortgang(), "opening", 1000);
+    const metStart = dashboardSamenvatting({
+      sessie: sessie(),
+      pakket,
+      voortgang: gestart,
+    });
+
+    expect(metStart.actief?.naam).toBe("Opening");
+    expect(metStart.actief?.status).toBe("bezig");
+    expect(metStart.volgende?.naam).toBe("Het gemeentehuis");
+
+    const gestopt = stopVoortgang(gestart, "opening", 2000);
+    const metStop = dashboardSamenvatting({
+      sessie: sessie(),
+      pakket,
+      voortgang: gestopt,
+    });
+
+    expect(metStop.actief).toBeNull();
+    expect(metStop.opdrachten[0]?.status).toBe("klaar");
+    expect(metStop.klaar).toBe(1);
+    expect(metStop.volgende?.naam).toBe("Het gemeentehuis");
+  });
+
+  test("de voortgang vult een draaiboek zonder gestarte spelleider", () => {
+    const { definitie } = opzet();
+    const gestart = startVoortgang(maakSpeelVoortgang(), "het-gemeentehuis", 1000);
+    const samenvatting = dashboardSamenvatting({
+      sessie: sessie(),
+      definitie,
+      state: null,
+      voortgang: gestart,
+    });
+
+    expect(samenvatting.actief?.naam).toBe("Het gemeentehuis");
+    expect(samenvatting.actief?.status).toBe("bezig");
+    expect(samenvatting.opdrachten[0]?.status).toBe("teDoen");
+    expect(samenvatting.opdrachten[1]?.status).toBe("bezig");
+    expect(samenvatting.volgende?.naam).toBe("De test");
+  });
+
+  test("de spelleiderstand gaat voor de eenvoudige voortgang", () => {
+    const { definitie, state } = opzet();
+    const gestart = startOpdracht(state, "opening", 2000).state;
+    const voortgang = startVoortgang(maakSpeelVoortgang(), "het-gemeentehuis", 1000);
+    const samenvatting = dashboardSamenvatting({
+      sessie: sessie(),
+      definitie,
+      state: gestart,
+      voortgang,
+    });
+
+    expect(samenvatting.actief?.naam).toBe("Opening");
+    expect(samenvatting.opdrachten[1]?.status).toBe("teDoen");
   });
 
   test("zonder spelleiderblok gebruikt het dashboard de opdrachten uit het pakket", () => {

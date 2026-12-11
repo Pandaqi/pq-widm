@@ -22,6 +22,7 @@ import type { spelUiTeksten } from "../../app/teksten/spel-ui";
 import type { mediaUiTeksten } from "../../app/teksten/media-ui";
 import type { kernUiTeksten } from "../../app/teksten/kern-ui";
 import type { schemaUiTeksten } from "../../app/teksten/schema-ui";
+import type { avondtimerTeksten } from "../../app/teksten/avondtimer";
 
 /**
  * Alle sleutels die in de app kunnen voorkomen. Dit is een type-only lijst:
@@ -51,4 +52,5 @@ export type BerichtSleutel =
   | keyof typeof spelUiTeksten
   | keyof typeof mediaUiTeksten
   | keyof typeof kernUiTeksten
-  | keyof typeof schemaUiTeksten;
+  | keyof typeof schemaUiTeksten
+  | keyof typeof avondtimerTeksten;

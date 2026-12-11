@@ -17,9 +17,11 @@
   interface Props {
     waarden?: Record<string, unknown>;
     records?: readonly WidmRecord[];
+    /** Alleen de spelleider mag een code terugzetten. */
+    magReset?: boolean;
   }
 
-  let { waarden = {}, records = [] }: Props = $props();
+  let { waarden = {}, records = [], magReset = false }: Props = $props();
 
   const definitie = $derived(
     codeDefinitieVanWaarden(
@@ -79,11 +81,13 @@
       onAntwoord={antwoord}
       onVerder={verder}
     />
-    <div class="acties">
-      <button class="knop" type="button" onclick={opnieuw}>
-        {t("code.reset")}
-      </button>
-    </div>
+    {#if magReset}
+      <div class="acties">
+        <button class="knop" type="button" onclick={opnieuw}>
+          {t("code.reset")}
+        </button>
+      </div>
+    {/if}
   {/if}
 </section>
 

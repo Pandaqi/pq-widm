@@ -11,6 +11,7 @@ import { verbindingTekstenEn } from "../../../app/teksten/verbinding.en";
 import { spelUiTekstenEn } from "../../../app/teksten/spel-ui.en";
 import { mediaUiTekstenEn } from "../../../app/teksten/media-ui.en";
 import { kernUiTekstenEn } from "../../../app/teksten/kern-ui.en";
+import { avondtimerTekstenEn } from "../../../app/teksten/avondtimer.en";
 import { codeTekstenEn } from "../../../tools/code/teksten.en";
 import { hoofdkwartierTekstenEn } from "../../../tools/hoofdkwartier/teksten.en";
 import { molTekstenEn } from "../../../tools/mol/teksten.en";
@@ -23,6 +24,7 @@ const enSchermen: Catalogus = {
   ...spelUiTekstenEn,
   ...mediaUiTekstenEn,
   ...kernUiTekstenEn,
+  ...avondtimerTekstenEn,
   ...executieTekstenEn,
   ...spelleiderTekstenEn,
   ...testTekstenEn,

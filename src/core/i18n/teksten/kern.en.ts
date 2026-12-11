@@ -71,7 +71,7 @@ export const kernEn = {
   "route.onbekend": "Unknown route",
   "hub.hero.titel.1": "Prepare your",
   "hub.hero.titel.2": "evening.",
-  "hub.hero.intro": "Players, challenges, a mole and a timer. The app keeps it together. You decide how the evening goes.",
+  "hub.hero.intro": "Players, challenges and a mole. The app keeps it together. You decide how the evening goes.",
   "hub.start.titel": "What do you want to do?",
   "hub.start.intro": "Open a package to begin.",
   "hub.builtin.meta": "Built in · {familie}",

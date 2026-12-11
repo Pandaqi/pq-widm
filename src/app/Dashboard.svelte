@@ -9,6 +9,9 @@
     type SpelleiderState,
   } from "../core/spelleider";
   import { dashboardSamenvatting } from "../core/dashboard";
+  import type { SpeelVoortgang } from "../core/voortgang";
+  import type { AvondTimer as AvondTimerStand } from "../core/avondtimer";
+  import AvondTimer from "./AvondTimer.svelte";
   import "./teksten/kern-ui";
   import "./teksten/kern-ui-en-lader";
 
@@ -17,11 +20,17 @@
     pakket?: WidmPakket | null;
     definitie?: SpelleiderDefinitie | null;
     state?: SpelleiderState | null;
+    voortgang?: SpeelVoortgang | null;
     afvallers?: string[];
+    avondTimer?: AvondTimerStand | null;
     onStop: () => void;
     onAfronden: () => void;
     onStartOpdracht: (id: string) => void;
     onStopOpdracht: (id: string) => void;
+    onAvondTimerKies: (minuten: number) => void;
+    onAvondTimerStart: () => void;
+    onAvondTimerPauze: () => void;
+    onAvondTimerReset: () => void;
   }
 
   let {
@@ -29,11 +38,17 @@
     pakket = null,
     definitie = null,
     state = null,
+    voortgang = null,
     afvallers = [],
+    avondTimer = null,
     onStop,
     onAfronden,
     onStartOpdracht,
     onStopOpdracht,
+    onAvondTimerKies,
+    onAvondTimerStart,
+    onAvondTimerPauze,
+    onAvondTimerReset,
   }: Props = $props();
 
   const samenvatting = $derived(
@@ -42,6 +57,7 @@
       pakket,
       definitie,
       state,
+      voortgang,
       afvallers,
     }),
   );
@@ -96,6 +112,14 @@
       </span>
     </div>
   </header>
+
+  <AvondTimer
+    timer={avondTimer}
+    onKies={onAvondTimerKies}
+    onStart={onAvondTimerStart}
+    onPauze={onAvondTimerPauze}
+    onReset={onAvondTimerReset}
+  />
 
   <div class="dash-grid">
     <article class="kaart pot-kaart" aria-labelledby="dashboard-pot-kop">
@@ -202,34 +226,32 @@
                 {/if}
               </p>
             </div>
-            {#if state}
-              <div class="rij-acties">
-                {#if samenvatting.actief?.id === opdracht.id}
-                  <button
-                    class="knop knop--stop"
-                    type="button"
-                    onclick={() => onStopOpdracht(opdracht.id)}
-                  >
-                    {t("dashboard.opdrachtStop")}
-                  </button>
-                {:else}
-                  <button
-                    class="knop knop--primair"
-                    type="button"
-                    onclick={() => onStartOpdracht(opdracht.id)}
-                  >
-                    {t("dashboard.opdrachtStart")}
-                  </button>
-                {/if}
+            <div class="rij-acties">
+              {#if samenvatting.actief?.id === opdracht.id}
                 <button
-                  class="knop knop--klein"
+                  class="knop knop--stop"
+                  type="button"
+                  onclick={() => onStopOpdracht(opdracht.id)}
+                >
+                  {t("dashboard.opdrachtStop")}
+                </button>
+              {:else}
+                <button
+                  class="knop knop--primair"
+                  type="button"
+                  onclick={() => onStartOpdracht(opdracht.id)}
+                >
+                  {t("dashboard.opdrachtStart")}
+                </button>
+              {/if}
+              <button
+                class="knop knop--klein"
                 type="button"
                 onclick={() => naarDraaiboek(opdracht.id)}
               >
-                  {t("dashboard.opdrachtOpen")}
-                </button>
-              </div>
-            {/if}
+                {t("dashboard.opdrachtOpen")}
+              </button>
+            </div>
           </li>
         {/each}
       </ol>

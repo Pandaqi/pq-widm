@@ -13,6 +13,7 @@
     type HoofdkwartierSessie,
   } from "../core/hoofdkwartier";
   import { downloadBlob } from "./pakket-import";
+  import { bewaarInzendingBytes } from "./inzending-opslag";
   import HoofdkwartierBeeld from "./HoofdkwartierBeeld.svelte";
   import { afzenderNaam } from "./afzender";
   import "../tools/hoofdkwartier/teksten";
@@ -285,6 +286,8 @@
       const blob = new Blob(chunks, { type: blobType });
       const extensie = blobType.includes("mp4") ? "mp4" : "webm";
       const bestandsnaam = `hoofdkwartier-${toolId}-${veilig(naam)}-${opnameId}.${extensie}`;
+      // De afterparty leest dezelfde blob uit de inzendingopslag.
+      void bewaarInzendingBytes(opnameId, blob).catch(() => undefined);
       downloadBlob(blob, bestandsnaam);
       onOpnameStop(toolId, opnameId, blob.size, bestandsnaam);
       lopers.delete(sleutel);

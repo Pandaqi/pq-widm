@@ -75,7 +75,6 @@ export const pakkettenTeksten = {
   "pakket.galerij.start": "Start",
   "pakket.galerij.kopieer": "Kopieer",
   "pakket.galerij.importeer": "Importeer eigen bestand",
-  "pakket.galerij.codeBadge": "bevat code",
   "pakket.galerij.open": "Al geopend",
   "pakket.galerij.meer": "Deze lijst is meegeleverd met de app. Eigen imports staan onderaan bij je pakketten.",
   "pakket.galerij.spelersAantal": "{aantal} spelers",

@@ -61,6 +61,22 @@ const METADATA: Record<
 
 const VOLGORDE = ["demo", "klassiek", "leeg"] as const;
 
+/**
+ * Dezelfde tekst moet op Windows en Linux dezelfde bytes geven. Zonder deze
+ * stap verandert elke demo-zip alleen door regeleinden.
+ */
+function normaliseerTekst(tekst: string): string {
+  return tekst.replace(/\r\n/g, "\n");
+}
+
+const TEKST_EXTENSIES = /\.(txt|md|svg|json|js|css|vtt|csv|html|xml|widm)$/i;
+
+function leesBestand(pad: string): Uint8Array {
+  const data = readFileSync(pad);
+  if (!TEKST_EXTENSIES.test(pad)) return new Uint8Array(data);
+  return new TextEncoder().encode(normaliseerTekst(data.toString("utf8")));
+}
+
 function* leesBestanden(map: string): Generator<string> {
   for (const naam of readdirSync(map).sort()) {
     const pad = join(map, naam);
@@ -84,7 +100,7 @@ function leesPakket(id: string, taal: Taal): {
       `Pakket "${id}" mist ${BESTANDSNAAM[taal]}. Elk pakket heeft een Nederlandse en een Engelse versie.`,
     );
   }
-  const tekst = readFileSync(tekstPad, "utf8");
+  const tekst = normaliseerTekst(readFileSync(tekstPad, "utf8"));
   let code: string | undefined;
   const bestanden: Record<string, Uint8Array> = {};
 
@@ -100,8 +116,7 @@ function leesPakket(id: string, taal: Taal): {
     ) {
       continue;
     }
-    const data = readFileSync(pad);
-    bestanden[naam] = new Uint8Array(data);
+    bestanden[naam] = leesBestand(pad);
   }
 
   const codePad = join(map, "code", `main.${taal}.js`);
@@ -111,7 +126,7 @@ function leesPakket(id: string, taal: Taal): {
     : existsSync(codeTerugval)
       ? codeTerugval
       : undefined;
-  if (gekozenCode) code = readFileSync(gekozenCode, "utf8");
+  if (gekozenCode) code = normaliseerTekst(readFileSync(gekozenCode, "utf8"));
 
   const leesmijPad = join(map, `LEESMIJ.${taal}.txt`);
   const leesmijTerugval = join(map, "LEESMIJ.txt");
@@ -121,7 +136,9 @@ function leesPakket(id: string, taal: Taal): {
       ? leesmijTerugval
       : undefined;
   if (gekozenLeesmij) {
-    bestanden["LEESMIJ.txt"] = new Uint8Array(readFileSync(gekozenLeesmij));
+    bestanden["LEESMIJ.txt"] = new TextEncoder().encode(
+      normaliseerTekst(readFileSync(gekozenLeesmij, "utf8")),
+    );
   }
 
   return { tekst, ...(code !== undefined ? { code } : {}), bestanden };

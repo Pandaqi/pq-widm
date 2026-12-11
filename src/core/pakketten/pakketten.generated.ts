@@ -82,7 +82,7 @@ const PAKKETTEN_NL: readonly GebundeldPakket[] = [
       "leeg",
       "maken"
     ],
-    "tekst": "// Startpakket: een geldig skelet om zelf te vullen.\n// Vervang de namen, de opdracht en de timer door je eigen avond.\n\n# Pakket\nNaam => Startpakket\nTaal => nl\nGroep => leeg\nVersie => 1\nBijgewerkt => 2026-12-08\nThema => basis\nBeschrijving => >\n  Een leeg startpakket met vier spelers, een mol en één opdracht.\n  Vul zelf de namen, het verhaal en de hulpmiddelen aan.\nAantalSpelers => 4\nDuur => 10m\n\n# Spelers\n## Speler 1\n## Speler 2\n## Speler 3\n## Speler 4\n\n# Mol\n## Speler 1\n\n# Opdrachten\n## Opdracht 1\nIntro => >\n  Beschrijf hier wat de groep gaat doen.\nPot => 500\n\n### Timer\nDuur => 10m\nAftellen => Ja\nInteractief => Stop\nAlarm => Ja\n\n### Spellen\nKas => groep\nJokers => Ja\n\n#### Joker: eerste joker\nAantal => 1\nWaarde => 1 punt\nVerhandelbaar => Nee\n",
+    "tekst": "// Startpakket: een geldig skelet om zelf te vullen.\n// Vervang de namen, de opdracht en de hulpmiddelen door je eigen avond.\n\n# Pakket\nNaam => Startpakket\nTaal => nl\nGroep => leeg\nVersie => 1\nBijgewerkt => 2026-12-08\nThema => basis\nBeschrijving => >\n  Een leeg startpakket met vier spelers, een mol en één opdracht.\n  Vul zelf de namen, het verhaal en de hulpmiddelen aan.\nAantalSpelers => 4\nDuur => 10m\n\n# Spelers\n## Speler 1\n## Speler 2\n## Speler 3\n## Speler 4\n\n# Mol\n## Speler 1\n\n# Opdrachten\n## Opdracht 1\nIntro => >\n  Beschrijf hier wat de groep gaat doen.\nPot => 500\n\n### Spellen\nKas => groep\nJokers => Ja\n\n#### Joker: eerste joker\nAantal => 1\nWaarde => 1 punt\nVerhandelbaar => Nee\n",
     "bestanden": {}
   }
 ];
@@ -145,7 +145,7 @@ const PAKKETTEN_EN: readonly GebundeldPakket[] = [
       "empty",
       "create"
     ],
-    "tekst": "// Starter package: a valid skeleton to fill in yourself.\n// Replace the names, the challenge and the timer with your own evening.\n\n# Pakket\nNaam => Starter Package\nTaal => en\nGroep => leeg\nVersie => 1\nBijgewerkt => 2026-12-08\nThema => basis\nBeschrijving => >\n  An empty starter package with four players, one mole and one challenge.\n  Fill in the names, the story and the tools yourself.\nAantalSpelers => 4\nDuur => 10m\n\n# Spelers\n## Speler 1\n## Speler 2\n## Speler 3\n## Speler 4\n\n# Mol\n## Speler 1\n\n# Opdrachten\n## Challenge 1\nIntro => >\n  Describe here what the group will do.\nPot => 500\n\n### Timer\nDuur => 10m\nAftellen => Ja\nInteractief => Stop\nAlarm => Ja\n\n### Spellen\nKas => groep\nJokers => Ja\n\n#### Joker: first joker\nAantal => 1\nWaarde => 1 point\nVerhandelbaar => Nee\n",
+    "tekst": "// Starter package: a valid skeleton to fill in yourself.\n// Replace the names, the challenge and the tools with your own evening.\n\n# Pakket\nNaam => Starter Package\nTaal => en\nGroep => leeg\nVersie => 1\nBijgewerkt => 2026-12-08\nThema => basis\nBeschrijving => >\n  An empty starter package with four players, one mole and one challenge.\n  Fill in the names, the story and the tools yourself.\nAantalSpelers => 4\nDuur => 10m\n\n# Spelers\n## Speler 1\n## Speler 2\n## Speler 3\n## Speler 4\n\n# Mol\n## Speler 1\n\n# Opdrachten\n## Challenge 1\nIntro => >\n  Describe here what the group will do.\nPot => 500\n\n### Spellen\nKas => groep\nJokers => Ja\n\n#### Joker: first joker\nAantal => 1\nWaarde => 1 point\nVerhandelbaar => Nee\n",
     "bestanden": {}
   }
 ];
