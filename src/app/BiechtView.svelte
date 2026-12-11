@@ -18,6 +18,7 @@
     leesOpdrachtSessie,
   } from "./opdrachten-sessie";
   import { t } from "../core/i18n";
+  import Paneel from "./Paneel.svelte";
 
   interface Props {
     waarden?: Record<string, unknown>;
@@ -122,8 +123,7 @@
   </header>
 
   {#if !actief}
-    <section class="paneel">
-      <h2>{t("spel.biecht.nieuw")}</h2>
+    <Paneel klasse="paneel biecht-paneel" titel={t("spel.biecht.nieuw")}>
       <div class="formulier">
         <label class="veld">
           <span>{t("spel.biecht.vraag")}</span>
@@ -183,11 +183,13 @@
           <p>{definitie.hint}</p>
         </details>
       {/if}
-    </section>
+    </Paneel>
   {:else}
-    <section class="paneel actief">
-      <p class="meta">{t("spel.biecht.open")}</p>
-      <h2>{actief.vraag}</h2>
+    <Paneel
+      klasse="paneel actief biecht-paneel"
+      titel={actief.vraag}
+      boven={t("spel.biecht.open")}
+    >
       {#if stand.modus === "WaarOnwaar"}
         <div class="antwoorden">
           <button
@@ -226,15 +228,14 @@
           {t("spel.biecht.geen")}
         </button>
       </div>
-    </section>
+    </Paneel>
   {/if}
 
   {#if melding}
     <p class="melding" role="status">{melding}</p>
   {/if}
 
-  <section class="paneel">
-    <h2>{t("spel.biecht.antwoorden")}</h2>
+  <Paneel klasse="paneel biecht-paneel" titel={t("spel.biecht.antwoorden")}>
     {#if stand.antwoorden.length === 0}
       <p>{t("spel.biecht.leeg")}</p>
     {:else}
@@ -247,7 +248,7 @@
         {/each}
       </ul>
     {/if}
-  </section>
+  </Paneel>
 </section>
 
 <style>
@@ -272,19 +273,19 @@
     font-size: 0.9rem;
   }
 
-  .paneel {
+  :global(.biecht-paneel) {
     padding: clamp(1.25rem, 4vw, 2rem);
     border-inline-start: 4px solid var(--thema-accent);
     border-radius: 0.75rem;
     background: var(--thema-paneel);
   }
 
-  .paneel h2 {
+  :global(.biecht-paneel .paneel-kop h2) {
     margin: 0 0 1rem;
     font-size: clamp(1.4rem, 3vw, 1.8rem);
   }
 
-  .actief {
+  :global(.biecht-paneel.actief) {
     border-inline-start-width: 6px;
   }
 

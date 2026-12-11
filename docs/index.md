@@ -10,6 +10,9 @@ hero:
     alt: Het PQ WIDM-logo
   actions:
     - theme: brand
+      text: Open de app
+      link: https://widm.pandaqi.com/pq-widm.html
+    - theme: alt
       text: Begin met de snelstart
       link: /handleiding/snelstart
     - theme: alt
@@ -21,10 +24,21 @@ hero:
   <img src="/banner-widm.svg" alt="PQ WIDM. Bereid je avond voor, met een vingerafdruk." width="1200" height="480" />
 </div>
 
+## Zo zit een avond in elkaar
+
+Een avond heeft **opdrachten**. Elke opdracht heeft een naam, een plaats in het
+draaiboek en een of meer **gereedschappen**. Een gereedschap doet één ding:
+een timer aftellen, een code controleren, foto's verzamelen of de pot bijhouden.
+De spelers, de mol en de algemene gegevens staan in het pakket zelf.
+
+Je begint dus bij het pakket. Daarna vul je per opdracht de gereedschappen in.
+De [toolreferentie](/tools/referentie) legt per gereedschap uit wanneer je het
+gebruikt en welke sleutels je invult.
+
 ## In drie stappen
 
-1. **Open de app.** Dubbelklik op het bestand dat je hebt gekregen. De app
-   opent in je browser.
+1. **[Open de app](https://widm.pandaqi.com/pq-widm.html).** De app opent in je
+   browser. Je kunt het bestand ook bewaren en later dubbelklikken.
 2. **Kies je pakket.** Klik op **Kies pakket** en zoek het bestand van de
    organisator.
 3. **Bekijk je avond.** Je ziet de spelers, de mol, de opdrachten en de timer.

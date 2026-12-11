@@ -1,4 +1,5 @@
 ﻿<script lang="ts">
+  import "./styles/scherm.css";
   import { onMount } from "svelte";
   import { t } from "../core/i18n";
   import {
@@ -27,11 +28,12 @@
   import ExecutieWeergave from "./ExecutieWeergave.svelte";
   import TimerWeergave from "./TimerWeergave.svelte";
   import CodeWeergave from "./CodeWeergave.svelte";
-  import SpelleiderWeergave from "./SpelleiderWeergave.svelte";
+  import SpelleiderProjectie from "./SpelleiderProjectie.svelte";
   import MediaWeergave from "./MediaWeergave.svelte";
   import ProjectieFrame from "./ProjectieFrame.svelte";
   import type { PakketRecord } from "./types";
   import { ontgrendelGeluid, stopGeluid } from "./geluid";
+  import { maakSchermWakker } from "./scherm-wakker";
   import "./teksten/sessie";
   import "./teksten/sessie-en-lader";
   import "./teksten/verbinding";
@@ -72,10 +74,10 @@
   let volledig = $state(false);
   let executieQuery = $state(false);
   const toonExecutie = $derived(executieQuery || sessie?.testExecutie === true);
-  let wakker: { release(): Promise<void> } | null = null;
   let bestandUrls = $state<Record<string, string>>({});
   let hostPeerId = $state("");
   const mediaOntvanger = new MediaOntvanger();
+  const schermWakker = maakSchermWakker();
 
   let statusLabel = $derived(verbindingsStatusLabel(status));
   let sessieStatus = $derived(sessie ? sessieStatusLabel(sessie.status) : "");
@@ -112,7 +114,7 @@
     };
     const opZichtbaar = () => {
       if (document.visibilityState === "visible" && fase === "binnen") {
-        void houdWakker();
+        void schermWakker.houd();
       }
     };
     document.addEventListener("fullscreenchange", opVolledig);
@@ -141,7 +143,7 @@
     bestandUrls = {};
     mediaOntvanger.wis();
     stopGeluid();
-    void laatWakker();
+    void schermWakker.laat();
   }
 
   function verbind(kamerCode: string): void {
@@ -264,7 +266,7 @@
         if (timer) clearTimeout(timer);
         timer = null;
         fase = "binnen";
-        void houdWakker();
+        void schermWakker.houd();
         return;
       }
     }
@@ -274,7 +276,7 @@
       sessie = bericht.data;
       if (fase !== "binnen") {
         fase = "binnen";
-        void houdWakker();
+        void schermWakker.houd();
       }
     }
   }
@@ -282,39 +284,6 @@
   function kiesCode(event: SubmitEvent): void {
     event.preventDefault();
     verbind(codeInvoer);
-  }
-
-  async function houdWakker(): Promise<void> {
-    if (typeof navigator === "undefined") return;
-    const wakeLock = (
-      navigator as unknown as {
-        wakeLock?: { request(type: "screen"): Promise<{ release(): Promise<void> }> };
-      }
-    ).wakeLock;
-    if (!wakeLock || wakker) return;
-    try {
-      wakker = await wakeLock.request("screen");
-    } catch {
-      // De browser mag de aanvraag weigeren; het scherm blijft gewoon staan.
-    }
-  }
-
-  async function laatWakker(): Promise<void> {
-    const oud = wakker;
-    wakker = null;
-    await oud?.release().catch(() => {});
-  }
-
-  async function volledigScherm(): Promise<void> {
-    try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen();
-      } else {
-        await document.exitFullscreen();
-      }
-    } catch {
-      // De browser mag fullscreen weigeren; het scherm blijft gewoon staan.
-    }
   }
 
   function ontvangMediaBestand(data: Record<string, unknown>): void {
@@ -339,12 +308,12 @@
   function projectieKlik(): void {
     // De eerste klik ontgrendelt geluid en zet het scherm in volledig beeld.
     void ontgrendelGeluid();
-    if (!document.fullscreenElement) void volledigScherm();
+    if (!document.fullscreenElement) void schermWakker.volledigScherm();
   }
 
   function startProjectie(): void {
     void ontgrendelGeluid();
-    void volledigScherm();
+    void schermWakker.volledigScherm();
   }
 </script>
 
@@ -374,7 +343,7 @@
         onKlik={projectieKlik}
         onVolledig={startProjectie}
       >
-        <SpelleiderWeergave projectie={sessie.spelleider} />
+        <SpelleiderProjectie projectie={sessie.spelleider} />
       </ProjectieFrame>
     {:else if sessie.executie}
       <ProjectieFrame
@@ -428,7 +397,7 @@
     {:else}
       <div class="scherm-balk">
         <span class="meta">{statusLabel}</span>
-        <button class="knop knop--klein" type="button" onclick={volledigScherm}>
+        <button class="knop knop--klein" type="button" onclick={schermWakker.volledigScherm}>
           {t("verbinding.scherm.volledig")}
         </button>
       </div>
@@ -511,110 +480,3 @@
     </div>
   {/if}
 </section>
-
-<style>
-  .scherm-pagina {
-    display: grid;
-    gap: 1rem;
-    min-height: 72vh;
-    min-width: 0;
-  }
-
-  .scherm-pagina.in-show {
-    min-height: 100vh;
-    gap: 0;
-  }
-
-  .scherm-balk {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .knop--klein {
-    min-height: 2.75rem;
-    padding: 0.35rem 0.65rem;
-    font-size: 0.82rem;
-  }
-
-  .scherm-vlak {
-    display: grid;
-    place-content: center;
-    gap: 0.8rem;
-    min-height: 55vh;
-    padding: 2rem 1rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 1rem;
-    background: var(--thema-paneel);
-    text-align: center;
-  }
-
-  .scherm-vlak h1 {
-    margin: 0;
-    font-size: clamp(2.4rem, 9vw, 6rem);
-    line-height: 1.02;
-    overflow-wrap: anywhere;
-  }
-
-  .scherm-status {
-    margin: 0;
-    color: var(--thema-accent);
-    font-family: var(--thema-font-cijfers);
-    font-size: clamp(1.1rem, 3vw, 1.8rem);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-
-  .scherm-telling {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-    font-size: clamp(1rem, 2.4vw, 1.5rem);
-  }
-
-  .scherm-telling span {
-    margin: 0 0.4rem;
-  }
-
-  .scherm-start {
-    display: grid;
-    gap: 0.8rem;
-    align-content: center;
-    max-inline-size: 36rem;
-    margin: 0 auto;
-    padding: 2rem 0;
-  }
-
-  .scherm-start h1 {
-    margin: 0;
-    font-size: clamp(2rem, 7vw, 4.4rem);
-  }
-
-  .scherm-form {
-    display: grid;
-    gap: 0.6rem;
-    max-inline-size: 24rem;
-  }
-
-  .scherm-form label {
-    font-weight: 700;
-  }
-
-  .scherm-form input {
-    padding: 0.65rem 0.75rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.45rem;
-    background: var(--thema-achtergrond);
-    color: var(--thema-tekst);
-    font-family: var(--thema-font-cijfers);
-    font-size: 1.5rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-  }
-
-  .scherm-waarschuwing {
-    margin: 0;
-    color: var(--thema-waarschuwing);
-  }
-
-</style>

@@ -1,5 +1,5 @@
 import type { BunPlugin } from "bun";
-import { compile } from "svelte/compiler";
+import { compile, compileModule } from "svelte/compiler";
 
 /**
  * Bun leest deze plugin uit `bunfig.toml` voor de dev-server en gebruikt hem
@@ -20,6 +20,21 @@ export function svelteCompile({
           css: "injected",
           dev,
           runes: true,
+        });
+        return { contents: js.code, loader: "js" };
+      });
+
+      // Een `.svelte.ts`-module mag runes gebruiken. TypeScript gaat er eerst
+      // uit, daarna compileert Svelte de runes naar gewone JavaScript.
+      build.onLoad({ filter: /\.svelte\.ts$/ }, async (args) => {
+        const source = await Bun.file(args.path).text();
+        const javascript = new Bun.Transpiler({ loader: "ts" }).transformSync(
+          source,
+        );
+        const { js } = compileModule(javascript, {
+          filename: args.path,
+          generate: "client",
+          dev,
         });
         return { contents: js.code, loader: "js" };
       });

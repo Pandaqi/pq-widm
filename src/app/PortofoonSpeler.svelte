@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "./styles/portofoon-speler.css";
   import { t } from "../core/i18n";
   import {
     MAX_BERICHT_TEKENS,
@@ -8,6 +9,7 @@
   } from "../core/portofoon";
   import { MEDIA_MAX_BYTES, mediaSoort } from "../core/media";
   import type { Verbindingsstatus } from "../core/verbinding";
+  import { afleverTekst, tijd } from "./portofoon-speler-hulp";
   import "../tools/portofoon/teksten";
 
   interface Props {
@@ -167,13 +169,6 @@
     },
   );
 
-  function tijd(waarde: number): string {
-    const datum = new Date(waarde);
-    return `${String(datum.getHours()).padStart(2, "0")}:${String(
-      datum.getMinutes(),
-    ).padStart(2, "0")}`;
-  }
-
   function startWachtTimer(): void {
     if (wachtTimer) clearTimeout(wachtTimer);
     wachtTimer = setTimeout(() => {
@@ -183,7 +178,6 @@
       live = t("portofoon.speler.geenBevestiging");
     }, 8000);
   }
-
   function kiesBestand(event: Event): void {
     bestandFout = "";
     const input = event.currentTarget as HTMLInputElement;
@@ -223,13 +217,11 @@
     };
     bijlageAlt = "";
   }
-
   function wisBestand(): void {
     bijlage = null;
     bijlageAlt = "";
     bestandFout = "";
   }
-
   function verstuur(): void {
     if (bijlage && !bijlageAlt.trim()) {
       live = t("kernui.portofoon.bestand.beschrijvingNodig");
@@ -262,7 +254,6 @@
     onStuur(tekst, mee);
     startWachtTimer();
   }
-
   async function wisselMeldingen(): Promise<void> {
     if (typeof Notification === "undefined") return;
     try {
@@ -280,27 +271,12 @@
       meldingStatus = t("portofoon.speler.meldingenGeweigerd");
     }
   }
-
-  function afleverTekst(bericht: PortofoonProjectie["berichten"][number]): string {
-    if (bericht.afgeleverd === undefined || bericht.ontvangers === undefined) {
-      return t("portofoon.speler.ontvangen");
-    }
-    if (bericht.ontvangers === 0 || bericht.afgeleverd >= bericht.ontvangers) {
-      return t("portofoon.speler.bijIedereen");
-    }
-    return t("portofoon.speler.bijAantal", {
-      aantal: bericht.afgeleverd,
-      totaal: bericht.ontvangers,
-    });
-  }
-
   function toets(event: KeyboardEvent): void {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       verstuur();
     }
   }
-
   function magVerwijderen(id: string, waarde: number): boolean {
     return (
       !gesloten &&
@@ -521,382 +497,3 @@
     </form>
   {/if}
 </section>
-
-<style>
-  .portofoon-speler {
-    display: grid;
-    gap: 1.25rem;
-    padding: 1.25rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 1rem;
-    background: var(--thema-paneel);
-    min-inline-size: 0;
-  }
-
-  .kop {
-    display: grid;
-    gap: 0.5rem;
-    min-inline-size: 0;
-  }
-
-  h2 {
-    margin: 0;
-    font-size: clamp(1.35rem, 5vw, 1.8rem);
-  }
-
-  .meta {
-    color: var(--thema-accent);
-    font-family: var(--thema-font-cijfers);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-
-  .jij {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.45rem;
-    margin: 0;
-  }
-
-  .teller {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-    font-size: 0.9rem;
-  }
-
-  .kanaal {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-    font-size: 0.9rem;
-  }
-
-  .melding-knop {
-    justify-self: start;
-  }
-
-  .status {
-    color: var(--thema-tekst-zwak);
-    font-size: 0.78rem;
-  }
-
-  .wachtend .bubbel {
-    border: 1px dashed var(--thema-lijn);
-  }
-
-  .stip {
-    display: inline-grid;
-    place-items: center;
-    inline-size: 1.65rem;
-    block-size: 1.65rem;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--kleur, var(--thema-accent)) 25%, transparent);
-    color: var(--kleur, var(--thema-accent));
-    font-size: 0.85rem;
-    font-weight: 700;
-    flex: none;
-  }
-
-  .berichten {
-    display: grid;
-    gap: 0.9rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    max-block-size: 26rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .bericht {
-    display: flex;
-    gap: 0.6rem;
-    align-items: flex-start;
-    min-inline-size: 0;
-  }
-
-  .bericht.eigen {
-    flex-direction: row-reverse;
-    text-align: right;
-  }
-
-  .bericht.systeem {
-    justify-content: center;
-  }
-
-  .bubbel {
-    display: grid;
-    gap: 0.25rem;
-    min-inline-size: 0;
-    max-inline-size: min(32rem, 85%);
-    padding: 0.65rem 0.85rem;
-    border-radius: 0.85rem;
-    background: var(--thema-paneel-2);
-  }
-
-  .eigen .bubbel {
-    background: color-mix(in srgb, var(--thema-accent) 18%, var(--thema-paneel-2));
-  }
-
-  .berichtkop {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem;
-    margin: 0;
-    font-size: 0.8rem;
-    color: var(--thema-tekst-zwak);
-  }
-
-  .eigen .berichtkop {
-    justify-content: flex-end;
-  }
-
-  .naam {
-    font-weight: 700;
-    color: var(--thema-tekst);
-    overflow-wrap: anywhere;
-  }
-
-  time {
-    font-variant-numeric: tabular-nums;
-  }
-
-  .verwijder {
-    inline-size: 1.6rem;
-    block-size: 1.6rem;
-    padding: 0;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 50%;
-    background: transparent;
-    color: var(--thema-tekst-zwak);
-    font: inherit;
-    line-height: 1;
-    cursor: pointer;
-  }
-
-  .verwijder:focus-visible {
-    outline: 3px solid var(--thema-accent);
-    outline-offset: 2px;
-  }
-
-  .tekst {
-    margin: 0;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-  }
-
-  .bijlage {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.35rem;
-    margin: 0.4rem 0 0;
-    padding: 0.45rem 0.6rem;
-    border-left: 3px solid var(--thema-accent);
-    border-radius: 0.35rem;
-    background: var(--thema-paneel-2);
-    font-size: 0.85rem;
-    overflow-wrap: anywhere;
-  }
-
-  .bijlage-label {
-    color: var(--thema-accent);
-    font-family: var(--thema-font-cijfers);
-    font-size: 0.7rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
-
-  .bestand {
-    display: grid;
-    gap: 0.6rem;
-    padding-top: 0.6rem;
-    border-top: 1px solid var(--thema-lijn);
-  }
-
-  .bestand-knop {
-    position: relative;
-    justify-self: start;
-    overflow: hidden;
-  }
-
-  .visueel-verborgen {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    opacity: 0;
-  }
-
-  .bestand-knop:focus-within {
-    outline: 2px solid var(--thema-accent);
-    outline-offset: 2px;
-  }
-
-  .bestand-kaart {
-    display: grid;
-    gap: 0.5rem;
-    padding: 0.75rem;
-    border-radius: 0.55rem;
-    background: var(--thema-paneel-2);
-  }
-
-  .bestand-kaart p {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.4rem;
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .bestand-kaart label {
-    font-size: 0.85rem;
-    font-weight: 400;
-    color: var(--thema-tekst-zwak);
-  }
-
-  .bestand-kaart input {
-    inline-size: 100%;
-    min-width: 0;
-    padding: 0.5rem 0.6rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.4rem;
-    background: var(--thema-achtergrond);
-    color: var(--thema-tekst);
-    font: inherit;
-  }
-
-  .bestand-kaart .knop {
-    justify-self: start;
-    min-height: 2.4rem;
-  }
-
-  .bestand-fout {
-    margin: 0;
-    color: var(--thema-gevaar, #b91c1c);
-    font-weight: 700;
-  }
-
-  .systeemtekst {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-    font-size: 0.85rem;
-    text-align: center;
-  }
-
-  .scheiding {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    color: var(--thema-tekst-zwak);
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  .scheiding::before,
-  .scheiding::after {
-    content: "";
-    flex: 1;
-    block-size: 1px;
-    background: var(--thema-lijn);
-  }
-
-  .live {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .invoer {
-    display: grid;
-    gap: 0.5rem;
-    min-inline-size: 0;
-  }
-
-  .invoer label {
-    font-weight: 700;
-    font-size: 0.9rem;
-  }
-
-  textarea {
-    inline-size: 100%;
-    min-inline-size: 0;
-    resize: vertical;
-    padding: 0.7rem 0.8rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.6rem;
-    background: var(--thema-veld);
-    color: var(--thema-tekst);
-    font: inherit;
-    line-height: 1.5;
-  }
-
-  textarea:focus-visible {
-    outline: 3px solid var(--thema-accent);
-    outline-offset: 2px;
-  }
-
-  .invoer-rij {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem;
-  }
-
-  .tegenteller {
-    color: var(--thema-tekst-zwak);
-    font-variant-numeric: tabular-nums;
-    font-size: 0.85rem;
-  }
-
-  .tegenteller.bijna {
-    color: var(--thema-waarschuwing);
-    font-weight: 700;
-  }
-
-  .knop {
-    min-block-size: 3rem;
-  }
-
-  .invoer-rij .knop {
-    padding-inline: 1.4rem;
-  }
-
-  .waarschuwing,
-  .melding {
-    margin: 0;
-    padding: 0.7rem 0.9rem;
-    border-left: 3px solid var(--thema-waarschuwing);
-    border-radius: 0 0.5rem 0.5rem 0;
-    background: var(--thema-paneel-2);
-    color: var(--thema-waarschuwing);
-  }
-
-  .melding {
-    border-color: var(--thema-accent);
-    color: var(--thema-tekst);
-  }
-
-  .leeg {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-  }
-
-  @media (max-width: 420px) {
-    .portofoon-speler {
-      padding: 1rem;
-    }
-
-    .bubbel {
-      max-inline-size: 100%;
-    }
-  }
-</style>

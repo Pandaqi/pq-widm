@@ -3,6 +3,7 @@
   import { t } from "../core/i18n";
   import { leesLosTest, type LosTest } from "../core/test";
   import TestSpeler from "./TestSpeler.svelte";
+  import Paneel from "./Paneel.svelte";
   import "./teksten/test";
   import "./teksten/test-en-lader";
 
@@ -28,22 +29,27 @@
 </script>
 
 <section class="speler-pagina los-pagina">
+  <h1 class="los-kop">{t("test.titel")}</h1>
   {#if fout}
-    <section class="paneel">
-      <p class="boven">{t("test.los.titel")}</p>
-      <h1>{t("test.los.ongeldigTitel")}</h1>
+    <Paneel
+      klasse="paneel los-paneel"
+      titel={t("test.los.ongeldigTitel")}
+      boven={t("test.los.titel")}
+    >
       <p class="zacht">{fout}</p>
       <p class="zacht">{t("test.los.ongeldigUitleg")}</p>
-    </section>
+    </Paneel>
   {:else if !los}
-    <section class="paneel">
+    <section class="paneel los-paneel">
       <p class="boven">{t("test.los.titel")}</p>
       <p class="zacht">{t("test.los.laden")}</p>
     </section>
   {:else if !naam}
-    <section class="paneel">
-      <p class="boven">{t("test.los.titel")}</p>
-      <h1>{los.test.naam}</h1>
+    <Paneel
+      klasse="paneel los-paneel"
+      titel={los.test.naam}
+      boven={t("test.los.titel")}
+    >
       <p class="zacht">{los.pakketNaam}</p>
       <p>{t("test.los.kiesUitleg")}</p>
       {#if los.spelers.length}
@@ -69,7 +75,7 @@
           <button class="knop" type="submit">{t("test.los.doorgaan")}</button>
         </form>
       {/if}
-    </section>
+    </Paneel>
   {:else}
     <TestSpeler
       test={los.test}
@@ -89,14 +95,20 @@
     padding: 2rem 1rem 3.5rem;
   }
 
-  .paneel {
+  .los-kop {
+    margin: 0 0 1rem;
+    font-size: clamp(1.8rem, 6vw, 2.6rem);
+  }
+
+  :global(.los-paneel) {
     background: var(--thema-paneel);
     border: 1px solid var(--thema-lijn);
     border-radius: 1rem;
     padding: clamp(1.25rem, 4vw, 1.75rem);
   }
 
-  .boven {
+  .boven,
+  :global(.los-paneel .paneel-kop .meta) {
     color: var(--thema-accent);
     font-family: var(--thema-font-cijfers);
     font-size: 0.75rem;
@@ -105,7 +117,7 @@
     margin: 0 0 0.35rem;
   }
 
-  h1 {
+  :global(.los-paneel .paneel-kop h2) {
     margin: 0 0 0.4rem;
   }
 

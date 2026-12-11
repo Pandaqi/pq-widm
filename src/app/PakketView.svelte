@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "./styles/pakket-view.css";
   import { onMount, untrack } from "svelte";
   import { ernstLabel, formatteerGetal, t } from "../core/i18n";
   import "./teksten/editor";
@@ -30,6 +31,7 @@
   import SessieStart from "./SessieStart.svelte";
   import SpelersLijst from "./SpelersLijst.svelte";
   import Testloop from "./Testloop.svelte";
+  import Paneel from "./Paneel.svelte";
   import type { SessieStartConfig } from "./sessie-start";
 
   interface Props {
@@ -241,8 +243,11 @@
   </div>
 
   {#if record.themaVoorstel}
-    <section class="thema-voorstel" aria-labelledby="thema-voorstel-kop">
-      <h2 id="thema-voorstel-kop">{t("pakket.thema.voorstel", { naam: record.themaVoorstel.naam })}</h2>
+    <Paneel
+      klasse="thema-voorstel"
+      id="thema-voorstel-kop"
+      titel={t("pakket.thema.voorstel", { naam: record.themaVoorstel.naam })}
+    >
       <p>{t("pakket.thema.voorstelUitleg")}</p>
       {#if themaActief}
         <p class="goed">{t("pakket.thema.actief")}</p>
@@ -258,12 +263,11 @@
           {t("pakket.thema.activeer")}
         </button>
       {/if}
-    </section>
+    </Paneel>
   {/if}
 
   {#if beeldPaden.length > 0}
-    <section aria-labelledby="beelden-kop">
-      <h2 id="beelden-kop">{t("pakket.beelden")}</h2>
+    <Paneel id="beelden-kop" titel={t("pakket.beelden")}>
       <p class="meta">{t("pakket.beelden.uitleg")}</p>
       <div class="pakket-beelden">
         {#each beeldPaden as pad (pad)}
@@ -278,12 +282,15 @@
           </figure>
         {/each}
       </div>
-    </section>
+    </Paneel>
   {/if}
 
   {#if record.diagnoses.length > 0}
-    <section class="diagnoseblok" aria-labelledby="diagnoses-kop">
-      <h2 id="diagnoses-kop">{t("pakket.controle")}</h2>
+    <Paneel
+      klasse="diagnoseblok"
+      id="diagnoses-kop"
+      titel={t("pakket.controle")}
+    >
       <ol class="diagnoses">
         {#each record.diagnoses.slice(0, 12) as diagnose (diagnose.code + diagnose.regel + diagnose.bericht)}
           <li class:is-fout={diagnose.ernst === "fout"}>
@@ -300,12 +307,15 @@
       {#if __PQ_EDITOR__}
         <button class="knop" type="button" onclick={bewerk}>{t("pakket.openEditor")}</button>
       {/if}
-    </section>
+    </Paneel>
   {/if}
 
   {#if record.pakket.spelers.length > 0}
-    <section class="pakket-spelers-blok" aria-labelledby="pakket-spelers-kop">
-      <h2 id="pakket-spelers-kop">{t("pakket.spelers")}</h2>
+    <Paneel
+      klasse="pakket-spelers-blok"
+      id="pakket-spelers-kop"
+      titel={t("pakket.spelers")}
+    >
       <div class="pakket-spelers" use:voegPakketKlassen>
         <SpelersLijst
           variant="groot"
@@ -316,7 +326,7 @@
           }))}
         />
       </div>
-    </section>
+    </Paneel>
   {/if}
 
   {#each record.pakket.opdrachten as opdracht (opdracht.id)}
@@ -365,8 +375,7 @@
     </ul>
   {/if}
 
-  <section class="printcentrum" aria-labelledby="print-kop">
-    <h2 id="print-kop">{t("pakket.print.titel")}</h2>
+  <Paneel klasse="printcentrum" id="print-kop" titel={t("pakket.print.titel")}>
     <p>{t("pakket.print.uitleg")}</p>
     <div class="print-knoppen">
       <button class="knop" type="button" disabled={printBezig} onclick={() => print("draaiboek")}>{t("pakket.print.draaiboek")}</button>
@@ -376,7 +385,7 @@
       <button class="knop" type="button" disabled={printBezig} onclick={() => print("qr")}>{t("pakket.print.qr")}</button>
       <button class="knop" type="button" disabled={printBezig} onclick={() => print("testvel")}>{t("pakket.print.testvel")}</button>
     </div>
-  </section>
+  </Paneel>
 
   <div class="acties">
     {#if onStartSessie}
@@ -417,199 +426,3 @@
 {#if toonTestloop}
   <Testloop pakket={record.pakket} onSluit={() => (toonTestloop = false)} />
 {/if}
-
-<style>
-  .pakket-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-
-  .badge {
-    padding: 0.15rem 0.5rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 999px;
-    color: var(--thema-tekst-zwak);
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-
-  .badge--accent {
-    border-color: var(--thema-accent);
-    color: var(--thema-accent);
-  }
-
-  .badge--code {
-    border-color: var(--thema-waarschuwing);
-    color: var(--thema-waarschuwing);
-  }
-
-  .pakket-detail {
-    display: grid;
-    gap: 2rem;
-    min-width: 0;
-  }
-
-  .pakket-kop {
-    display: grid;
-    gap: 0.35rem;
-  }
-
-  .pakket-kop h1 {
-    margin: 0.35rem 0 0;
-    font-size: clamp(2rem, 6vw, 3.2rem);
-    overflow-wrap: anywhere;
-  }
-
-  .pakket-kop .bestand {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-    font-family: var(--thema-font-cijfers);
-    font-size: 0.9rem;
-    overflow-wrap: anywhere;
-  }
-
-  .pakket-kop .intro {
-    margin: 0.3rem 0 0;
-    max-inline-size: 65ch;
-    line-height: 1.6;
-  }
-
-  .pakket-meta {
-    display: grid;
-    gap: 0.6rem;
-  }
-
-  .pakket-meta .meta {
-    margin: 0;
-  }
-
-  .pakket-spelers-blok {
-    display: grid;
-    gap: 0.9rem;
-  }
-
-  .pakket-spelers-blok h2 {
-    margin: 0;
-  }
-
-  .pakket-spelers {
-    min-inline-size: 0;
-  }
-
-  :global(.pakket-avatar) {
-    flex: 0 0 auto;
-    display: grid;
-    place-items: center;
-    inline-size: 2.6rem;
-    block-size: 2.6rem;
-    border: 2px solid var(--speler-kleur);
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--speler-kleur) 18%, var(--thema-paneel));
-    color: var(--thema-tekst);
-    font-size: 1.15rem;
-    font-weight: 800;
-  }
-
-  :global(.pakket-speler-naam) {
-    font-size: 1.08rem;
-    font-weight: 650;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-  }
-
-  .thema-voorstel,
-  .printcentrum {
-    display: grid;
-    gap: 0.85rem;
-    padding: 1.5rem;
-    border: 1px solid var(--thema-lijn);
-    border-inline-start: 4px solid var(--thema-accent);
-    border-radius: 0.75rem;
-    background: var(--thema-paneel);
-    min-width: 0;
-  }
-
-  .thema-voorstel h2,
-  .printcentrum h2 {
-    margin: 0;
-    font-size: 1.35rem;
-  }
-
-  .thema-voorstel p,
-  .printcentrum p {
-    margin: 0;
-    line-height: 1.55;
-  }
-
-  .pakket-beelden {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    gap: 1rem;
-  }
-
-  .pakket-beelden figure {
-    display: grid;
-    gap: 0.4rem;
-    margin: 0;
-    min-width: 0;
-  }
-
-  .pakket-beelden img,
-  .beeld-placeholder {
-    inline-size: 100%;
-    block-size: 10rem;
-    object-fit: contain;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.5rem;
-    background: var(--thema-paneel-2);
-  }
-
-  .beeld-placeholder {
-    display: grid;
-    place-content: center;
-    padding: 0.75rem;
-    color: var(--thema-tekst-zwak);
-    font-size: 0.85rem;
-    overflow-wrap: anywhere;
-    text-align: center;
-  }
-
-  .pakket-beelden figcaption {
-    color: var(--thema-tekst-zwak);
-    font-size: 0.8rem;
-    overflow-wrap: anywhere;
-  }
-
-  .print-knoppen {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .waarschuwing {
-    margin: 0;
-    padding: 0.8rem 1rem;
-    border-inline-start: 3px solid var(--thema-waarschuwing);
-    background: var(--thema-paneel-2);
-  }
-
-  .melding {
-    margin: 0;
-    color: var(--thema-accent);
-  }
-
-  .goed {
-    margin: 0;
-    color: var(--thema-accent);
-    font-weight: 700;
-  }
-
-  @media (max-width: 30rem) {
-    .print-knoppen .knop,
-    .acties .knop {
-      inline-size: 100%;
-    }
-  }
-</style>

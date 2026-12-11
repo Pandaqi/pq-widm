@@ -13,6 +13,7 @@
   import type { AvondTimer as AvondTimerStand } from "../core/avondtimer";
   import AvondTimer from "./AvondTimer.svelte";
   import SpelersLijst from "./SpelersLijst.svelte";
+  import Paneel from "./Paneel.svelte";
   import "./teksten/kern-ui";
   import "./teksten/kern-ui-en-lader";
 
@@ -197,20 +198,22 @@
     </article>
   </div>
 
-  <section class="kaart" aria-labelledby="dashboard-opdrachten-kop">
-    <div class="paneel-kop">
-      <div>
-        <span class="meta">{t("modus.spelen")}</span>
-        <h2 id="dashboard-opdrachten-kop">{t("dashboard.opdrachten")}</h2>
-      </div>
-      <span class="meta">
-        {t("dashboard.klaarVan", {
-          klaar: samenvatting.klaar,
-          totaal: samenvatting.totaal,
-        })}
-      </span>
-    </div>
+  {#snippet dashboardOpdrachtenActies()}
+    <span class="meta">
+      {t("dashboard.klaarVan", {
+        klaar: samenvatting.klaar,
+        totaal: samenvatting.totaal,
+      })}
+    </span>
+  {/snippet}
 
+  <Paneel
+    klasse="kaart"
+    id="dashboard-opdrachten-kop"
+    titel={t("dashboard.opdrachten")}
+    boven={t("modus.spelen")}
+    acties={dashboardOpdrachtenActies}
+  >
     {#if samenvatting.opdrachten.length === 0}
       <p class="meta">{t("dashboard.geenOpdrachten")}</p>
     {:else}
@@ -261,7 +264,7 @@
         {/each}
       </ol>
     {/if}
-  </section>
+  </Paneel>
 
   <div class="acties">
     <button class="knop" type="button" onclick={onBewerk}>
@@ -374,14 +377,6 @@
 
   .nu-kaart .knop {
     justify-self: start;
-  }
-
-  .paneel-kop {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 0.75rem 1.5rem;
   }
 
   .opdrachten {

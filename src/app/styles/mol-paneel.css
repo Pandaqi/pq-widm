@@ -1,0 +1,141 @@
+.mol-paneel {
+    display: grid;
+    gap: 1.75rem;
+    min-inline-size: 0;
+    padding-block: 1.75rem;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: clamp(1.6rem, 4vw, 2.1rem);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+
+  .startlijst,
+  .vraaglijst,
+  .hintlijst,
+  .geheimlijst {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .statusregel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 999px;
+    background: var(--thema-paneel-2);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+  }
+
+  .chip.is-warn {
+    border-color: var(--thema-waarschuwing);
+    color: var(--thema-waarschuwing);
+  }
+
+  .gegevens {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: 0.6rem;
+    margin: 0;
+  }
+
+  .gegevens div {
+    padding: 0.6rem 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--thema-paneel-2);
+  }
+
+  .gegevens dt {
+    font-size: 0.8rem;
+    color: var(--thema-tekst-zwak);
+  }
+
+  .gegevens dd {
+    margin: 0.2rem 0 0;
+    font-weight: 700;
+  }
+
+  .problemen {
+    margin: 0;
+    padding-left: 1.1rem;
+    color: var(--thema-waarschuwing);
+  }
+
+  .vraag,
+  .hint,
+  .geheim {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.9rem 1rem;
+    border-radius: 0.6rem;
+    background: var(--thema-paneel-2);
+    border-left: 3px solid var(--thema-accent);
+    min-inline-size: 0;
+  }
+
+  .vraag p,
+  .hint p,
+  .geheim p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .vraagtekst {
+    font-weight: 600;
+  }
+
+  .antwoord {
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--thema-accent);
+  }
+
+  .hintstatus {
+    font-weight: 700;
+  }
+
+  label {
+    font-weight: 600;
+  }
+
+  textarea,
+  input,
+  select {
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.5rem;
+    background: var(--thema-paneel-2);
+    color: var(--thema-tekst);
+    font: inherit;
+  }
+
+  .knop.klein {
+    min-height: 2.75rem;
+    padding: 0.35rem 0.55rem;
+    font-size: 0.85rem;
+  }
+
+  .gevaar {
+    border-color: var(--thema-waarschuwing);
+    color: var(--thema-waarschuwing);
+  }
+
+  .waarschuwing {
+    margin: 0;
+    color: var(--thema-waarschuwing);
+  }

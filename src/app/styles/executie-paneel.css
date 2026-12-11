@@ -1,0 +1,250 @@
+.executie-paneel {
+    display: grid;
+    gap: 2rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--thema-lijn);
+    border-radius: 1rem;
+    background: var(--thema-paneel);
+    min-inline-size: 0;
+  }
+
+  .executie-paneel > * {
+    min-inline-size: 0;
+  }
+
+  .paneel-kop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  h2 {
+    margin: 0.15rem 0 0.4rem;
+    font-size: clamp(1.6rem, 3.4vw, 2rem);
+  }
+
+  h3 {
+    margin: 0 0 0.6rem;
+    font-size: 1.15rem;
+  }
+
+  h4 {
+    margin: 0 0 0.4rem;
+    font-size: 1rem;
+  }
+
+  p {
+    margin: 0;
+    line-height: 1.55;
+  }
+
+  .intro {
+    max-inline-size: 46ch;
+    color: var(--thema-tekst-zwak);
+  }
+
+  .chip {
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 999px;
+    color: var(--thema-tekst-zwak);
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .chip.is-warn {
+    border-color: var(--thema-waarschuwing);
+    color: var(--thema-waarschuwing);
+  }
+
+  .vlak,
+  .config,
+  .kandidaten,
+  .kies-blok,
+  .status,
+  .onthullingen,
+  .jury,
+  .eigen-scherm,
+  .terugblik,
+  .molbrief {
+    display: grid;
+    gap: 0.9rem;
+    padding: 1.25rem;
+    border-radius: 0.75rem;
+    background: var(--thema-paneel-2);
+    min-inline-size: 0;
+  }
+
+  .config ul {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding-inline-start: 1.1rem;
+    color: var(--thema-tekst-zwak);
+  }
+
+  .keuze {
+    display: grid;
+    gap: 0.4rem;
+    max-inline-size: 28rem;
+    font-weight: 700;
+  }
+
+  .keuze select {
+    min-block-size: 2.75rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.5rem;
+    background: var(--thema-veld);
+    color: var(--thema-tekst);
+    font: inherit;
+  }
+
+  .zacht {
+    color: var(--thema-tekst-zwak);
+  }
+
+  .klein {
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+  }
+
+  .waarschuwing {
+    padding: 0.8rem 1rem;
+    border-left: 3px solid var(--thema-waarschuwing);
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--thema-waarschuwing) 10%, transparent);
+    color: var(--thema-tekst);
+  }
+
+  .markeer {
+    justify-self: end;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--thema-accent) 16%, transparent);
+    color: var(--thema-accent);
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .knoppen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    min-inline-size: 0;
+  }
+
+  .knop.is-aan {
+    border-color: var(--thema-accent);
+    box-shadow: inset 0 0 0 2px var(--thema-accent);
+  }
+
+  .start-acties,
+  .bediening,
+  .projectie-acties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .bediening {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  }
+
+  .groot {
+    min-block-size: 3.4rem;
+    padding-inline: 1.5rem;
+    font-size: 1.08rem;
+  }
+
+  .zwart-knop {
+    border-color: var(--thema-tekst);
+    background: #111411;
+    color: #ffffff;
+  }
+
+  .gevaar-knop {
+    border-color: var(--thema-gevaar);
+    color: var(--thema-gevaar);
+  }
+
+  .gevaar-knop:hover {
+    background: color-mix(in srgb, var(--thema-gevaar) 12%, transparent);
+  }
+
+  .mol-knop {
+    justify-self: start;
+    border-color: var(--thema-accent);
+    color: var(--thema-accent);
+  }
+
+  .ceremonie {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(min(100%, 19rem), 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .beeld-kolom,
+  .zij-kolom {
+    display: grid;
+    gap: 1.75rem;
+    min-inline-size: 0;
+  }
+
+  .mededeling {
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .terugblik {
+    gap: 1.25rem;
+  }
+
+  .overzicht {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 1.25rem;
+  }
+
+  .overzicht div {
+    padding: 1rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.5rem;
+    background: var(--thema-veld);
+  }
+
+  .mol-tekst {
+    padding: 0.9rem 1.1rem;
+    border-left: 3px solid var(--thema-accent);
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--thema-accent) 12%, transparent);
+    font-weight: 700;
+  }
+
+  .leeg {
+    border-style: dashed;
+  }
+
+  @media (max-width: 64rem) {
+    .ceremonie {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .markeer {
+      justify-self: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none;
+      animation: none;
+    }
+  }

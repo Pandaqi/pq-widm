@@ -24,6 +24,7 @@
     leesOpdrachtSessie,
   } from "./opdrachten-sessie";
   import HostGrendel from "./HostGrendel.svelte";
+  import Paneel from "./Paneel.svelte";
   import { heeftHostcode } from "./hostcode";
   import { t } from "../core/i18n";
 
@@ -194,8 +195,7 @@
         />
       </section>
     {:else}
-      <section class="paneel start">
-        <h2>{t("spel.knop.start.titel")}</h2>
+      <Paneel klasse="paneel start knop-paneel" titel={t("spel.knop.start.titel")}>
         <p>{gekozenRonde?.vraag ?? definitie.vraag}</p>
         <div class="start-rij">
           <label class="veld">
@@ -210,12 +210,14 @@
             {t("spel.knop.start.knop")}
           </button>
         </div>
-      </section>
+      </Paneel>
     {/if}
   {:else}
-    <section class="paneel ronde">
-      <p class="meta">{t("spel.knop.loopt")}</p>
-      <h2>{actief.vraag}</h2>
+    <Paneel
+      klasse="paneel ronde knop-paneel"
+      titel={actief.vraag}
+      boven={t("spel.knop.loopt")}
+    >
       <p>{t("spel.knop.uitleg")}</p>
       <div class="knoppen">
         {#each spelers as naam, index (naam)}
@@ -250,12 +252,11 @@
           {t("spel.knop.sluit")}
         </button>
       </div>
-    </section>
+    </Paneel>
   {/if}
 
   {#if laatste?.gesloten && definitie.onthul === "Nooit"}
-    <section class="paneel">
-      <h2>{t("spel.knop.gesloten.titel")}</h2>
+    <Paneel klasse="paneel knop-paneel" titel={t("spel.knop.gesloten.titel")}>
       <p>{t("spel.knop.gesloten.uitleg")}</p>
       {#if !hostOntgrendeld}
         <HostGrendel
@@ -293,12 +294,11 @@
           >{t("spel.knop.verberg")}</button>
         </div>
       {/if}
-    </section>
+    </Paneel>
   {/if}
 
   {#if laatste?.gesloten && definitie.onthul !== "Nooit"}
-    <section class="paneel">
-      <h2>{t("spel.knop.uitslag")}</h2>
+    <Paneel klasse="paneel knop-paneel" titel={t("spel.knop.uitslag")}>
       {#if laatste.winnaar}
         <p class="uitslag">{t("spel.knop.wint", { naam: laatste.winnaar })}</p>
       {:else if laatste.gelijk.length > 1}
@@ -318,7 +318,7 @@
       {/if}
       {#if laatste.beloning}<p class="meta">{t("spel.knop.beloning", { waarde: laatste.beloning })}</p>{/if}
       {#if laatste.straf}<p class="meta">{t("spel.knop.straf", { waarde: laatste.straf })}</p>{/if}
-    </section>
+    </Paneel>
   {/if}
 
   {#if melding}
@@ -326,14 +326,13 @@
   {/if}
 
   {#if stand.log.length > 0 && definitie.onthul !== "Nooit"}
-    <section class="paneel">
-      <h2>{t("spel.logboek")}</h2>
+    <Paneel klasse="paneel knop-paneel" titel={t("spel.logboek")}>
       <ul class="lijst log">
         {#each stand.log.slice(-8).reverse() as regel}
           <li>{regel.tekst}</li>
         {/each}
       </ul>
-    </section>
+    </Paneel>
   {/if}
 </section>
 
@@ -359,14 +358,14 @@
     font-size: 0.9rem;
   }
 
-  .paneel {
+  :global(.knop-paneel) {
     padding: clamp(1.25rem, 4vw, 2rem);
     border-inline-start: 4px solid var(--thema-accent);
     border-radius: 0.75rem;
     background: var(--thema-paneel);
   }
 
-  .paneel h2 {
+  :global(.knop-paneel .paneel-kop h2) {
     margin: 0 0 0.75rem;
     font-size: clamp(1.4rem, 3vw, 1.8rem);
   }

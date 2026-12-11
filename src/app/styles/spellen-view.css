@@ -1,0 +1,201 @@
+.spellen-pane {
+    display: grid;
+    gap: 1.75rem;
+    max-inline-size: 72rem;
+    margin-inline: auto;
+    min-inline-size: 0;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 2.6rem);
+  }
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.4rem;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .meta {
+    color: var(--thema-accent);
+    font-family: var(--thema-font-cijfers);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .intro,
+  .muted {
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+    line-height: 1.6;
+  }
+
+  .tabbladen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    border-block-end: 1px solid var(--thema-lijn);
+    padding-block-end: 0.5rem;
+  }
+
+  .tabbladen button {
+    min-block-size: 2.75rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.6rem;
+    background: transparent;
+    color: var(--thema-tekst);
+    font: inherit;
+    padding: 0.45rem 0.8rem;
+    cursor: pointer;
+  }
+
+  .tabbladen button.actief {
+    background: var(--thema-accent);
+    border-color: var(--thema-accent);
+    color: var(--thema-accent-tekst);
+    font-weight: 700;
+  }
+
+  .vlak {
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 1rem;
+    background: var(--thema-paneel);
+    min-inline-size: 0;
+  }
+
+  .cijfers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 1rem;
+  }
+
+  .cijfers div {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.9rem;
+    border-radius: 0.75rem;
+    background: var(--thema-paneel-2);
+  }
+
+  .cijfers span {
+    color: var(--thema-tekst-zwak);
+    font-size: 0.85rem;
+  }
+
+  .cijfers strong {
+    font-family: var(--thema-font-cijfers);
+    font-size: 1.5rem;
+  }
+
+  .spelers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+  }
+
+  .speler-kaart {
+    display: grid;
+    gap: 0.7rem;
+    padding: 1rem;
+    border-radius: 0.8rem;
+    background: var(--thema-paneel-2);
+    min-inline-size: 0;
+  }
+
+  .teller {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .teller button,
+  .chips button {
+    min-block-size: 2.75rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.55rem;
+    background: var(--thema-achtergrond);
+    color: var(--thema-tekst);
+    font: inherit;
+    padding: 0.4rem 0.7rem;
+    cursor: pointer;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .knop {
+    background: var(--thema-accent) !important;
+    border-color: var(--thema-accent) !important;
+    color: var(--thema-accent-tekst) !important;
+    font-weight: 700 !important;
+  }
+
+  .velden {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.8rem;
+  }
+
+  label {
+    display: grid;
+    gap: 0.35rem;
+    color: var(--thema-tekst-zwak);
+    font-size: 0.9rem;
+  }
+
+  input,
+  select {
+    min-block-size: 2.75rem;
+    inline-size: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.5rem;
+    background: var(--thema-veld);
+    color: var(--thema-tekst);
+    font: inherit;
+    padding: 0.4rem 0.6rem;
+  }
+
+  .melding {
+    margin: 0;
+    padding: 0.9rem 1rem;
+    border-inline-start: 4px solid var(--thema-accent);
+    background: var(--thema-paneel-2);
+    border-radius: 0.5rem;
+  }
+
+  .melding.fout {
+    border-inline-start-color: var(--thema-gevaar);
+  }
+
+  .log,
+  .mutaties {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding-inline-start: 1.1rem;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 480px) {
+    .vlak {
+      padding: 0.9rem;
+    }
+
+    .tabbladen button {
+      flex: 1 1 auto;
+    }
+  }

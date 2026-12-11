@@ -30,11 +30,12 @@ test("paneelsleutels zijn uniek en de decorator meet niet opnieuw", async ({
   expect(metingen.every((waarde) => waarde === "1")).toBe(true);
 
   // De keuze van een paneel blijft na een herlaad bij dat ene paneel.
-  await panelen.first().locator(".paneel-inklap").click();
-  await expect(panelen.first()).toHaveClass(/is-ingeklapt/);
+  const eerste = page.locator("#e2e-paneel-gelijk");
+  await eerste.locator(".paneel-inklap").click();
+  await expect(eerste).toHaveClass(/is-ingeklapt/);
   await page.reload();
-  await expect(panelen.first()).toHaveClass(/is-ingeklapt/);
-  await expect(panelen.nth(1)).not.toHaveClass(/is-ingeklapt/);
+  await expect(eerste).toHaveClass(/is-ingeklapt/);
+  await expect(paneel).not.toHaveClass(/is-ingeklapt/);
 
   const naReload = await panelen.evaluateAll((nodes) =>
     nodes.map((node) => (node as HTMLElement).dataset.paneelMetingen ?? ""),

@@ -1,0 +1,106 @@
+.instellingen {
+    display: grid;
+    gap: 1rem;
+    max-inline-size: 58rem;
+    min-width: 0;
+  }
+
+  .instellingen h1 {
+    margin: 0;
+    font-size: clamp(1.7rem, 5vw, 2.5rem);
+  }
+
+  .instellingen-blok {
+    display: grid;
+    gap: 0.65rem;
+    min-width: 0;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.75rem;
+    background: var(--thema-paneel);
+  }
+
+  .instellingen-blok h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .instellingen-blok p {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .instellingen .instelling-rij {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .instellingen .instelling-rij select, .instellingen .instelling-rij input[type="range"] {
+    flex: 1 1 12rem;
+    max-inline-size: 20rem;
+    min-width: 0;
+    padding: 0.45rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.35rem;
+    background: var(--thema-achtergrond);
+    color: var(--thema-tekst);
+    font: inherit;
+  }
+
+  .instellingen .instelling-rij input[type="checkbox"] {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    accent-color: var(--thema-accent);
+  }
+
+  .instellingen-blok > .knop {
+    justify-self: start;
+  }
+
+  .instellingen .snel-lijst {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .instellingen .snel-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.45rem;
+    background: var(--thema-achtergrond);
+    cursor: pointer;
+  }
+
+  .instellingen .snel-item.is-gekozen {
+    border-color: var(--thema-accent);
+    background: var(--thema-accent-zacht);
+  }
+
+  .instellingen .snel-item input {
+    inline-size: 1.2rem;
+    block-size: 1.2rem;
+    accent-color: var(--thema-accent);
+  }
+
+  .instellingen .knop--gevaar {
+    border-color: var(--thema-gevaar);
+    color: var(--thema-gevaar);
+  }
+
+  .instellingen .zelftest {
+    margin: 0;
+    padding-inline-start: 1.2rem;
+    line-height: 1.6;
+  }
+
+  .instellingen .zelftest .is-fout {
+    color: var(--thema-gevaar);
+  }

@@ -1,0 +1,250 @@
+
+.groepen-paneel {
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--thema-lijn);
+    border-radius: 1rem;
+    background: var(--thema-paneel);
+    min-inline-size: 0;
+  }
+
+.groepen-paneel .vlak-kop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+.groepen-paneel h2 {
+    margin: 0;
+    font-size: 1.4rem;
+  }
+
+.groepen-paneel h3 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+.groepen-paneel h4 {
+    margin: 0;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--thema-accent);
+  }
+
+.groepen-paneel .muted {
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+    line-height: 1.6;
+  }
+
+.groepen-paneel .nummer {
+    margin: 0;
+    color: var(--thema-accent);
+    font-family: var(--thema-font-cijfers);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+.groepen-paneel .chip {
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: var(--thema-accent-zacht);
+    font-size: 0.8rem;
+  }
+
+.groepen-paneel .toewijzing {
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem;
+    border-inline-start: 4px solid var(--thema-accent);
+    border-radius: 0.75rem;
+    background: var(--thema-paneel-2);
+    min-inline-size: 0;
+  }
+
+.groepen-paneel select {
+    inline-size: auto;
+    max-inline-size: 100%;
+    min-block-size: 2.75rem;
+    min-inline-size: 0;
+    box-sizing: border-box;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.5rem;
+    background: var(--thema-veld);
+    color: var(--thema-tekst);
+    font: inherit;
+    padding: 0.55rem 0.65rem;
+  }
+
+.groepen-paneel .velden {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.9rem;
+    align-items: end;
+  }
+
+.groepen-paneel label {
+    display: grid;
+    gap: 0.35rem;
+    color: var(--thema-tekst-zwak);
+    font-size: 0.9rem;
+  }
+
+.groepen-paneel input {
+    inline-size: 100%;
+    min-inline-size: 0;
+    box-sizing: border-box;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.5rem;
+    background: var(--thema-veld);
+    color: var(--thema-tekst);
+    font: inherit;
+    padding: 0.55rem 0.65rem;
+    min-block-size: 2.75rem;
+  }
+
+.groepen-paneel .knop {
+    min-block-size: 2.75rem;
+    border: 1px solid var(--thema-accent);
+    border-radius: 0.6rem;
+    background: var(--thema-accent);
+    color: var(--thema-accent-tekst);
+    font: inherit;
+    font-weight: 700;
+    padding: 0.5rem 0.9rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+.groepen-paneel .knop.rustig {
+    background: transparent;
+    border-color: var(--thema-lijn);
+    color: var(--thema-tekst);
+    font-weight: 400;
+  }
+
+.groepen-paneel .knop.gevaar-knop {
+    background: transparent;
+    border-color: var(--thema-gevaar);
+    color: var(--thema-gevaar);
+    font-weight: 600;
+  }
+
+.groepen-paneel .kaarten {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+  }
+
+.groepen-paneel .kaart {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+    padding: 1rem;
+    border-radius: 0.8rem;
+    background: var(--thema-paneel-2);
+    min-inline-size: 0;
+  }
+
+.groepen-paneel .kaart h3 {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+.groepen-paneel .groep-kop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+.groepen-paneel .kanaal {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+.groepen-paneel .leden {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+.groepen-paneel .spelerchips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+.groepen-paneel .stand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+.groepen-paneel .stand strong {
+    min-inline-size: 3ch;
+    text-align: center;
+    font-family: var(--thema-font-cijfers);
+    font-size: 1.3rem;
+  }
+
+.groepen-paneel .stand .knop {
+    padding-inline: 0.7rem;
+  }
+
+.groepen-paneel .wijzig {
+    display: grid;
+    gap: 0.6rem;
+    padding-top: 0.4rem;
+  }
+
+.groepen-paneel .wijzig summary {
+    min-block-size: 2.75rem;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    color: var(--thema-tekst-zwak);
+  }
+
+.groepen-paneel .papier {
+    display: grid;
+    gap: 0.6rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--thema-lijn);
+  }
+
+.groepen-paneel .stand-overzicht {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-inline-start: 4px solid var(--thema-accent);
+    border-radius: 0.6rem;
+    background: var(--thema-paneel-2);
+  }
+
+.groepen-paneel .stand-overzicht h3, .groepen-paneel .stand-overzicht p {
+    margin: 0;
+  }
+
+.groepen-paneel .lijst {
+    margin: 0;
+    padding-inline-start: 1.1rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 480px) {
+.groepen-paneel {
+      padding: 0.9rem;
+    }
+
+.groepen-paneel select {
+      inline-size: 100%;
+    }
+  }

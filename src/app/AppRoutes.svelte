@@ -20,6 +20,7 @@
   import LosSpeler from "./LosSpeler.svelte";
   import Scherm from "./Scherm.svelte";
   import RolCheck from "./RolCheck.svelte";
+  import PanelenDebug from "./PanelenDebug.svelte";
 
   let ToolRoute = $derived(app.ToolRoute);
   let PakketView = $derived(app.PakketView);
@@ -376,6 +377,10 @@
 
   <AppFooter online={app.online} />
 </div>
+
+{#if new URLSearchParams(window.location.search).has("panelen-debug")}
+  <PanelenDebug />
+{/if}
 
 {#if app.trustVraag}
   <TrustDialog

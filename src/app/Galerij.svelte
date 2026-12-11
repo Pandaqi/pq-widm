@@ -12,6 +12,7 @@
   import Icoon from "./Icoon.svelte";
   import "./teksten/pakketten";
   import "./teksten/pakketten-en-lader";
+  import Paneel from "./Paneel.svelte";
 
   interface Props {
     kaarten: PakketKaart[];
@@ -73,13 +74,15 @@
 
 </script>
 
-<section class="galerij" aria-labelledby="galerij-kop" data-paneel-standaard="dicht">
-  <div class="sectie-kop paneel-kop">
-    <h2 id="galerij-kop">{t("pakket.galerij.titel")}</h2>
-    <p>{t("pakket.galerij.intro")}</p>
-  </div>
-
+<Paneel
+  klasse="galerij"
+  id="galerij-kop"
+  titel={t("pakket.galerij.titel")}
+  standaardDicht
+>
   <p class="stappenplan">{t("pakket.stap.intro")}</p>
+
+  <p class="meta">{t("pakket.galerij.intro")}</p>
 
   <div class="galerij-filters">
     <label class="galerij-zoek">
@@ -222,10 +225,10 @@
   {/if}
 
   <p class="galerij-meta">{t("pakket.galerij.meer")}</p>
-</section>
+</Paneel>
 
 <style>
-  .galerij {
+  :global(.galerij) {
     display: grid;
     gap: 1.75rem;
     min-width: 0;

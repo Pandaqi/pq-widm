@@ -1,0 +1,104 @@
+
+.scherm-pagina {
+    display: grid;
+    gap: 1rem;
+    min-height: 72vh;
+    min-width: 0;
+  }
+
+.scherm-pagina.in-show {
+    min-height: 100vh;
+    gap: 0;
+  }
+
+.scherm-pagina .scherm-balk {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+.scherm-pagina .knop--klein {
+    min-height: 2.75rem;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.82rem;
+  }
+
+.scherm-pagina .scherm-vlak {
+    display: grid;
+    place-content: center;
+    gap: 0.8rem;
+    min-height: 55vh;
+    padding: 2rem 1rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 1rem;
+    background: var(--thema-paneel);
+    text-align: center;
+  }
+
+.scherm-pagina .scherm-vlak h1 {
+    margin: 0;
+    font-size: clamp(2.4rem, 9vw, 6rem);
+    line-height: 1.02;
+    overflow-wrap: anywhere;
+  }
+
+.scherm-pagina .scherm-status {
+    margin: 0;
+    color: var(--thema-accent);
+    font-family: var(--thema-font-cijfers);
+    font-size: clamp(1.1rem, 3vw, 1.8rem);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+.scherm-pagina .scherm-telling {
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+    font-size: clamp(1rem, 2.4vw, 1.5rem);
+  }
+
+.scherm-pagina .scherm-telling span {
+    margin: 0 0.4rem;
+  }
+
+.scherm-pagina .scherm-start {
+    display: grid;
+    gap: 0.8rem;
+    align-content: center;
+    max-inline-size: 36rem;
+    margin: 0 auto;
+    padding: 2rem 0;
+  }
+
+.scherm-pagina .scherm-start h1 {
+    margin: 0;
+    font-size: clamp(2rem, 7vw, 4.4rem);
+  }
+
+.scherm-pagina .scherm-form {
+    display: grid;
+    gap: 0.6rem;
+    max-inline-size: 24rem;
+  }
+
+.scherm-pagina .scherm-form label {
+    font-weight: 700;
+  }
+
+.scherm-pagina .scherm-form input {
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.45rem;
+    background: var(--thema-achtergrond);
+    color: var(--thema-tekst);
+    font-family: var(--thema-font-cijfers);
+    font-size: 1.5rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+.scherm-pagina .scherm-waarschuwing {
+    margin: 0;
+    color: var(--thema-waarschuwing);
+  }

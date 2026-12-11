@@ -1,0 +1,35 @@
+[hidden] {
+    display: none !important;
+  }
+
+  .editor-pagina .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    border-block-end: 1px solid var(--thema-lijn);
+  }
+
+  .editor-pagina .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid transparent;
+    border-block-end: 0;
+    border-start-start-radius: 0.4rem;
+    border-start-end-radius: 0.4rem;
+    background: transparent;
+    color: var(--thema-tekst-zwak);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .editor-pagina .tab:hover {
+    color: var(--thema-tekst);
+  }
+
+  .editor-pagina .tab.is-actief {
+    border-color: var(--thema-lijn);
+    background: var(--thema-paneel);
+    color: var(--thema-tekst);
+  }

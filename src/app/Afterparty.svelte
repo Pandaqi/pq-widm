@@ -10,6 +10,7 @@
   } from "../core/herinneringen";
   import HerinneringenPaneel from "./HerinneringenPaneel.svelte";
   import AfterpartyGalerij from "./AfterpartyGalerij.svelte";
+  import Paneel from "./Paneel.svelte";
   import "./teksten/herinneringen";
   import "./teksten/herinneringen-en-lader";
   import "./teksten/kern-ui";
@@ -59,10 +60,12 @@
     <p class="meta">{t("modus.context", { modus: t("modus.afterparty"), naam: sessie.naam })}</p>
   </header>
 
-  <section class="kaart samenvatting" aria-labelledby="afterparty-samenvatting-kop">
-    <span class="meta">{t("modus.afterparty")}</span>
-    <h2 id="afterparty-samenvatting-kop">{t("afterparty.samenvatting")}</h2>
-
+  <Paneel
+    klasse="kaart samenvatting"
+    id="afterparty-samenvatting-kop"
+    titel={t("afterparty.samenvatting")}
+    boven={t("modus.afterparty")}
+  >
     <div class="cijfers">
       <div class="cijfer">
         <span class="meta">{t("dashboard.pot")}</span>
@@ -110,17 +113,18 @@
     {:else}
       <p class="meta">{t("afterparty.leeg")}</p>
     {/if}
-  </section>
+  </Paneel>
 
   <section class="galerij-blok" aria-labelledby="afterparty-galerij-kop">
     <AfterpartyGalerij {sessie} />
   </section>
 
-  <section class="herinneringen-blok" aria-labelledby="afterparty-herinneringen-kop">
-    <div class="blok-kop">
-      <h2 id="afterparty-herinneringen-kop">{t("afterparty.herinneringen")}</h2>
-      <p class="meta">{t("afterparty.herinneringenUitleg")}</p>
-    </div>
+  <Paneel
+    klasse="herinneringen-blok"
+    id="afterparty-herinneringen-kop"
+    titel={t("afterparty.herinneringen")}
+  >
+    <p class="meta">{t("afterparty.herinneringenUitleg")}</p>
     <HerinneringenPaneel
       {sessie}
       {chats}
@@ -128,7 +132,7 @@
       {hoofdkwartierChats}
       onExport={onExport}
     />
-  </section>
+  </Paneel>
 
   <div class="acties">
     <button class="knop knop--primair" type="button" onclick={onOpnieuw}>
@@ -161,11 +165,6 @@
     line-height: 1.1;
   }
 
-  h2 {
-    margin: 0;
-    font-size: clamp(1.4rem, 3vw, 1.8rem);
-  }
-
   .intro {
     margin: 0;
     color: var(--thema-tekst-zwak);
@@ -173,7 +172,7 @@
     line-height: 1.6;
   }
 
-  .kaart {
+  :global(.afterparty-pagina .kaart) {
     display: grid;
     gap: 1rem;
     min-inline-size: 0;
@@ -245,15 +244,10 @@
   }
 
   .galerij-blok,
-  .herinneringen-blok {
+  :global(.herinneringen-blok) {
     display: grid;
     gap: 1rem;
     min-inline-size: 0;
-  }
-
-  .blok-kop {
-    display: grid;
-    gap: 0.4rem;
   }
 
   .acties {

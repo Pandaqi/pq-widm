@@ -1,0 +1,428 @@
+  .hq-paneel {
+    display: grid;
+    gap: 1.75rem;
+    min-inline-size: 0;
+  }
+
+  .hq-paneel .paneel-kop h2 {
+    margin: 0;
+    font-size: clamp(1.6rem, 4vw, 2.1rem);
+  }
+
+  .meta {
+    color: var(--thema-accent);
+    font-family: var(--thema-font-cijfers);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .hq-kamers {
+    display: grid;
+    gap: 2rem;
+    min-inline-size: 0;
+  }
+
+  .hq-kamer {
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.1rem, 3vw, 1.75rem);
+    border-radius: 1rem;
+    background: var(--thema-paneel);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--thema-tekst) 8%, transparent);
+    min-inline-size: 0;
+  }
+
+  .hq-kamer.is-dicht {
+    border-left: 5px solid var(--thema-waarschuwing);
+  }
+
+  .hq-kop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .hq-kop h3 {
+    margin: 0.2rem 0 0;
+    font-size: clamp(1.4rem, 3.5vw, 1.8rem);
+  }
+
+  .hq-sub {
+    margin: 0.35rem 0 0;
+    color: var(--thema-tekst-zwak);
+    font-size: 0.9rem;
+  }
+
+  .hq-kop-acties,
+  .hq-acties,
+  .hq-tegel-acties,
+  .hq-kanaal-acties,
+  .hq-opname-acties,
+  .hq-invoer-rij,
+  .hq-statussen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    min-inline-size: 0;
+  }
+
+  .hq-uitleg {
+    margin: 0;
+    max-inline-size: 42rem;
+    line-height: 1.65;
+    color: var(--thema-tekst-zwak);
+  }
+
+  .hq-mededeling {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-left: 4px solid var(--thema-accent);
+    border-radius: 0.7rem;
+    background: color-mix(in srgb, var(--thema-accent) 10%, transparent);
+    min-inline-size: 0;
+  }
+
+  .hq-mededeling label,
+  .hq-kanaal-form label {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    color: var(--thema-tekst-zwak);
+  }
+
+  .hq-invoer-rij input {
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+  }
+
+  .hq-kanalen {
+    display: grid;
+    gap: 1.5rem;
+    min-inline-size: 0;
+  }
+
+  .hq-kanaal {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1rem, 2.5vw, 1.35rem);
+    border-left: 5px solid var(--kanaal-kleur, var(--thema-accent));
+    border-radius: 0.8rem;
+    background: var(--thema-paneel-2);
+    min-inline-size: 0;
+  }
+
+  .hq-kanaal-kop,
+  .hq-kanaal-titel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    min-inline-size: 0;
+  }
+
+  .hq-kanaal-kop {
+    justify-content: space-between;
+  }
+
+  .hq-kanaal-kop h4 {
+    margin: 0;
+    font-size: clamp(1.15rem, 3vw, 1.35rem);
+    overflow-wrap: anywhere;
+  }
+
+  .stip {
+    inline-size: 0.7rem;
+    block-size: 0.7rem;
+    border-radius: 999px;
+    background: var(--kanaal-kleur, var(--thema-accent));
+  }
+
+  .hq-notitie {
+    margin: 0;
+    padding: 0.6rem 0.8rem;
+    border-left: 3px solid var(--thema-accent);
+    background: color-mix(in srgb, var(--thema-accent) 8%, transparent);
+    overflow-wrap: anywhere;
+  }
+
+  .hq-tegels {
+    display: grid;
+    gap: 1rem;
+    min-inline-size: 0;
+  }
+
+  .hq-tegel {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+    padding: 0.65rem;
+    border: 1px solid color-mix(in srgb, var(--thema-tekst) 14%, transparent);
+    border-radius: 0.7rem;
+    background: color-mix(in srgb, var(--thema-paneel) 70%, transparent);
+    min-inline-size: 0;
+  }
+
+  .hq-beeldvak {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.5rem;
+    background: #0a0c0a;
+  }
+
+  .hq-wacht {
+    display: grid;
+    place-items: center;
+    block-size: 100%;
+    margin: 0;
+    padding: 0.6rem;
+    color: #c9d2c9;
+    text-align: center;
+    font-size: 0.9rem;
+  }
+
+  .hq-naam {
+    position: absolute;
+    left: 0.5rem;
+    bottom: 0.5rem;
+    max-inline-size: calc(100% - 1rem);
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, black 65%, transparent);
+    color: white;
+    font-size: 0.8rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hq-tijd {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, black 65%, transparent);
+    color: white;
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hq-rec {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    background: #b51d1d;
+    color: white;
+    font-family: var(--thema-font-cijfers);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .hq-tegel.is-groot {
+    position: fixed;
+    inset: 1rem;
+    z-index: 60;
+    align-content: center;
+    padding: 1rem;
+    background: #0a0c0a;
+    border-color: color-mix(in srgb, white 30%, transparent);
+    box-shadow: 0 1.2rem 4rem rgba(0, 0, 0, 0.65);
+  }
+
+  .hq-tegel.is-groot .hq-beeldvak {
+    aspect-ratio: auto;
+    max-block-size: calc(100vh - 11rem);
+  }
+
+  .hq-tegel.is-groot .hq-beeld {
+    object-fit: contain;
+  }
+
+  .hq-klein {
+    padding: 0.45rem 0.7rem;
+    font-size: 0.85rem;
+  }
+
+  .knop.gevaar,
+  .gevaar {
+    border-color: color-mix(in srgb, var(--thema-waarschuwing) 55%, transparent);
+    color: var(--thema-waarschuwing);
+  }
+
+  .hq-statussen {
+    gap: 0.4rem;
+  }
+
+  .hq-status {
+    min-block-size: 2.25rem;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid color-mix(in srgb, var(--thema-tekst) 22%, transparent);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .hq-status.is-aktief {
+    border-color: var(--thema-accent);
+    background: color-mix(in srgb, var(--thema-accent) 20%, transparent);
+    font-weight: 700;
+  }
+
+  .hq-kanaal-form,
+  .hq-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: 0.9rem;
+    padding: 1rem;
+    border-radius: 0.7rem;
+    background: color-mix(in srgb, var(--thema-paneel) 65%, transparent);
+    min-inline-size: 0;
+  }
+
+  .hq-vink {
+    display: flex !important;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.4rem;
+    color: var(--thema-tekst) !important;
+  }
+
+  .hq-kanaal-form .knop {
+    align-self: end;
+  }
+
+  .hq-chat,
+  .hq-kanaal-status,
+  .hq-opnames,
+  .hq-opname {
+    display: grid;
+    gap: 0.55rem;
+    min-inline-size: 0;
+  }
+
+  .hq-label {
+    margin: 0;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .hq-berichten {
+    display: grid;
+    gap: 0.4rem;
+    max-block-size: 12rem;
+    overflow-y: auto;
+  }
+
+  .hq-berichten p {
+    margin: 0;
+    padding: 0.45rem 0.6rem;
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--thema-paneel) 80%, transparent);
+    overflow-wrap: anywhere;
+  }
+
+  .hq-van {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--thema-tekst-zwak);
+  }
+
+  .hq-weg {
+    margin-inline-start: 0.4rem;
+    padding: 0 0.25rem;
+    border: 0;
+    background: transparent;
+    color: var(--thema-tekst-zwak);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .hq-instellingen,
+  .hq-nieuw {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .hq-instellingen summary,
+  .hq-nieuw summary {
+    min-block-size: 2.75rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 0.6rem;
+    background: color-mix(in srgb, var(--thema-paneel-2) 80%, transparent);
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .hq-opname {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 0.6rem;
+    background: color-mix(in srgb, var(--thema-paneel) 70%, transparent);
+  }
+
+  .hq-opname strong {
+    overflow-wrap: anywhere;
+  }
+
+  .hq-opname .meta {
+    display: block;
+    margin-top: 0.2rem;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--thema-accent) 14%, transparent);
+    font-size: 0.82rem;
+  }
+
+  .chip.is-dicht {
+    background: color-mix(in srgb, var(--thema-waarschuwing) 18%, transparent);
+  }
+
+  .waarschuwing {
+    margin: 0;
+    color: var(--thema-waarschuwing);
+  }
+
+  .goed {
+    margin: 0;
+    color: var(--thema-accent);
+  }
+
+  input,
+  select {
+    min-block-size: 2.5rem;
+    min-inline-size: 0;
+    inline-size: 100%;
+  }
+
+  @media (max-width: 420px) {
+    .hq-kop-acties,
+    .hq-acties,
+    .hq-tegel-acties,
+    .hq-kanaal-acties {
+      inline-size: 100%;
+    }
+
+    .hq-opname {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }

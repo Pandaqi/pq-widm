@@ -1,10 +1,11 @@
 <script lang="ts">
+  import "./styles/vorm-editor.css";
+  import Paneel from "./Paneel.svelte";
   import { untrack } from "svelte";
   import { t } from "../core/i18n";
   import { toolNaam } from "../tools/meta-teksten";
   import type { ToolSchema, VeldDef } from "../core/types";
   import {
-    FORMAAT_TOOLS,
     SPELER_VELDEN,
     OPDRACHT_VELDEN,
     PAKKET_VELDEN,
@@ -26,14 +27,21 @@
     stelVeld,
   } from "../core/widm/vorm";
   import VeldInvoer from "./VeldInvoer.svelte";
+  import VormSpelers from "./VormSpelers.svelte";
   import "./teksten/editor";
   import "./teksten/editor-en-lader";
-  import {
-    docsVoorPakketVeld,
-    docsVoorTool,
-    docsVoorVeld,
-  } from "./docs-links";
+  import { docsVoorTool, docsVoorVeld } from "./docs-links";
   import { schemaLabel } from "./schema-taal";
+  import {
+    DOCS_EIGENSCHAP,
+    DOCS_OPDRACHT,
+    DOCS_PAKKET,
+    DOCS_SPELER,
+    DOCS_TOOL,
+    NAAM_VELD,
+    veldDefinitie as veld,
+  } from "./vorm-velden";
+  import { maakBeschikbareTools, schemaVoorTool } from "./vorm-tools";
 
   interface Props {
     startTekst: string;
@@ -44,14 +52,6 @@
   }
 
   let { startTekst, opties, onwijzig, alleenTool }: Props = $props();
-
-  const DOCS_PAKKET = docsVoorPakketVeld("pakket");
-  const DOCS_SPELER = docsVoorPakketVeld("speler");
-  const DOCS_OPDRACHT = docsVoorPakketVeld("opdracht");
-  const DOCS_TOOL = docsVoorPakketVeld("tool");
-  const DOCS_EIGENSCHAP = docsVoorPakketVeld("eigenschap");
-
-  const NAAM_VELD: VeldDef = { type: "tekst", label: "Naam", verplicht: true };
 
   const begin = untrack(() => parseWidm(startTekst, opties));
   let model = $state<WidmPakket>(kloonPakket(begin.pakket));
@@ -70,22 +70,7 @@
     return undefined;
   });
 
-  let beschikbareTools = $derived([
-    ...FORMAAT_TOOLS.map((tool) => ({ id: tool.id, naam: toolNaam(tool.id) })),
-    ...Object.entries(opties?.schemas ?? {})
-      .filter(([id]) => !FORMAAT_TOOLS.some((tool) => tool.id === id))
-      .map(([id]) => ({ id, naam: opties?.toolNamen?.[id] ?? id })),
-  ]);
-
-  function veld(definities: Record<string, VeldDef>, sleutel: string): VeldDef {
-    const gevonden = definities[sleutel];
-    if (!gevonden) throw new Error(`Onbekend veld: ${sleutel}`);
-    return gevonden;
-  }
-
-  function schemaVoorTool(tool: WidmTool): ToolSchema | undefined {
-    return opties?.schemas?.[tool.type] ?? formaatSchema(tool.type);
-  }
+  let beschikbareTools = $derived(maakBeschikbareTools(opties));
 
   function wijzig(): void {
     onwijzig(serialiseerWidm(model, { schemas: opties?.schemas }));
@@ -205,7 +190,7 @@
 </script>
 
 {#snippet toolBlok(opdracht: WidmOpdracht, tool: WidmTool, toolIndex: number, opdrachtIndex: number)}
-  {@const toolSchema = schemaVoorTool(tool)}
+  {@const toolSchema = schemaVoorTool(tool, opties)}
   <div class="vorm-tool" data-docs={docsVoorTool(tool.type)}>
     <div class="vorm-koprij">
       <h3>
@@ -334,10 +319,11 @@
 <div class="vorm" data-docs={DOCS_PAKKET}>
   <p class="vorm-uitleg">{t("vorm.uitleg")}</p>
 
-  <section class="vorm-blok" aria-labelledby="vorm-pakket-kop">
-    <div class="paneel-kop">
-      <h2 id="vorm-pakket-kop">{t("vorm.pakket")}</h2>
-    </div>
+  <Paneel
+    klasse="vorm-blok"
+    id="vorm-pakket-kop"
+    titel={t("vorm.pakket")}
+  >
     <div class="veldrij veldrij--twee">
       <VeldInvoer
         id="vorm-pakket-naam"
@@ -396,100 +382,46 @@
       docs={DOCS_PAKKET}
       onwijzig={(waarde) => zetPakket("beschrijving", waarde)}
     />
-  </section>
+  </Paneel>
 
-  <section class="vorm-blok" aria-labelledby="vorm-spelers-kop" data-paneel-standaard="dicht">
-    <div class="vorm-koprij paneel-kop">
-      <h2 id="vorm-spelers-kop">{t("vorm.spelers")}</h2>
-      <button class="knop vorm-paneel-actie" type="button" onclick={voegSpelerToe}>
-        {t("vorm.spelerToevoegen")}
-      </button>
-    </div>
+  <VormSpelers
+    spelers={model.spelers}
+    mol={model.mol}
+    docs={DOCS_SPELER}
+    naamVeld={NAAM_VELD}
+    onVoeg={voegSpelerToe}
+    onHernoem={hernoemSpeler}
+    onVerwijder={verwijderSpeler}
+    onKleur={(speler, waarde) => {
+      speler.kleur = waarde;
+      wijzig();
+    }}
+    onTeam={(speler, waarde) => {
+      speler.team = waarde;
+      wijzig();
+    }}
+    onCode={(speler, waarde) => {
+      speler.code = waarde;
+      wijzig();
+    }}
+    onMol={(naam) => {
+      model.mol = naam;
+      wijzig();
+    }}
+  />
+  {#snippet vormOpdrachtenActies()}
+    <button class="knop vorm-paneel-actie" type="button" onclick={voegOpdrachtToe}>
+      {t("vorm.opdrachtToevoegen")}
+    </button>
+  {/snippet}
 
-    {#if model.spelers.length === 0}
-      <p class="vorm-leeg">{t("vorm.geenSpelers")}</p>
-    {/if}
-
-    <div class="vorm-lijst">
-      {#each model.spelers as speler, index (index)}
-        <fieldset class="vorm-kaart">
-          <legend>{t("vorm.speler", { nummer: index + 1 })}</legend>
-          <div class="veldrij veldrij--twee">
-            <VeldInvoer
-              id={`vorm-speler-${index}-naam`}
-              veld={NAAM_VELD}
-              waarde={speler.naam}
-              docs={DOCS_SPELER}
-              onwijzig={(waarde) => hernoemSpeler(speler, String(waarde ?? ""))}
-            />
-            <VeldInvoer
-              id={`vorm-speler-${index}-kleur`}
-              veld={veld(SPELER_VELDEN, "kleur")}
-              waarde={speler.kleur}
-              docs={DOCS_SPELER}
-              onwijzig={(waarde) => {
-                speler.kleur = waarde as string | undefined;
-                wijzig();
-              }}
-            />
-            <VeldInvoer
-              id={`vorm-speler-${index}-team`}
-              veld={veld(SPELER_VELDEN, "team")}
-              waarde={speler.team}
-              docs={DOCS_SPELER}
-              onwijzig={(waarde) => {
-                speler.team = waarde as string | undefined;
-                wijzig();
-              }}
-            />
-            <VeldInvoer
-              id={`vorm-speler-${index}-code`}
-              veld={veld(SPELER_VELDEN, "code")}
-              waarde={speler.code}
-              docs={DOCS_SPELER}
-              onwijzig={(waarde) => {
-                speler.code = waarde as string | undefined;
-                wijzig();
-              }}
-            />
-          </div>
-          <button
-            class="knop knop--gevaar"
-            type="button"
-            onclick={() => verwijderSpeler(index)}
-          >
-            {t("vorm.verwijderen")}
-          </button>
-        </fieldset>
-      {/each}
-    </div>
-
-    <div class="vorm-mol">
-      <label class="veld-label" for="vorm-mol">{t("vorm.mol")}</label>
-      <select
-        id="vorm-mol"
-        value={model.mol ?? ""}
-        onchange={(event) => {
-          model.mol = event.currentTarget.value || undefined;
-          wijzig();
-        }}
-      >
-        <option value="">{t("vorm.geenMol")}</option>
-        {#each model.spelers as speler (speler.naam)}
-          <option value={speler.naam}>{speler.naam}</option>
-        {/each}
-      </select>
-    </div>
-  </section>
-
-  <section class="vorm-blok" aria-labelledby="vorm-opdrachten-kop" data-paneel-standaard="dicht">
-    <div class="vorm-koprij paneel-kop">
-      <h2 id="vorm-opdrachten-kop">{t("vorm.opdrachten")}</h2>
-      <button class="knop vorm-paneel-actie" type="button" onclick={voegOpdrachtToe}>
-        {t("vorm.opdrachtToevoegen")}
-      </button>
-    </div>
-
+  <Paneel
+    klasse="vorm-blok"
+    id="vorm-opdrachten-kop"
+    titel={t("vorm.opdrachten")}
+    standaardDicht
+    acties={vormOpdrachtenActies}
+  >
     {#if model.opdrachten.length === 0}
       <p class="vorm-leeg">{t("vorm.geenOpdrachten")}</p>
     {/if}
@@ -560,142 +492,6 @@
         </button>
       </fieldset>
     {/each}
-  </section>
+  </Paneel>
 </div>
 {/if}
-
-<style>
-  .vorm {
-    display: grid;
-    gap: 1.5rem;
-    min-width: 0;
-  }
-
-  .vorm-uitleg {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-    line-height: 1.6;
-  }
-
-  .vorm.is-compact {
-    gap: 0;
-  }
-
-  .vorm.is-compact .vorm-tool {
-    padding: 0;
-    border: 0;
-    background: transparent;
-  }
-
-  .vorm-blok {
-    display: grid;
-    gap: 1rem;
-    min-width: 0;
-  }
-
-  .vorm-koprij {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
-  :global(section.is-ingeklapt) .vorm-paneel-actie {
-    display: none;
-  }
-
-  h2 {
-    margin: 0;
-    font-size: 1.15rem;
-  }
-
-  h3 {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem;
-    margin: 0;
-    font-size: 1rem;
-  }
-
-  .veldrij {
-    display: grid;
-    gap: 0.9rem;
-    min-width: 0;
-  }
-
-  .veldrij--twee {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  }
-
-  .vorm-lijst,
-  .vorm-tools,
-  .vorm-records {
-    display: grid;
-    gap: 1rem;
-    min-width: 0;
-  }
-
-  .vorm-kaart,
-  .vorm-tool,
-  .vorm-record {
-    min-width: 0;
-    padding: 1rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.6rem;
-    background: var(--thema-paneel);
-  }
-
-  .vorm-kaart {
-    display: grid;
-    gap: 0.9rem;
-  }
-
-  .vorm-tool,
-  .vorm-record {
-    display: grid;
-    gap: 0.75rem;
-  }
-
-  .vorm-record {
-    background: var(--thema-achtergrond);
-  }
-
-  legend {
-    padding: 0 0.35rem;
-    color: var(--thema-tekst-zwak);
-    font-family: var(--thema-font-cijfers);
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  .vorm-leeg {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-  }
-
-  .vorm-mol {
-    display: grid;
-    gap: 0.35rem;
-    max-inline-size: 22rem;
-  }
-
-  .vorm-mol select,
-  .vorm-toevoegen {
-    inline-size: 100%;
-    padding: 0.55rem 0.65rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.4rem;
-    background: var(--thema-achtergrond);
-    color: var(--thema-tekst);
-    font: inherit;
-  }
-
-  .knop--gevaar {
-    justify-self: start;
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
-  }
-</style>

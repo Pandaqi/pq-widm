@@ -1,0 +1,299 @@
+
+.diagnoses li {
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--thema-focus);
+  background: var(--thema-paneel-2);
+}
+
+.diagnoses li.is-fout {
+  border-left-color: var(--thema-gevaar);
+}
+
+.diagnose-ernst {
+  display: inline-block;
+  margin-right: 0.5rem;
+  color: var(--thema-focus);
+  font-family: var(--thema-font-cijfers);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.is-fout .diagnose-ernst {
+  color: var(--thema-gevaar);
+}
+
+.diagnoses p {
+  margin: 0.35rem 0 0;
+  color: var(--thema-tekst-zwak);
+  line-height: 1.45;
+}
+
+.diagnoses .hint {
+  color: var(--thema-tekst);
+}
+
+.diagnoses .codeblok {
+  margin-top: 0.5rem;
+}
+
+.editor-pagina {
+  max-width: 78rem;
+}
+
+.editor-kop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.editor-kop h1 {
+  margin: 0.4rem 0 0.5rem;
+  font-size: clamp(1.8rem, 5vw, 3rem);
+}
+
+.editor-kop .tool-intro {
+  max-width: 46rem;
+}
+
+.editor-acties {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(19rem, 0.8fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.editor-tekst {
+  overflow: hidden;
+  border: 1px solid var(--thema-lijn);
+  border-radius: 0.8rem;
+  background: var(--thema-paneel);
+}
+
+.editor-balk {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--thema-lijn);
+  color: var(--thema-tekst-zwak);
+  font-family: var(--thema-font-cijfers);
+  font-size: 0.75rem;
+}
+
+.editor-tekst textarea {
+  display: block;
+  width: 100%;
+  min-height: 34rem;
+  padding: 0.9rem;
+  border: 0;
+  background: transparent;
+  color: var(--thema-tekst);
+  font-family: var(--thema-font-cijfers);
+  font-size: 0.86rem;
+  line-height: 1.45;
+  resize: vertical;
+  tab-size: 2;
+}
+
+.editor-tekst textarea:focus-visible {
+  outline-offset: -3px;
+}
+
+.editor-zij {
+  min-width: 0;
+}
+
+.editor-zij h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.editor-zij h2:first-child {
+  margin-top: 0;
+}
+
+.editor-zij .goed {
+  padding: 0.8rem 1rem;
+  border-left: 3px solid var(--thema-accent);
+  background: var(--thema-accent-zacht);
+}
+
+.editor-zij .uitleg {
+  color: var(--thema-tekst-zwak);
+  line-height: 1.55;
+}
+
+.diagnose-kop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--thema-tekst);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.diagnose-kop:hover span:not(.diagnose-ernst) {
+  text-decoration: underline;
+}
+
+.diagnose-code {
+  color: var(--thema-tekst-zwak);
+  font-family: var(--thema-font-cijfers);
+  font-size: 0.7rem;
+}
+
+.spelers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.spelers li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.stip {
+  display: inline-block;
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  border: 1px solid var(--thema-lijn);
+  border-radius: 50%;
+  background: var(--speler-kleur, transparent);
+}
+
+.opdracht {
+  margin: 1.5rem 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--thema-lijn);
+  border-radius: 0.8rem;
+  background: var(--thema-paneel);
+}
+
+.opdracht h2 {
+  margin: 0 0 0.4rem;
+}
+
+.opdracht .intro {
+  color: var(--thema-tekst-zwak);
+  white-space: pre-line;
+}
+
+.toolblok {
+  margin-top: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--thema-lijn);
+  background: var(--thema-paneel-2);
+}
+
+.toolblok h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+}
+
+.toolblok h3 .meta {
+  margin-left: 0.4rem;
+  font-size: 0.7rem;
+}
+
+.toolblok ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+  line-height: 1.5;
+}
+
+.acties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.pakket-detail h2 {
+  margin-top: 2rem;
+}
+
+@media (max-width: 900px) {
+  .editor-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Print gebruikt altijd het papierpalet, ongeacht het actieve thema. */
+@page {
+  size: A4;
+  margin: 16mm;
+}
+
+@media print {
+  html,
+  body {
+    background: var(--thema-papier);
+    color: var(--thema-papier-inkt);
+  }
+
+  .site-header,
+  .site-footer,
+  .skip-link,
+  .thema-tekstuur,
+  .melding {
+    display: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  table {
+    break-inside: auto;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  #app .kaart,
+  #app .knop,
+  #app .opdracht,
+  #app .diagnoseblok {
+    background: transparent !important;
+    color: var(--thema-papier-inkt) !important;
+    border-color: var(--thema-papier-inkt) !important;
+    box-shadow: none !important;
+  }
+}

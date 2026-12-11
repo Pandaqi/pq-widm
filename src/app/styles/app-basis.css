@@ -1,0 +1,480 @@
+/*
+ * Alle kleuren en fonts komen uit het actieve thema. De motor zet de
+ * `--thema-…`-variabelen op het html-element voordat de app mount; deze file
+ * bevat daarom geen enkele kleur of fontnaam.
+ */
+:root {
+  --maat: 1rem;
+  font-family: var(--thema-font-body);
+  background: var(--thema-achtergrond);
+  color: var(--thema-tekst);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Een `hidden`-attribuut moet altijd winnen van een display-regel. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background: var(--thema-achtergrond);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      circle at 15% 0%,
+      color-mix(in srgb, var(--thema-accent) 12%, var(--thema-achtergrond)) 0,
+      transparent 38rem
+    ),
+    var(--thema-achtergrond);
+}
+
+/* De textuurlaag die de themamotor achter de inhoud hangt. */
+.thema-tekstuur {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--thema-tekstuur-afbeelding);
+  background-position: center;
+  background-repeat: repeat;
+  background-size: 40rem;
+  opacity: var(--thema-tekstuur-dekking);
+  mix-blend-mode: var(--thema-tekstuur-modus);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--thema-font-kop);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.bestand-invoer {
+  display: none;
+}
+
+a {
+  color: var(--thema-accent);
+}
+
+a:hover {
+  color: var(--thema-tekst);
+}
+
+:focus-visible {
+  outline: 3px solid var(--thema-focus);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -5rem;
+  z-index: 20;
+  padding: 0.75rem 1rem;
+  background: var(--thema-focus);
+  color: var(--thema-accent-tekst);
+  border-radius: 0.4rem;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 2rem, 68rem);
+  margin: 0 auto;
+  padding: 0.65rem 0 3rem;
+}
+
+/* De projectie is het hele venster: geen siteheader, voet of marge. */
+.app-shell.is-projectie {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-shell.is-projectie .site-header,
+.app-shell.is-projectie .site-footer,
+.app-shell.is-projectie > main > .melding {
+  display: none;
+}
+
+.app-shell.is-projectie #main {
+  padding: 0;
+  margin: 0;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  position: relative;
+  min-height: 2.5rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--thema-lijn);
+}
+
+.menu-knop {
+  display: none;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 3rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--thema-lijn);
+  border-radius: 0.5rem;
+  background: var(--thema-paneel);
+  color: var(--thema-tekst);
+  font: inherit;
+  cursor: pointer;
+}
+
+.merk {
+  color: var(--thema-tekst);
+  text-decoration: none;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.merk span {
+  color: var(--thema-accent);
+}
+
+.merk .merk-tekst {
+  color: var(--thema-tekst);
+}
+
+.merk .merk-tekst span {
+  color: var(--thema-accent);
+}
+
+.merk-teken {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+  margin-right: 0.35rem;
+  border: 1px solid var(--thema-accent);
+  border-radius: 999px;
+  color: var(--thema-accent);
+  vertical-align: -0.4rem;
+}
+
+.merk-logo {
+  display: none;
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+  margin-right: 0.35rem;
+  vertical-align: -0.4rem;
+  background: var(--thema-logo-afbeelding) center / contain no-repeat;
+}
+
+html[data-heeft-logo] .merk-logo {
+  display: inline-block;
+}
+
+.taal-kiezer {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.taal-kiezer select {
+  max-inline-size: 7.5rem;
+  min-width: 0;
+  padding: 0.35rem 0.4rem;
+  border: 1px solid var(--thema-lijn);
+  border-radius: 0.4rem;
+  background: var(--thema-paneel);
+  color: var(--thema-tekst);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.visueel-verborgen {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.15rem;
+  align-items: center;
+  font-size: 0.88rem;
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-decoration: none;
+  color: var(--thema-tekst-zwak);
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+  color: var(--thema-tekst);
+}
+
+html[data-testactief="aan"] .site-header,
+html[data-testactief="aan"] .site-footer,
+html[data-testactief="aan"] .skip-link {
+  display: none;
+}
+
+html[data-testactief="aan"] .app-shell {
+  width: 100%;
+  padding: 0;
+}
+
+html[data-testactief="aan"] main {
+  padding: 0;
+}
+
+main {
+  padding: 2rem 0;
+}
+
+/* Panelen zijn overal inklapbaar. De knop komt uit `Paneel.svelte`. */
+section:has(> .paneel-kop),
+section:has(> header.kop),
+section:has(> .paneel-inklap) {
+  position: relative;
+}
+
+.paneel-kop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline-end: 2.75rem;
+}
+
+.paneel-kop-tekst {
+  min-inline-size: 0;
+}
+
+.paneel-inhoud {
+  display: contents;
+}
+
+/* De pijl staat los in de hoek: geen kader, geen knopvlak, alleen het teken. */
+.paneel-inklap {
+  position: absolute;
+  inset-block-start: 0.45rem;
+  inset-inline-end: 0.55rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: var(--thema-tekst-zwak);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+.paneel-inklap:hover,
+.paneel-inklap:focus-visible {
+  background: transparent;
+  color: var(--thema-accent);
+  opacity: 1;
+}
+
+.paneel-inklap:focus-visible {
+  outline: 2px solid var(--thema-accent);
+  outline-offset: 2px;
+}
+
+section.is-ingeklapt > :not(.paneel-kop):not(.paneel-inklap) {
+  display: none !important;
+}
+
+.paneel-tip {
+  position: relative;
+  display: inline-flex;
+  margin-inline-start: 0.45rem;
+  vertical-align: middle;
+}
+
+/* De vraagknop hoort bij de titel en groeit mee met de titelgrootte. */
+.paneel-tip--titel {
+  margin-inline-start: 0.5em;
+  vertical-align: 0.05em;
+}
+
+.paneel-tip--titel .paneel-tip-knop {
+  inline-size: 1.45em;
+  block-size: 1.45em;
+  border-width: 0.1em;
+  font-size: 0.65em;
+}
+
+.paneel-tip-knop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  padding: 0;
+  border: 1px solid var(--thema-lijn);
+  border-radius: 999px;
+  background: var(--thema-paneel-2);
+  color: var(--thema-tekst-zwak);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+}
+
+.paneel-tip-knop:hover,
+.paneel-tip-knop:focus-visible,
+.paneel-tip-knop[aria-expanded="true"] {
+  border-color: var(--thema-accent);
+  color: var(--thema-tekst);
+}
+
+.paneel-tip-box {
+  position: absolute;
+  z-index: 40;
+  inset-block-start: calc(100% + 0.45rem);
+  inset-inline-start: 0;
+  display: grid;
+  gap: 0.5rem;
+  inline-size: max-content;
+  max-inline-size: min(22rem, 80vw);
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--thema-accent);
+  border-radius: 0.5rem;
+  background: var(--thema-paneel);
+  color: var(--thema-tekst);
+  box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 0.35);
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: normal;
+}
+
+.paneel-tip-box a {
+  font-size: 0.8rem;
+}
+
+@media (max-width: 34rem) {
+  .paneel-tip-box {
+    position: fixed;
+    inset: auto 1rem 1rem 1rem;
+    inset-inline-start: 1rem;
+    inline-size: auto;
+    max-inline-size: none;
+  }
+}
+
+@media (max-width: 26rem) {
+  .merk-tekst {
+    display: none;
+  }
+}
+
+section.is-ingeklapt {
+  min-block-size: 0;
+}
+
+/* Snelkoppelingen en de moduschip in de header. */
+.modus-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  block-size: 2rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--thema-lijn);
+  border-radius: 999px;
+  color: var(--thema-tekst-zwak);
+  font-size: 0.78rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.modus-chip--spelen,
+.modus-chip--afterparty {
+  border-color: var(--thema-accent);
+  background: var(--thema-accent-zacht);
+  color: var(--thema-tekst);
+}
+
+.modus-chip--editen {
+  color: var(--thema-tekst);
+}
+
+.modus-rol {
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.modus-label {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.modus-opdracht {
+  display: inline-block;
+  max-inline-size: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+.nav-verlaat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: 2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--thema-gevaar);
+  font: inherit;
+  cursor: pointer;
+}
+
+.nav-verlaat:hover {
+  text-decoration: underline;
+}
+

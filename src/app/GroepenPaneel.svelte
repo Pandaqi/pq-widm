@@ -1,7 +1,9 @@
 <script lang="ts">
+  import "./styles/groepen-paneel.css";
   import "./teksten/spel-ui-lader";
   import { t } from "../core/i18n";
   import SpelersLijst from "./SpelersLijst.svelte";
+  import Paneel from "./Paneel.svelte";
   import {
     MAX_GROEPEN,
     groepenStand,
@@ -92,18 +94,21 @@
   }
 </script>
 
-<section class="vlak" aria-labelledby="groepen-kop">
-  <div class="vlak-kop">
-    <div>
-      <h2 id="groepen-kop">{t("spel.groepen.titel")}</h2>
-      <p class="muted">{t("spel.groepen.intro")}</p>
-    </div>
-    {#if !groepen}
-      <button class="knop" type="button" onclick={onStart}>
-        {t("spel.groepen.maak", { aantal: aantalTeMaken })}
-      </button>
-    {/if}
-  </div>
+{#snippet groepActies()}
+  {#if !groepen}
+    <button class="knop" type="button" onclick={onStart}>
+      {t("spel.groepen.maak", { aantal: aantalTeMaken })}
+    </button>
+  {/if}
+{/snippet}
+
+<Paneel
+  klasse="vlak groepen-paneel"
+  id="groepen-kop"
+  titel={t("spel.groepen.titel")}
+  acties={groepActies}
+>
+  <p class="muted">{t("spel.groepen.intro")}</p>
 
   {#if !groepen}
     <p class="muted">
@@ -304,257 +309,4 @@
       </p>
     </div>
   {/if}
-</section>
-
-<style>
-  .vlak {
-    display: grid;
-    gap: 1.5rem;
-    padding: clamp(1.25rem, 3vw, 2rem);
-    border: 1px solid var(--thema-lijn);
-    border-radius: 1rem;
-    background: var(--thema-paneel);
-    min-inline-size: 0;
-  }
-
-  .vlak-kop {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: start;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  h2 {
-    margin: 0;
-    font-size: 1.4rem;
-  }
-
-  h3 {
-    margin: 0;
-    font-size: 1.15rem;
-  }
-
-  h4 {
-    margin: 0;
-    font-size: 0.85rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--thema-accent);
-  }
-
-  .muted {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-    line-height: 1.6;
-  }
-
-  .nummer {
-    margin: 0;
-    color: var(--thema-accent);
-    font-family: var(--thema-font-cijfers);
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-
-  .chip {
-    padding: 0.2rem 0.55rem;
-    border-radius: 999px;
-    background: var(--thema-accent-zacht);
-    font-size: 0.8rem;
-  }
-
-  .toewijzing {
-    display: grid;
-    gap: 1rem;
-    padding: 1.25rem;
-    border-inline-start: 4px solid var(--thema-accent);
-    border-radius: 0.75rem;
-    background: var(--thema-paneel-2);
-    min-inline-size: 0;
-  }
-
-  select {
-    inline-size: auto;
-    max-inline-size: 100%;
-    min-block-size: 2.75rem;
-    min-inline-size: 0;
-    box-sizing: border-box;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.5rem;
-    background: var(--thema-veld);
-    color: var(--thema-tekst);
-    font: inherit;
-    padding: 0.55rem 0.65rem;
-  }
-
-  .velden {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-    gap: 0.9rem;
-    align-items: end;
-  }
-
-  label {
-    display: grid;
-    gap: 0.35rem;
-    color: var(--thema-tekst-zwak);
-    font-size: 0.9rem;
-  }
-
-  input {
-    inline-size: 100%;
-    min-inline-size: 0;
-    box-sizing: border-box;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.5rem;
-    background: var(--thema-veld);
-    color: var(--thema-tekst);
-    font: inherit;
-    padding: 0.55rem 0.65rem;
-    min-block-size: 2.75rem;
-  }
-
-  .knop {
-    min-block-size: 2.75rem;
-    border: 1px solid var(--thema-accent);
-    border-radius: 0.6rem;
-    background: var(--thema-accent);
-    color: var(--thema-accent-tekst);
-    font: inherit;
-    font-weight: 700;
-    padding: 0.5rem 0.9rem;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .knop.rustig {
-    background: transparent;
-    border-color: var(--thema-lijn);
-    color: var(--thema-tekst);
-    font-weight: 400;
-  }
-
-  .knop.gevaar-knop {
-    background: transparent;
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
-    font-weight: 600;
-  }
-
-  .kaarten {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    gap: 1rem;
-  }
-
-  .kaart {
-    display: grid;
-    gap: 0.6rem;
-    align-content: start;
-    padding: 1rem;
-    border-radius: 0.8rem;
-    background: var(--thema-paneel-2);
-    min-inline-size: 0;
-  }
-
-  .kaart h3 {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .groep-kop {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .kanaal {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .leden {
-    display: grid;
-    gap: 0.4rem;
-  }
-
-  .spelerchips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-
-  .stand {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .stand strong {
-    min-inline-size: 3ch;
-    text-align: center;
-    font-family: var(--thema-font-cijfers);
-    font-size: 1.3rem;
-  }
-
-  .stand .knop {
-    padding-inline: 0.7rem;
-  }
-
-  .wijzig {
-    display: grid;
-    gap: 0.6rem;
-    padding-top: 0.4rem;
-  }
-
-  .wijzig summary {
-    min-block-size: 2.75rem;
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    color: var(--thema-tekst-zwak);
-  }
-
-  .papier {
-    display: grid;
-    gap: 0.6rem;
-    padding-top: 0.6rem;
-    border-top: 1px solid var(--thema-lijn);
-  }
-
-  .stand-overzicht {
-    display: grid;
-    gap: 0.5rem;
-    padding: 1rem;
-    border-inline-start: 4px solid var(--thema-accent);
-    border-radius: 0.6rem;
-    background: var(--thema-paneel-2);
-  }
-
-  .stand-overzicht h3,
-  .stand-overzicht p {
-    margin: 0;
-  }
-
-  .lijst {
-    margin: 0;
-    padding-inline-start: 1.1rem;
-    line-height: 1.6;
-  }
-
-  @media (max-width: 480px) {
-    .vlak {
-      padding: 0.9rem;
-    }
-
-    select {
-      inline-size: 100%;
-    }
-  }
-</style>
+</Paneel>

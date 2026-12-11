@@ -12,15 +12,7 @@
  *
  *   bun run scripts/build.ts site --minimaal
  */
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { STATISCHE_ROUTES, routeVereist } from "../src/app/routes";
 import { GEBUNDELDE_PAKKETTEN } from "../src/core/pakketten/pakketten.generated";
@@ -43,13 +35,15 @@ import "../src/tools/mol/teksten";
 import "../src/tools/portofoon/teksten";
 import "../src/tools/timer/teksten";
 import type { BunPlugin } from "bun";
-import {
-  seoVoorPad,
-  sitemapXml,
-  statischeMetaHtml,
-  statischeTitelHtml,
-} from "../src/app/pagina";
+import { sitemapXml } from "../src/app/pagina";
 import { svelteCompile } from "./svelte-compile";
+import {
+  hostedHtml,
+  inlinePagina,
+  kopieerPublic,
+  rapporteer,
+  sitePagina,
+} from "./build-html";
 
 process.env.NODE_ENV = "production";
 
@@ -307,86 +301,6 @@ async function bouwJs(
   return { js, css };
 }
 
-function metBody(html: string, attribuut: string): string {
-  return html.replace(/<body(\s|>)/, `<body ${attribuut}$1`);
-}
-
-/** Een diepe pagina verwijst met `../` naar de bestanden in de sitehoofdmap. */
-function sitePagina(html: string, route: string): string {
-  const diepte = route.split("/").filter(Boolean).length;
-  const voorvoegsel = "../".repeat(diepte);
-  const canonical = seoVoorPad(route).url;
-  const pagina = html
-    .replaceAll("./app.css", `${voorvoegsel}app.css`)
-    .replaceAll("./app.js", `${voorvoegsel}app.js`)
-    .replace(/<title>.*?<\/title>/, statischeTitelHtml(route))
-    /* The app also updates this at runtime, but the raw HTML must already name
-       its own URL: crawlers and link previews do not run the router. */
-    .replace(
-      "</head>",
-      `  ${statischeMetaHtml(route)}\n  <link rel="canonical" href="${canonical}" />\n  </head>`,
-    );
-  return metBody(pagina, `data-route="${route}"`);
-}
-
-/** Kopieert de publieke bestanden en zet een unieke buildstempel in de sw. */
-function kopieerPublic(): void {
-  const bron = join(wortel, "public");
-  if (!existsSync(bron)) return;
-  cpSync(bron, dist, { recursive: true });
-  const sw = join(dist, "sw.js");
-  if (existsSync(sw)) {
-    const chunkMap = join(dist, "chunks");
-    const chunks = existsSync(chunkMap)
-      ? readdirSync(chunkMap)
-          .filter((naam) => naam.endsWith(".js"))
-          .sort()
-          .map((naam) => `./chunks/${naam}`)
-      : [];
-    const inhoud = readFileSync(sw, "utf8")
-      .replaceAll("__PQ_BUILD__", Date.now().toString(36))
-      .replace("const CHUNKS = [];", `const CHUNKS = ${JSON.stringify(chunks)};`);
-    writeFileSync(sw, inhoud);
-  }
-}
-
-function inlinePagina(
-  html: string,
-  css: string,
-  js: string,
-  startRoute?: string,
-): string {
-  // Een functie als vervanging houdt dollarreeksen in de bundel letterlijk.
-  // Anders leest String.replace een $& in de JS als de gevonden scripttag.
-  let pagina = html
-    .replace(
-      '<link rel="stylesheet" href="./app.css" />',
-      () => `<style>${css.replace(/<\/style/gi, "<\\/style")}</style>`,
-    )
-    .replace(
-      '<script type="module" src="./app.js"></script>',
-      () =>
-        `<script type="module">${js.replace(/<\/script/gi, "<\\/script")}</script>`,
-    );
-
-  if (startRoute) pagina = metBody(pagina, `data-start-route="${startRoute}"`);
-  if (pagina.includes('src="./app.js"')) {
-    const plek = pagina.indexOf('src="./app.js"');
-    throw new Error(
-      "De offline pagina bevat nog een externe module: " +
-        JSON.stringify(pagina.slice(Math.max(0, plek - 120), plek + 120)),
-    );
-  }
-  return pagina;
-}
-
-function hostedHtml(shell: string): string {
-  return shell.replace(
-    scriptTag,
-    '<link rel="stylesheet" href="./app.css" />\n    <script type="module" src="./app.js"></script>',
-  );
-}
-
 async function bouwSingleHtml(
   startRoute: string | undefined,
   bouwProfiel: Profiel,
@@ -395,20 +309,10 @@ async function bouwSingleHtml(
   const tijdelijk = join(wortel, ".build-inline");
   try {
     const { js, css } = await bouwJs(tijdelijk, false, bouwProfiel, padRouter);
-    return inlinePagina(hostedHtml(leesShell()), css, js, startRoute);
+    return inlinePagina(hostedHtml(leesShell(), scriptTag), css, js, startRoute);
   } finally {
     rmSync(tijdelijk, { recursive: true, force: true });
   }
-}
-
-function rapporteer(js: string, css: string, single: string): void {
-  console.log(
-    `app.js ${kb(Buffer.byteLength(js))} (${kb(gzip(js))} gzip), ` +
-      `app.css ${kb(Buffer.byteLength(css))} (${kb(gzip(css))} gzip)`,
-  );
-  console.log(
-    `pq-widm.html ${kb(Buffer.byteLength(single))} (${kb(gzip(single))} gzip)`,
-  );
 }
 
 async function bouwApp(
@@ -416,7 +320,7 @@ async function bouwApp(
   padRouter: boolean,
 ): Promise<{ js: string; css: string; shell: string }> {
   const { js, css } = await bouwJs(dist, true, bouwProfiel, padRouter);
-  return { js, css, shell: hostedHtml(leesShell()) };
+  return { js, css, shell: hostedHtml(leesShell(), scriptTag) };
 }
 
 async function buildSpa(bouwProfiel: Profiel): Promise<void> {
@@ -427,7 +331,7 @@ async function buildSpa(bouwProfiel: Profiel): Promise<void> {
 
   const single = await bouwSingleHtml(undefined, bouwProfiel, false);
   writeFileSync(join(dist, "pq-widm.html"), single);
-  kopieerPublic();
+  kopieerPublic(wortel, dist);
   rapporteer(js, css, single);
   console.log("dist/index.html en dist/pq-widm.html geschreven.");
 }
@@ -460,7 +364,7 @@ async function buildSite(bouwProfiel: Profiel): Promise<void> {
 
   const single = await bouwSingleHtml(undefined, bouwProfiel, false);
   writeFileSync(join(dist, "pq-widm.html"), single);
-  kopieerPublic();
+  kopieerPublic(wortel, dist);
 
   writeFileSync(join(dist, "sitemap.xml"), sitemapXml(urls));
   rapporteer(js, css, single);

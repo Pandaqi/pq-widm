@@ -1,0 +1,135 @@
+@scope (.vorm) {
+.vorm {
+    display: grid;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+
+  .vorm-uitleg {
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+    line-height: 1.6;
+  }
+
+  .vorm.is-compact {
+    gap: 0;
+  }
+
+  .vorm.is-compact .vorm-tool {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .vorm-blok {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .vorm-koprij {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  section.is-ingeklapt .vorm-paneel-actie {
+    display: none;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .veldrij {
+    display: grid;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  .veldrij--twee {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+
+  .vorm-lijst,
+  .vorm-tools,
+  .vorm-records {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .vorm-kaart,
+  .vorm-tool,
+  .vorm-record {
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.6rem;
+    background: var(--thema-paneel);
+  }
+
+  .vorm-kaart {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .vorm-tool,
+  .vorm-record {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .vorm-record {
+    background: var(--thema-achtergrond);
+  }
+
+  legend {
+    padding: 0 0.35rem;
+    color: var(--thema-tekst-zwak);
+    font-family: var(--thema-font-cijfers);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .vorm-leeg {
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+  }
+
+  .vorm-mol {
+    display: grid;
+    gap: 0.35rem;
+    max-inline-size: 22rem;
+  }
+
+  .vorm-mol select,
+  .vorm-toevoegen {
+    inline-size: 100%;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.4rem;
+    background: var(--thema-achtergrond);
+    color: var(--thema-tekst);
+    font: inherit;
+  }
+
+  .knop--gevaar {
+    justify-self: start;
+    border-color: var(--thema-gevaar);
+    color: var(--thema-gevaar);
+  }
+}

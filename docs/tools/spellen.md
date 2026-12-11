@@ -8,6 +8,12 @@ De kortste route: zet een `### Spellen`-blok in je pakket, open de spelleider en
 kies het tabblad **Spel**. Daarna geef je jokers uit, houd je de pot bij en
 doorloop je de veiling of de koffers.
 
+## Pot, penningmeester en afvallers op het dashboard
+
+De pot, de penningmeester en de afvallers staan ook op het dashboard. Je hoeft
+de tool dus niet te openen om te zien hoe de groep ervoor staat. De tool blijft
+de plek waar je geld boekt, jokers uitgeeft en de jury laat stemmen.
+
 ## Zo gebruik je het
 
 1. Open de spelleider en zoek het blok **Spellen**.

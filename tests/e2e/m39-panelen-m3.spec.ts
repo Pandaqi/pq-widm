@@ -9,29 +9,7 @@ test("een dubbele kleine kop verdwijnt en een andere kleine kop blijft", async (
   page,
 }) => {
   await seedAlleenLokaal(page);
-  await page.goto("/");
-
-  await page.locator("main").evaluate((main) => {
-    main.insertAdjacentHTML(
-      "beforeend",
-      `
-        <section id="e2e-paneel-gelijk">
-          <div class="paneel-kop">
-            <span class="meta">Test · resultaten</span>
-            <h2>Test resultaten</h2>
-          </div>
-          <p>Inhoud van het paneel.</p>
-        </section>
-        <section id="e2e-paneel-anders">
-          <div class="paneel-kop">
-            <span class="meta">Iets anders</span>
-            <h2>Een aparte titel</h2>
-          </div>
-          <p>Nog meer inhoud.</p>
-        </section>
-      `,
-    );
-  });
+  await page.goto("/?panelen-debug=1");
 
   const gelijk = page.locator("#e2e-paneel-gelijk");
   const anders = page.locator("#e2e-paneel-anders");

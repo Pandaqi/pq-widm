@@ -1,21 +1,19 @@
 <script lang="ts">
+  import "./styles/media-view.css";
   import "./teksten/media-ui-lader";
   import { onMount, untrack } from "svelte";
   import { t } from "../core/i18n";
   import type { WidmRecord } from "../core/widm";
   import {
-    MEDIA_LEESMIJ,
     fotomuurItems,
     herhaalMedia,
     hervatMedia,
     isExterneMedia,
     isMediaState,
-    leesMediaLeesmij,
     leesMediaState,
     leesVtt,
     maakMediaState,
     mediaDefinitieVanWaarden,
-    mediaLicentieWaarschuwingen,
     mediaOntbreekt,
     mediaSamenvatting,
     mediaTekstAlternatief,
@@ -37,12 +35,19 @@
   import { isInzendingState } from "../core/inzending";
   import { actieveSessie, bewaarSessie, bronVoor } from "./opdrachten-hulp";
   import { bewaarOpdrachtState, leesOpdrachtSessie } from "./opdrachten-sessie";
-  import { leesPakketBeeld, pakketMediaUrl } from "./pakket-assets";
+  import {
+    fotomuurUrl,
+    laadMediaBestanden,
+    maakMediaToets,
+    mediaKlok,
+    mediaUrl,
+  } from "./media-view-hulp";
   import { leesInzendingBytes } from "./inzending-opslag";
   import { SESSIE_OPSLAG_SLEUTEL } from "./sessie-opslag";
   import MediaStage from "./MediaStage.svelte";
   import MediaControls from "./MediaControls.svelte";
   import MediaInfo from "./MediaInfo.svelte";
+  import Paneel from "./Paneel.svelte";
 
   interface Props {
     waarden?: Record<string, unknown>;
@@ -88,8 +93,8 @@
   const vtt = $derived(vttTekst ? leesVtt(vttTekst) : { cues: [], fouten: [] });
   const samenvatting = $derived(mediaSamenvatting(stand, definitie, vtt.cues));
   const plaatsen = $derived(mediaOntbreekt(definitie, Object.keys(adressen)));
-  const muziekUrl = $derived(mediaUrl(definitie.muziek));
-  const gongUrl = $derived(mediaUrl(definitie.geluid));
+  const muziekUrl = $derived(mediaUrl(definitie.muziek, adressen));
+  const gongUrl = $derived(mediaUrl(definitie.geluid, adressen));
   const toonTweedeVenster = definitie.doel !== "Spelleider";
   const voorbeeld = definitie.doel === "Scherm";
   const inzendingen = $derived.by(() => {
@@ -137,31 +142,15 @@
     if (stand.bezig) {
       return definitie.duur > 0
         ? t("media.view.status.speelt", {
-            tijd: klok(stand.tijd),
-            totaal: klok(definitie.duur),
+            tijd: mediaKlok(stand.tijd),
+            totaal: mediaKlok(definitie.duur),
           })
-        : t("media.view.status.speeltZonderTotaal", { tijd: klok(stand.tijd) });
+        : t("media.view.status.speeltZonderTotaal", {
+            tijd: mediaKlok(stand.tijd),
+          });
     }
     return t("media.view.status.klaar");
   });
-
-  function klok(ms: number): string {
-    const totaal = Math.max(0, Math.floor(ms / 1000));
-    const minuten = Math.floor(totaal / 60);
-    const seconden = totaal % 60;
-    return `${String(minuten).padStart(2, "0")}:${String(seconden).padStart(2, "0")}`;
-  }
-
-  function mediaUrl(pad: string): string | undefined {
-    if (!pad) return undefined;
-    if (isExterneMedia(pad)) return pad;
-    return adressen[pad];
-  }
-
-  function fotomuurUrl(item: { id: string; bron: string }): string | undefined {
-    if (item.bron === "inzending") return inzendingAdressen[item.id];
-    return adressen[item.bron];
-  }
 
   function bewaarState(nieuw: MediaState): void {
     stand = nieuw;
@@ -283,7 +272,6 @@
     if (videoEl) videoEl.currentTime = 0;
     speel();
   }
-
   function volgende(): void {
     const uitkomst = volgendeMoment(stand, definitie, Date.now());
     if (!uitkomst.ok) {
@@ -292,7 +280,6 @@
     }
     bewaarState(uitkomst.state);
   }
-
   function openNu(moment: MediaMoment): void {
     const uitkomst = openMoment(stand, definitie, moment.id, Date.now(), true);
     if (!uitkomst.ok) {
@@ -301,19 +288,15 @@
     }
     bewaarState(uitkomst.state);
   }
-
   function sluit(): void {
     bewaarState(sluitMoment(stand, Date.now()).state);
   }
-
   function kiesSfeer(sfeer: MediaSfeer): void {
     bewaarState(zetSfeer(stand, sfeer).state);
   }
-
   function ondertitels(): void {
     bewaarState(zetOndertitels(stand, !stand.ondertitels).state);
   }
-
   async function volledig(): Promise<void> {
     try {
       const stage = document.querySelector<HTMLElement>(".stage");
@@ -323,79 +306,22 @@
       melding = t("media.view.fout.volledig");
     }
   }
-
-  function opToets(event: KeyboardEvent): void {
-    if (alsScherm) {
-      if (event.key === "f" || event.key === "F") {
-        event.preventDefault();
-        void volledig();
-      }
-      return;
-    }
-    const doel = event.target;
-    const opBesturing =
-      doel instanceof Element &&
-      Boolean(
-        doel.closest(
-          "button, a, summary, input, select, textarea, [contenteditable='true']",
-        ),
-      );
-    if (opBesturing && (event.key === " " || event.key === "Enter")) return;
-    if (event.key === " ") {
-      event.preventDefault();
-      pauze();
-    } else if (event.key === "b" || event.key === "B") {
-      event.preventDefault();
-      zwart();
-    } else if (event.key === "f" || event.key === "F") {
-      event.preventDefault();
-      void volledig();
-    } else if (event.key === "r" || event.key === "R") {
-      event.preventDefault();
-      herhaal();
-    } else if (event.key === "1") {
-      event.preventDefault();
-      kiesSfeer("rood");
-    } else if (event.key === "2") {
-      event.preventDefault();
-      kiesSfeer("groen");
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      volgende();
-    }
-  }
-
+  const opToets = maakMediaToets({
+    alsScherm,
+    volledig,
+    pauze,
+    zwart,
+    herhaal,
+    kiesSfeer,
+    volgende,
+  });
   async function laadMedia(): Promise<void> {
     const id = sessie?.pakket.installatieId;
     if (!id) return;
-    const paden = [
-      definitie.leader,
-      definitie.muziek,
-      definitie.geluid,
-      definitie.ondertitels,
-      ...definitie.momenten.flatMap((moment) => [moment.beeld, moment.video]),
-    ].filter((pad) => pad && !isExterneMedia(pad));
-    const nieuw: Record<string, string> = {};
-    for (const pad of paden) {
-      const url = await pakketMediaUrl(id, pad);
-      if (url) nieuw[pad] = url;
-    }
-    adressen = nieuw;
-
-    if (definitie.ondertitels && !isExterneMedia(definitie.ondertitels)) {
-      const bytes = await leesPakketBeeld(id, definitie.ondertitels).catch(
-        () => null,
-      );
-      if (bytes) vttTekst = new TextDecoder("utf-8").decode(bytes);
-    }
-
-    const leesmijBytes = await leesPakketBeeld(id, MEDIA_LEESMIJ).catch(
-      () => null,
-    );
-    const leesmij = leesmijBytes
-      ? leesMediaLeesmij(new TextDecoder("utf-8").decode(leesmijBytes))
-      : undefined;
-    licentie = mediaLicentieWaarschuwingen(paden, leesmij);
+    const uitkomst = await laadMediaBestanden(id, definitie);
+    adressen = uitkomst.adressen;
+    vttTekst = uitkomst.vttTekst;
+    licentie = uitkomst.licentie;
   }
 
   onMount(() => {
@@ -497,12 +423,16 @@
       </header>
     {/if}
 
-    <section class="paneel speler" aria-labelledby="media-scherm">
-      <div class="balk">
-        <h2 id="media-scherm">{t("media.view.scherm")}</h2>
-        <p class="status" role="status">{statusTekst}</p>
-      </div>
+    {#snippet mediaStatus()}
+      <p class="status" role="status">{statusTekst}</p>
+    {/snippet}
 
+    <Paneel
+      klasse="paneel speler media-paneel"
+      id="media-scherm"
+      titel={t("media.view.scherm")}
+      acties={mediaStatus}
+    >
       {#if !alsScherm && voorbeeld}
         <p class="voorbeeld-hint">
           {t("media.view.voorbeeld")}
@@ -517,8 +447,8 @@
         projectie={alsScherm}
         voorbeeld={!alsScherm && voorbeeld}
         bind:videoEl
-        url={mediaUrl}
-        fotomuurUrl={fotomuurUrl}
+        url={(pad) => mediaUrl(pad, adressen)}
+        fotomuurUrl={(item) => fotomuurUrl(item, adressen, inzendingAdressen)}
         onOpen={openNu}
       />
 
@@ -555,7 +485,7 @@
           onSluitVenster={sluitTweedeVenster}
         />
       {/if}
-    </section>
+    </Paneel>
 
     {#if !alsScherm}
       <MediaInfo
@@ -567,136 +497,3 @@
     {/if}
   {/if}
 </section>
-
-<style>
-  .media {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-    margin: 1.5rem 0;
-  }
-
-  .media.projectie {
-    display: block;
-    margin: 0;
-  }
-
-  .projectie-balk {
-    position: fixed;
-    z-index: 20;
-    top: 0.75rem;
-    right: 0.75rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    max-inline-size: calc(100vw - 1.5rem);
-    padding: 0.4rem;
-    border-radius: 0.6rem;
-    background: rgb(0 0 0 / 70%);
-    color: #fff;
-    opacity: 0.4;
-    transition: opacity 150ms ease;
-  }
-
-  .projectie-balk:hover,
-  .projectie-balk:focus-within {
-    opacity: 1;
-  }
-
-  .projectie-balk p {
-    margin: 0 0.5rem;
-    font-size: 0.85rem;
-  }
-
-  .projectie-balk .knop {
-    min-height: 2.4rem;
-  }
-
-  .kop h1 {
-    margin: 0.15rem 0 0.4rem;
-    font-size: 2rem;
-  }
-
-  .kop .uitleg {
-    max-width: 46rem;
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-    line-height: 1.55;
-  }
-
-  .paneel {
-    padding: 1.5rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.9rem;
-    background: var(--thema-paneel);
-  }
-
-  .balk {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
-    margin-bottom: 1rem;
-  }
-
-  .balk h2 {
-    margin: 0;
-  }
-
-  .status {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-    font-family: var(--thema-font-cijfers);
-  }
-
-  .voorbeeld-hint {
-    margin: 0 0 1rem;
-    color: var(--thema-tekst-zwak);
-  }
-
-  .melding {
-    margin: 1rem 0 0;
-    padding: 0.7rem 0.9rem;
-    border-left: 3px solid var(--thema-waarschuwing, #d97706);
-    background: var(--thema-accent-zacht);
-    color: var(--thema-tekst);
-  }
-
-  .alleen-spelleider {
-    display: grid;
-    place-content: center;
-    gap: 1rem;
-    min-height: 100vh;
-    padding: 2rem;
-    text-align: center;
-  }
-
-  .alleen-spelleider h1 {
-    margin: 0;
-    font-size: clamp(2rem, 6vw, 4rem);
-  }
-
-  .alleen-spelleider p {
-    max-width: 40rem;
-    margin: 0 auto;
-    line-height: 1.6;
-  }
-
-  @media (max-width: 720px) {
-    .paneel {
-      padding: 1.25rem;
-    }
-
-    .knop {
-      flex: 1 1 auto;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .projectie-balk {
-      transition: none;
-    }
-  }
-</style>

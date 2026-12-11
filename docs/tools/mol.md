@@ -60,6 +60,21 @@ Een rolbestand is persoonlijk. Stuur het niet naar de groepschat. Wie het bestan
 heeft, ziet de rol. De code staat er bewust niet in, zodat het bestand later niet
 opnieuw gebruikt kan worden om online iets te doen.
 
+## Eén apparaat doorgeven
+
+Heb je geen telefoon per speler? Open de spelerspagina op één apparaat en geef
+het rond. Elke speler kiest zijn eigen naam, houdt de rolknop ingedrukt en geeft
+daarna het apparaat door. De rol verdwijnt zodra hij loslaat. Zo hoeft niemand
+online te zijn.
+
+## Extra informatie voor de mol
+
+De rolcheck vertelt alleen dát iemand de mol is. De extra informatie loopt via
+drie kanalen: **molpost** voor vragen aan jou, **hints** die de mol eerder of
+zonder uitleg krijgt, en **geheime opdrachten** die alleen op zijn scherm staan.
+Zet die kanalen aan in het pakket als de mol tijdens het spel informatie nodig
+heeft. De andere spelers zien daar niets van.
+
 ## Molpost
 
 Molpost is de brievenbus tussen de mol en de spelleider. De mol stelt een vraag,

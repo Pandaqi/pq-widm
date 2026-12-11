@@ -1,0 +1,268 @@
+
+  .pot-historie,
+  .stand-lijst,
+  .log-lijst {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+  }
+
+  .pot-historie li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid var(--thema-lijn);
+    font-size: 0.9rem;
+    min-width: 0;
+  }
+
+  .pot-historie .reden {
+    flex: 1 1 8rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .pot-historie .bedrag {
+    font-family: var(--thema-font-cijfers);
+    font-weight: 700;
+  }
+
+  .stand-lijst li {
+    display: grid;
+    grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.35rem 0.6rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: 0.5rem;
+    background: var(--thema-paneel-2);
+    font-size: 0.92rem;
+  }
+
+  .stand-lijst .rang {
+    color: var(--thema-accent);
+    font-family: var(--thema-font-cijfers);
+    font-weight: 700;
+  }
+
+  .stand-lijst .naam {
+    min-width: 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .stand-lijst .score {
+    font-family: var(--thema-font-cijfers);
+    font-weight: 700;
+  }
+
+  .stand-lijst .fouten,
+  .stand-lijst .tijd {
+    grid-column: 2 / -1;
+    color: var(--thema-tekst-zwak);
+    font-size: 0.8rem;
+  }
+
+  .afvallers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .afvallers li {
+    padding: 0.25rem 0.6rem;
+    border: 1px solid var(--thema-gevaar);
+    border-radius: 999px;
+    color: var(--thema-gevaar);
+    font-size: 0.85rem;
+  }
+
+  .mol-rij {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 0.8rem;
+    border-left: 3px solid var(--thema-focus);
+    background: var(--thema-paneel-2);
+    min-width: 0;
+  }
+
+  .mol-naam {
+    font-family: var(--thema-font-cijfers);
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
+  }
+
+  .mol-naam.verborgen {
+    color: var(--thema-tekst-zwak);
+    letter-spacing: 0.2em;
+  }
+
+  .geluid-rooster {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .geluid-knop {
+    min-height: 3.4rem;
+    flex-direction: column;
+    gap: 0.15rem;
+    font-weight: 700;
+  }
+
+  .geluid-knop .cijfer {
+    color: var(--thema-accent);
+    font-family: var(--thema-font-cijfers);
+    font-size: 0.8rem;
+  }
+
+  .geluid-kaart .meta.is-goed {
+    color: var(--thema-accent);
+  }
+
+  .log-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .log-filters .knop[aria-pressed="true"] {
+    border-color: var(--thema-accent);
+    background: var(--thema-accent-zacht);
+    font-weight: 700;
+  }
+
+  .log-lijst {
+    max-block-size: 24rem;
+    overflow-y: auto;
+    padding-right: 0.2rem;
+  }
+
+  .log-lijst li {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--thema-lijn);
+    font-size: 0.88rem;
+    min-width: 0;
+  }
+
+  .log-lijst .klok {
+    color: var(--thema-accent);
+    font-family: var(--thema-font-cijfers);
+    font-size: 0.8rem;
+  }
+
+  .log-lijst .soort {
+    color: var(--thema-tekst-zwak);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .log-lijst .tekst {
+    overflow-wrap: anywhere;
+  }
+
+  .knop--gevaar {
+    border-color: var(--thema-gevaar);
+    background: var(--thema-gevaar);
+    color: var(--thema-accent-tekst);
+    font-weight: 700;
+  }
+
+  .knop--gevaar:hover {
+    border-color: var(--thema-gevaar);
+    color: var(--thema-accent-tekst);
+    filter: brightness(1.08);
+  }
+
+  .knop--klein {
+    min-height: 2.75rem;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.82rem;
+  }
+
+  .stop-kaart {
+    padding: 1.5rem;
+    gap: 0.75rem;
+  }
+
+  .stop-kaart h3 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .stop-kaart p {
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+  }
+
+  .tool-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tool-links a {
+    text-decoration: none;
+  }
+
+  @media (min-width: 960px) {
+    .regie-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pot-rij {
+      grid-template-columns: auto minmax(4.5rem, 8rem) auto minmax(4.5rem, 1fr) auto;
+      align-items: center;
+    }
+
+    .pot-correctie {
+      grid-template-columns: auto minmax(4.5rem, 8rem) auto minmax(0, 1fr) auto;
+      align-items: center;
+    }
+
+    .pot-correctie .fout {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .regie-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 0.9fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .regie-kolom > .kaart {
+      padding: 1.25rem;
+    }
+
+    .nood-blok {
+      padding: 1.25rem;
+    }
+
+    .pot-knop {
+      flex: 1 1 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pot-balk span {
+      transition: none;
+    }
+  }

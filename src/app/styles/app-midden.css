@@ -1,0 +1,480 @@
+.site-nav .snel-kop {
+  color: var(--thema-tekst-zwak);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 48rem) {
+  .site-header {
+    gap: 0.5rem;
+  }
+
+  .modus-rol {
+    display: none;
+  }
+
+  .modus-opdracht {
+    max-inline-size: 5rem;
+  }
+
+  .modus-chip {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    padding-inline: 0.45rem;
+    font-size: 0.72rem;
+  }
+
+  .taal-kiezer select {
+    max-inline-size: 5.5rem;
+    padding-inline: 0.25rem;
+  }
+}
+
+.hero {
+  max-width: 46rem;
+  padding: 1rem 0 2.5rem;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(2rem, 9vw, 4.8rem);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+
+.hero p {
+  max-width: 38rem;
+  margin: 1.25rem 0 0;
+  color: var(--thema-tekst-zwak);
+  font-size: clamp(1rem, 2.5vw, 1.2rem);
+  line-height: 1.55;
+}
+
+.sectie-kop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 2.25rem 0 1rem;
+}
+
+.sectie-kop h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+}
+
+.sectie-kop p {
+  margin: 0;
+  color: var(--thema-tekst-zwak);
+  font-size: 0.85rem;
+}
+
+.kaarten {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+
+.kaart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 12rem;
+  padding: 1.25rem;
+  background: var(--thema-paneel);
+  border: 1px solid var(--thema-lijn);
+  border-radius: 0.85rem;
+}
+
+.kaart h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.kaart p {
+  flex: 1;
+  margin: 0;
+  color: var(--thema-tekst-zwak);
+  line-height: 1.5;
+}
+
+.kaart .meta {
+  color: var(--thema-accent);
+  font-family: var(--thema-font-cijfers);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.kaart .acties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.knop {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--thema-lijn);
+  border-radius: 0.5rem;
+  background: var(--thema-paneel-2);
+  color: var(--thema-tekst);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.knop:hover {
+  border-color: var(--thema-accent);
+  color: var(--thema-tekst);
+}
+
+.knop--primair {
+  border-color: var(--thema-accent);
+  background: var(--thema-accent);
+  color: var(--thema-accent-tekst);
+  font-weight: 700;
+}
+
+.knop--primair:hover {
+  background: color-mix(
+    in srgb,
+    var(--thema-accent) 82%,
+    var(--thema-achtergrond)
+  );
+  color: var(--thema-accent-tekst);
+}
+
+.knop:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.melding {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  border-left: 3px solid var(--thema-accent);
+  background: var(--thema-accent-zacht);
+  color: var(--thema-tekst);
+}
+
+.opslag-tip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  border-left-color: var(--thema-waarschuwing);
+}
+
+.opslag-tip strong {
+  flex: 1 1 14rem;
+}
+
+.opslag-tip span,
+.opslag-fout strong {
+  flex: 1 1 20rem;
+  line-height: 1.5;
+}
+
+.opslag-fout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  border-left-color: var(--thema-gevaar);
+}
+
+.importblok {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border: 1px dashed var(--thema-lijn);
+  border-radius: 0.85rem;
+}
+
+.importblok p {
+  flex: 1 1 18rem;
+  margin: 0;
+  color: var(--thema-tekst-zwak);
+}
+
+.tool-pane {
+  max-width: 50rem;
+}
+
+.tool-pane h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.8rem, 6vw, 3.4rem);
+}
+
+.tool-pane .tool-intro {
+  margin: 0 0 1.5rem;
+  color: var(--thema-tekst-zwak);
+}
+
+.pakket-detail {
+  max-width: 48rem;
+}
+
+.pakket-detail h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.8rem, 6vw, 3rem);
+}
+
+.pakket-detail .bestand {
+  color: var(--thema-tekst-zwak);
+  font-family: var(--thema-font-cijfers);
+  font-size: 0.85rem;
+}
+
+.pakket-detail ul {
+  padding-left: 1.2rem;
+  line-height: 1.7;
+}
+
+.placeholder {
+  max-width: 42rem;
+  padding: 1rem 0;
+}
+
+.placeholder h1 {
+  margin-top: 0;
+}
+
+.placeholder p {
+  color: var(--thema-tekst-zwak);
+  line-height: 1.6;
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--thema-lijn);
+  color: var(--thema-tekst-zwak);
+  font-size: 0.8rem;
+}
+
+.site-footer a {
+  color: var(--thema-tekst-zwak);
+}
+
+html[data-grote-tekst="aan"] {
+  font-size: 118%;
+}
+
+html[data-projector-veilig="aan"] {
+  font-size: 112%;
+}
+
+html[data-projector-veilig="aan"] body {
+  background: var(--thema-achtergrond);
+}
+
+html[data-projector-veilig="aan"] .thema-tekstuur {
+  display: none;
+}
+
+html[data-projector-veilig="aan"] .kaart,
+html[data-projector-veilig="aan"] .sessie-paneel,
+html[data-projector-veilig="aan"] .instellingen-blok {
+  border-width: 2px;
+  background: var(--thema-achtergrond);
+}
+
+html[data-beweging="uit"] *,
+html[data-beweging="uit"] *::before,
+html[data-beweging="uit"] *::after {
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+
+.rol-badge {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--thema-lijn);
+  border-radius: 999px;
+  color: var(--thema-tekst-zwak);
+  font-size: 0.78rem;
+}
+
+.offline-badge {
+  color: var(--thema-tekst-zwak);
+}
+
+.offline-badge.is-offline {
+  color: var(--thema-waarschuwing);
+}
+
+.pwa-update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pwa-update span,
+.offline-tip span {
+  flex: 1 1 16rem;
+}
+
+.offline-tip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sessie-paneel,
+.instellingen-blok {
+  break-inside: avoid;
+}
+
+@media (max-width: 720px) {
+  .app-shell {
+    width: min(100% - 1.5rem, 68rem);
+  }
+
+  .taal-kiezer {
+    display: none;
+  }
+
+  .site-header {
+    gap: 0.4rem;
+  }
+
+  .modus-chip {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-inline-size: 0;
+  }
+
+  .modus-label {
+    flex: none;
+  }
+
+  .modus-opdracht {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .menu-knop {
+    display: inline-flex;
+  }
+
+  .site-nav {
+    display: none;
+    position: absolute;
+    z-index: 30;
+    inset: calc(100% - 0.35rem) 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.15rem;
+    padding: 0.65rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.75rem;
+    background: var(--thema-paneel);
+    box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 14%);
+  }
+
+  .site-nav.open {
+    display: flex;
+  }
+
+  .site-nav a,
+  .site-nav .rol-badge {
+    padding: 0.65rem 0.7rem;
+    border-radius: 0.45rem;
+  }
+
+  .site-nav a:hover {
+    background: var(--thema-paneel-2);
+  }
+
+  main {
+    padding: 1.5rem 0;
+  }
+}
+
+/* Gedeelde pakket- en editorstijlen (M02). */
+.meta {
+  color: var(--thema-accent);
+  font-family: var(--thema-font-cijfers);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.chips span {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--thema-lijn);
+  border-radius: 999px;
+  background: var(--thema-paneel);
+  color: var(--thema-tekst-zwak);
+  font-size: 0.8rem;
+}
+
+.chips .chip-goed {
+  border-color: var(--thema-accent);
+  color: var(--thema-accent);
+}
+
+.chips .chip-fout {
+  border-color: var(--thema-gevaar);
+  color: var(--thema-gevaar);
+}
+
+.codeblok {
+  overflow-x: auto;
+  margin: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--thema-lijn);
+  border-radius: 0.45rem;
+  background: var(--thema-paneel-2);
+  color: var(--thema-tekst);
+  font-family: var(--thema-font-cijfers);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.diagnoseblok {
+  margin: 1.5rem 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--thema-lijn);
+  border-radius: 0.8rem;
+  background: var(--thema-paneel);
+}
+
+.diagnoseblok h2 {
+  margin-top: 0;
+}
+
+.diagnoses {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}

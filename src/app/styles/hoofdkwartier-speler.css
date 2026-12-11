@@ -1,0 +1,215 @@
+  .hq-speler {
+    display: grid;
+    gap: 1.75rem;
+    min-inline-size: 0;
+  }
+
+  .hq-kamer {
+    display: grid;
+    gap: 1.25rem;
+    min-inline-size: 0;
+  }
+
+  .hq-kop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  h2 {
+    margin: 0.2rem 0 0;
+    font-size: 1.5rem;
+  }
+
+  .meta {
+    color: var(--thema-accent);
+    font-family: var(--thema-font-cijfers);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .welkom {
+    margin: 0;
+    max-inline-size: 40rem;
+    line-height: 1.6;
+  }
+
+  .mededelingen {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.9rem 1rem;
+    border-left: 4px solid var(--thema-accent);
+    border-radius: 0.6rem;
+    background: color-mix(in srgb, var(--thema-accent) 12%, transparent);
+  }
+
+  .mededelingen p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .voorbeeld {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.8rem;
+    background: #0a0c0a;
+  }
+
+  .voorbeeld.is-scherm {
+    aspect-ratio: 16 / 9;
+  }
+
+  .rec {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.6rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    background: #c22;
+    color: white;
+    font-family: var(--thema-font-cijfers);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .acties,
+  .kanalen,
+  .statussen,
+  .chat-invoer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    min-inline-size: 0;
+  }
+
+  .hq-deel {
+    display: grid;
+    gap: 0.6rem;
+    padding: 1rem;
+    border-radius: 0.8rem;
+    background: var(--thema-paneel-2);
+    min-inline-size: 0;
+  }
+
+  .hq-label {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .kanaal,
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-block-size: 2.75rem;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--thema-tekst) 22%, transparent);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .kanaal.is-aktief,
+  .status.is-aktief {
+    border-color: var(--kanaal-kleur, var(--thema-accent));
+    background: color-mix(
+      in srgb,
+      var(--kanaal-kleur, var(--thema-accent)) 18%,
+      transparent
+    );
+  }
+
+  .kanaal:disabled {
+    cursor: default;
+    opacity: 0.8;
+  }
+
+  .stip {
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    border-radius: 999px;
+    background: var(--kanaal-kleur, var(--thema-accent));
+  }
+
+  .notitie {
+    margin: 0;
+    padding: 0.6rem 0.8rem;
+    border-left: 3px solid var(--thema-accent);
+    background: color-mix(in srgb, var(--thema-accent) 8%, transparent);
+    overflow-wrap: anywhere;
+  }
+
+  .kanaal-status {
+    margin: 0;
+    padding: 0.6rem 0.8rem;
+    border-radius: 0.6rem;
+    background: color-mix(in srgb, var(--thema-accent) 16%, transparent);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .berichten {
+    display: grid;
+    gap: 0.5rem;
+    max-block-size: 14rem;
+    overflow-y: auto;
+  }
+
+  .berichten p {
+    margin: 0;
+    padding: 0.5rem 0.7rem;
+    border-radius: 0.6rem;
+    background: var(--thema-paneel);
+    overflow-wrap: anywhere;
+  }
+
+  .berichten p.is-eigen {
+    border-left: 3px solid var(--thema-accent);
+  }
+
+  .van {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--thema-tekst-zwak);
+  }
+
+  .chat-invoer input {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--thema-accent) 14%, transparent);
+    font-size: 0.8rem;
+  }
+
+  .chip.is-dicht {
+    background: color-mix(in srgb, var(--thema-waarschuwing) 18%, transparent);
+  }
+
+  .goed {
+    margin: 0;
+    color: var(--thema-accent);
+  }
+
+  .gevaar {
+    border-color: color-mix(in srgb, var(--thema-waarschuwing) 55%, transparent);
+    color: var(--thema-waarschuwing);
+  }
+
+  .waarschuwing {
+    margin: 0;
+    color: var(--thema-waarschuwing);
+  }

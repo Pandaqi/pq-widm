@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "./styles/tool-route.css";
   import type { Component } from "svelte";
   import { t } from "../core/i18n";
   import type { GeladenPakket } from "../core/package-runtime";
@@ -17,6 +18,7 @@
   import "./teksten/kern-ui";
   import "./teksten/kern-ui-en-lader";
   import type { PakketRecord } from "./types";
+  import { maakToolRouteLader } from "./tool-route-lader.svelte";
 
   interface Props {
     id: string;
@@ -37,14 +39,6 @@
     conceptTekst?: string;
     /** Schrijft een aanpassing terug naar het concept. */
     onWijzigPakket?: (tekst: string) => void;
-  }
-
-  interface CodeOverrideProps {
-    pakket: GeladenPakket;
-    tool: ToolMeta;
-    waarden: Record<string, unknown>;
-    records: readonly WidmRecord[];
-    registry: ToolRegistry;
   }
 
   let {
@@ -160,190 +154,14 @@
 
   // De timerweergave hoort bij de timer-tool. Staat die uit, dan wordt dit
   // bestand nooit geladen en blijven zijn code en teksten uit de bundel.
-  let TimerView = $state<Component<{ waarden: Record<string, unknown> }> | null>(
-    null,
+  const lader = maakToolRouteLader(
+    () => builtin,
+    () => codeOverridePakket,
   );
-  let CodeView = $state<Component<{
-    waarden: Record<string, unknown>;
-    records: readonly WidmRecord[];
-    magReset?: boolean;
-  }> | null>(null);
-  let PortofoonView = $state<Component<{
-    waarden: Record<string, unknown>;
-  }> | null>(null);
-  let HoofdkwartierView = $state<Component<{
-    waarden: Record<string, unknown>;
-  }> | null>(null);
-  let MolView = $state<Component<{
-    waarden: Record<string, unknown>;
-    records: readonly WidmRecord[];
-  }> | null>(null);
-  let SpellenView = $state<Component<{
-    waarden: Record<string, unknown>;
-    records: readonly WidmRecord[];
-  }> | null>(null);
-  let SpeurtochtView = $state<Component<{
-    waarden: Record<string, unknown>;
-    records: readonly WidmRecord[];
-  }> | null>(null);
-  let InzendingView = $state<Component<{
-    waarden: Record<string, unknown>;
-    records: readonly WidmRecord[];
-    soort: "foto" | "video";
-  }> | null>(null);
-  let KnopView = $state<Component<{
-    waarden: Record<string, unknown>;
-    records: readonly WidmRecord[];
-  }> | null>(null);
-  let BiechtView = $state<Component<{
-    waarden: Record<string, unknown>;
-    records: readonly WidmRecord[];
-  }> | null>(null);
-  let MolboekjeView = $state<Component<{
-    waarden: Record<string, unknown>;
-    records: readonly WidmRecord[];
-  }> | null>(null);
-  let HintsView = $state<Component<{
-    waarden: Record<string, unknown>;
-    records: readonly WidmRecord[];
-  }> | null>(null);
-  let MediaView = $state<Component<{
-    waarden: Record<string, unknown>;
-    records: readonly WidmRecord[];
-  }> | null>(null);
-  let OpdrachtenView = $state<Component | null>(null);
-  let ProductieView = $state<Component<{
-    waarden: Record<string, unknown>;
-    records: readonly WidmRecord[];
-    pakketTekst: string;
-  }> | null>(null);
-  let CodeOverrideView = $state<Component<CodeOverrideProps> | null>(null);
-  let laadFout = $state("");
-
-  function laad<T>(
-    lader: () => Promise<{ default: T }>,
-    zet: (component: T) => void,
-  ): void {
-    void lader()
-      .then((module) => {
-        zet(module.default);
-        focusKop();
-      })
-      .catch(() => {
-        laadFout = t("app.laden.fout");
-      });
-  }
-
-  $effect(() => {
-    laadFout = "";
-    if (__PQ_TIMER__ && builtin?.id === "timer" && !TimerView) {
-      laad(() => import("./TimerView.svelte"), (component) => {
-        TimerView = component;
-      });
-    }
-    if (
-      __PQ_CODE__ &&
-      builtin?.id === "code" &&
-      !codeOverridePakket &&
-      !CodeView
-    ) {
-      laad(() => import("./CodeView.svelte"), (component) => {
-        CodeView = component;
-      });
-    }
-    if (
-      __PQ_PORTOFOON__ &&
-      builtin?.id === "portofoon" &&
-      !PortofoonView
-    ) {
-      laad(() => import("./PortofoonView.svelte"), (component) => {
-        PortofoonView = component;
-      });
-    }
-    if (
-      __PQ_HOOFDKWARTIER__ &&
-      builtin?.id === "hoofdkwartier" &&
-      !HoofdkwartierView
-    ) {
-      laad(() => import("./HoofdkwartierView.svelte"), (component) => {
-        HoofdkwartierView = component;
-      });
-    }
-    if (__PQ_MOL__ && builtin?.id === "mol" && !MolView) {
-      laad(() => import("./MolView.svelte"), (component) => {
-        MolView = component;
-      });
-    }
-    if (__PQ_SPELLEN__ && builtin?.id === "spellen" && !SpellenView) {
-      laad(() => import("./SpellenView.svelte"), (component) => {
-        SpellenView = component;
-      });
-    }
-    if (__PQ_SPEURTOCHT__ && builtin?.id === "speurtocht" && !SpeurtochtView) {
-      laad(() => import("./SpeurtochtView.svelte"), (component) => {
-        SpeurtochtView = component;
-      });
-    }
-    if (
-      (__PQ_FOTO__ && builtin?.id === "foto") ||
-      (__PQ_VIDEO__ && builtin?.id === "video")
-    ) {
-      if (!InzendingView) {
-        laad(() => import("./InzendingView.svelte"), (component) => {
-          InzendingView = component;
-        });
-      }
-    }
-    if (__PQ_KNOP__ && builtin?.id === "knop" && !KnopView) {
-      laad(() => import("./KnopView.svelte"), (component) => {
-        KnopView = component;
-      });
-    }
-    if (__PQ_BIECHT__ && builtin?.id === "biecht" && !BiechtView) {
-      laad(() => import("./BiechtView.svelte"), (component) => {
-        BiechtView = component;
-      });
-    }
-    if (__PQ_MOLBOEKJE__ && builtin?.id === "molboekje" && !MolboekjeView) {
-      laad(() => import("./MolboekjeView.svelte"), (component) => {
-        MolboekjeView = component;
-      });
-    }
-    if (__PQ_HINTS__ && builtin?.id === "hints" && !HintsView) {
-      laad(() => import("./HintsView.svelte"), (component) => {
-        HintsView = component;
-      });
-    }
-    if (__PQ_MEDIA__ && builtin?.id === "media" && !MediaView) {
-      laad(() => import("./MediaView.svelte"), (component) => {
-        MediaView = component;
-      });
-    }
-    if (__PQ_OPDRACHTEN__ && builtin?.id === "opdrachten" && !OpdrachtenView) {
-      laad(() => import("./OpdrachtenView.svelte"), (component) => {
-        OpdrachtenView = component;
-      });
-    }
-    if (__PQ_PRODUCTIE__ && builtin?.id === "productie" && !ProductieView) {
-      laad(() => import("./ProductieView.svelte"), (component) => {
-        ProductieView = component;
-      });
-    }
-    if (
-      __PQ_CODE__ &&
-      builtin?.id === "code" &&
-      codeOverridePakket &&
-      !CodeOverrideView
-    ) {
-      laad(() => import("./CodeOverrideView.svelte"), (component) => {
-        CodeOverrideView = component;
-      });
-    }
-  });
 </script>
 
-{#if laadFout}
-  <p class="fout" role="alert">{laadFout}</p>
+{#if lader.laadFout}
+  <p class="fout" role="alert">{lader.laadFout}</p>
 {:else}
 <div
   class="tool-modus"
@@ -457,9 +275,9 @@
 
 {#if __PQ_CODE__ && builtin?.id === "code" && codeOverridePakket}
   {@const pakket = codeOverridePakket}
-  {#if CodeOverrideView}
+  {#if lader.CodeOverrideView}
     {#key pakket.packageId}
-      <CodeOverrideView
+      <lader.CodeOverrideView
         {pakket}
         tool={builtin}
         waarden={codeWaarden}
@@ -471,8 +289,8 @@
     <p>{t("app.laden")}</p>
   {/if}
 {:else if __PQ_CODE__ && builtin?.id === "code"}
-  {#if CodeView}
-    <CodeView
+  {#if lader.CodeView}
+    <lader.CodeView
       waarden={codeWaarden}
       records={codeRecords}
       magReset={leesRol() === "spelleider"}
@@ -481,38 +299,38 @@
     <p>{t("app.laden")}</p>
   {/if}
 {:else if __PQ_TIMER__ && builtin?.id === "timer"}
-  {#if TimerView}
-    <TimerView waarden={timerWaarden} />
+  {#if lader.TimerView}
+    <lader.TimerView waarden={timerWaarden} />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}
 {:else if __PQ_PORTOFOON__ && builtin?.id === "portofoon"}
-  {#if PortofoonView}
-    <PortofoonView waarden={portofoonWaarden} />
+  {#if lader.PortofoonView}
+    <lader.PortofoonView waarden={portofoonWaarden} />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}
 {:else if __PQ_HOOFDKWARTIER__ && builtin?.id === "hoofdkwartier"}
-  {#if HoofdkwartierView}
-    <HoofdkwartierView waarden={hoofdkwartierWaarden} />
+  {#if lader.HoofdkwartierView}
+    <lader.HoofdkwartierView waarden={hoofdkwartierWaarden} />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}
 {:else if __PQ_MOL__ && builtin?.id === "mol"}
-  {#if MolView}
-    <MolView waarden={molWaarden} records={molRecords} />
+  {#if lader.MolView}
+    <lader.MolView waarden={molWaarden} records={molRecords} />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}
 {:else if __PQ_SPELLEN__ && builtin?.id === "spellen"}
-  {#if SpellenView}
-    <SpellenView waarden={spellenWaarden} records={spellenRecords} />
+  {#if lader.SpellenView}
+    <lader.SpellenView waarden={spellenWaarden} records={spellenRecords} />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}
 {:else if __PQ_SPEURTOCHT__ && builtin?.id === "speurtocht"}
-  {#if SpeurtochtView}
-    <SpeurtochtView
+  {#if lader.SpeurtochtView}
+    <lader.SpeurtochtView
       waarden={speurtochtWaarden}
       records={speurtochtRecords}
     />
@@ -520,9 +338,9 @@
     <p>{t("app.laden")}</p>
   {/if}
 {:else if (__PQ_FOTO__ && builtin?.id === "foto") || (__PQ_VIDEO__ && builtin?.id === "video")}
-  {#if InzendingView}
+  {#if lader.InzendingView}
     {#key id}
-      <InzendingView
+      <lader.InzendingView
         waarden={inzendingWaarden}
         records={inzendingRecords}
         soort={id === "video" ? "video" : "foto"}
@@ -532,20 +350,20 @@
     <p>{t("app.laden")}</p>
   {/if}
 {:else if __PQ_KNOP__ && builtin?.id === "knop"}
-  {#if KnopView}
-    <KnopView waarden={knopWaarden} records={knopRecords} />
+  {#if lader.KnopView}
+    <lader.KnopView waarden={knopWaarden} records={knopRecords} />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}
 {:else if __PQ_BIECHT__ && builtin?.id === "biecht"}
-  {#if BiechtView}
-    <BiechtView waarden={biechtWaarden} records={biechtRecords} />
+  {#if lader.BiechtView}
+    <lader.BiechtView waarden={biechtWaarden} records={biechtRecords} />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}
 {:else if __PQ_MOLBOEKJE__ && builtin?.id === "molboekje"}
-  {#if MolboekjeView}
-    <MolboekjeView
+  {#if lader.MolboekjeView}
+    <lader.MolboekjeView
       waarden={molboekjeWaarden}
       records={molboekjeRecords}
     />
@@ -553,26 +371,26 @@
     <p>{t("app.laden")}</p>
   {/if}
 {:else if __PQ_HINTS__ && builtin?.id === "hints"}
-  {#if HintsView}
-    <HintsView waarden={hintsWaarden} records={hintsRecords} />
+  {#if lader.HintsView}
+    <lader.HintsView waarden={hintsWaarden} records={hintsRecords} />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}
 {:else if __PQ_MEDIA__ && builtin?.id === "media"}
-  {#if MediaView}
-    <MediaView waarden={mediaWaarden} records={mediaRecords} />
+  {#if lader.MediaView}
+    <lader.MediaView waarden={mediaWaarden} records={mediaRecords} />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}
 {:else if __PQ_OPDRACHTEN__ && builtin?.id === "opdrachten"}
-  {#if OpdrachtenView}
-    <OpdrachtenView />
+  {#if lader.OpdrachtenView}
+    <lader.OpdrachtenView />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}
 {:else if __PQ_PRODUCTIE__ && builtin?.id === "productie"}
-  {#if ProductieView}
-    <ProductieView
+  {#if lader.ProductieView}
+    <lader.ProductieView
       waarden={productieWaarden}
       records={productieRecords}
       pakketTekst={productiePakketTekst}
@@ -600,104 +418,4 @@
 {/if}
 {/if}
 
-<style>
-  .tool-modus {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.85rem 1rem;
-    margin: 0 0 1.75rem;
-    padding: 1rem 1.15rem;
-    border: 1px solid var(--thema-lijn);
-    border-left: 3px solid var(--thema-accent);
-    border-radius: 0.65rem;
-    background: var(--thema-paneel);
-  }
 
-  .tool-modus.is-actief {
-    border-left-color: var(--thema-accent);
-    background: var(--thema-accent-zacht);
-  }
-
-  .tool-modus.is-los {
-    border-left-color: var(--thema-waarschuwing);
-  }
-
-  .tool-modus-icoon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: 2.3rem;
-    block-size: 2.3rem;
-    border-radius: 0.5rem;
-    background: var(--thema-paneel-2);
-    color: var(--thema-accent);
-  }
-
-  .tool-modus-tekst {
-    flex: 1 1 18rem;
-    min-width: 0;
-  }
-
-  .tool-modus h2 {
-    margin: 0 0 0.25rem;
-    font-size: 1.1rem;
-  }
-
-  .tool-modus p {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-    line-height: 1.5;
-  }
-
-  .tool-instellingen {
-    display: grid;
-    gap: 1.25rem;
-    margin: 0 0 1.75rem;
-    padding: clamp(1rem, 3vw, 1.5rem);
-    border: 1px solid var(--thema-accent);
-    border-radius: 0.65rem;
-    background: var(--thema-paneel);
-  }
-
-  .tool-instellingen-kop {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.9rem 1rem;
-  }
-
-  .tool-instellingen-icoon {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    inline-size: 2.3rem;
-    block-size: 2.3rem;
-    border-radius: 0.5rem;
-    background: var(--thema-paneel-2);
-    color: var(--thema-accent);
-  }
-
-  .tool-instellingen-tekst {
-    flex: 1 1 18rem;
-    min-width: 0;
-  }
-
-  .tool-instellingen-inhoud {
-    padding-block-start: 1.25rem;
-    border-block-start: 1px solid var(--thema-lijn);
-  }
-
-  .tool-instellingen h2 {
-    margin: 0 0 0.3rem;
-    font-size: 1.15rem;
-  }
-
-  .tool-instellingen p {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-    line-height: 1.5;
-  }
-</style>

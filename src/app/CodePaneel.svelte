@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "./styles/code-paneel.css";
   import { t } from "../core/i18n";
   import {
     codeProjectie,
@@ -7,6 +8,7 @@
     type CodeState,
   } from "../core/code";
   import { ontgrendelGeluid, speelCue } from "./geluid";
+  import Paneel from "./Paneel.svelte";
   import "../tools/code/teksten";
 
   interface Props {
@@ -175,20 +177,22 @@
   });
 </script>
 
-<section class="code-paneel" aria-labelledby="code-paneel-kop">
-  <div class="paneel-kop">
-    <div>
-      <span class="meta">{t("code.meta")}</span>
-      <h2 id="code-paneel-kop">{t("code.titel")}</h2>
-      <p class="intro">{t("code.intro")}</p>
-    </div>
-    {#if actief}
-      <span class="chip" class:is-warn={!verbonden}>
-        {verbonden ? t("code.open") : t("code.projectie.geen")}
-      </span>
-    {/if}
-  </div>
+{#snippet codeActies()}
+  {#if actief}
+    <span class="chip" class:is-warn={!verbonden}>
+      {verbonden ? t("code.open") : t("code.projectie.geen")}
+    </span>
+  {/if}
+{/snippet}
 
+<Paneel
+  klasse="code-paneel"
+  id="code-paneel-kop"
+  titel={t("code.titel")}
+  boven={t("code.meta")}
+  uitleg={t("code.intro")}
+  acties={codeActies}
+>
   {#if codes.length === 0}
     <div class="vlak leeg">
       <h3>{t("code.geen.titel")}</h3>
@@ -389,231 +393,4 @@
       </div>
     </div>
   {/if}
-</section>
-
-<style>
-  .code-paneel {
-    display: grid;
-    gap: 2rem;
-    padding: clamp(1.25rem, 3vw, 2rem);
-    border: 1px solid var(--thema-lijn);
-    border-radius: 1rem;
-    background: var(--thema-paneel);
-    min-inline-size: 0;
-  }
-
-  .code-paneel > * {
-    min-inline-size: 0;
-  }
-
-  .paneel-kop {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  h2 {
-    margin: 0.15rem 0 0.4rem;
-    font-size: clamp(1.6rem, 3.4vw, 2rem);
-  }
-
-  h3 {
-    margin: 0 0 0.6rem;
-    font-size: 1.15rem;
-  }
-
-  p {
-    margin: 0;
-    line-height: 1.55;
-  }
-
-  .intro {
-    max-inline-size: 46ch;
-    color: var(--thema-tekst-zwak);
-  }
-
-  .chip {
-    padding: 0.35rem 0.7rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 999px;
-    color: var(--thema-tekst-zwak);
-    font-size: 0.82rem;
-    white-space: nowrap;
-  }
-
-  .chip.is-warn {
-    border-color: var(--thema-waarschuwing);
-    color: var(--thema-waarschuwing);
-  }
-
-  .vlak,
-  .config,
-  .problemen,
-  .status {
-    display: grid;
-    gap: 0.9rem;
-    padding: 1.25rem;
-    border-radius: 0.75rem;
-    background: var(--thema-paneel-2);
-    min-inline-size: 0;
-  }
-
-  .problemen {
-    border-left: 3px solid var(--thema-waarschuwing);
-  }
-
-  .problemen ul {
-    display: grid;
-    gap: 0.35rem;
-    margin: 0;
-    padding-inline-start: 1.1rem;
-    color: var(--thema-tekst-zwak);
-  }
-
-  .keuze {
-    display: grid;
-    gap: 0.4rem;
-    max-inline-size: 28rem;
-    font-weight: 700;
-  }
-
-  .keuze select,
-  .master-veld input {
-    min-block-size: 2.75rem;
-    padding: 0.45rem 0.6rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.5rem;
-    background: var(--thema-veld);
-    color: var(--thema-tekst);
-    font: inherit;
-  }
-
-  .zacht {
-    color: var(--thema-tekst-zwak);
-  }
-
-  .loopt {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: 1.5rem;
-    min-inline-size: 0;
-  }
-
-  .beeld-kolom,
-  .zij-kolom {
-    display: grid;
-    align-content: start;
-    gap: 1.25rem;
-    min-inline-size: 0;
-  }
-
-  .mededeling {
-    color: var(--thema-accent);
-    font-family: var(--thema-font-cijfers);
-    font-size: 0.85rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  .poging,
-  .lengtes {
-    color: var(--thema-tekst-zwak);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .lengtes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem 1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .laatste {
-    color: var(--thema-waarschuwing);
-    font-weight: 700;
-  }
-
-  .hint {
-    padding-inline-start: 0.8rem;
-    border-left: 3px solid var(--thema-accent);
-  }
-
-  .vrijgave {
-    font-size: clamp(1.25rem, 3vw, 1.8rem);
-    font-weight: 700;
-    color: var(--thema-succes);
-  }
-
-  .fout {
-    color: var(--thema-gevaar);
-    font-weight: 700;
-  }
-
-  .einde {
-    font-weight: 700;
-  }
-
-  .bediening,
-  .start-acties {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
-  .groot {
-    min-block-size: 3.4rem;
-    padding-inline: 1.5rem;
-    font-size: 1.08rem;
-  }
-
-  .gevaar-knop {
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
-  }
-
-  .master-veld {
-    display: grid;
-    gap: 0.35rem;
-    font-weight: 700;
-  }
-
-  .code-master-melding {
-    min-block-size: 1.4rem;
-    color: var(--thema-gevaar);
-    font-weight: 700;
-  }
-
-  .code-master-melding.leeg {
-    visibility: hidden;
-  }
-
-  .logvlak {
-    min-inline-size: 0;
-  }
-
-  .code-log {
-    min-inline-size: 0;
-    max-block-size: 16rem;
-    overflow-y: auto;
-  }
-
-  .code-log ol {
-    display: grid;
-    gap: 0.4rem;
-    margin: 0;
-    padding-inline-start: 1.1rem;
-    color: var(--thema-tekst-zwak);
-    font-size: 0.88rem;
-    overflow-wrap: anywhere;
-  }
-
-  @media (max-width: 860px) {
-    .loopt {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-</style>
+</Paneel>

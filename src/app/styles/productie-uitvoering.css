@@ -1,0 +1,211 @@
+  .velden {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.9rem;
+  }
+
+  label {
+    display: grid;
+    gap: 0.35rem;
+    color: var(--thema-tekst-zwak);
+    font-size: 0.9rem;
+  }
+
+  input,
+  select,
+  textarea {
+    inline-size: 100%;
+    min-inline-size: 0;
+    box-sizing: border-box;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.5rem;
+    background: var(--thema-veld);
+    color: var(--thema-tekst);
+    font: inherit;
+    padding: 0.55rem 0.65rem;
+  }
+
+  input,
+  select {
+    min-block-size: 2.75rem;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  .knop,
+  .printknop,
+  .chips button {
+    min-block-size: 2.75rem;
+    border: 1px solid var(--thema-accent);
+    border-radius: 0.6rem;
+    background: var(--thema-accent);
+    color: var(--thema-accent-tekst);
+    font: inherit;
+    font-weight: 700;
+    padding: 0.5rem 0.9rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chips button:not(.knop) {
+    background: transparent;
+    border-color: var(--thema-lijn);
+    color: var(--thema-tekst);
+    font-weight: 400;
+  }
+
+  .printraster {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.8rem;
+  }
+
+  .printknop {
+    display: grid;
+    gap: 0.2rem;
+    justify-items: start;
+    text-align: start;
+    background: var(--thema-paneel-2);
+    color: var(--thema-tekst);
+    border-color: var(--thema-lijn);
+  }
+
+  .printknop span {
+    color: var(--thema-tekst-zwak);
+    font-size: 0.8rem;
+    font-weight: 400;
+  }
+
+  .printnamen {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-block-size: 2.75rem;
+    color: var(--thema-tekst);
+    font-size: 1rem;
+  }
+
+  .printnamen input {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    min-block-size: 0;
+  }
+
+  .taken {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .taak {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: 0.7rem;
+    background: var(--thema-paneel-2);
+  }
+
+  .taak > div {
+    min-inline-size: 0;
+  }
+
+  .taak select {
+    inline-size: auto;
+  }
+
+  .checks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .checks label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-block-size: 2.75rem;
+    color: var(--thema-tekst);
+    font-size: 1rem;
+  }
+
+  .checks input {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    min-block-size: 0;
+  }
+
+  .log {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding-inline-start: 1.1rem;
+    line-height: 1.6;
+  }
+
+  .advies {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-inline-start: 4px solid var(--thema-accent);
+    border-radius: 0.6rem;
+    background: var(--thema-paneel-2);
+  }
+
+  .advies p {
+    margin: 0;
+  }
+
+  .advies .knop {
+    justify-self: start;
+  }
+
+  .waarschuwingen {
+    border-color: var(--thema-waarschuwing);
+    background: color-mix(in srgb, var(--thema-waarschuwing) 12%, var(--thema-paneel));
+  }
+
+  .waarschuwingen ul {
+    margin: 0;
+    padding-inline-start: 1.1rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .melding {
+    margin: 0;
+    padding: 0.9rem 1rem;
+    border-inline-start: 4px solid var(--thema-accent);
+    border-radius: 0.5rem;
+    background: var(--thema-paneel-2);
+  }
+
+  .melding.fout {
+    border-inline-start-color: var(--thema-gevaar);
+  }
+
+  .leeg {
+    place-items: start;
+  }
+
+  @media (max-width: 480px) {
+    .vlak {
+      padding: 0.9rem;
+    }
+
+    .tabbladen button {
+      flex: 1 1 auto;
+    }
+
+    .knop {
+      inline-size: 100%;
+    }
+  }

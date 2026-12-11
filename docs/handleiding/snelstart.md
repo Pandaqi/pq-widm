@@ -5,7 +5,8 @@ kortste route. Je hoeft geen code te schrijven en niets te installeren.
 
 ## Zo werkt het
 
-1. **Open de app.** Dubbelklik op het bestand dat je hebt gekregen.
+1. **[Open de app](https://widm.pandaqi.com/pq-widm.html).** De app opent in je
+   browser. Je kunt het bestand ook bewaren en later dubbelklikken.
 2. **Kies je pakket.** Klik op **Kies pakket** en zoek het bestand van de
    organisator.
 3. **Bekijk je avond.** Je ziet de spelers, de mol en de opdrachten.
@@ -26,9 +27,10 @@ browser.
 
 ## Stap 1: Open de app
 
-1. Zet het app-bestand in een map die je terugvindt, bijvoorbeeld
-   **Documenten → PQ WIDM**.
-2. Dubbelklik op het bestand. Het opent in je browser.
+1. Ga naar [widm.pandaqi.com/pq-widm.html](https://widm.pandaqi.com/pq-widm.html).
+   De app opent in je browser.
+2. Wil je liever offline werken? Bewaar het bestand dan in een map die je
+   terugvindt, bijvoorbeeld **Documenten → PQ WIDM**, en dubbelklik erop.
 3. Je ziet de hub. Er staat nog geen pakket in. Dat is goed.
 
 Werkt dubbelklikken niet? Open je browser, druk op **Ctrl+O** (Windows) of

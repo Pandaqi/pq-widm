@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "./styles/hub.css";
   import { IMPORT_ACCEPT } from "../core/bestandsnamen";
   import type { WidmSessieBestand } from "../core/formaten/sessie";
   import { t } from "../core/i18n";
@@ -7,12 +8,8 @@
   import type { ToolMeta } from "../core/types";
   import type { PakketKaart } from "../core/pakketten/meta";
   import { telTools } from "./pakket-import";
-  import {
-    toolBlurb,
-    toolFamilie,
-    toolNaam,
-    toolTags,
-  } from "../tools/meta-teksten";
+  import { toolBlurb, toolFamilie, toolNaam, toolTags } from "../tools/meta-teksten";
+  import { kiesDoorgaandeSessie } from "./hub-sessies";
   import type { PakketRecord } from "./types";
   import Galerij from "./Galerij.svelte";
   import Onboarding from "./Onboarding.svelte";
@@ -24,6 +21,8 @@
   import "./teksten/sessie-en-lader";
   import "./teksten/kern-ui";
   import "./teksten/kern-ui-en-lader";
+  import { maakHubBestand } from "./hub-bestand.svelte";
+  import Paneel from "./Paneel.svelte";
 
   interface Props {
     pakketten: PakketRecord[];
@@ -74,12 +73,14 @@
     onGalerijKopieer,
     onStopEditen,
   }: Props = $props();
-
   let bestandInvoer = $state<HTMLInputElement | null>(null);
   let sleepActief = $state(false);
+  const hubBestand = maakHubBestand(
+    (bestand) => onImport(bestand),
+    (aan) => (sleepActief = aan),
+  );
   let zoek = $state("");
   let toonAlle = $state(false);
-
   let bewerken = $derived(modus === "editen" && actiefPakket !== null);
 
   let eigenToolIds = $derived.by(() => {
@@ -89,7 +90,6 @@
     }
     return [...ids];
   });
-
   let eigenTools = $derived(
     builtins.filter((tool) => eigenToolIds.includes(tool.id)),
   );
@@ -112,44 +112,15 @@
     );
   });
 
-  let doorgaan = $derived.by(() => {
-    const actief = sessies.find((sessie) => sessie.id === actieveSessieId);
-    if (actief) return actief;
-    return [...sessies]
-      .filter((sessie) => sessie.status !== "gearchiveerd")
-      .sort((a, b) => b.bijgewerkt.localeCompare(a.bijgewerkt))[0];
-  });
+  let doorgaan = $derived(kiesDoorgaandeSessie(sessies, actieveSessieId));
 
   let archief = $derived(
     sessies.filter((sessie) => sessie.status === "gearchiveerd"),
   );
 
-  function kiesBestand(event: Event): void {
-    const invoer = event.currentTarget as HTMLInputElement;
-    const bestand = invoer.files?.[0];
-    if (bestand) onImport(bestand);
-    invoer.value = "";
-  }
-
-  function opDragOver(event: DragEvent): void {
-    event.preventDefault();
-    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
-    sleepActief = true;
-  }
-
-  function opDragLeave(event: DragEvent): void {
-    if (event.relatedTarget === null) sleepActief = false;
-  }
-
-  function opDrop(event: DragEvent): void {
-    event.preventDefault();
-    event.stopPropagation();
-    sleepActief = false;
-    const bestand = event.dataTransfer?.files?.[0];
-    if (bestand) onImport(bestand);
-  }
 </script>
 
+<div class="hub">
 {#if bewerken && actiefPakket}
   <section class="modus-paneel" aria-labelledby="editen-kop">
     <span class="meta">{t("modus.editen")}</span>
@@ -192,7 +163,6 @@
       </button>
     </div>
   </section>
-
   <section aria-labelledby="edit-opdrachten-kop">
     <div class="sectie-kop">
       <h2 id="edit-opdrachten-kop">{t("hub.editen.opdrachten")}</h2>
@@ -354,9 +324,9 @@
         class:is-sleep={sleepActief}
         role="group"
         aria-label={t("hub.import.titel")}
-        ondragover={opDragOver}
-        ondragleave={opDragLeave}
-        ondrop={opDrop}
+        ondragover={hubBestand.opDragOver}
+        ondragleave={hubBestand.opDragLeave}
+        ondrop={hubBestand.opDrop}
       >
         <span class="meta">{t("hub.import.meta")}</span>
         <h3>{t("hub.import.titel")}</h3>
@@ -378,28 +348,33 @@
             accept={IMPORT_ACCEPT}
             tabindex="-1"
             aria-hidden="true"
-            onchange={kiesBestand}
+            onchange={hubBestand.kiesBestand}
           />
         </div>
       </article>
     </div>
   </section>
 
-  <section aria-labelledby="tools-kop" data-paneel-standaard="dicht">
-    <div class="sectie-kop paneel-kop">
-      <div>
-        <h2 id="tools-kop">{t("hub.tools.titel")}</h2>
-        <p>{toonAlle ? t("hub.tools.uitleg.alles") : t("hub.tools.uitleg.bruikbaar")}</p>
-      </div>
-      <button
-        class="knop hub-paneel-actie"
-        type="button"
-        aria-expanded={toonAlle}
-        onclick={() => (toonAlle = !toonAlle)}
-      >
-        {toonAlle ? t("hub.tools.minder") : t("hub.tools.alles")}
-      </button>
-    </div>
+  {#snippet hubToolsActies()}
+    <button
+      class="knop hub-paneel-actie"
+      type="button"
+      aria-expanded={toonAlle}
+      onclick={() => (toonAlle = !toonAlle)}
+    >
+      {toonAlle ? t("hub.tools.minder") : t("hub.tools.alles")}
+    </button>
+  {/snippet}
+
+  <Paneel
+    id="tools-kop"
+    titel={t("hub.tools.titel")}
+    standaardDicht
+    acties={hubToolsActies}
+  >
+    <p class="meta">
+      {toonAlle ? t("hub.tools.uitleg.alles") : t("hub.tools.uitleg.bruikbaar")}
+    </p>
     <div class="sectie-kop">
       <label class="hub-zoek">
         <span class="visueel-verborgen">{t("hub.tools.zoek")}</span>
@@ -437,13 +412,14 @@
         {/each}
       </div>
     {/if}
-  </section>
+  </Paneel>
 
-  <section aria-labelledby="pakketten-kop">
-    <div class="sectie-kop paneel-kop">
-      <h2 id="pakketten-kop">{t("hub.pakketten.titel")}</h2>
-      <p>{pakketten.length === 0 ? t("hub.pakketten.leeg") : t("hub.pakketten.lokaal", { aantal: pakketten.length })}</p>
-    </div>
+  <Paneel id="pakketten-kop" titel={t("hub.pakketten.titel")}>
+    <p class="meta">
+      {pakketten.length === 0
+        ? t("hub.pakketten.leeg")
+        : t("hub.pakketten.lokaal", { aantal: pakketten.length })}
+    </p>
 
     {#if pakketten.length === 0}
       <div class="importblok">
@@ -483,7 +459,7 @@
         {/each}
       </div>
     {/if}
-  </section>
+  </Paneel>
 
   {#if archief.length > 0}
     <section aria-labelledby="archief-kop">
@@ -520,181 +496,4 @@
     </section>
   {/if}
 {/if}
-
-<style>
-  .kaart.is-sleep {
-    border-color: var(--thema-accent);
-    box-shadow: 0 0 0 3px var(--thema-accent-zacht);
-  }
-
-  :global(section.is-ingeklapt) .hub-paneel-actie {
-    display: none;
-  }
-
-  .hub-zoek input {
-    min-inline-size: 12rem;
-    padding: 0.45rem 0.6rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.4rem;
-    background: var(--thema-achtergrond);
-    color: var(--thema-tekst);
-    font: inherit;
-  }
-
-  .modus-paneel {
-    display: grid;
-    gap: 0.75rem;
-    margin: 0 0 2.25rem;
-    padding: clamp(1.25rem, 3vw, 2rem);
-    border: 1px solid var(--thema-accent);
-    border-radius: 0.9rem;
-    background: var(--thema-accent-zacht);
-    min-inline-size: 0;
-  }
-
-  .modus-paneel h1 {
-    margin: 0;
-    font-size: clamp(1.6rem, 4vw, 2.1rem);
-    line-height: 1.2;
-  }
-
-  .modus-intro {
-    max-inline-size: 48rem;
-    margin: 0;
-    line-height: 1.6;
-  }
-
-  .pakket-naam {
-    margin: 0.35rem 0 0;
-    font-size: clamp(1.25rem, 3vw, 1.6rem);
-    font-weight: 700;
-    overflow-wrap: anywhere;
-  }
-
-  .modus-paneel .acties {
-    margin-block-start: 0.75rem;
-  }
-
-  .knop--gevaar {
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
-  }
-
-  .opdracht-lijst {
-    display: grid;
-    gap: 0.75rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .opdracht-lijst li {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.9rem;
-    padding: 0.9rem 1rem;
-    border: 1px solid var(--thema-lijn);
-    border-left: 3px solid var(--thema-accent);
-    border-radius: 0.65rem;
-    background: var(--thema-paneel);
-    min-inline-size: 0;
-  }
-
-  .nummer {
-    display: inline-grid;
-    place-items: center;
-    inline-size: 2rem;
-    block-size: 2rem;
-    border-radius: 50%;
-    background: var(--thema-paneel-2);
-    color: var(--thema-tekst-zwak);
-    font-family: var(--thema-font-cijfers);
-    font-weight: 700;
-  }
-
-  .opdracht-tekst {
-    display: grid;
-    gap: 0.2rem;
-    min-inline-size: 0;
-  }
-
-  .naam {
-    margin: 0;
-    font-weight: 700;
-    overflow-wrap: anywhere;
-  }
-
-  .knop--klein {
-    min-block-size: 3rem;
-    padding-inline: 0.85rem;
-  }
-
-  .andere-pakketten {
-    padding: 1.15rem 1.35rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.75rem;
-    background: var(--thema-paneel);
-  }
-
-  .andere-pakketten summary {
-    cursor: pointer;
-    font-weight: 700;
-  }
-
-  .andere-pakketten ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin: 1rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .kaart-icoon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.55rem;
-    color: var(--thema-accent);
-  }
-
-  .hub-archief {
-    display: grid;
-    gap: 0.6rem;
-  }
-
-  .hub-archief details {
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.6rem;
-    background: var(--thema-paneel);
-  }
-
-  .hub-archief summary {
-    padding: 0.8rem 1rem;
-    cursor: pointer;
-  }
-
-  .visueel-verborgen {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  @media (max-width: 640px) {
-    .opdracht-lijst li {
-      grid-template-columns: auto minmax(0, 1fr);
-    }
-
-    .opdracht-lijst .knop {
-      grid-column: 1 / -1;
-      justify-self: stretch;
-    }
-  }
-</style>
+</div>

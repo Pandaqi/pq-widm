@@ -1,0 +1,38 @@
+import type { Bericht } from "../../core/i18n/types";
+
+export const spelUiTekstenSpeurtocht = {
+  "spel.speurtocht.fout.foto": "De foto bewaren lukt niet in deze browser.",
+  "spel.speurtocht.fout.code": "Dat klopt niet.",
+  "spel.speurtocht.gehaald": "Gehaald.",
+  "spel.speurtocht.kies.foto": "Kies een afbeelding als bewijs.",
+  "spel.speurtocht.foto.groot": "De foto is groter dan 20 MB. Verklein hem en probeer opnieuw.",
+  "spel.speurtocht.fout.hint": "De hint is niet beschikbaar.",
+  "spel.speurtocht.geen.gps": "Deze browser heeft geen GPS. Typ de code.",
+  "spel.speurtocht.locatie.bezig": "Locatie ophalen…",
+  "spel.speurtocht.geen.locatie": "Geen toestemming voor je locatie. Typ de code.",
+  "spel.speurtocht.geen.scan": "Scannen kan hier niet. Typ de code van de QR-kaart.",
+  "spel.speurtocht.camera.bezig": "Camera starten…",
+  "spel.speurtocht.geen.qr": "Geen QR gevonden. Typ de code.",
+  "spel.speurtocht.camera.fout": "De camera werkt niet. Typ de code van de QR-kaart.",
+  "spel.speurtocht.meta": "Speurtocht",
+  "spel.speurtocht.voortgang": "{gehaald} van {totaal} checkpoints gehaald.",
+  "spel.speurtocht.klok": "De klok staat op {tijd}.",
+  "spel.speurtocht.checkpoint": "Checkpoint {nummer} van {totaal}",
+  "spel.speurtocht.locatie": "Locatie: {lat}, {lon} · radius {radius} m",
+  "spel.speurtocht.foto": "Foto als bewijs",
+  "spel.speurtocht.foto.alt": "Gekozen foto als bewijs",
+  "spel.speurtocht.foto.uitleg": "Dit checkpoint vraagt een foto. De spelleider kan het ook vrijgeven.",
+  "spel.speurtocht.code": "Code",
+  "spel.speurtocht.controleer": "Controleer",
+  "spel.speurtocht.gps": "Gebruik mijn locatie",
+  "spel.speurtocht.scan": "Scan QR",
+  "spel.speurtocht.hint": "Hint",
+  "spel.speurtocht.vrij": "Geef vrij",
+  "spel.speurtocht.klaar.titel": "Alle checkpoints zijn gehaald.",
+  "spel.speurtocht.klaar.tekst": "Meld je bij de spelleider voor de volgende opdracht.",
+  "spel.speurtocht.gehaald.titel": "Gehaald",
+  "spel.speurtocht.via": "via {via}",
+  "spel.speurtocht.bewijs.alt": "Fotobewijs voor {naam}",
+
+  // Hints
+} as const satisfies Record<string, Bericht>;

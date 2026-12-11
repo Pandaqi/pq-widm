@@ -1,0 +1,374 @@
+.thema-pagina h1 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.8rem, 6vw, 3.2rem);
+  }
+
+  .thema-pagina h2 {
+    margin: 2.5rem 0 0.5rem;
+    font-size: 1.25rem;
+  }
+
+  .thema-pagina h3 {
+    margin: 1.5rem 0 0.5rem;
+    font-size: 1rem;
+  }
+
+  .meta {
+    color: var(--thema-accent);
+    font-family: var(--thema-font-cijfers);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .thema-kaarten {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+
+  .thema-kaart {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: var(--thema-radius);
+    background: var(--thema-paneel);
+  }
+
+  .thema-kaart.is-actief {
+    border-color: var(--thema-accent);
+    box-shadow: var(--thema-schaduw);
+  }
+
+  .thema-kaart h3 {
+    margin: 0;
+  }
+
+  .thema-kaart p {
+    flex: 1;
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+    line-height: 1.5;
+  }
+
+  .thema-kop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--thema-accent);
+    border-radius: 999px;
+    color: var(--thema-accent);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .disclaimer,
+  .uitleg {
+    color: var(--thema-tekst-zwak);
+    line-height: 1.55;
+  }
+
+  .fout {
+    padding: 0.8rem 1rem;
+    border-left: 3px solid var(--thema-gevaar);
+    background: color-mix(in srgb, var(--thema-gevaar) 14%, var(--thema-paneel));
+    color: var(--thema-tekst);
+  }
+
+  .waarschuwing {
+    padding: 0.6rem 0.8rem;
+    border-left: 3px solid var(--thema-waarschuwing);
+    background: color-mix(
+      in srgb,
+      var(--thema-waarschuwing) 14%,
+      var(--thema-paneel)
+    );
+    color: var(--thema-tekst);
+  }
+
+  .meldingen {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0.5rem 0;
+    padding-left: 1.1rem;
+    color: var(--thema-tekst-zwak);
+  }
+
+  .diagnose-ernst {
+    margin-right: 0.4rem;
+    color: var(--thema-gevaar);
+    font-family: var(--thema-font-cijfers);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+  }
+
+  .thema-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(19rem, 0.95fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
+
+  .editor {
+    position: sticky;
+    top: 1rem;
+  }
+
+  .veld {
+    display: grid;
+    gap: 0.25rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  .veld > span {
+    color: var(--thema-tekst-zwak);
+    font-family: var(--thema-font-cijfers);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .veld input[type="text"],
+  .veld select,
+  .veld input[type="number"] {
+    min-height: 2.5rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: var(--thema-radius-klein);
+    background: var(--thema-veld);
+    color: var(--thema-tekst);
+    font: inherit;
+  }
+
+  .kleuren {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 0.4rem 0.75rem;
+  }
+
+  .kleurveld {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--thema-font-cijfers);
+    font-size: 0.75rem;
+    color: var(--thema-tekst-zwak);
+  }
+
+  .kleurveld input {
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    padding: 0;
+    border: 1px solid var(--thema-lijn);
+    border-radius: var(--thema-radius-klein);
+    background: var(--thema-veld);
+  }
+
+  .contrastlijst {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0.75rem 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contrastlijst li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.4rem 0.6rem;
+    border-left: 3px solid var(--thema-succes);
+    background: var(--thema-paneel);
+    font-size: 0.9rem;
+  }
+
+  .contrastlijst li.is-fout {
+    border-left-color: var(--thema-gevaar);
+  }
+
+  .contrast-naam {
+    font-family: var(--thema-font-cijfers);
+    font-size: 0.8rem;
+  }
+
+  .contrast-waarde {
+    color: var(--thema-tekst-zwak);
+    font-size: 0.8rem;
+  }
+
+  .contrast-oordeel {
+    color: var(--thema-succes);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .is-fout .contrast-oordeel {
+    color: var(--thema-gevaar);
+  }
+
+  /* Het voorbeeld gebruikt de variabelen van het thema zelf. */
+  .voorbeeld {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+    overflow: hidden;
+    margin: 0.5rem 0 1rem;
+    padding: 1rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: var(--thema-radius-groot);
+    background: var(--thema-achtergrond);
+    color: var(--thema-tekst);
+    font-family: var(--thema-font-body);
+  }
+
+  .vb-textuur {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-position: center;
+    background-repeat: repeat;
+    background-size: 24rem;
+    opacity: var(--thema-tekstuur-dekking);
+    mix-blend-mode: var(--thema-tekstuur-modus);
+  }
+
+  .vb-rij {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .vb-rij--twee {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+
+  .vb-blok {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.9rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: var(--thema-radius);
+    background: var(--thema-paneel);
+    box-shadow: var(--thema-schaduw);
+  }
+
+  .vb-meta,
+  .vb-scherm-meta {
+    color: var(--thema-accent);
+    font-family: var(--thema-font-cijfers);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .vb-kop {
+    margin: 0;
+    font-family: var(--thema-font-kop);
+    font-size: 1.1rem;
+    line-height: 1.15;
+  }
+
+  .vb-tekst {
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .vb-knop {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: var(--thema-radius-klein);
+    background: var(--thema-paneel-2);
+    color: var(--thema-tekst);
+    font-size: 0.8rem;
+  }
+
+  .vb-knop--primair {
+    border-color: var(--thema-accent);
+    background: var(--thema-accent);
+    color: var(--thema-accent-tekst);
+    font-weight: 700;
+  }
+
+  .vb-antwoorden {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .vb-antwoord {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: var(--thema-radius-klein);
+    background: var(--thema-veld);
+    color: var(--thema-tekst);
+    font-size: 0.8rem;
+  }
+
+  .vb-antwoord--gekozen {
+    border-color: var(--thema-accent);
+    background: var(--thema-accent-zacht);
+  }
+
+  .vb-blok--timer {
+    justify-items: start;
+  }
+
+  .vb-klok {
+    color: var(--thema-tekst);
+    font-family: var(--thema-font-cijfers);
+    font-size: 2.6rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .vb-scherm {
+    display: grid;
+    gap: 0.5rem;
+    place-content: center;
+    justify-items: center;
+    min-height: 7rem;
+    padding: 1rem;
+    border-radius: var(--thema-radius);
+    background: var(--thema-scherm-achtergrond);
+    color: var(--thema-scherm-tekst);
+    text-align: center;
+  }
+
+  .vb-scherm-meta {
+    color: var(--thema-scherm-tekst);
+    opacity: 0.7;
+  }
+
+  .vb-scherm-tekst {
+    font-family: var(--thema-font-kop);
+    font-size: 1.15rem;
+  }
+
+  @media (max-width: 900px) {
+    .thema-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .editor {
+      position: static;
+    }
+  }

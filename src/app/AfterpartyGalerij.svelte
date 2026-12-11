@@ -10,6 +10,7 @@
   import { downloadBlob } from "./pakket-import";
   import "./teksten/herinneringen";
   import "./teksten/herinneringen-en-lader";
+  import Paneel from "./Paneel.svelte";
 
   interface Props {
     sessie: WidmSessieBestand;
@@ -213,23 +214,27 @@
       minute: "2-digit",
     });
   }
+  import "./styles/afterparty-galerij.css";
 </script>
 
-<section class="galerij" aria-labelledby="afterparty-galerij-kop">
-  <div class="kop">
-    <div class="kop-tekst">
-      <span class="meta">{t("afterparty.galerij.meta")}</span>
-      <h2 id="afterparty-galerij-kop">{t("afterparty.galerij.titel")}</h2>
-      <p>{t("afterparty.galerij.intro")}</p>
-    </div>
-    {#if items.length > 0}
-      <span class="meta teller">
-        {items.length === 1
-          ? t("afterparty.galerij.tellerEen")
-          : t("afterparty.galerij.teller", { aantal: items.length })}
-      </span>
-    {/if}
-  </div>
+{#snippet afterpartyGalerijActies()}
+  {#if items.length > 0}
+    <span class="meta teller">
+      {items.length === 1
+        ? t("afterparty.galerij.tellerEen")
+        : t("afterparty.galerij.teller", { aantal: items.length })}
+    </span>
+  {/if}
+{/snippet}
+
+<Paneel
+  klasse="galerij"
+  id="afterparty-galerij-kop"
+  titel={t("afterparty.galerij.titel")}
+  boven={t("afterparty.galerij.meta")}
+  acties={afterpartyGalerijActies}
+>
+  <p class="meta">{t("afterparty.galerij.intro")}</p>
 
   {#if items.length === 0}
     <p class="leeg">{t("afterparty.galerij.leeg")}</p>
@@ -337,7 +342,7 @@
       {/each}
     </ul>
   {/if}
-</section>
+</Paneel>
 
 {#if presentatie && huidig}
   <div
@@ -410,296 +415,3 @@
     </div>
   </div>
 {/if}
-
-<style>
-  .galerij {
-    display: grid;
-    gap: 1.25rem;
-    min-inline-size: 0;
-  }
-
-  .kop {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 0.75rem 1.5rem;
-  }
-
-  .kop-tekst {
-    display: grid;
-    gap: 0.4rem;
-    min-inline-size: 0;
-    max-inline-size: 48rem;
-  }
-
-  h2 {
-    margin: 0;
-    font-size: clamp(1.45rem, 3vw, 1.9rem);
-  }
-
-  .kop p {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-    line-height: 1.6;
-  }
-
-  .teller {
-    flex: none;
-  }
-
-  .leeg {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-    line-height: 1.6;
-  }
-
-  .acties {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
-
-  .melding {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-    font-weight: 600;
-  }
-
-  .media-lijst {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-    gap: 1.1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .media-kaart {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: 0.75rem;
-    min-inline-size: 0;
-    padding: 0.8rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.8rem;
-    background: var(--thema-paneel);
-  }
-
-  .media-kaart.is-opname {
-    border-left: 3px solid var(--thema-accent);
-  }
-
-  .beeld-knop {
-    position: relative;
-    display: grid;
-    place-items: center;
-    inline-size: 100%;
-    aspect-ratio: 4 / 3;
-    padding: 0;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.6rem;
-    background: var(--thema-achtergrond);
-    color: var(--thema-tekst);
-    font: inherit;
-    overflow: hidden;
-    cursor: pointer;
-  }
-
-  .beeld-knop img,
-  .beeld-knop video {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-    background: #000;
-  }
-
-  .audio-vlak {
-    display: grid;
-    place-items: center;
-    inline-size: 4.5rem;
-    block-size: 4.5rem;
-    border-radius: 50%;
-    background: var(--thema-accent-zacht);
-    color: var(--thema-accent);
-    font-size: 2rem;
-  }
-
-  .geen-beeld {
-    padding: 1.5rem 1rem;
-    color: var(--thema-tekst-zwak);
-    text-align: center;
-    font-size: 0.9rem;
-  }
-
-  .soort-badge {
-    position: absolute;
-    inset-block-start: 0.5rem;
-    inset-inline-start: 0.5rem;
-    padding: 0.2rem 0.55rem;
-    border-radius: 999px;
-    background: rgb(0 0 0 / 72%);
-    color: #fff;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  .media-tekst {
-    display: grid;
-    gap: 0.2rem;
-    align-content: start;
-    min-inline-size: 0;
-  }
-
-  .naam {
-    margin: 0;
-    font-weight: 700;
-    overflow-wrap: anywhere;
-  }
-
-  .media-tekst .meta,
-  .detail {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-    font-size: 0.82rem;
-    overflow-wrap: anywhere;
-  }
-
-  .beoordeling {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin: 0.2rem 0 0;
-    font-size: 0.82rem;
-    font-weight: 600;
-  }
-
-  .winnaar {
-    padding: 0.1rem 0.5rem;
-    border-radius: 999px;
-    background: var(--thema-accent);
-    color: var(--thema-op-accent, #fff);
-  }
-
-  .kaart-acties {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-
-  .kaart-acties .knop {
-    flex: 1 1 8rem;
-  }
-
-  .knop {
-    min-block-size: 3rem;
-  }
-
-  .knop--gevaar {
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
-  }
-
-  .presentatie {
-    position: fixed;
-    inset: 0;
-    z-index: 90;
-    display: grid;
-    place-items: center;
-    padding: 0.75rem;
-    background: color-mix(in srgb, #000 88%, transparent);
-    color: #fff;
-  }
-
-  .presentatie-inhoud {
-    display: grid;
-    gap: 1rem;
-    inline-size: min(64rem, 100%);
-    max-block-size: calc(100dvh - 1.5rem);
-    overflow-y: auto;
-    padding: clamp(1rem, 3vw, 2rem);
-    border: 1px solid rgb(255 255 255 / 22%);
-    border-radius: 1rem;
-    background: #121212;
-    text-align: center;
-  }
-
-  .presentatie-kop {
-    display: grid;
-    gap: 0.35rem;
-    min-inline-size: 0;
-  }
-
-  .presentatie-kop h2 {
-    margin: 0;
-    font-size: clamp(1.4rem, 5vw, 2.6rem);
-    line-height: 1.1;
-    overflow-wrap: anywhere;
-  }
-
-  .presentatie-kop .meta,
-  .presentatie-meta,
-  .presentatie-hint {
-    margin: 0;
-    color: rgb(255 255 255 / 72%);
-  }
-
-  .presentatie-media {
-    display: grid;
-    place-items: center;
-    min-inline-size: 0;
-  }
-
-  .presentatie-media img,
-  .presentatie-media video {
-    max-inline-size: 100%;
-    max-block-size: min(60dvh, 40rem);
-    border-radius: 0.5rem;
-    background: #000;
-    object-fit: contain;
-  }
-
-  .presentatie-media audio {
-    inline-size: 100%;
-  }
-
-  .presentatie-acties {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.6rem;
-  }
-
-  .presentatie .knop {
-    min-block-size: 3rem;
-    border-color: rgb(255 255 255 / 30%);
-    background: transparent;
-    color: #fff;
-  }
-
-  .presentatie .knop--primair {
-    background: var(--thema-accent);
-    color: #111;
-  }
-
-  .presentatie .knop--gevaar {
-    border-color: #ff8a7a;
-    color: #ff8a7a;
-  }
-
-  .presentatie .knop:disabled {
-    opacity: 0.4;
-  }
-
-  .presentatie-hint {
-    font-size: 0.85rem;
-  }
-
-  @media (max-width: 480px) {
-    .presentatie-acties .knop {
-      flex: 1 1 7rem;
-    }
-  }
-</style>

@@ -27,7 +27,8 @@
     bronVoor,
     hostcodeUitSessie,
   } from "./opdrachten-hulp";
-  import HostGrendel from "./HostGrendel.svelte";
+  import MolboekjeHost from "./MolboekjeHost.svelte";
+  import Paneel from "./Paneel.svelte";
   import { verwijderHostcode } from "./hostcode";
   import { t } from "../core/i18n";
 
@@ -39,7 +40,7 @@
   let { waarden = {}, records = [] }: Props = $props();
 
   const eersteSessie = actieveSessie();
-  const vasteHostcode = hostcodeUitSessie(eersteSessie);
+  const vasteHostcode = hostcodeUitSessie(eersteSessie) ?? "";
   let sessie = $state(eersteSessie);
   const spelers =
     eersteSessie?.spelers.map((speler) => speler.naam) ??
@@ -240,6 +241,7 @@
     hostMelding = "";
     hostOntgrendeld = false;
   }
+  import "./styles/molboekje-view.css";
 </script>
 
 <section class="opdracht">
@@ -269,8 +271,7 @@
   </nav>
 
   {#if modus === "speler"}
-  <section class="paneel">
-    <h2>{t("spel.molboekje.vanwie")}</h2>
+  <Paneel klasse="paneel" titel={t("spel.molboekje.vanwie")}>
     <div class="spelers">
       {#each spelers as naam (naam)}
         <button
@@ -284,13 +285,15 @@
     <p class="meta">
       {t("spel.molboekje.geef.telefoon", { naam: vasthouder })}
     </p>
-  </section>
+  </Paneel>
 
   {#if !isOntgrendeld}
-    <section class="paneel">
-      <h2>{heeftPin
+    <Paneel
+      klasse="paneel"
+      titel={heeftPin
         ? t("spel.molboekje.open.titel")
-        : t("spel.molboekje.kies.pin.titel")}</h2>
+        : t("spel.molboekje.kies.pin.titel")}
+    >
       <p class="meta">
         {heeftPin
           ? t("spel.molboekje.open.uitleg", { naam: vasthouder })
@@ -334,10 +337,12 @@
       {#if pinMelding}
         <p class="melding" role="status">{pinMelding}</p>
       {/if}
-    </section>
+    </Paneel>
   {:else}
-    <section class="paneel">
-      <h2>{t("spel.molboekje.notitie.titel", { naam: vasthouder })}</h2>
+    <Paneel
+      klasse="paneel"
+      titel={t("spel.molboekje.notitie.titel", { naam: vasthouder })}
+    >
     <div class="formulier">
       <label class="veld">
         <span>{t("spel.molboekje.ronde")}</span>
@@ -378,10 +383,9 @@
     {#if melding}
       <p class="melding" role="status">{melding}</p>
     {/if}
-  </section>
+  </Paneel>
 
-  <section class="paneel">
-    <h2>{t("spel.molboekje.notities.titel")}</h2>
+  <Paneel klasse="paneel" titel={t("spel.molboekje.notities.titel")}>
     {#if notities.length === 0}
       <p>{t("spel.molboekje.notities.leeg")}</p>
     {:else}
@@ -404,313 +408,28 @@
       {#if exportTekst}
         <pre class="export">{exportTekst}</pre>
       {/if}
-    {/if}
-    </section>
-  {/if}
-
-  {:else}
-  {#if !hostOntgrendeld}
-    <section class="paneel">
-      <HostGrendel
-        titel={t("spel.molboekje.spelleider")}
-        uitleg={t("spel.molboekje.host.uitleg")}
-        verwacht={vasteHostcode}
-        onontgrendeld={() => (hostOntgrendeld = true)}
-      />
-    </section>
-  {:else}
-  <section class="paneel">
-    <h2>{t("spel.molboekje.host.titel")}</h2>
-    <p class="host-melding">{t("spel.molboekje.host.alleen")}</p>
-    <p>
-      {t("spel.molboekje.host.telling", {
-        spelers: samenvatting.spelers,
-        notities: samenvatting.notities,
-      })}
-    </p>
-    {#if samenvattingZichtbaar.length === 0}
-      <p>{t("spel.molboekje.geen.verdenkingen")}</p>
-    {:else}
-      <ul class="lijst">
-        {#each samenvattingZichtbaar as verdachte (verdachte.naam)}
-          <li><strong>{verdachte.naam}</strong><span>{t("spel.molboekje.genoemd", { aantal: verdachte.aantal })}</span></li>
-        {/each}
-      </ul>
-    {/if}
-    {#if definitie.samenvatting === "Beide"}
-      <h3>{t("spel.molboekje.per.speler")}</h3>
-      <ul class="lijst">
-        {#each perSpeler as speler (speler.naam)}
-          <li><strong>{speler.naam}</strong><span>{t("spel.molboekje.notities", { aantal: speler.aantal })}</span></li>
-        {/each}
-      </ul>
-    {/if}
-    <div class="acties">
-      <button
-        class="knop"
-        type="button"
-        onclick={() => (hostOntgrendeld = false)}
-      >{t("spel.molboekje.vergrendel")}</button>
-      {#if !vasteHostcode}
-        <button class="knop" type="button" onclick={wijzigHostcode}>
-          {t("spel.molboekje.wijzig.hostcode")}
-        </button>
-      {/if}
-    </div>
-  </section>
-
-  <section class="paneel">
-    <h2>{t("spel.molboekje.pincodes.titel")}</h2>
-    <p class="meta">{t("spel.molboekje.pincodes.uitleg")}</p>
-    <div class="formulier">
-      <label class="veld">
-        <span>{t("spel.molboekje.speler")}</span>
-        <select bind:value={hostPinVoor}>
-          {#each spelers as naam (naam)}
-            <option value={naam}>{naam}</option>
-          {/each}
-        </select>
-      </label>
-      <label class="veld">
-        <span>{t("spel.molboekje.nieuwe.pin")}</span>
-        <input
-          type="password"
-          inputmode="numeric"
-          autocomplete="off"
-          maxlength="4"
-          bind:value={hostPin}
-          onkeydown={(event) => {
-            if (event.key === "Enter") stelPinVoor();
-          }}
-        />
-      </label>
-    </div>
-    <div class="acties">
-      <button
-        class="knop knop--primair"
-        type="button"
-        disabled={heeftMolboekjePin(stand, hostPinVoor)}
-        onclick={stelPinVoor}
-      >{t("spel.molboekje.stel.in")}</button>
-    </div>
-    {#if hostMelding}
-      <p class="melding" role="status">{hostMelding}</p>
-    {/if}
-    <ul class="lijst">
-      {#each perSpeler as speler (speler.naam)}
-        <li>
-          <strong>{speler.naam}</strong>
-          <span>
-            {heeftMolboekjePin(stand, speler.naam)
-              ? t("spel.molboekje.heeft.pin")
-              : t("spel.molboekje.geen.pin")}
-          </span>
-          {#if heeftMolboekjePin(stand, speler.naam)}
-            <button
-              class="knop knop--klein"
-              type="button"
-              onclick={() => resetPinVoor(speler.naam)}
-            >{t("spel.molboekje.reset.pin")}</button>
           {/if}
-        </li>
-      {/each}
-    </ul>
-  </section>
+    </Paneel>
+  {/if}
 
-  {#if definitie.finale}
-    <section class="paneel">
-      <h2>{t("spel.molboekje.finale.titel")}</h2>
-      <p>
-        {t("spel.molboekje.finale.uitleg")}
-        {finale.klaar
-          ? t("spel.molboekje.finale.klaar")
-          : t("spel.molboekje.finale.leeg")}
-      </p>
-      {#if finale.verdachten.length === 0}
-        <p>{t("spel.molboekje.finale.geen")}</p>
-      {:else}
-        <ul class="lijst">
-          {#each finale.verdachten as verdachte (verdachte.naam)}
-            <li><strong>{verdachte.naam}</strong><span>{t("spel.molboekje.laatst.gekozen", { aantal: verdachte.aantal })}</span></li>
-          {/each}
-        </ul>
-      {/if}
-    </section>
-  {/if}
-  {/if}
+  {:else}
+    <MolboekjeHost
+      {vasteHostcode}
+      bind:hostOntgrendeld
+      bind:hostPin
+      bind:hostPinVoor
+      {hostMelding}
+      {spelers}
+      {stand}
+      {definitie}
+      {samenvatting}
+      {samenvattingZichtbaar}
+      {perSpeler}
+      {finale}
+      onVergrendel={() => (hostOntgrendeld = false)}
+      onWijzigHostcode={wijzigHostcode}
+      onStelPin={stelPinVoor}
+      onResetPin={resetPinVoor}
+    />
   {/if}
 </section>
-
-<style>
-  .opdracht {
-    display: grid;
-    gap: 1.75rem;
-    min-inline-size: 0;
-  }
-
-  .kop h1 {
-    margin: 0.2rem 0 0.5rem;
-    font-size: clamp(2rem, 5vw, 2.75rem);
-  }
-
-  .kop p {
-    max-inline-size: 48rem;
-    margin: 0;
-  }
-
-  .meta {
-    color: var(--thema-tekst-zacht);
-    font-size: 0.9rem;
-  }
-
-  .paneel {
-    padding: clamp(1.25rem, 4vw, 2rem);
-    border-inline-start: 4px solid var(--thema-accent);
-    border-radius: 0.75rem;
-    background: var(--thema-paneel);
-  }
-
-  .paneel h2 {
-    margin: 0 0 1rem;
-    font-size: clamp(1.4rem, 3vw, 1.8rem);
-  }
-
-  .modus {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
-
-  .modus-knop {
-    padding: 0.7rem 1.1rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 999px;
-    background: var(--thema-achtergrond);
-    color: var(--thema-tekst);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .modus-knop.gekozen {
-    background: var(--thema-accent);
-    border-color: var(--thema-accent);
-    color: var(--thema-op-accent, #fff);
-    font-weight: 700;
-  }
-
-  .host-melding {
-    padding: 0.85rem 1rem;
-    border-inline-start: 3px solid var(--thema-accent);
-    border-radius: 0.4rem;
-    background: var(--thema-accent-zacht);
-  }
-
-  .paneel h3 {
-    margin: 1.25rem 0 0.5rem;
-    font-size: 1.05rem;
-  }
-
-  .spelers {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
-
-  .speler {
-    padding: 0.7rem 1rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 999px;
-    background: var(--thema-achtergrond);
-    color: var(--thema-tekst);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .speler.gekozen {
-    background: var(--thema-accent);
-    border-color: var(--thema-accent);
-    color: var(--thema-op-accent, #fff);
-    font-weight: 700;
-  }
-
-  .formulier {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-    gap: 1rem;
-    align-items: end;
-  }
-
-  .veld {
-    display: grid;
-    gap: 0.35rem;
-    min-inline-size: 0;
-  }
-
-  .veld--breed {
-    grid-column: 1 / -1;
-  }
-
-  .veld input,
-  .veld select {
-    inline-size: 100%;
-    min-inline-size: 0;
-    padding: 0.7rem 0.8rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.5rem;
-    background: var(--thema-achtergrond);
-    color: var(--thema-tekst);
-    font: inherit;
-  }
-
-  .acties {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    margin-block-start: 1rem;
-  }
-
-  .melding {
-    margin-block-start: 1rem;
-    font-weight: 600;
-  }
-
-  .lijst {
-    display: grid;
-    gap: 0.6rem;
-    margin: 1rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .lijst li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.6rem;
-    padding: 0.75rem 0.9rem;
-    border-radius: 0.45rem;
-    background: var(--thema-achtergrond);
-  }
-
-  .ronde {
-    font-size: 0.85rem;
-    color: var(--thema-tekst-zacht);
-  }
-
-  .knop--klein {
-    margin-inline-start: auto;
-    padding: 0.35rem 0.6rem;
-    font-size: 0.85rem;
-  }
-
-  .export {
-    margin-block-start: 1rem;
-    padding: 1rem;
-    overflow-x: auto;
-    border-radius: 0.5rem;
-    background: var(--thema-achtergrond);
-    font-family: var(--thema-mono, monospace);
-    font-size: 0.9rem;
-    white-space: pre-wrap;
-  }
-</style>

@@ -270,13 +270,23 @@
     verwerk();
     status = t("editor.status.geopend", { naam: bestand.name });
   }
+  import "./styles/editor-pagina.css";
+  import Paneel from "./Paneel.svelte";
+  import UitlegKnop from "./UitlegKnop.svelte";
+  import { docsVoorRoute } from "./docs-links";
 </script>
 
 <section class="editor-pagina" aria-labelledby="editor-kop">
   <div class="editor-kop">
     <div>
       <span class="meta">{t("editor.meta")}</span>
-      <h1 id="editor-kop">{t("editor.titel")}</h1>
+      <h1 id="editor-kop" aria-labelledby="editor-kop-titel">
+        <span id="editor-kop-titel">{t("editor.titel")}</span>
+        <UitlegKnop
+          tekst={t("editor.intro")}
+          docs={docsVoorRoute("/editor")}
+        />
+      </h1>
       <p class="tool-intro">{t("editor.intro")}</p>
     </div>
     <div class="editor-acties">
@@ -388,12 +398,11 @@
         ></textarea>
       </div>
 
-      <section class="editor-zij" aria-labelledby="controle-kop">
-        <div class="paneel-kop">
-          <h2 id="controle-kop">
-            <Icoon naam="check" maat={18} />{t("editor.controle")}
-          </h2>
-        </div>
+      <Paneel
+        klasse="editor-zij"
+        id="controle-kop"
+        titel={t("editor.controle")}
+      >
         {#if resultaat.diagnoses.length === 0}
           <p class="goed">{t("editor.geldig")}</p>
         {:else}
@@ -432,7 +441,7 @@ Kleur => groen
 ### Timer
 Duur => 20m`}</pre>
         <p class="uitleg">{t("editor.uitleg")}</p>
-      </section>
+      </Paneel>
     </div>
   </div>
 
@@ -479,40 +488,4 @@ Duur => 20m`}</pre>
   <Testloop pakket={resultaat.pakket} onSluit={() => (toonTestloop = false)} />
 {/if}
 
-<style>
-  [hidden] {
-    display: none !important;
-  }
 
-  .tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    border-block-end: 1px solid var(--thema-lijn);
-  }
-
-  .tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.55rem 0.9rem;
-    border: 1px solid transparent;
-    border-block-end: 0;
-    border-start-start-radius: 0.4rem;
-    border-start-end-radius: 0.4rem;
-    background: transparent;
-    color: var(--thema-tekst-zwak);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .tab:hover {
-    color: var(--thema-tekst);
-  }
-
-  .tab.is-actief {
-    border-color: var(--thema-lijn);
-    background: var(--thema-paneel);
-    color: var(--thema-tekst);
-  }
-</style>

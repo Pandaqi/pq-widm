@@ -11,6 +11,9 @@ import {
   maakProductiePlanning,
 } from "./kern";
 import type { ProductieDefinitie, ProductiePrintSoort } from "./types";
+import { escapeHtml, klok, kop, lijstOfLeeg } from "./print-hulp";
+import { bordjes, briefgeld, enveloppen, jokers, molboekjesHtml, naamkaartjes, testformulieren, vrijstellingen } from "./print-kaarten";
+import { qrBlok } from "./print-qr";
 
 export interface PrintThema {
   accent: string;
@@ -37,35 +40,6 @@ const STANDAARD_THEMA: PrintThema = {
   achtergrond: "#fffdf7",
   tekst: "#141414",
 };
-
-function escapeHtml(waarde: string): string {
-  return waarde
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
-function geld(bedrag: number): string {
-  return `€ ${Math.round(bedrag).toLocaleString("nl-NL")}`;
-}
-
-function kop(pakket: WidmPakket, titel: string, onder: string): string {
-  return `<header class="kop">
-    <p class="merk">PQ WIDM · productie</p>
-    <h1>${escapeHtml(titel)}</h1>
-    <p class="pakket">${escapeHtml(pakket.naam)}</p>
-    <p class="onder">${escapeHtml(onder)}</p>
-  </header>`;
-}
-
-function lijstOfLeeg(items: readonly string[], leeg = "Nog niet ingevuld."): string {
-  if (items.length === 0) return `<p class="leeg">${escapeHtml(leeg)}</p>`;
-  return `<ul>${items
-    .map((item) => `<li>${escapeHtml(item)}</li>`)
-    .join("")}</ul>`;
-}
 
 function draaiboekHtml(
   pakket: WidmPakket,
@@ -126,13 +100,6 @@ function draaiboekHtml(
   </section>`;
 }
 
-function klok(ms: number): string {
-  const datum = new Date(ms);
-  return `${String(datum.getHours()).padStart(2, "0")}:${String(
-    datum.getMinutes(),
-  ).padStart(2, "0")}`;
-}
-
 function materiaalTabel(definitie: ProductieDefinitie): string {
   const lijst = maakMateriaallijst(definitie);
   if (lijst.length === 0) return '<p class="leeg">Geen materiaal ingevuld.</p>';
@@ -147,197 +114,6 @@ function materiaalTabel(definitie: ProductieDefinitie): string {
       )
       .join("")}</tbody>
   </table>`;
-}
-
-function briefgeld(): string {
-  const briefjes = [50, 100, 250, 500]
-    .flatMap((bedrag) => [1, 2])
-    .map(
-      (nummer, index) => `<section class="briefje snijlijn">
-      <p class="merk">PQ WIDM · speelgeld</p>
-      <p class="bedrag">${geld(
-        [50, 100, 250, 500][Math.floor(index / 2)] ?? 50,
-      )}</p>
-      <p class="klein">Alleen voor dit spel. Geen echt geld.</p>
-    </section>`,
-    )
-    .join("");
-  return `<div class="vel">${briefjes}</div>
-  <p class="snijhint">Knip langs de stippellijnen. Gebruik stevig papier.</p>`;
-}
-
-function jokers(
-  pakket: WidmPakket,
-  definitie: ProductieDefinitie,
-): string {
-  const kaarten = Array.from({ length: 8 }, (_, index) => {
-    const code = `J-${String(index + 1).padStart(2, "0")}`;
-    return `<section class="kaart joker snijlijn">
-      <p class="merk">Joker</p>
-      <p class="groot">Joker</p>
-      <p class="code">${code}</p>
-      <p class="klein">Lever deze kaart in bij de spelleider.</p>
-    </section>`;
-  }).join("");
-  return `${kop(
-    pakket,
-    "Jokers",
-    `Acht jokers per vel · ${definitie.naam}`,
-  )}${kaarten}
-  <p class="snijhint">Knip langs de stippellijnen.</p>`;
-}
-
-function vrijstellingen(): string {
-  const soorten = [
-    ["Groen", "De houder is veilig bij de executie."],
-    ["Zwart", "De houder wijst iemand anders aan."],
-    ["Groep", "De houder beschermt het eigen team."],
-  ] as const;
-  return `<div class="vel">${soorten
-    .map(
-      ([naam, uitleg]) => `<section class="kaart vrijstelling snijlijn vrij--${naam.toLowerCase()}">
-      <p class="merk">Vrijstelling</p>
-      <p class="groot">${naam}</p>
-      <p>${uitleg}</p>
-    </section>`,
-    )
-    .join("")}</div>
-  <p class="snijhint">Knip langs de stippellijnen.</p>`;
-}
-
-function enveloppen(): string {
-  const doelen = ["Molbrief", "Hint 1", "Hint 2", "Opdracht", "Reserve"];
-  return `<div class="vel">${doelen
-    .map(
-      (doel) => `<section class="envelop vouw">
-      <p class="merk">Envelop</p>
-      <p class="groot">${escapeHtml(doel)}</p>
-      <p class="klein">Vouw hier dicht.</p>
-    </section>`,
-    )
-    .join("")}</div>
-  <p class="vouwhint">Vouw langs de stippellijn en plak de rand dicht.</p>`;
-}
-
-function molboekjesHtml(
-  pakket: WidmPakket,
-  definitie: ProductieDefinitie,
-  namen: boolean,
-): string {
-  const spelers = pakket.spelers.map((speler, index) => ({
-    naam: namen ? speler.naam : `Speler ${index + 1}`,
-  }));
-  const boekjes = spelers
-    .map(
-      (speler) => `<section class="kaart boekje">
-      <p class="merk">Molboekje · ${escapeHtml(pakket.naam)}</p>
-      <h2>${escapeHtml(speler.naam)}</h2>
-      <p class="klein">Schrijf alleen voor jezelf. De spelleider leest dit niet.</p>
-      <table class="rondes">
-        <thead><tr><th>Ronde</th><th>Wie verdenk je?</th><th>Waarom?</th></tr></thead>
-        <tbody>${Array.from({ length: 4 }, (_, index) =>
-          `<tr><td>${index + 1}</td><td></td><td></td></tr>`,
-        ).join("")}</tbody>
-      </table>
-      <p class="klein">Eind: wie is de mol?</p>
-      <div class="lijn"></div>
-    </section>`,
-    )
-    .join("");
-  return `${kop(
-    pakket,
-    "Molboekjes",
-    `Eén per speler · ${definitie.naam} · A5`,
-  )}
-  <p class="vouwhint">Vouw de lijn en niet de tekst.</p>
-  ${boekjes}`;
-}
-
-function testformulieren(pakket: WidmPakket): string {
-  const blokken: string[] = [];
-  const sleutel: string[] = [];
-  for (const opdracht of pakket.opdrachten) {
-    for (const tool of opdracht.tools) {
-      if (tool.type !== "test") continue;
-      for (const [index, record] of tool.records.entries()) {
-        const antwoorden = Array.isArray(record.waarden.antwoorden)
-          ? record.waarden.antwoorden.map(String)
-          : [];
-        blokken.push(`<section class="kaart vraag">
-          <p class="nummer">Vraag ${index + 1} · ${escapeHtml(opdracht.naam)}</p>
-          <h2>${escapeHtml(record.naam)}</h2>
-          ${
-            antwoorden.length > 0
-              ? `<ol class="antwoorden">${antwoorden
-                  .map(
-                    (antwoord) =>
-                      `<li><span class="vakje"></span>${escapeHtml(antwoord)}</li>`,
-                  )
-                  .join("")}</ol>`
-              : '<div class="lijn"></div>'
-          }
-        </section>`);
-        sleutel.push(
-          `<li><strong>${index + 1}.</strong> ${escapeHtml(record.naam)}: ${escapeHtml(
-            String(record.waarden.correct ?? ""),
-          )}</li>`,
-        );
-      }
-    }
-  }
-  return `${kop(
-    pakket,
-    "Testformulieren",
-    "Voor de papieren modus. Eén vel per speler.",
-  )}
-  <p class="snijhint">Knip de antwoordvakjes uit of laat ze staan.</p>
-  ${blokken.join("") || '<p class="leeg">Dit pakket heeft geen test.</p>'}
-  ${
-    sleutel.length > 0
-      ? `<section class="kaart sleutel"><p class="nummer">Alleen voor de spelleider</p><h2>Correctiesleutel</h2><ol>${sleutel.join("")}</ol></section>`
-      : ""
-  }`;
-}
-
-function naamkaartjes(pakket: WidmPakket, definitie: ProductieDefinitie): string {
-  const namen = [
-    ...pakket.spelers.map((speler) => ({
-      naam: speler.naam,
-      rol: speler.team ?? "Speler",
-    })),
-    ...definitie.crew.map((lid) => ({
-      naam: lid.naam,
-      rol: lid.rol || "Crew",
-    })),
-  ];
-  return `<div class="vel">${namen
-    .map(
-      (item) => `<section class="kaart naamkaart vouw">
-      <p class="merk">${escapeHtml(item.rol)}</p>
-      <p class="groot">${escapeHtml(item.naam)}</p>
-      <p class="klein">Vouw dubbel en zet hem op.</p>
-    </section>`,
-    )
-    .join("")}</div>
-  <p class="vouwhint">Vouw langs de stippellijn.</p>`;
-}
-
-function bordjes(): string {
-  const bordjes = [
-    ["De test", "Iedereen naar zijn plek."],
-    ["De executie", "Niet doorspoelen."],
-    ["De briefing", "Luister naar de spelleider."],
-    ["Volg de pijl", "De volgende opdracht is deze kant op."],
-  ] as const;
-  return `<div class="vel">${bordjes
-    .map(
-      ([titel, onder]) => `<section class="kaart bord snijlijn">
-      <p class="groot">${escapeHtml(titel)}</p>
-      <p>${escapeHtml(onder)}</p>
-    </section>`,
-    )
-    .join("")}</div>
-  <p class="snijhint">Knip langs de stippellijnen.</p>`;
 }
 
 function checklistHtml(
@@ -404,23 +180,6 @@ function checklistHtml(
   </section>`;
 }
 
-function qrBlok(opties: ProductiePrintOpties): string {
-  if (!opties.qr && !opties.link) return "";
-  return `<section class="kaart qrblok">
-    <p class="nummer">Digitaal</p>
-    ${
-      opties.qr
-        ? `<img class="qr" src="${escapeHtml(opties.qr)}" alt="QR-code" />`
-        : ""
-    }
-    <p class="code">${escapeHtml(opties.link ?? "")}</p>
-  </section>`;
-}
-
-/**
- * Maakt één printbaar document. De app opent het in een nieuw venster en roept
- * `print()` aan. De print zelf opent geen netwerkverbinding.
- */
 export function maakProductiePrintHtml(
   pakket: WidmPakket,
   soort: ProductiePrintSoort,

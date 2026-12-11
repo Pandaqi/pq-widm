@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "./styles/speurtocht-view.css";
   import "./teksten/spel-ui-lader";
   import { onMount, untrack } from "svelte";
   import type { WidmRecord } from "../core/widm";
@@ -25,6 +26,7 @@
     leesOpdrachtSessie,
   } from "./opdrachten-sessie";
   import { t } from "../core/i18n";
+  import Paneel from "./Paneel.svelte";
 
   interface Props {
     waarden?: Record<string, unknown>;
@@ -247,7 +249,7 @@
   );
 </script>
 
-<section class="opdracht">
+<section class="opdracht speurtocht-view">
   <header class="kop">
     <div>
       <p class="meta">{t("spel.speurtocht.meta")}</p>
@@ -355,8 +357,7 @@
   {/if}
 
   {#if gehaald.length > 0}
-    <section class="paneel">
-      <h2>{t("spel.speurtocht.gehaald.titel")}</h2>
+    <Paneel klasse="paneel" titel={t("spel.speurtocht.gehaald.titel")}>
       <ul class="lijst">
         {#each gehaald as checkpoint (checkpoint.id)}
           <li>
@@ -374,172 +375,16 @@
           </li>
         {/each}
       </ul>
-    </section>
+    </Paneel>
   {/if}
 
   {#if stand.log.length > 0}
-    <section class="paneel">
-      <h2>{t("spel.logboek")}</h2>
+    <Paneel klasse="paneel" titel={t("spel.logboek")}>
       <ul class="lijst log">
         {#each stand.log.slice(-8).reverse() as regel}
           <li>{regel.tekst}</li>
         {/each}
       </ul>
-    </section>
+    </Paneel>
   {/if}
 </section>
-
-<style>
-  .opdracht {
-    display: grid;
-    gap: 1.75rem;
-    min-inline-size: 0;
-  }
-
-  .kop {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .kop h1 {
-    margin: 0.2rem 0 0.5rem;
-    font-size: clamp(2rem, 5vw, 2.75rem);
-  }
-
-  .kop p {
-    max-inline-size: 46rem;
-    margin: 0;
-  }
-
-  .coördinaat {
-    font-family: var(--thema-mono, monospace);
-    font-size: 0.95rem;
-    color: var(--thema-tekst-zacht);
-  }
-
-  .paneel {
-    padding: clamp(1.25rem, 4vw, 2rem);
-    border-inline-start: 4px solid var(--thema-accent);
-    border-radius: 0.75rem;
-    background: var(--thema-paneel);
-  }
-
-  .paneel h2 {
-    margin: 0 0 0.75rem;
-    font-size: clamp(1.4rem, 3vw, 1.8rem);
-  }
-
-  .paneel p {
-    margin: 0 0 1rem;
-    max-inline-size: 52rem;
-  }
-
-  .meta {
-    color: var(--thema-tekst-zacht);
-    font-size: 0.9rem;
-  }
-
-  .veld {
-    display: grid;
-    gap: 0.35rem;
-    margin-block: 1rem 1.25rem;
-    max-inline-size: 22rem;
-  }
-
-  .veld input {
-    inline-size: 100%;
-    min-inline-size: 0;
-    padding: 0.7rem 0.8rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.5rem;
-    background: var(--thema-achtergrond);
-    color: var(--thema-tekst);
-    font: inherit;
-  }
-
-  .foto {
-    display: grid;
-    gap: 0.75rem;
-    margin-block-start: 1rem;
-    padding: 1rem;
-    border: 1px dashed var(--thema-lijn);
-    border-radius: 0.6rem;
-  }
-
-  .foto .veld {
-    margin: 0;
-  }
-
-  .foto img,
-  .bewijs {
-    inline-size: 100%;
-    max-inline-size: 16rem;
-    max-block-size: 12rem;
-    border-radius: 0.5rem;
-    object-fit: cover;
-  }
-
-  .bewijs {
-    flex: 1 1 100%;
-  }
-
-  .acties {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-  }
-
-  .knop--gevaar {
-    border-color: var(--thema-gevaar, #a33);
-    color: var(--thema-gevaar, #a33);
-  }
-
-  .hint {
-    margin-block-start: 1rem;
-    padding: 1rem 1.1rem;
-    border-inline-start: 3px solid var(--thema-accent);
-    background: var(--thema-accent-zacht);
-    border-radius: 0.4rem;
-  }
-
-  .melding {
-    margin-block-start: 1rem;
-    font-weight: 600;
-  }
-
-  .klaar {
-    text-align: center;
-  }
-
-  .lijst {
-    display: grid;
-    gap: 0.6rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .lijst li {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.65rem 0.8rem;
-    border-radius: 0.45rem;
-    background: var(--thema-achtergrond);
-  }
-
-  .log li {
-    display: block;
-    font-size: 0.92rem;
-  }
-
-  @media (max-width: 480px) {
-    .acties > * {
-      flex: 1 1 100%;
-    }
-  }
-</style>

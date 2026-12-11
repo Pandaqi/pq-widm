@@ -19,6 +19,7 @@
   import { actieveSessie, bewaarSessie, bronVoor, formaatBedrag } from "./opdrachten-hulp";
   import { t } from "../core/i18n";
   import SpelersLijst from "./SpelersLijst.svelte";
+  import Paneel from "./Paneel.svelte";
 
   interface Props {
     waarden?: Record<string, unknown>;
@@ -162,8 +163,7 @@
   {#if !sessie}
     <p class="paneel waarschuwing">{t("spel.hints.geen.sessie")}</p>
   {:else}
-    <section class="paneel">
-      <h2>{t("spel.hints.wie")}</h2>
+    <Paneel klasse="paneel hints-paneel" titel={t("spel.hints.wie")}>
       <SpelersLijst
         variant="compact"
         label={t("spel.hints.wie")}
@@ -178,15 +178,14 @@
         <div><dt>{t("spel.hints.geld")}</dt><dd>{formaatBedrag(middelen.geld)}</dd></div>
         <div><dt>{t("spel.hints.jokers")}</dt><dd>{middelen.jokers}</dd></div>
       </dl>
-    </section>
+    </Paneel>
   {/if}
 
   {#if melding}
     <p class="melding" role="status">{melding}</p>
   {/if}
 
-  <section class="paneel">
-    <h2>{t("spel.hints.tekoop")}</h2>
+  <Paneel klasse="paneel hints-paneel" titel={t("spel.hints.tekoop")}>
     {#if definitie.hints.length === 0}
       <p>{t("spel.hints.leeg")}</p>
     {:else}
@@ -233,11 +232,10 @@
         {/each}
       </div>
     {/if}
-  </section>
+  </Paneel>
 
   {#if gekocht.length > 0}
-    <section class="paneel">
-      <h2>{t("spel.hints.aankopen")}</h2>
+    <Paneel klasse="paneel hints-paneel" titel={t("spel.hints.aankopen")}>
       <ul class="lijst">
         {#each gekocht as aankoop (aankoop.id)}
           <li>
@@ -256,7 +254,7 @@
           </li>
         {/each}
       </ul>
-    </section>
+    </Paneel>
   {/if}
 </section>
 
@@ -282,14 +280,14 @@
     font-size: 0.9rem;
   }
 
-  .paneel {
+  :global(.hints-paneel) {
     padding: clamp(1.25rem, 4vw, 2rem);
     border-inline-start: 4px solid var(--thema-accent);
     border-radius: 0.75rem;
     background: var(--thema-paneel);
   }
 
-  .paneel h2 {
+  :global(.hints-paneel .paneel-kop h2) {
     margin: 0 0 1rem;
     font-size: clamp(1.4rem, 3vw, 1.8rem);
   }

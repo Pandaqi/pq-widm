@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "./styles/inzending-view.css";
   import "./teksten/spel-ui-lader";
   import { onMount, untrack } from "svelte";
   import type { WidmRecord } from "../core/widm";
@@ -24,6 +25,7 @@
     leesOpdrachtSessie,
   } from "./opdrachten-sessie";
   import { t } from "../core/i18n";
+  import Paneel from "./Paneel.svelte";
 
   interface Props {
     waarden?: Record<string, unknown>;
@@ -228,7 +230,7 @@
   let aantal = $derived(stand.inzendingen.length);
 </script>
 
-<section class="opdracht">
+<section class="opdracht inzending-view">
   <header class="kop">
     <div>
       <p class="meta">{soort === "foto" ? t("spel.inzending.foto.meta") : t("spel.inzending.video.meta")}</p>
@@ -246,8 +248,7 @@
   </header>
 
   {#if definitie.opdrachten.length > 0}
-    <section class="paneel">
-      <h2>{t("spel.inzending.opdrachten")}</h2>
+    <Paneel klasse="paneel" titel={t("spel.inzending.opdrachten")}>
       <ul class="opdrachten">
         {#each definitie.opdrachten as opdracht (opdracht.id)}
           <li>
@@ -260,11 +261,10 @@
           </li>
         {/each}
       </ul>
-    </section>
+    </Paneel>
   {/if}
 
-  <section class="paneel">
-    <h2>{t("spel.inzending.insturen")}</h2>
+  <Paneel klasse="paneel" titel={t("spel.inzending.insturen")}>
     <div class="formulier">
       <label class="veld">
         <span>{t("spel.inzending.speler")}</span>
@@ -304,10 +304,9 @@
     {#if melding}
       <p class="melding" role="status">{melding}</p>
     {/if}
-  </section>
+  </Paneel>
 
-  <section class="paneel">
-    <h2>{t("spel.inzending.galerij")}</h2>
+  <Paneel klasse="paneel" titel={t("spel.inzending.galerij")}>
     {#if stand.inzendingen.length === 0}
       <p>{t("spel.inzending.leeg")}</p>
     {:else}
@@ -372,194 +371,5 @@
         {/each}
       </div>
     {/if}
-  </section>
+  </Paneel>
 </section>
-
-<style>
-  .opdracht {
-    display: grid;
-    gap: 1.75rem;
-    min-inline-size: 0;
-  }
-
-  .kop {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .kop h1 {
-    margin: 0.2rem 0 0.5rem;
-    font-size: clamp(2rem, 5vw, 2.75rem);
-  }
-
-  .kop p {
-    max-inline-size: 48rem;
-    margin: 0;
-  }
-
-  .meta {
-    color: var(--thema-tekst-zacht);
-    font-size: 0.9rem;
-  }
-
-  .paneel {
-    padding: clamp(1.25rem, 4vw, 2rem);
-    border-inline-start: 4px solid var(--thema-accent);
-    border-radius: 0.75rem;
-    background: var(--thema-paneel);
-  }
-
-  .paneel h2 {
-    margin: 0 0 1rem;
-    font-size: clamp(1.4rem, 3vw, 1.8rem);
-  }
-
-  .opdrachten {
-    display: grid;
-    gap: 0.8rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .opdrachten li {
-    display: grid;
-    gap: 0.3rem;
-    padding: 0.85rem 1rem;
-    border-radius: 0.5rem;
-    background: var(--thema-achtergrond);
-  }
-
-  .formulier {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    gap: 1rem;
-    align-items: end;
-  }
-
-  .veld {
-    display: grid;
-    gap: 0.35rem;
-    min-inline-size: 0;
-  }
-
-  .veld input,
-  .veld select {
-    inline-size: 100%;
-    min-inline-size: 0;
-    padding: 0.65rem 0.75rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.5rem;
-    background: var(--thema-achtergrond);
-    color: var(--thema-tekst);
-    font: inherit;
-  }
-
-  .veld--breed {
-    grid-column: 1 / -1;
-  }
-
-  .melding {
-    margin-block-start: 1rem;
-    font-weight: 600;
-  }
-
-  .galerij {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-    gap: 1rem;
-  }
-
-  .inzending {
-    display: grid;
-    gap: 0.75rem;
-    align-content: start;
-    padding: 0.85rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.75rem;
-    background: var(--thema-achtergrond);
-    min-inline-size: 0;
-  }
-
-  .inzending.winnaar {
-    border-color: var(--thema-accent);
-    box-shadow: 0 0 0 2px var(--thema-accent-zacht);
-  }
-
-  .inzending img,
-  .inzending video {
-    inline-size: 100%;
-    block-size: auto;
-    max-block-size: 18rem;
-    border-radius: 0.5rem;
-    background: #000;
-    object-fit: cover;
-  }
-
-  .geen-beeld {
-    margin: 0;
-    padding: 2rem 1rem;
-    text-align: center;
-    color: var(--thema-tekst-zacht);
-  }
-
-  .inzending-kop {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-
-  .badge {
-    padding: 0.15rem 0.5rem;
-    border-radius: 999px;
-    background: var(--thema-accent);
-    color: var(--thema-op-accent, #fff);
-    font-size: 0.8rem;
-    font-weight: 700;
-  }
-
-  .cijfers {
-    display: flex;
-    gap: 0.35rem;
-  }
-
-  .cijfer {
-    inline-size: 2.2rem;
-    block-size: 2.2rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.45rem;
-    background: var(--thema-paneel);
-    color: var(--thema-tekst);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .cijfer.gekozen {
-    background: var(--thema-accent);
-    border-color: var(--thema-accent);
-    color: var(--thema-op-accent, #fff);
-    font-weight: 700;
-  }
-
-  .acties {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  .knop--gevaar {
-    border-color: var(--thema-gevaar, #a33);
-    color: var(--thema-gevaar, #a33);
-  }
-
-  @media (max-width: 480px) {
-    .acties > * {
-      flex: 1 1 100%;
-    }
-  }
-</style>

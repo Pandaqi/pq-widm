@@ -133,6 +133,8 @@
   let wakeLockBeschikbaar = $derived(
     typeof navigator !== "undefined" && "wakeLock" in navigator,
   );
+  import "./styles/instellingen.css";
+  import Paneel from "./Paneel.svelte";
 </script>
 
 <section class="instellingen" aria-labelledby="instellingen-kop">
@@ -140,8 +142,11 @@
   <h1 id="instellingen-kop">{t("instellingen.titel")}</h1>
   <p class="tool-intro">{t("instellingen.intro")}</p>
 
-  <section class="instellingen-blok" aria-labelledby="weergave-kop">
-    <h2 id="weergave-kop">{t("instellingen.weergave")}</h2>
+  <Paneel
+    klasse="instellingen-blok"
+    id="weergave-kop"
+    titel={t("instellingen.weergave")}
+  >
 
     <label class="instelling-rij">
       <span>{t("instellingen.taal")}</span>
@@ -223,10 +228,13 @@
         <option value="uit">{t("instellingen.beweging.uit")}</option>
       </select>
     </label>
-  </section>
+  </Paneel>
 
-  <section class="instellingen-blok" aria-labelledby="snel-kop">
-    <h2 id="snel-kop">{t("instellingen.snel.titel")}</h2>
+  <Paneel
+    klasse="instellingen-blok"
+    id="snel-kop"
+    titel={t("instellingen.snel.titel")}
+  >
     <p>{t("instellingen.snel.uitleg")}</p>
     {#if builtins.length === 0}
       <p class="muted">{t("instellingen.snel.leeg")}</p>
@@ -248,10 +256,13 @@
         {/each}
       </div>
     {/if}
-  </section>
+  </Paneel>
 
-  <section class="instellingen-blok" aria-labelledby="geluid-kop">
-    <h2 id="geluid-kop">{t("instellingen.geluid")}</h2>
+  <Paneel
+    klasse="instellingen-blok"
+    id="geluid-kop"
+    titel={t("instellingen.geluid")}
+  >
     <label class="instelling-rij">
       <span>{t("instellingen.geluidAan")}</span>
       <input
@@ -279,10 +290,13 @@
     <button class="knop" type="button" onclick={testtoon}>
       {t("instellingen.testtoon")}
     </button>
-  </section>
+  </Paneel>
 
-  <section class="instellingen-blok" aria-labelledby="spel-kop">
-    <h2 id="spel-kop">{t("instellingen.spel")}</h2>
+  <Paneel
+    klasse="instellingen-blok"
+    id="spel-kop"
+    titel={t("instellingen.spel")}
+  >
     <label class="instelling-rij">
       <span>{t("instellingen.wakeLock")}</span>
       <input
@@ -328,10 +342,13 @@
       />
     </label>
     <p class="meta">{t("instellingen.mediaVanSpelers.uitleg")}</p>
-  </section>
+  </Paneel>
 
-  <section class="instellingen-blok" aria-labelledby="data-kop">
-    <h2 id="data-kop">{t("instellingen.data")}</h2>
+  <Paneel
+    klasse="instellingen-blok"
+    id="data-kop"
+    titel={t("instellingen.data")}
+  >
     <p>{t("instellingen.sessies", { aantal: sessies.length })}</p>
     {#if opslag}
       <p>
@@ -357,10 +374,13 @@
       </button>
     </div>
     <p class="meta">{t("instellingen.wisAlles.uitleg")}</p>
-  </section>
+  </Paneel>
 
-  <section class="instellingen-blok" aria-labelledby="info-kop">
-    <h2 id="info-kop">{t("instellingen.info")}</h2>
+  <Paneel
+    klasse="instellingen-blok"
+    id="info-kop"
+    titel={t("instellingen.info")}
+  >
     <p>{t("instellingen.versie", { versie: APP_VERSIE })} · {BRAND.name}</p>
     <details>
       <summary>{t("instellingen.changelog")}</summary>
@@ -393,115 +413,7 @@
         {t("instellingen.help")}
       </a>
     </p>
-  </section>
+  </Paneel>
 </section>
 
-<style>
-  .instellingen {
-    display: grid;
-    gap: 1rem;
-    max-inline-size: 58rem;
-    min-width: 0;
-  }
 
-  .instellingen h1 {
-    margin: 0;
-    font-size: clamp(1.7rem, 5vw, 2.5rem);
-  }
-
-  .instellingen-blok {
-    display: grid;
-    gap: 0.65rem;
-    min-width: 0;
-    padding: 1.1rem 1.25rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.75rem;
-    background: var(--thema-paneel);
-  }
-
-  .instellingen-blok h2 {
-    margin: 0;
-    font-size: 1.15rem;
-  }
-
-  .instellingen-blok p {
-    margin: 0;
-    line-height: 1.5;
-  }
-
-  .instelling-rij {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
-  .instelling-rij select,
-  .instelling-rij input[type="range"] {
-    flex: 1 1 12rem;
-    max-inline-size: 20rem;
-    min-width: 0;
-    padding: 0.45rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.35rem;
-    background: var(--thema-achtergrond);
-    color: var(--thema-tekst);
-    font: inherit;
-  }
-
-  .instelling-rij input[type="checkbox"] {
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    accent-color: var(--thema-accent);
-  }
-
-  .instellingen-blok > .knop {
-    justify-self: start;
-  }
-
-  .snel-lijst {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-    gap: 0.6rem;
-    min-width: 0;
-  }
-
-  .snel-item {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    min-height: 2.75rem;
-    padding: 0.55rem 0.7rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.45rem;
-    background: var(--thema-achtergrond);
-    cursor: pointer;
-  }
-
-  .snel-item.is-gekozen {
-    border-color: var(--thema-accent);
-    background: var(--thema-accent-zacht);
-  }
-
-  .snel-item input {
-    inline-size: 1.2rem;
-    block-size: 1.2rem;
-    accent-color: var(--thema-accent);
-  }
-
-  .knop--gevaar {
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
-  }
-
-  .zelftest {
-    margin: 0;
-    padding-inline-start: 1.2rem;
-    line-height: 1.6;
-  }
-
-  .zelftest .is-fout {
-    color: var(--thema-gevaar);
-  }
-</style>

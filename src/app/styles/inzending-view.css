@@ -1,0 +1,185 @@
+
+.inzending-view {
+    display: grid;
+    gap: 1.75rem;
+    min-inline-size: 0;
+  }
+
+.inzending-view .kop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+.inzending-view .kop h1 {
+    margin: 0.2rem 0 0.5rem;
+    font-size: clamp(2rem, 5vw, 2.75rem);
+  }
+
+.inzending-view .kop p {
+    max-inline-size: 48rem;
+    margin: 0;
+  }
+
+.inzending-view .meta {
+    color: var(--thema-tekst-zacht);
+    font-size: 0.9rem;
+  }
+
+.inzending-view .paneel {
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border-inline-start: 4px solid var(--thema-accent);
+    border-radius: 0.75rem;
+    background: var(--thema-paneel);
+  }
+
+.inzending-view .paneel h2 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.4rem, 3vw, 1.8rem);
+  }
+
+.inzending-view .opdrachten {
+    display: grid;
+    gap: 0.8rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+.inzending-view .opdrachten li {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.85rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--thema-achtergrond);
+  }
+
+.inzending-view .formulier {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+    align-items: end;
+  }
+
+.inzending-view .veld {
+    display: grid;
+    gap: 0.35rem;
+    min-inline-size: 0;
+  }
+
+.inzending-view .veld input, .inzending-view .veld select {
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.5rem;
+    background: var(--thema-achtergrond);
+    color: var(--thema-tekst);
+    font: inherit;
+  }
+
+.inzending-view .veld--breed {
+    grid-column: 1 / -1;
+  }
+
+.inzending-view .melding {
+    margin-block-start: 1rem;
+    font-weight: 600;
+  }
+
+.inzending-view .galerij {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+  }
+
+.inzending-view .inzending {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    padding: 0.85rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.75rem;
+    background: var(--thema-achtergrond);
+    min-inline-size: 0;
+  }
+
+.inzending-view .inzending.winnaar {
+    border-color: var(--thema-accent);
+    box-shadow: 0 0 0 2px var(--thema-accent-zacht);
+  }
+
+.inzending-view .inzending img, .inzending-view .inzending video {
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: 18rem;
+    border-radius: 0.5rem;
+    background: #000;
+    object-fit: cover;
+  }
+
+.inzending-view .geen-beeld {
+    margin: 0;
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--thema-tekst-zacht);
+  }
+
+.inzending-view .inzending-kop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+.inzending-view .badge {
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--thema-accent);
+    color: var(--thema-op-accent, #fff);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+.inzending-view .cijfers {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+.inzending-view .cijfer {
+    inline-size: 2.2rem;
+    block-size: 2.2rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.45rem;
+    background: var(--thema-paneel);
+    color: var(--thema-tekst);
+    font: inherit;
+    cursor: pointer;
+  }
+
+.inzending-view .cijfer.gekozen {
+    background: var(--thema-accent);
+    border-color: var(--thema-accent);
+    color: var(--thema-op-accent, #fff);
+    font-weight: 700;
+  }
+
+.inzending-view .acties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+.inzending-view .knop--gevaar {
+    border-color: var(--thema-gevaar, #a33);
+    color: var(--thema-gevaar, #a33);
+  }
+
+  @media (max-width: 480px) {
+.inzending-view .acties > * {
+      flex: 1 1 100%;
+    }
+  }

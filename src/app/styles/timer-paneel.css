@@ -1,0 +1,133 @@
+
+.timer-paneel {
+    display: grid;
+    gap: 2rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--thema-lijn);
+    border-radius: 1rem;
+    background: var(--thema-paneel);
+    min-inline-size: 0;
+  }
+
+.timer-paneel > * {
+    min-inline-size: 0;
+  }
+
+.timer-paneel h3 {
+    margin: 0 0 0.6rem;
+    font-size: 1.15rem;
+  }
+
+.timer-paneel p {
+    margin: 0;
+    line-height: 1.55;
+  }
+
+.timer-paneel .chip {
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 999px;
+    color: var(--thema-tekst-zwak);
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+.timer-paneel .chip.is-warn {
+    border-color: var(--thema-waarschuwing);
+    color: var(--thema-waarschuwing);
+  }
+
+.timer-paneel .vlak, .timer-paneel .config, .timer-paneel .problemen, .timer-paneel .status {
+    display: grid;
+    gap: 0.9rem;
+    padding: 1.25rem;
+    border-radius: 0.75rem;
+    background: var(--thema-paneel-2);
+    min-inline-size: 0;
+  }
+
+.timer-paneel .config ul, .timer-paneel .problemen ul {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding-inline-start: 1.1rem;
+    color: var(--thema-tekst-zwak);
+  }
+
+.timer-paneel .problemen {
+    border-left: 3px solid var(--thema-waarschuwing);
+  }
+
+.timer-paneel .keuze {
+    display: grid;
+    gap: 0.4rem;
+    max-inline-size: 28rem;
+    font-weight: 700;
+  }
+
+.timer-paneel .keuze select {
+    min-block-size: 2.75rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.5rem;
+    background: var(--thema-veld);
+    color: var(--thema-tekst);
+    font: inherit;
+  }
+
+.timer-paneel .zacht {
+    color: var(--thema-tekst-zwak);
+  }
+
+.timer-paneel .klein {
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+  }
+
+.timer-paneel .goed {
+    color: var(--thema-succes);
+    font-weight: 700;
+  }
+
+.timer-paneel .loopt {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    min-inline-size: 0;
+  }
+
+.timer-paneel .beeld-kolom, .timer-paneel .zij-kolom {
+    display: grid;
+    align-content: start;
+    gap: 1.25rem;
+    min-inline-size: 0;
+  }
+
+.timer-paneel .bediening {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+    gap: 0.75rem;
+  }
+
+.timer-paneel .knoppen, .timer-paneel .start-acties, .timer-paneel .projectie-acties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+.timer-paneel .groot {
+    min-block-size: 3.4rem;
+    padding-inline: 1.5rem;
+    font-size: 1.08rem;
+  }
+
+.timer-paneel .gevaar-knop {
+    border-color: var(--thema-gevaar);
+    color: var(--thema-gevaar);
+  }
+
+  @media (max-width: 860px) {
+.timer-paneel .loopt {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }

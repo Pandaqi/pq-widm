@@ -1,0 +1,101 @@
+@scope (.tool-modus) {
+.tool-modus {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 1rem;
+    margin: 0 0 1.75rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--thema-lijn);
+    border-left: 3px solid var(--thema-accent);
+    border-radius: 0.65rem;
+    background: var(--thema-paneel);
+  }
+
+  .tool-modus.is-actief {
+    border-left-color: var(--thema-accent);
+    background: var(--thema-accent-zacht);
+  }
+
+  .tool-modus.is-los {
+    border-left-color: var(--thema-waarschuwing);
+  }
+
+  .tool-modus-icoon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.3rem;
+    block-size: 2.3rem;
+    border-radius: 0.5rem;
+    background: var(--thema-paneel-2);
+    color: var(--thema-accent);
+  }
+
+  .tool-modus-tekst {
+    flex: 1 1 18rem;
+    min-width: 0;
+  }
+
+  .tool-modus h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.1rem;
+  }
+
+  .tool-modus p {
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+    line-height: 1.5;
+  }
+
+  .tool-instellingen {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0 0 1.75rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--thema-accent);
+    border-radius: 0.65rem;
+    background: var(--thema-paneel);
+  }
+
+  .tool-instellingen-kop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem 1rem;
+  }
+
+  .tool-instellingen-icoon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.3rem;
+    block-size: 2.3rem;
+    border-radius: 0.5rem;
+    background: var(--thema-paneel-2);
+    color: var(--thema-accent);
+  }
+
+  .tool-instellingen-tekst {
+    flex: 1 1 18rem;
+    min-width: 0;
+  }
+
+  .tool-instellingen-inhoud {
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--thema-lijn);
+  }
+
+  .tool-instellingen h2 {
+    margin: 0 0 0.3rem;
+    font-size: 1.15rem;
+  }
+
+  .tool-instellingen p {
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+    line-height: 1.5;
+  }
+}

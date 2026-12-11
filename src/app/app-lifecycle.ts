@@ -6,7 +6,6 @@ import { focusKop } from "./focus-kop";
 import { pasPaginaMetaToe } from "./pagina";
 import { huidigeRoute } from "./router";
 import { routePad } from "./routes";
-import { startPanelen } from "./panelen";
 import { koppelVerlatenWaarschuwing, moetWaarschuwen } from "./verlaten";
 import { zetWakker } from "./wakker";
 import { leesPakketten } from "./pakket-opslag";
@@ -116,7 +115,6 @@ export function focusRouteEffect(): void {
 
 export function startAppMount(): void {
   onMount(() => {
-    const stopPanelen = startPanelen();
     const sync = () => {
       app.route = huidigeRoute();
     };
@@ -242,7 +240,6 @@ export function startAppMount(): void {
       window.removeEventListener("online", opOnline);
       window.removeEventListener("offline", opOffline);
       clearInterval(molKlok);
-      stopPanelen();
       void zetWakker(false);
     };
   });

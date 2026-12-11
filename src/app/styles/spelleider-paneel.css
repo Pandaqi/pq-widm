@@ -1,0 +1,402 @@
+  .spelleider-paneel {
+    display: grid;
+    gap: 1.75rem;
+    min-width: 0;
+    margin-top: 2.5rem;
+  }
+
+  .paneel-kop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .paneel-kop h2 {
+    margin: 0.35rem 0 0.4rem;
+    font-size: clamp(2rem, 5vw, 2.6rem);
+    line-height: 1.05;
+  }
+
+  .paneel-kop .tool-intro {
+    max-width: 44rem;
+    margin: 0;
+  }
+
+  .kop-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .chip {
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 999px;
+    background: var(--thema-paneel);
+    color: var(--thema-tekst-zwak);
+    font-size: 0.82rem;
+  }
+
+  .chip.is-warn {
+    border-color: var(--thema-waarschuwing);
+    color: var(--thema-waarschuwing);
+  }
+
+  .startlijst {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .problemen {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--thema-waarschuwing);
+  }
+
+  .melding {
+    margin: 0;
+    padding: 0.8rem 1rem;
+    border-left: 3px solid var(--thema-gevaar);
+    background: var(--thema-paneel);
+    color: var(--thema-tekst);
+  }
+
+  .melding.is-goed {
+    border-left-color: var(--thema-accent);
+    background: var(--thema-accent-zacht);
+  }
+
+  .nood-banner {
+    border-color: var(--thema-gevaar);
+    border-left-width: 4px;
+  }
+
+  .nood-blok {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--thema-gevaar);
+    border-left-width: 4px;
+    border-radius: 0.85rem;
+    background: var(--thema-paneel);
+    min-width: 0;
+  }
+
+  .nood-tekst {
+    flex: 1 1 18rem;
+    min-width: 0;
+  }
+
+  .nood-tekst p {
+    margin: 0.35rem 0 0;
+    color: var(--thema-tekst-zwak);
+  }
+
+  .nood-tekst .meta {
+    color: var(--thema-tekst-zwak);
+  }
+
+  .nood-vraag {
+    flex: 1 1 16rem;
+    min-width: 0;
+  }
+
+  .nood-vraag p {
+    margin: 0 0 0.5rem;
+    font-weight: 700;
+  }
+
+  .regie-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+    min-width: 0;
+  }
+
+  .regie-kolom {
+    display: grid;
+    align-content: start;
+    gap: 1.75rem;
+    min-width: 0;
+  }
+
+  .regie-kolom > .kaart {
+    min-width: 0;
+    padding: 1.5rem;
+    gap: 0.85rem;
+  }
+
+  .regie-kolom h3 {
+    margin: 0;
+    font-size: 1.4rem;
+    line-height: 1.15;
+  }
+
+  .regie-kolom h4 {
+    margin: 0.5rem 0 0;
+    font-size: 1.15rem;
+  }
+
+  .preflight {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.7rem;
+    background: var(--thema-paneel-2);
+  }
+
+  .preflight summary {
+    cursor: pointer;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .preflight ul {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0.9rem 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .preflight label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    line-height: 1.4;
+  }
+
+  .preflight input {
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    margin-top: 0.15rem;
+    flex: none;
+  }
+
+  .draaiboek {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .draaiboek li {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.9rem 1rem;
+    border-left: 3px solid var(--thema-lijn);
+    border-radius: 0.5rem;
+    background: var(--thema-paneel-2);
+    min-width: 0;
+  }
+
+  .draaiboek li.is-actief {
+    border-left-color: var(--thema-accent);
+    background: var(--thema-accent-zacht);
+  }
+
+  .draaiboek li.is-klaar {
+    opacity: 0.72;
+  }
+
+  .draaiboek li.is-over {
+    border-left-color: var(--thema-waarschuwing);
+  }
+
+  .rij-kop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.75rem;
+    min-width: 0;
+  }
+
+  .rij-kop .klok {
+    color: var(--thema-accent);
+    font-family: var(--thema-font-cijfers);
+    font-size: 0.85rem;
+  }
+
+  .rij-kop .naam {
+    flex: 1 1 9rem;
+    min-width: 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .rij-kop .status,
+  .rij-kop .duur {
+    color: var(--thema-tekst-zwak);
+    font-size: 0.82rem;
+  }
+
+  .intro {
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+
+  .rij-acties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .overslaan {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.8rem;
+    border: 1px dashed var(--thema-lijn);
+    border-radius: 0.6rem;
+  }
+
+  .overslaan label {
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .overslaan input,
+  .pot-rij input,
+  .pot-correctie input,
+  .notitie textarea {
+    inline-size: 100%;
+    min-width: 0;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.45rem;
+    background: var(--thema-achtergrond);
+    color: var(--thema-tekst);
+  }
+
+  .notitie textarea {
+    resize: vertical;
+    min-block-size: 5.5rem;
+    font: inherit;
+  }
+
+  .fout {
+    margin: 0;
+    color: var(--thema-gevaar);
+    font-size: 0.9rem;
+  }
+
+  .actief-tijd {
+    margin: 0;
+    color: var(--thema-accent);
+    font-family: var(--thema-font-cijfers);
+    font-size: 1.05rem;
+  }
+
+  .actief-tijd.is-laat,
+  p.is-laat {
+    color: var(--thema-waarschuwing);
+    font-weight: 700;
+  }
+
+  .groot {
+    min-height: 3.2rem;
+    padding-inline: 1.4rem;
+    font-size: 1.05rem;
+  }
+
+  .notitie {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 0.6rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--thema-lijn);
+  }
+
+  .notitie label {
+    font-weight: 700;
+  }
+
+  .notitie .meta {
+    color: var(--thema-tekst-zwak);
+    line-height: 1.4;
+  }
+
+  .pot-groot {
+    margin: 0;
+    font-family: var(--thema-font-cijfers);
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 800;
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .pot-balk {
+    inline-size: 100%;
+    block-size: 1rem;
+    overflow: hidden;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 999px;
+    background: var(--thema-paneel-2);
+  }
+
+  .pot-balk span {
+    display: block;
+    block-size: 100%;
+    background: var(--thema-accent);
+    transition: width 320ms ease;
+  }
+
+  .pot-knoppen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .pot-knop {
+    flex: 1 1 8rem;
+    min-height: 3rem;
+    font-family: var(--thema-font-cijfers);
+    font-size: 1.1rem;
+  }
+
+  .pot-rij,
+  .pot-correctie {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .pot-rij label,
+  .pot-correctie label,
+  .check span {
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .pot-rij select {
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.45rem;
+    background: var(--thema-achtergrond);
+    color: var(--thema-tekst);
+    font: inherit;
+  }
+
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    line-height: 1.4;
+  }
+
+  .check input {
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    margin-top: 0.1rem;
+    flex: none;
+  }

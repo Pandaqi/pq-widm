@@ -39,6 +39,7 @@ import {
 import { normaliseer } from "../core/widm/normaliseer";
 import { parseWidm } from "../core/widm";
 import { testSessieVanSessie } from "./test-sessie";
+import type { MolpostUitkomst } from "./mol-sessie-delen/post";
 
 const MOL_SLEUTEL = "molSessie";
 
@@ -67,7 +68,7 @@ export function molSessieVanSessie(
   return isMolSessie(waarde) ? waarde : undefined;
 }
 
-function logRegel(
+export function logRegel(
   sessie: WidmSessieBestand,
   regel: string,
   nu = Date.now(),
@@ -89,7 +90,7 @@ function metMol(
   };
 }
 
-function metState(
+export function metState(
   sessie: WidmSessieBestand,
   mol: MolSessie,
   state: MolState,
@@ -98,7 +99,7 @@ function metState(
   return metMol(sessie, { ...mol, state });
 }
 
-function definitieVoor(
+export function definitieVoor(
   sessie: WidmSessieBestand,
   mol: MolSessie,
 ): MolDefinitie | undefined {
@@ -107,7 +108,7 @@ function definitieVoor(
   );
 }
 
-function canoniekeSpeler(
+export function canoniekeSpeler(
   sessie: WidmSessieBestand,
   speler: string,
 ): string | undefined {
@@ -221,87 +222,6 @@ export function molAutomatischSessie(
   return metState(sessie, mol, state);
 }
 
-export interface MolpostUitkomst {
-  sessie: WidmSessieBestand;
-  uitslag: MolUitslag;
-  bericht?: string;
-}
-
-/** Een speler stelt een vraag. Een fout laat de sessie ongemoeid. */
-export function molPostSessie(
-  sessie: WidmSessieBestand,
-  speler: string,
-  tekst: string,
-  nu = Date.now(),
-): MolpostUitkomst {
-  const mol = molSessieVanSessie(sessie);
-  const canoniek = canoniekeSpeler(sessie, speler);
-  const definitie = mol ? definitieVoor(sessie, mol) : undefined;
-  if (!mol || !canoniek || !definitie) {
-    return { sessie, uitslag: "onbekend" };
-  }
-  const uitkomst = stelMolpostVraag(
-    definitie,
-    mol.state,
-    canoniek,
-    tekst,
-    nu,
-  );
-  if (uitkomst.uitslag !== "ok") {
-    return {
-      sessie,
-      uitslag: uitkomst.uitslag,
-      ...(uitkomst.bericht ? { bericht: uitkomst.bericht } : {}),
-    };
-  }
-  return {
-    sessie: metState(sessie, mol, uitkomst.state),
-    uitslag: "ok",
-  };
-}
-
-/** Korte alias voor de speleractie in de app. */
-export function molpostVraagSessie(
-  sessie: WidmSessieBestand,
-  speler: string,
-  tekst: string,
-  nu = Date.now(),
-): WidmSessieBestand {
-  return molPostSessie(sessie, speler, tekst, nu).sessie;
-}
-
-export function molpostAntwoordSessie(
-  sessie: WidmSessieBestand,
-  vraagId: string,
-  tekst: string,
-  nu = Date.now(),
-  door: "mol" | "spelleider" = "spelleider",
-): WidmSessieBestand {
-  const mol = molSessieVanSessie(sessie);
-  if (!mol) return sessie;
-  const uitkomst = beantwoordMolpostVraag(mol.state, vraagId, tekst, nu, door);
-  if (uitkomst.uitslag !== "ok") return sessie;
-  return logRegel(
-    metState(sessie, mol, uitkomst.state),
-    "Molpost: een vraag is beantwoord.",
-  );
-}
-
-export function molpostVerwijderSessie(
-  sessie: WidmSessieBestand,
-  vraagId: string,
-): WidmSessieBestand {
-  const mol = molSessieVanSessie(sessie);
-  if (!mol) return sessie;
-  const state = verwijderMolpostVraag(mol.state, vraagId);
-  if (state === mol.state) return sessie;
-  return logRegel(
-    metState(sessie, mol, state),
-    "Molpost: een vraag is verwijderd.",
-  );
-}
-
-/** De spelleider geeft een hint vrij, eventueel met een gekozen betaler. */
 export function molHintSessie(
   sessie: WidmSessieBestand,
   hintId: string,
@@ -560,54 +480,7 @@ export function molJokerSessie(
 }
 
 /** De projectie voor één kijker. Zonder actieve mol is er niets te zien. */
-export function molVoorKijker(
-  sessie: WidmSessieBestand,
-  speler: string,
-  nu = Date.now(),
-): MolProjectie | null {
-  const mol = molSessieVanSessie(sessie);
-  if (!mol) return null;
-  const definitie = definitieVoor(sessie, mol);
-  if (!definitie) return null;
-  return molProjectie(definitie, mol.state, speler, { nu });
-}
 
-export interface MolRolbestandUitkomst {
-  tekst: string;
-  bestandsnaam: string;
-  rol: string;
-}
-
-/** Een persoonlijk `.widm-rol`-bestand voor één speler, zonder code. */
-export function molRolBestandSessie(
-  sessie: WidmSessieBestand,
-  speler: string,
-): MolRolbestandUitkomst | undefined {
-  const mol = molSessieVanSessie(sessie);
-  const canoniek = canoniekeSpeler(sessie, speler);
-  if (!mol || !canoniek) return undefined;
-  const definitie = definitieVoor(sessie, mol);
-  if (!definitie) return undefined;
-  const rol = rolBestandVoorSpeler(definitie, mol.state, canoniek);
-  if (!rol) return undefined;
-  return {
-    tekst: serialiseerRolBestand(rol),
-    bestandsnaam: bestandsnaamVoor(
-      `${sessie.naam}-rol-${canoniek}`,
-      "rol",
-    ),
-    rol: rol.rol,
-  };
-}
-
-/** Printbare kaarten: de open joinkaart of de dichte rolkaart. */
-export function molPrintSessie(
-  sessie: WidmSessieBestand,
-  soort: "rol" | "join" | "joker" | "vrijstelling",
-): string | undefined {
-  const mol = molSessieVanSessie(sessie);
-  if (!mol) return undefined;
-  const definitie = definitieVoor(sessie, mol);
-  if (!definitie) return undefined;
-  return molPrintHtml(definitie, mol.state, soort);
-}
+export type { MolpostUitkomst } from "./mol-sessie-delen/post";
+export * from "./mol-sessie-delen/post";
+export * from "./mol-sessie-delen/uitvoer";

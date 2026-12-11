@@ -1,0 +1,138 @@
+@scope (.media) {
+.media {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    margin: 1.5rem 0;
+  }
+
+  .media.projectie {
+    display: block;
+    margin: 0;
+  }
+
+  .projectie-balk {
+    position: fixed;
+    z-index: 20;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    max-inline-size: calc(100vw - 1.5rem);
+    padding: 0.4rem;
+    border-radius: 0.6rem;
+    background: rgb(0 0 0 / 70%);
+    color: #fff;
+    opacity: 0.4;
+    transition: opacity 150ms ease;
+  }
+
+  .projectie-balk:hover,
+  .projectie-balk:focus-within {
+    opacity: 1;
+  }
+
+  .projectie-balk p {
+    margin: 0 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  .projectie-balk .knop {
+    min-height: 2.4rem;
+  }
+
+  .kop h1 {
+    margin: 0.15rem 0 0.4rem;
+    font-size: 2rem;
+  }
+
+  .kop .uitleg {
+    max-width: 46rem;
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+    line-height: 1.55;
+  }
+
+  .paneel {
+    padding: 1.5rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.9rem;
+    background: var(--thema-paneel);
+  }
+
+  .balk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .balk h2,
+  .media-paneel .paneel-kop h2 {
+    margin: 0;
+  }
+
+  .media-paneel > .paneel-kop {
+    align-items: baseline;
+    margin-bottom: 1rem;
+  }
+
+  .status {
+    margin: 0;
+    color: var(--thema-tekst-zwak);
+    font-family: var(--thema-font-cijfers);
+  }
+
+  .voorbeeld-hint {
+    margin: 0 0 1rem;
+    color: var(--thema-tekst-zwak);
+  }
+
+  .melding {
+    margin: 1rem 0 0;
+    padding: 0.7rem 0.9rem;
+    border-left: 3px solid var(--thema-waarschuwing, #d97706);
+    background: var(--thema-accent-zacht);
+    color: var(--thema-tekst);
+  }
+
+  .alleen-spelleider {
+    display: grid;
+    place-content: center;
+    gap: 1rem;
+    min-height: 100vh;
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .alleen-spelleider h1 {
+    margin: 0;
+    font-size: clamp(2rem, 6vw, 4rem);
+  }
+
+  .alleen-spelleider p {
+    max-width: 40rem;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 720px) {
+    .paneel {
+      padding: 1.25rem;
+    }
+
+    .knop {
+      flex: 1 1 auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .projectie-balk {
+      transition: none;
+    }
+  }
+}

@@ -1,4 +1,5 @@
 ﻿<script lang="ts">
+  import "./styles/timer-paneel.css";
   import { t } from "../core/i18n";
   import {
     actieveFase,
@@ -18,6 +19,7 @@
   } from "../core/timer";
   import { ontgrendelGeluid, speelCue } from "./geluid";
   import TimerWeergave from "./TimerWeergave.svelte";
+  import Paneel from "./Paneel.svelte";
   import "./teksten/timer";
   import "./teksten/timer-en-lader";
 
@@ -182,21 +184,24 @@
   }
 </script>
 
-<section class="timer-paneel" aria-labelledby="timer-kop">
-  <div class="paneel-kop">
-    <div>
-      <span class="meta">{t("timerpaneel.meta")}</span>
-      <h2 id="timer-kop">{t("timerpaneel.titel")}</h2>
-      <p class="intro">{t("timerpaneel.intro")}</p>
-    </div>
-    {#if actief}
-      <span class="chip" class:is-warn={!verbonden}>
-        {verbonden
-          ? t("timerpaneel.projectie.verbonden")
-          : t("timerpaneel.projectie.geen")}
-      </span>
-    {/if}
-  </div>
+{#snippet timerActies()}
+  {#if actief}
+    <span class="chip" class:is-warn={!verbonden}>
+      {verbonden
+        ? t("timerpaneel.projectie.verbonden")
+        : t("timerpaneel.projectie.geen")}
+    </span>
+  {/if}
+{/snippet}
+
+<Paneel
+  klasse="timer-paneel"
+  id="timer-kop"
+  titel={t("timerpaneel.titel")}
+  boven={t("timerpaneel.meta")}
+  uitleg={t("timerpaneel.intro")}
+  acties={timerActies}
+>
 
   {#if timers.length === 0}
     <div class="vlak leeg">
@@ -421,164 +426,4 @@
       </div>
     </div>
   {/if}
-</section>
-
-<style>
-  .timer-paneel {
-    display: grid;
-    gap: 2rem;
-    padding: clamp(1.25rem, 3vw, 2rem);
-    border: 1px solid var(--thema-lijn);
-    border-radius: 1rem;
-    background: var(--thema-paneel);
-    min-inline-size: 0;
-  }
-
-  .timer-paneel > * {
-    min-inline-size: 0;
-  }
-
-  .paneel-kop {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  h2 {
-    margin: 0.15rem 0 0.4rem;
-    font-size: clamp(1.6rem, 3.4vw, 2rem);
-  }
-
-  h3 {
-    margin: 0 0 0.6rem;
-    font-size: 1.15rem;
-  }
-
-  p {
-    margin: 0;
-    line-height: 1.55;
-  }
-
-  .intro {
-    max-inline-size: 46ch;
-    color: var(--thema-tekst-zwak);
-  }
-
-  .chip {
-    padding: 0.35rem 0.7rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 999px;
-    color: var(--thema-tekst-zwak);
-    font-size: 0.82rem;
-    white-space: nowrap;
-  }
-
-  .chip.is-warn {
-    border-color: var(--thema-waarschuwing);
-    color: var(--thema-waarschuwing);
-  }
-
-  .vlak,
-  .config,
-  .problemen,
-  .status {
-    display: grid;
-    gap: 0.9rem;
-    padding: 1.25rem;
-    border-radius: 0.75rem;
-    background: var(--thema-paneel-2);
-    min-inline-size: 0;
-  }
-
-  .config ul,
-  .problemen ul {
-    display: grid;
-    gap: 0.35rem;
-    margin: 0;
-    padding-inline-start: 1.1rem;
-    color: var(--thema-tekst-zwak);
-  }
-
-  .problemen {
-    border-left: 3px solid var(--thema-waarschuwing);
-  }
-
-  .keuze {
-    display: grid;
-    gap: 0.4rem;
-    max-inline-size: 28rem;
-    font-weight: 700;
-  }
-
-  .keuze select {
-    min-block-size: 2.75rem;
-    padding: 0.45rem 0.6rem;
-    border: 1px solid var(--thema-lijn);
-    border-radius: 0.5rem;
-    background: var(--thema-veld);
-    color: var(--thema-tekst);
-    font: inherit;
-  }
-
-  .zacht {
-    color: var(--thema-tekst-zwak);
-  }
-
-  .klein {
-    font-size: 0.82rem;
-    overflow-wrap: anywhere;
-  }
-
-  .goed {
-    color: var(--thema-succes);
-    font-weight: 700;
-  }
-
-  .loopt {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: 1.5rem;
-    min-inline-size: 0;
-  }
-
-  .beeld-kolom,
-  .zij-kolom {
-    display: grid;
-    align-content: start;
-    gap: 1.25rem;
-    min-inline-size: 0;
-  }
-
-  .bediening {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
-    gap: 0.75rem;
-  }
-
-  .knoppen,
-  .start-acties,
-  .projectie-acties {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
-  .groot {
-    min-block-size: 3.4rem;
-    padding-inline: 1.5rem;
-    font-size: 1.08rem;
-  }
-
-  .gevaar-knop {
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
-  }
-
-  @media (max-width: 860px) {
-    .loopt {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-</style>
+</Paneel>
