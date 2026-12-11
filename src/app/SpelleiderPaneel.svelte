@@ -608,6 +608,8 @@
                 {@const rij = plan.find((regel) => regel.id === item.id)}
                 {@const itemStand = toestand.draaiboek[item.id]}
                 <li
+                  id={`draaiboek-${item.id}`}
+                  tabindex="-1"
                   class:is-actief={toestand.actief === item.id}
                   class:is-klaar={itemStand?.status === "klaar"}
                   class:is-over={itemStand?.status === "overgeslagen"}

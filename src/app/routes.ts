@@ -144,11 +144,15 @@ function routeVanDelen(delen: string[]): Route {
   if (eerste === "nieuw") {
     return { naam: "nieuw" };
   }
+  // De losse spelleiderspagina bestaat niet meer. De home pagina is het
+  // dashboard voor de spelleider. Oude links blijven werken.
+  if (eerste === "spelleider") {
+    return { naam: "hub" };
+  }
   if (
     eerste === "help" ||
     eerste === "thema" ||
     eerste === "instellingen" ||
-    eerste === "spelleider" ||
     eerste === "speler" ||
     eerste === "scherm" ||
     eerste === "rol"

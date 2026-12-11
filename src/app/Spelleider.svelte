@@ -1759,7 +1759,7 @@
 
 <section class="spelleider-pagina" aria-labelledby="lobby-kop">
   <span class="meta">{t("verbinding.meta")}</span>
-  <h1 id="lobby-kop">{t("verbinding.titel")}</h1>
+  <h2 id="lobby-kop">{t("verbinding.titel")}</h2>
   <p class="tool-intro">{t("verbinding.intro")}</p>
 
   {#if !sessie}
@@ -2122,7 +2122,7 @@
     min-width: 0;
   }
 
-  .spelleider-pagina h1 {
+  .spelleider-pagina h2 {
     margin: 0;
     font-size: clamp(1.8rem, 5vw, 2.8rem);
   }

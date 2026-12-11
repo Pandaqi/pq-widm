@@ -99,6 +99,90 @@ export const kernUiTekstenEn = {
   "tool.modus.instellen.uitleg":
     "Change this helper here. The view below updates right away.",
   "tool.modus.instellen.klaar": "Done",
+
+  "modus.start": "Start",
+  "modus.editen": "Editing",
+  "modus.spelen": "Playing",
+  "modus.afterparty": "Afterparty",
+  "modus.context": "{modus}: {naam}",
+  "modus.verlaat.spelen": "Stop playing",
+  "modus.verlaat.editen": "Stop editing",
+  "modus.verlaat.afterparty": "Stop the afterparty",
+  "modus.confirm.spelen":
+    "Stop playing? The evening is paused and stays saved.",
+  "modus.confirm.editen":
+    "Stop editing? The package stays saved at the bottom of your start page.",
+  "modus.confirm.afterparty":
+    "Stop the afterparty? The evening moves to the archive.",
+  "modus.klaar.spelen": "The evening is paused. You can continue editing.",
+  "modus.klaar.editen": "You stopped editing. Your package is ready.",
+  "modus.klaar.afterparty": "The evening is in the archive.",
+
+  "dashboard.titel": "Dashboard",
+  "dashboard.intro": "Everything you need right now, in one place.",
+  "dashboard.pot": "Pot",
+  "dashboard.potVan": "of {bedrag}",
+  "dashboard.spelers": "Players",
+  "dashboard.afgevallen": "eliminated",
+  "dashboard.opdrachten": "Challenges",
+  "dashboard.opdracht": "Challenge {nummer}",
+  "dashboard.nu": "Now playing",
+  "dashboard.volgende": "Next",
+  "dashboard.geenActief": "No challenge is active yet.",
+  "dashboard.status.teDoen": "To do",
+  "dashboard.status.bezig": "Active",
+  "dashboard.status.klaar": "Done",
+  "dashboard.status.overgeslagen": "Skipped",
+  "dashboard.naarDraaiboek": "Go to the run sheet",
+  "dashboard.opdrachtStart": "Start",
+  "dashboard.opdrachtStop": "Stop",
+  "dashboard.opdrachtOpen": "Open",
+  "dashboard.stop": "Stop playing",
+  "dashboard.afronden": "Finish the evening",
+  "dashboard.afrondenConfirm":
+    "Finish the evening? You go to the afterparty next.",
+  "dashboard.geenOpdrachten":
+    "This package has no challenges and no run sheet yet.",
+  "dashboard.klaarVan": "{klaar} of {totaal} challenges done",
+  "dashboard.verbonden": "Connected",
+  "dashboard.los": "Not connected",
+
+  "hub.editen.titel": "You are editing",
+  "hub.editen.intro":
+    "Your package is ready. Test it, change it, and start the evening when you are happy.",
+  "hub.editen.open": "Open the package",
+  "hub.editen.bewerk": "Edit the text",
+  "hub.editen.start": "Start the evening",
+  "hub.editen.stop": "Stop editing",
+  "hub.editen.geenTools": "This package uses no helpers yet.",
+  "hub.editen.andere": "Other packages",
+  "hub.editen.andereUitleg":
+    "You work on one package at a time. The other packages stay here and are kept.",
+  "hub.editen.opdrachten": "Challenges in this package",
+  "hub.editen.geenOpdrachten": "This package has no challenges yet.",
+  "hub.editen.naarOpdracht": "Open the challenge",
+
+  "afterparty.titel": "Afterparty",
+  "afterparty.intro":
+    "Everything you did together, in one place. Watch it, present it or save it.",
+  "afterparty.tijdlijn": "The timeline",
+  "afterparty.tijdlijnUitleg":
+    "From the start to the last event, in order of time.",
+  "afterparty.leeg": "There is nothing to talk about yet.",
+  "afterparty.samenvatting": "The evening in numbers",
+  "afterparty.pot": "In the pot: {bedrag}",
+  "afterparty.spelers": "{aantal} players",
+  "afterparty.opdrachten": "{aantal} challenges",
+  "afterparty.gebeurtenissen": "{aantal} events",
+  "afterparty.afvallers": "Eliminated: {namen}",
+  "afterparty.geenAfvallers": "No one was eliminated.",
+  "afterparty.herinneringen": "Memories",
+  "afterparty.herinneringenUitleg":
+    "Watch the messages, recordings and other moments that were saved during the evening.",
+  "afterparty.opnieuw": "Play the evening again",
+  "afterparty.opnieuwConfirm":
+    "Play the same evening again with the same players? The result and the pot start empty.",
+  "afterparty.stop": "Stop the afterparty",
 } as const satisfies Record<string, Bericht>;
 
 registreerTeksten(kernUiTekstenEn, "en");

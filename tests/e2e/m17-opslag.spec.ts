@@ -174,7 +174,10 @@ test("een volle opslag geeft een duidelijke melding zonder crash", async ({
 }) => {
   await seedSessie(page);
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Pauzeer" })).toBeVisible();
+  const stop = page
+    .locator(".dashboard")
+    .getByRole("button", { name: "Stop met spelen" });
+  await expect(stop).toBeVisible();
 
   await page.evaluate(() => {
     const origineel = Storage.prototype.setItem;
@@ -196,7 +199,8 @@ test("een volle opslag geeft een duidelijke melding zonder crash", async ({
   });
   expect(geblokkeerd, "de proefopslag wordt echt geweigerd").toBe(true);
 
-  await page.getByRole("button", { name: "Pauzeer" }).click();
+  page.once("dialog", (dialog) => void dialog.accept());
+  await stop.click();
   const fout = page.locator(".opslag-fout");
   await expect(fout).toBeVisible();
   await expect(fout).toContainText("De app kon niet alles bewaren.");

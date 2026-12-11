@@ -43,7 +43,12 @@ import "../src/tools/mol/teksten";
 import "../src/tools/portofoon/teksten";
 import "../src/tools/timer/teksten";
 import type { BunPlugin } from "bun";
-import { sitemapXml } from "../src/app/pagina";
+import {
+  seoVoorPad,
+  sitemapXml,
+  statischeMetaHtml,
+  statischeTitelHtml,
+} from "../src/app/pagina";
 import { svelteCompile } from "./svelte-compile";
 
 process.env.NODE_ENV = "production";
@@ -310,9 +315,17 @@ function metBody(html: string, attribuut: string): string {
 function sitePagina(html: string, route: string): string {
   const diepte = route.split("/").filter(Boolean).length;
   const voorvoegsel = "../".repeat(diepte);
+  const canonical = seoVoorPad(route).url;
   const pagina = html
     .replaceAll("./app.css", `${voorvoegsel}app.css`)
-    .replaceAll("./app.js", `${voorvoegsel}app.js`);
+    .replaceAll("./app.js", `${voorvoegsel}app.js`)
+    .replace(/<title>.*?<\/title>/, statischeTitelHtml(route))
+    /* The app also updates this at runtime, but the raw HTML must already name
+       its own URL: crawlers and link previews do not run the router. */
+    .replace(
+      "</head>",
+      `  ${statischeMetaHtml(route)}\n  <link rel="canonical" href="${canonical}" />\n  </head>`,
+    );
   return metBody(pagina, `data-route="${route}"`);
 }
 

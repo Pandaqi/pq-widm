@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openPaneel, seedSessie } from "./helpers";
+import { openPaneel, seedAlleenLokaal, seedSessie } from "./helpers";
 
 /** Een klein pakket per taal. De bestandsnaam en `Taal` zeggen welke taal het is. */
 function bewaardPakket(
@@ -21,7 +21,7 @@ function bewaardPakket(
 }
 
 test("de app wisselt van taal en onthoudt de keuze", async ({ page }) => {
-  await seedSessie(page);
+  await seedAlleenLokaal(page);
   await page.goto("/");
 
   await expect(
@@ -85,7 +85,7 @@ test("de taalkeuze staat ook bij de instellingen", async ({ page }) => {
 });
 
 test("taalvarianten van een pakket wisselen mee", async ({ page }) => {
-  await seedSessie(page);
+  await seedAlleenLokaal(page);
   await page.addInitScript(
     ([nederlands, engels]) => {
       localStorage.setItem(
@@ -110,7 +110,7 @@ test("taalvarianten van een pakket wisselen mee", async ({ page }) => {
 });
 
 test("de drie demo's wisselen mee van taal", async ({ page }) => {
-  await seedSessie(page);
+  await seedAlleenLokaal(page);
   await page.goto("/");
   await openPaneel(page, "Galerij");
   await expect(
@@ -133,7 +133,7 @@ test("de drie demo's wisselen mee van taal", async ({ page }) => {
 });
 
 test("een taalwissel herlaadt de app niet", async ({ page }) => {
-  await seedSessie(page);
+  await seedAlleenLokaal(page);
   await page.goto("/");
   await page.evaluate(() => {
     (window as Window & { __taalProef?: string }).__taalProef = "blijft";
@@ -151,7 +151,7 @@ test("een taalwissel herlaadt de app niet", async ({ page }) => {
 
 test("de taalkiezer past op 320 pixels zonder overloop", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await seedSessie(page);
+  await seedAlleenLokaal(page);
   await page.goto("/");
   await expect(page.getByLabel("Taal")).toBeVisible();
   const overloop = await page.evaluate(

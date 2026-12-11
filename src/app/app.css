@@ -394,19 +394,63 @@ section.is-ingeklapt {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  min-height: 2rem;
-  padding: 0.2rem 0.6rem;
+  block-size: 2rem;
+  padding: 0 0.6rem;
   border: 1px solid var(--thema-lijn);
   border-radius: 999px;
   color: var(--thema-tekst-zwak);
   font-size: 0.78rem;
+  line-height: 1;
   white-space: nowrap;
 }
 
-.modus-chip.is-actief {
+.modus-chip--spelen,
+.modus-chip--afterparty {
   border-color: var(--thema-accent);
   background: var(--thema-accent-zacht);
   color: var(--thema-tekst);
+}
+
+.modus-chip--editen {
+  color: var(--thema-tekst);
+}
+
+.modus-rol {
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.modus-label {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.modus-opdracht {
+  display: inline-block;
+  max-inline-size: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+.nav-verlaat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: 2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--thema-gevaar);
+  font: inherit;
+  cursor: pointer;
+}
+
+.nav-verlaat:hover {
+  text-decoration: underline;
 }
 
 .site-nav .snel-kop {
@@ -417,8 +461,28 @@ section.is-ingeklapt {
 }
 
 @media (max-width: 48rem) {
-  .modus-chip {
+  .site-header {
+    gap: 0.5rem;
+  }
+
+  .modus-rol {
     display: none;
+  }
+
+  .modus-opdracht {
+    max-inline-size: 5rem;
+  }
+
+  .modus-chip {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    padding-inline: 0.45rem;
+    font-size: 0.72rem;
+  }
+
+  .taal-kiezer select {
+    max-inline-size: 5.5rem;
+    padding-inline: 0.25rem;
   }
 }
 

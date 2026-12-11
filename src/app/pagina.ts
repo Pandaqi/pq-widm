@@ -69,6 +69,49 @@ export function seoVoorRoute(route: Route): SeoGegevens {
   return seoVoorPad(routePad(route));
 }
 
+function escapeAttr(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/** The document title for crawlers, before the app runs. */
+export function statischeTitelHtml(pad: string): string {
+  return `<title>${escapeAttr(seoVoorPad(pad).titel)}</title>`;
+}
+
+/** Metadata that crawlers and link previews see without running the app. */
+export function statischeMetaHtml(pad: string): string {
+  const seo = seoVoorPad(pad);
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: seo.titel,
+    description: seo.beschrijving,
+    url: seo.url,
+    applicationCategory: "GameApplication",
+    operatingSystem: "Any",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+  }).replace(/</g, "\\u003c");
+  return [
+    `<meta name="description" content="${escapeAttr(seo.beschrijving)}">`,
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:site_name" content="${escapeAttr(BRAND.name)}">`,
+    `<meta property="og:locale" content="nl_NL">`,
+    `<meta property="og:title" content="${escapeAttr(seo.titel)}">`,
+    `<meta property="og:description" content="${escapeAttr(seo.beschrijving)}">`,
+    `<meta property="og:url" content="${escapeAttr(seo.url)}">`,
+    `<meta property="og:image" content="${DEELBEELD}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="twitter:title" content="${escapeAttr(seo.titel)}">`,
+    `<meta name="twitter:description" content="${escapeAttr(seo.beschrijving)}">`,
+    `<meta name="twitter:image" content="${DEELBEELD}">`,
+    `<script type="application/ld+json">${jsonLd}</script>`,
+  ].join("\n  ");
+}
+
 /** De sitemap met alle echte pagina's van de site. */
 export function sitemapXml(paden: readonly string[]): string {
   const urls = paden.map((pad) => {

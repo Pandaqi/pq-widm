@@ -61,12 +61,20 @@ test("de demo-avond start, speelt de eerste opdracht en sluit af", async ({
   await expect(codePaneel).toContainText("Voer de code van het hek in.");
 
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Rond af" })).toBeVisible();
-  await page.getByRole("button", { name: "Rond af" }).click();
+  page.once("dialog", (dialog) => void dialog.accept());
   await expect(
-    page.locator(".sessie-kop .meta").filter({ hasText: "Afgerond" }).first(),
+    page.locator(".dashboard").getByRole("button", {
+      name: "Rond de avond af",
+    }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Heropen" })).toBeVisible();
+  await page
+    .locator(".dashboard")
+    .getByRole("button", { name: "Rond de avond af" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Nabespreken", level: 1 }),
+  ).toBeVisible();
+  await expect(page.locator(".modus-chip")).toContainText("Afterparty");
 
   await page.setViewportSize({ width: 320, height: 800 });
   const overloop = await page.evaluate(

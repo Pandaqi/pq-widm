@@ -178,7 +178,7 @@ test("print verbergt de navigatie en houdt de inhoud", async ({ page }) => {
   await expect(page.locator(".site-header")).toBeHidden();
   await expect(page.locator(".site-footer")).toBeHidden();
   await expect(
-    page.getByRole("heading", { name: "Bereid je avond voor." }),
+    page.getByRole("heading", { name: "Dashboard", level: 1 }),
   ).toBeVisible();
 });
 

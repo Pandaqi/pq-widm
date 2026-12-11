@@ -274,7 +274,7 @@ test("de zeven opdrachtvormen werken op een telefoon", async ({ browser }) => {
     page.getByText("Kost 2 punten. De spelleider rekent dit af."),
   ).toBeVisible();
   await expect(page.getByText("De mol mag liegen.")).toBeVisible();
-  await page.getByText("Spelleider", { exact: true }).click();
+  await page.locator("summary", { hasText: "Spelleider" }).click();
   await expect(
     page.getByText("De mol liegt.", { exact: true }),
   ).toBeVisible();

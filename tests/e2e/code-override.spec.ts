@@ -63,8 +63,14 @@ test("een pakketoverride vervangt de losse codepagina", async ({ page }) => {
   await expect(page).toHaveURL(/#\/pakket\//);
 
   await page.getByRole("link", { name: "Home", exact: true }).click();
-  await openPaneel(page, "Hulpmiddelen");
-  await page.getByRole("link", { name: "Open code", exact: true }).click();
+  // De home staat in de editmodus: de hulpmiddelen van dit pakket staan
+  // meteen open, zonder de ingeklapte launcher van de startmodus.
+  await page
+    .getByRole("region", { name: "Hulpmiddelen" })
+    .getByRole("article")
+    .filter({ hasText: "Code" })
+    .getByRole("link", { name: "Instellen" })
+    .click();
 
   await expect(page).toHaveURL(/\/tool\/code\/?$/);
   await expect(page.locator(".eigen-code")).toContainText(

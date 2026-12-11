@@ -41,6 +41,11 @@ describe("hash-routes", () => {
     expect(routeVanPad("/nieuw/")).toEqual({ naam: "nieuw" });
   });
 
+  test("de oude spelleiderspagina opent het dashboard", () => {
+    expect(leesRoute("#/spelleider")).toEqual({ naam: "hub" });
+    expect(routeVanPad("/spelleider/")).toEqual({ naam: "hub" });
+  });
+
   test("maakt van een onbekende route geen crash", () => {
     expect(leesRoute("#/bestaat-niet")).toEqual({
       naam: "onbekend",

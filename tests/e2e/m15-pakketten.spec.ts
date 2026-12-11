@@ -94,6 +94,10 @@ test("start opent de startwizard en een kopie laadt de code", async ({
     page.getByRole("heading", { name: "Start de avond" }),
   ).toBeVisible();
 
+  // Terug naar de startmodus: na het starten staat de home op editmodus.
+  await page.evaluate(() =>
+    localStorage.removeItem("pqwidm:v1:actief-pakket"),
+  );
   await page.goto("/");
   await openPaneel(page, "Galerij");
   await galerij
@@ -171,9 +175,10 @@ test("annuleren wist een hersteld galerijpakket niet", async ({ page }) => {
     ) as Array<Record<string, unknown>>;
     if (bewaard[0]) bewaard[0].vertrouwd = false;
     localStorage.setItem("pqwidm:pakketten", JSON.stringify(bewaard));
+    localStorage.removeItem("pqwidm:v1:actief-pakket");
   });
-  await page.reload();
   await page.goto("/#/");
+  await page.reload();
   await openPaneel(page, "Galerij");
 
   await galerij

@@ -4,6 +4,29 @@ const ruweBasis = process.env.DOCS_BASE ?? "/pq-widm/";
 const metSlash = ruweBasis.endsWith("/") ? ruweBasis : `${ruweBasis}/`;
 const base = metSlash.startsWith("/") ? metSlash : `/${metSlash}`;
 
+// The docs are published to GitHub Pages. DOCS_URL lets another host (for
+// example a custom domain) take over without touching the path logic.
+const origin = (process.env.DOCS_URL ?? "https://pandaqi.github.io").replace(/\/$/, "");
+const site = `${origin}${base}`;
+
+/** The URL VitePress serves this page at, including the base path. */
+function canonicalUrl(relativePath: string): string {
+  const clean = relativePath
+    .replace(/(^|\/)index\.md$/, "$1")
+    .replace(/\.md$/, "");
+  return `${site}${clean}`;
+}
+
+const beschrijving =
+  "Hulpmiddel voor een Wie is de Mol?-achtige avond. Handleiding, pakketformaat en release.";
+
+function titelVanPad(relativePath: string): string {
+  const bestand = relativePath.replace(/\.md$/, "").split("/").pop() ?? "";
+  if (!bestand || bestand === "index") return "";
+  const woorden = bestand.replace(/-/g, " ");
+  return woorden.charAt(0).toUpperCase() + woorden.slice(1);
+}
+
 const ontwikkelaar = [
   {
     text: "Ontwikkelaar",
@@ -20,11 +43,27 @@ const ontwikkelaar = [
 export default defineConfig({
   lang: "nl-NL",
   title: "PQ WIDM",
-  description:
-    "Hulpmiddel voor een Wie is de Mol?-achtige avond. Handleiding, pakketformaat en release.",
+  description: beschrijving,
   base,
   cleanUrls: true,
   lastUpdated: true,
+  sitemap: { hostname: site },
+  transformPageData(pageData) {
+    pageData.frontmatter.head ??= [];
+    pageData.frontmatter.head.push([
+      "link",
+      { rel: "canonical", href: canonicalUrl(pageData.relativePath) },
+    ]);
+    if (!pageData.frontmatter.description) {
+      const titel =
+        pageData.title ??
+        pageData.frontmatter.title ??
+        titelVanPad(pageData.relativePath);
+      const tekst = titel ? `${titel} — ${beschrijving}` : beschrijving;
+      pageData.description = tekst;
+      pageData.frontmatter.description = tekst;
+    }
+  },
   head: [
     ["link", { rel: "icon", href: `${base}logo.svg`, type: "image/svg+xml" }],
     ["meta", { name: "theme-color", content: "#1f5c40" }],

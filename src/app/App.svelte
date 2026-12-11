@@ -29,6 +29,7 @@
     kiesStartTaal,
     laadTaal,
     t,
+    type BerichtSleutel,
   } from "../core/i18n";
   import { ToolRegistry } from "../core/tool-registry";
   import { decodeerDeel } from "../core/widm/delen";
@@ -60,6 +61,8 @@
     themaStartMelding,
   } from "../core/thema";
   import Hub from "./Hub.svelte";
+  import Dashboard from "./Dashboard.svelte";
+  import Afterparty from "./Afterparty.svelte";
   import Icoon from "./Icoon.svelte";
   import ToolIcoon from "./ToolIcoon.svelte";
   import Placeholder from "./Placeholder.svelte";
@@ -89,6 +92,7 @@
     type AppInstellingen,
   } from "./instellingen";
   import { leesRol, rolHeeftToegang, rolUrl, type Rol } from "./rol";
+  import { bepaalModus, verlaatModus, type Modus } from "../core/modus";
   import {
     bouwDeelLink,
     kamerOpslagMislukt,
@@ -328,6 +332,8 @@
   let opslagLaag = $state<OpslagLaag>("lokaal");
   let instellingen = $state<AppInstellingen>({ ...STANDAARD_INSTELLINGEN });
   let rol = $state<Rol>("spelleider");
+  const ACTIEF_PAKKET_SLEUTEL = "pqwidm:v1:actief-pakket";
+  let actiefPakketId = $state(leesActiefPakketId());
   let onboardingGezien = $state(true);
   let themaId = $state(STANDAARD_THEMA_ID);
   let online = $state(true);
@@ -444,6 +450,62 @@
   let hubPakketten = $derived(
     groepeerPakketten(pakketten, huidigeTaal()).map((groep) => groep.record),
   );
+  let actiefPakket = $derived(
+    hubPakketten.find((pakket) => pakket.id === actiefPakketId) ?? null,
+  );
+  let modus = $derived(
+    bepaalModus({
+      sessieStatus: actieveSessie?.status ?? null,
+      heeftPakket: actiefPakket !== null,
+    }),
+  );
+  let modusNaam = $derived(actieveSessie?.naam ?? actiefPakket?.naam ?? "");
+  let actieveOpdracht = $derived.by(() => {
+    const id = hostSpelleider?.state.actief;
+    if (!id) return "";
+    const definitie =
+      hostSpelleiders.find(
+        (item) => item.toolId === hostSpelleider?.toolId,
+      ) ?? hostSpelleiders[0];
+    return definitie?.draaiboek.find((item) => item.id === id)?.naam ?? "";
+  });
+  let sessiePakket = $derived.by(() => {
+    const sessie = hostSessie;
+    if (!sessie) return actiefPakket?.pakket ?? null;
+    const installatieId = sessie.pakket.installatieId;
+    const record = installatieId
+      ? pakketten.find((pakket) => pakket.id === installatieId)
+      : undefined;
+    if (record) return record.pakket;
+    try {
+      return parseWidm(sessie.pakket.tekst).pakket;
+    } catch {
+      return null;
+    }
+  });
+  const MODUS_TEKST: Record<Modus, BerichtSleutel> = {
+    start: "modus.start",
+    editen: "modus.editen",
+    spelen: "modus.spelen",
+    afterparty: "modus.afterparty",
+  };
+  const VERLAAT_TEKST: Record<Modus, BerichtSleutel> = {
+    start: "modus.start",
+    editen: "modus.verlaat.editen",
+    spelen: "modus.verlaat.spelen",
+    afterparty: "modus.verlaat.afterparty",
+  };
+  const KLAAR_TEKST: Record<Modus, BerichtSleutel> = {
+    start: "modus.start",
+    editen: "modus.klaar.editen",
+    spelen: "modus.klaar.spelen",
+    afterparty: "modus.klaar.afterparty",
+  };
+  const ROL_TEKST: Record<Rol, BerichtSleutel> = {
+    spelleider: "rol.spelleider",
+    speler: "rol.speler",
+    scherm: "rol.scherm",
+  };
   let schermLink = $state("");
   let toonOnboarding = $derived(!onboardingGezien && sessies.length === 0);
   let toegang = $derived(rolHeeftToegang(rol, route));
@@ -516,6 +578,14 @@
 
   $effect(() => {
     pasPaginaMetaToe(route);
+  });
+
+  // Wie een pakket opent, gaat verder met dat ene pakket. De home pagina
+  // toont daarna de editmodus voor precies dit pakket.
+  $effect(() => {
+    if (route.naam !== "pakket") return;
+    if (actiefPakketId === route.id) return;
+    zetActiefPakket(route.id);
   });
 
   $effect(() => {
@@ -697,6 +767,98 @@
     }, 8000);
   }
 
+  function leesActiefPakketId(): string | null {
+    try {
+      return localStorage.getItem(ACTIEF_PAKKET_SLEUTEL);
+    } catch {
+      return null;
+    }
+  }
+
+  function zetActiefPakket(id: string | null): void {
+    if (actiefPakketId === id) return;
+    actiefPakketId = id;
+    try {
+      if (id) localStorage.setItem(ACTIEF_PAKKET_SLEUTEL, id);
+      else localStorage.removeItem(ACTIEF_PAKKET_SLEUTEL);
+    } catch {
+      // De keuze geldt dan alleen tot de volgende herlaad.
+    }
+  }
+
+  /**
+   * De knop in de header verlaat de huidige modus. Een avond wordt eerst
+   * gepauzeerd, zodat er nooit iets verloren gaat.
+   */
+  function verlaatHuidigeModus(): void {
+    const vorigeModus = modus;
+    const stap = verlaatModus(modus);
+    if (stap === "niets") return;
+    if (!window.confirm(t(`modus.confirm.${modus}` as BerichtSleutel))) {
+      return;
+    }
+    const nu = new Date().toISOString();
+    if (stap === "pauzeer" && actieveSessie) {
+      bewaarSessies(
+        sessies.map((sessie) =>
+          sessie.id === actieveSessie.id
+            ? {
+                ...pauzeerSessie(sessie, nu),
+                log: [
+                  ...sessie.log,
+                  { tijd: nu, regel: t("sessie.log.gepauzeerd") },
+                ],
+              }
+            : sessie,
+        ),
+        null,
+      );
+    } else if (stap === "archiveer" && actieveSessie) {
+      bewaarSessies(
+        sessies.map((sessie) =>
+          sessie.id === actieveSessie.id
+            ? {
+                ...archiveerSessie(sessie, nu),
+                log: [
+                  ...sessie.log,
+                  { tijd: nu, regel: t("sessie.log.gearchiveerd") },
+                ],
+              }
+            : sessie,
+        ),
+        null,
+      );
+      zetActiefPakket(null);
+    } else if (stap === "stop-editen") {
+      zetActiefPakket(null);
+    }
+    navigeer({ naam: "hub" });
+    toonMelding(t(KLAAR_TEKST[vorigeModus]));
+  }
+
+  function speelOpnieuw(): void {
+    if (!actieveSessie) return;
+    if (!window.confirm(t("afterparty.opnieuwConfirm"))) return;
+    sessieActie("opnieuw", actieveSessie.id);
+  }
+
+  function rondAvondAf(): void {
+    const sessie = actieveSessie;
+    if (!sessie) return;
+    if (!window.confirm(t("dashboard.afrondenConfirm"))) return;
+    const nu = new Date().toISOString();
+    const bijgewerkt = rondSessieAf(sessie, nu);
+    bijgewerkt.log = [
+      ...bijgewerkt.log,
+      { tijd: nu, regel: t("sessie.log.afgerond") },
+    ];
+    bewaarSessies(
+      sessies.map((item) => (item.id === sessie.id ? bijgewerkt : item)),
+    );
+    toonMelding(t("sessie.afgerond", { naam: sessie.naam }));
+    navigeer({ naam: "hub" });
+  }
+
   function bevestig(vraag: string): Promise<boolean> {
     trustResolver?.(false);
     trustVraag = vraag;
@@ -774,8 +936,9 @@
       sessie.id,
     );
     themaId = config.thema;
+    zetActiefPakket(record.id);
     toonMelding(t("sessie.gestart", { naam: sessie.naam }));
-    navigeer({ naam: "spelleider" });
+    navigeer({ naam: "hub" });
   }
 
   function openRol(
@@ -1195,6 +1358,16 @@
         ? { volgende: uitkomst.volgende }
         : {}),
     };
+  }
+
+  function startOpdrachtVanafDashboard(id: string): void {
+    const uitkomst = spelleiderActie({ soort: "startopdracht", id });
+    if (uitkomst.bericht) toonMelding(uitkomst.bericht);
+  }
+
+  function stopOpdrachtVanafDashboard(id: string): void {
+    const uitkomst = spelleiderActie({ soort: "stopopdracht", id });
+    if (uitkomst.bericht) toonMelding(uitkomst.bericht);
   }
 
   function startMol(toolId: string): void {
@@ -1688,7 +1861,8 @@
           ),
           id,
         );
-        navigeer({ naam: "spelleider" });
+        zetActiefPakket(sessie.pakket.installatieId ?? actiefPakketId);
+        navigeer({ naam: "hub" });
         if (sessie.status === "gepauzeerd") {
           toonMelding(t("sessie.hervat", { naam: sessie.naam }));
         }
@@ -2064,6 +2238,7 @@
         ...(opties.galerijId ? { galerijId: opties.galerijId } : {}),
       };
       pakketten = [...pakketten, record];
+      zetActiefPakket(record.id);
       if (!bewaarPakketten(pakketten)) opslagFoutPakketten = true;
       navigeer({
         naam: "pakket",
@@ -2122,6 +2297,7 @@
         pakket.galerijId === id && Boolean(pakket.code) && !pakket.geladen,
     );
     if (bestaand) {
+      zetActiefPakket(bestaand.id);
       navigeer({
         naam: "pakket",
         id: bestaand.id,
@@ -2204,6 +2380,7 @@
         bron: "concept",
       };
       pakketten = [...pakketten, record];
+      zetActiefPakket(record.id);
       if (!bewaarPakketten(pakketten)) opslagFoutPakketten = true;
       return;
     }
@@ -2312,6 +2489,7 @@
       return;
     }
     vergeetPakket(record);
+    if (actiefPakketId === id) zetActiefPakket(null);
     toonMelding(t("app.delete.done", { naam: record.naam }));
     navigeer({ naam: "hub" });
   }
@@ -2357,17 +2535,19 @@
       <span class="merk-teken" aria-hidden="true"><ToolIcoon id="mol" maat={22} /></span>
       <span class="merk-tekst">PQ <span>WIDM</span></span>
     </a>
-    {#if actieveSessie}
-      <span class="modus-chip is-actief">
-        {t("kernui.modus.sessie", { naam: actieveSessie.naam })}
-      </span>
-    {:else if hubPakketten.length > 0}
-      <span class="modus-chip">
-        {t("kernui.modus.pakket", { naam: hubPakketten[0]?.naam ?? "" })}
-      </span>
-    {:else}
-      <span class="modus-chip">{t("kernui.modus.geen")}</span>
-    {/if}
+    <span
+      class="modus-chip modus-chip--{modus}"
+      title={t("modus.context", {
+        modus: t(MODUS_TEKST[modus]),
+        naam: modusNaam,
+      })}
+    >
+      <span class="modus-rol">{t(ROL_TEKST[rol])}</span>
+      <span class="modus-label">{t(MODUS_TEKST[modus])}</span>
+      {#if modus === "spelen" && actieveOpdracht}
+        <span class="modus-opdracht">· {actieveOpdracht}</span>
+      {/if}
+    </span>
     <span class="taal-kiezer">
       <select
         aria-label={t("app.nav.taal")}
@@ -2402,7 +2582,17 @@
           onclick={(event) => volgLinkEnSluit(event, ROUTE_HUB)}
           aria-current={route.naam === "hub" ? "page" : undefined}
         ><Icoon naam="thuis" maat={16} />{t("app.nav.hub")}</a>
-        {#if __PQ_EDITOR__}
+        {#if modus !== "start"}
+          <button
+            class="nav-verlaat"
+            type="button"
+            onclick={() => {
+              menuOpen = false;
+              verlaatHuidigeModus();
+            }}
+          ><Icoon naam="kruis" maat={16} />{t(VERLAAT_TEKST[modus])}</button>
+        {/if}
+        {#if __PQ_EDITOR__ && modus !== "spelen" && modus !== "afterparty"}
           <a
             href={linkVoor(ROUTE_EDITOR)}
             onclick={(event) => volgLinkEnSluit(event, ROUTE_EDITOR)}
@@ -2560,7 +2750,7 @@
       <RolGuard rol="speler" />
     {:else if !toegang && rol === "scherm"}
       <RolGuard rol="scherm" />
-    {:else if route.naam === "hub"}
+    {:else if route.naam === "hub" && modus !== "spelen" && modus !== "afterparty"}
       <Hub
         pakketten={hubPakketten}
         {builtins}
@@ -2580,6 +2770,9 @@
         onGalerijBekijk={(id) => openGalerij(id, false)}
         onGalerijStart={(id) => openGalerij(id, true)}
         onGalerijKopieer={kopieerGalerij}
+        {modus}
+        {actiefPakket}
+        onStopEditen={verlaatHuidigeModus}
       />
     {:else if route.naam === "tool"}
       {#if ToolRoute}
@@ -2656,7 +2849,32 @@
         onExportAlles={exporteerAlles}
         onWisAlles={wisAlles}
       />
-    {:else if route.naam === "spelleider"}
+    {:else if route.naam === "hub" && modus === "afterparty" && hostSessie}
+      <Afterparty
+        sessie={hostSessie}
+        pakket={sessiePakket}
+        afvallers={hostAfvallers}
+        chats={hostPortofoonHerinneringen}
+        opnames={hostHoofdkwartierOpnames}
+        hoofdkwartierChats={hostHoofdkwartierChats}
+        onExport={herinneringenExport}
+        onOpnieuw={speelOpnieuw}
+        onStop={verlaatHuidigeModus}
+      />
+    {:else if route.naam === "hub" && modus === "spelen" && hostSessie}
+      <Dashboard
+        sessie={hostSessie}
+        pakket={sessiePakket}
+        definitie={hostSpelleiders.find(
+          (definitie) => definitie.toolId === hostSpelleider?.toolId,
+        ) ?? hostSpelleiders[0] ?? null}
+        state={hostSpelleider?.state ?? null}
+        afvallers={hostAfvallers}
+        onStop={verlaatHuidigeModus}
+        onAfronden={rondAvondAf}
+        onStartOpdracht={startOpdrachtVanafDashboard}
+        onStopOpdracht={stopOpdrachtVanafDashboard}
+      />
       <Spelleider
         sessie={hostSessie}
         alleenLokaal={instellingen.alleenLokaal}

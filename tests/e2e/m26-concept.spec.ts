@@ -22,19 +22,15 @@ test("een concept uit een tool staat op de hub", async ({ page }) => {
     page.getByText("Het pakket staat in je downloads.", { exact: true }),
   ).toBeVisible();
 
+  // Een concept opent meteen de editmodus van dat pakket.
   await page.getByRole("link", { name: "Home", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Pakketten", exact: true }),
+    page.getByRole("heading", { name: "Je bent aan het editen" }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Mijn avond", exact: true }),
-  ).toBeVisible();
-  await expect(page.getByText("1 geopend", { exact: true })).toBeVisible();
+  await expect(page.locator(".pakket-naam")).toHaveText("Mijn avond");
 
   await page.reload();
-  await expect(
-    page.getByRole("heading", { name: "Mijn avond", exact: true }),
-  ).toBeVisible();
+  await expect(page.locator(".pakket-naam")).toHaveText("Mijn avond");
 
   // Nog een tool openen mag geen tweede concept maken.
   await page.goto("/tool/timer");
@@ -42,7 +38,6 @@ test("een concept uit een tool staat op de hub", async ({ page }) => {
     page.getByRole("heading", { name: "Conceptpakket", exact: true }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Home", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "Mijn avond", exact: true }),
-  ).toHaveCount(1);
+  await expect(page.locator(".pakket-naam")).toHaveText("Mijn avond");
+  await expect(page.locator(".pakket-naam")).toHaveCount(1);
 });

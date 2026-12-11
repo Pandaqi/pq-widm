@@ -104,6 +104,91 @@ export const kernUiTeksten = {
   "tool.modus.instellen.uitleg":
     "Pas dit hulpmiddel hier aan. De weergave eronder verandert meteen.",
   "tool.modus.instellen.klaar": "Klaar",
+
+  "modus.start": "Start",
+  "modus.editen": "Editen",
+  "modus.spelen": "Spelen",
+  "modus.afterparty": "Afterparty",
+  "modus.context": "{modus}: {naam}",
+  "modus.verlaat.spelen": "Stop met spelen",
+  "modus.verlaat.editen": "Stop met editen",
+  "modus.verlaat.afterparty": "Stop met nabespreken",
+  "modus.confirm.spelen":
+    "Stop met spelen? De avond wordt gepauzeerd en blijft bewaard.",
+  "modus.confirm.editen":
+    "Stop met editen? Het pakket blijft bewaard en staat onderaan je startpagina.",
+  "modus.confirm.afterparty":
+    "Stop met nabespreken? De avond gaat naar het archief.",
+  "modus.klaar.spelen":
+    "De avond is gepauzeerd. Je kunt verder gaan met editen.",
+  "modus.klaar.editen": "Je bent gestopt met editen. Je pakket staat klaar.",
+  "modus.klaar.afterparty": "De avond staat in het archief.",
+
+  "dashboard.titel": "Dashboard",
+  "dashboard.intro": "Alles wat je nu nodig hebt, op één plek.",
+  "dashboard.pot": "Pot",
+  "dashboard.potVan": "van {bedrag}",
+  "dashboard.spelers": "Spelers",
+  "dashboard.afgevallen": "afgevallen",
+  "dashboard.opdrachten": "Opdrachten",
+  "dashboard.opdracht": "Opdracht {nummer}",
+  "dashboard.nu": "Nu bezig",
+  "dashboard.volgende": "Volgende",
+  "dashboard.geenActief": "Nog geen opdracht bezig.",
+  "dashboard.status.teDoen": "Te doen",
+  "dashboard.status.bezig": "Bezig",
+  "dashboard.status.klaar": "Klaar",
+  "dashboard.status.overgeslagen": "Overgeslagen",
+  "dashboard.naarDraaiboek": "Naar het draaiboek",
+  "dashboard.opdrachtStart": "Start",
+  "dashboard.opdrachtStop": "Stop",
+  "dashboard.opdrachtOpen": "Open",
+  "dashboard.stop": "Stop met spelen",
+  "dashboard.afronden": "Rond de avond af",
+  "dashboard.afrondenConfirm":
+    "De avond afronden? Je gaat dan naar de afterparty.",
+  "dashboard.geenOpdrachten":
+    "Dit pakket heeft nog geen opdrachten en ook geen draaiboek.",
+  "dashboard.klaarVan": "{klaar} van {totaal} opdrachten klaar",
+  "dashboard.verbonden": "Verbonden",
+  "dashboard.los": "Niet verbonden",
+
+  "hub.editen.titel": "Je bent aan het editen",
+  "hub.editen.intro":
+    "Je pakket staat klaar. Test het, pas het aan, en start de avond als je tevreden bent.",
+  "hub.editen.open": "Open het pakket",
+  "hub.editen.bewerk": "Bewerk de tekst",
+  "hub.editen.start": "Start de avond",
+  "hub.editen.stop": "Stop met editen",
+  "hub.editen.geenTools": "Dit pakket gebruikt nog geen hulpmiddelen.",
+  "hub.editen.andere": "Andere pakketten",
+  "hub.editen.andereUitleg":
+    "Je werkt aan één pakket per keer. De andere pakketten staan hier en blijven bewaard.",
+  "hub.editen.opdrachten": "Opdrachten in dit pakket",
+  "hub.editen.geenOpdrachten": "Dit pakket heeft nog geen opdrachten.",
+  "hub.editen.naarOpdracht": "Open de opdracht",
+
+  "afterparty.titel": "Nabespreken",
+  "afterparty.intro":
+    "Alles wat jullie hebben meegemaakt, op één plek. Bekijk het, presenteer het of bewaar het.",
+  "afterparty.tijdlijn": "De tijdlijn",
+  "afterparty.tijdlijnUitleg":
+    "Van de start tot de laatste gebeurtenis, op volgorde van tijd.",
+  "afterparty.leeg": "Er is nog niets om na te bespreken.",
+  "afterparty.samenvatting": "De avond in cijfers",
+  "afterparty.pot": "In de pot: {bedrag}",
+  "afterparty.spelers": "{aantal} spelers",
+  "afterparty.opdrachten": "{aantal} opdrachten",
+  "afterparty.gebeurtenissen": "{aantal} gebeurtenissen",
+  "afterparty.afvallers": "Afvallers: {namen}",
+  "afterparty.geenAfvallers": "Niemand is afgevallen.",
+  "afterparty.herinneringen": "Herinneringen",
+  "afterparty.herinneringenUitleg":
+    "Bekijk de berichten, opnames en andere momenten die tijdens de avond zijn bewaard.",
+  "afterparty.opnieuw": "Speel de avond opnieuw",
+  "afterparty.opnieuwConfirm":
+    "Dezelfde avond opnieuw spelen met dezelfde spelers? De uitslag en de pot beginnen leeg.",
+  "afterparty.stop": "Stop met nabespreken",
 } as const satisfies Record<string, Bericht>;
 
 registreerTeksten(kernUiTeksten);
