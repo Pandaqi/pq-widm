@@ -4,6 +4,7 @@
  * joker- en vrijstellingskaarten komen uit het grootboek, één per token.
  * Alle soorten zijn A4 met een vouwlijn, zodat je ze op papier kunt knippen.
  */
+import { normaliseer } from "../widm/normaliseer";
 import { molTeller } from "./kern";
 import type { MolDefinitie, MolState } from "./types";
 
@@ -95,13 +96,30 @@ export function molPrintHtml(
     }
   } else if (soort === "rol") {
     for (const speler of state.spelers) {
-      const rol =
-        state.mol === speler ? "Jij bent de mol" : "Jij bent kandidaat";
+      const isMol = state.mol === speler;
+      const rol = isMol ? "Jij bent de mol" : "Jij bent kandidaat";
+      const molinfo =
+        isMol && definitie.molinfo
+          ? `<p class="klein"><strong>Alleen voor jou:</strong> ${escapeHtml(definitie.molinfo)}</p>`
+          : "";
+      const geheimen = definitie.geheimen
+        .filter(
+          (geheim) =>
+            geheim.onthul === "bijstart" &&
+            normaliseer(geheim.voor) === normaliseer(speler),
+        )
+        .map(
+          (geheim) =>
+            `<p class="klein"><strong>${escapeHtml(geheim.naam)}:</strong> ${escapeHtml(geheim.tekst)}</p>`,
+        )
+        .join("");
       kaarten.push(
         kaartInhoud(
           `<p class="label">Persoonlijke rolkaart</p>` +
             `<h2 class="naam">${escapeHtml(speler)}</h2>` +
             `<p class="rol">${rol}</p>` +
+            molinfo +
+            geheimen +
             `<p class="klein">Open deze kaart pas als je alleen bent. Vouw hem daarna dicht of stop hem terug in de envelop.</p>` +
             `<p class="vouw">Vouw hier dicht en plak vast.</p>`,
         ),

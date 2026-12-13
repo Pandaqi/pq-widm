@@ -226,12 +226,20 @@
       <h2>{test.naam}</h2>
       <p>{t("test.speler.intro")}</p>
       <div class="kenmerken">
-        <span>{t("test.config.vragen", { aantal })}</span>
+        <span>
+          {aantal === 1
+            ? t("test.config.vragen.een")
+            : t("test.config.vragen", { aantal })}
+        </span>
         {#if test.maxTijd}
           <span>{t("test.config.tijd", { tijd: klok(test.maxTijd) })}</span>
         {/if}
-        {#if test.troeven.length}
-          <span>{t("test.config.troeven", { aantal: test.troefPerSpeler })}</span>
+        {#if test.troeven.length && test.troefPerSpeler > 0}
+          <span>
+            {test.troefPerSpeler === 1
+              ? t("test.config.troeven.een")
+              : t("test.config.troeven", { aantal: test.troefPerSpeler })}
+          </span>
         {/if}
       </div>
       {#if test.status === "actief"}

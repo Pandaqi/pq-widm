@@ -198,7 +198,13 @@
       {/if}
       {#if gekozenDefinitie}
         <div class="config">
-          <span>{t("test.config.vragen", { aantal: gekozenDefinitie.vragen.length })}</span>
+          <span>
+            {gekozenDefinitie.vragen.length === 1
+              ? t("test.config.vragen.een")
+              : t("test.config.vragen", {
+                  aantal: gekozenDefinitie.vragen.length,
+                })}
+          </span>
           {#if gekozenDefinitie.maxTijd}
             <span>{t("test.config.tijd", { tijd: klok(gekozenDefinitie.maxTijd) })}</span>
           {:else}
@@ -208,8 +214,14 @@
           {#if gekozenDefinitie.straf > 0}
             <span>{t("test.config.straf", { aantal: gekozenDefinitie.straf })}</span>
           {/if}
-          {#if gekozenDefinitie.troeven.length}
-            <span>{t("test.config.troeven", { aantal: gekozenDefinitie.troefPerSpeler })}</span>
+          {#if gekozenDefinitie.troeven.length && gekozenDefinitie.troefPerSpeler > 0}
+            <span>
+              {gekozenDefinitie.troefPerSpeler === 1
+                ? t("test.config.troeven.een")
+                : t("test.config.troeven", {
+                    aantal: gekozenDefinitie.troefPerSpeler,
+                  })}
+            </span>
           {/if}
         </div>
         {#if gekozenDefinitie.problemen.length}

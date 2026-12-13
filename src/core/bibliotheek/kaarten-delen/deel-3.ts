@@ -4,8 +4,8 @@ import { kaart } from "./kaart";
 export const DEEL_3: BibliotheekKaart[] = [
   // Sociaal
   kaart({
-    id: "biecht-ronde",
-    titel: "Biechtronde",
+    id: "verhoor-ronde",
+    titel: "Verhoorronde",
     categorie: "Sociaal",
     uitleg:
       "Twee vragen aan de mol. De antwoorden worden vastgelegd, maar niemand ziet wie de mol is.",
@@ -15,10 +15,10 @@ export const DEEL_3: BibliotheekKaart[] = [
     materiaal: ["Telefoon"],
     moeilijkheid: 1,
     begeleiding: "Een spelleider",
-    tags: ["biecht", "mol", "vragen"],
-    fragment: `## Biechtronde
-### Biecht
-Naam => Biecht
+    tags: ["verhoor", "mol", "vragen"],
+    fragment: `## Verhoorronde
+### Verhoor
+Naam => Verhoor
 Modus => WaarOnwaar
 Liegen => Wissel
 Kosten => 0
@@ -34,6 +34,28 @@ Onderwerp => De sleutel
 Vraag => Ben je door de gang gelopen?
 Van => Speler 2
 Onderwerp => De gang`,
+  }),
+  kaart({
+    id: "biecht-opname",
+    titel: "Biecht opnemen",
+    categorie: "Sociaal",
+    uitleg:
+      "Spelers vertellen in een korte opname wat ze nu denken. De afterparty toont het.",
+    duur: 10,
+    minSpelers: 3,
+    maxSpelers: 10,
+    materiaal: ["Telefoon"],
+    moeilijkheid: 1,
+    begeleiding: "Een spelleider",
+    tags: ["biecht", "opname", "afterparty"],
+    fragment: `## Biecht
+### Biecht
+Naam => De biecht
+Soort => Video
+Vraag => Wie verdenk je en waarom?
+MaxDuur => 1m
+Onthul => BijAfterparty
+Anoniem => Nee`,
   }),
   kaart({
     id: "dilemma-ronde",

@@ -79,7 +79,7 @@ export const spelUiTekstenSpellenEn = {
   "spel.spellen.inzet.vraag": "Bet on question",
   "spel.spellen.mutaties.titel": "Transactions",
   "spel.spellen.mutaties.leeg": "No transactions yet.",
-  "spel.spellen.veiling.titel": "Auction",
+  "spel.spellen.veiling.titel": "Running auctions",
   "spel.spellen.nieuwe.veiling": "New auction",
   "spel.spellen.startbod": "Starting bid {bedrag} · step {stap} · {status}",
   "spel.spellen.hoogste": "Highest bid: {bod}",
@@ -94,7 +94,7 @@ export const spelUiTekstenSpellenEn = {
   "spel.spellen.bod": "Bid",
   "spel.spellen.bod.uitbrengen": "Place bid",
   "spel.spellen.sluit.veiling": "Close auction",
-  "spel.spellen.koffers.titel": "Cases",
+  "spel.spellen.koffers.titel": "All cases",
   "spel.spellen.drie.koffers": "Make three cases",
   "spel.spellen.koffer.naam": "Case {nummer}",
   "spel.spellen.koffer.status": "{bedrag} · {status} · {gekozen}",
@@ -107,7 +107,7 @@ export const spelUiTekstenSpellenEn = {
   "spel.spellen.open.knop": "Open",
   "spel.spellen.steel": "Steal",
   "spel.spellen.ruil.koffers": "Trade cases",
-  "spel.spellen.bom.titel": "Bombs",
+  "spel.spellen.bom.titel": "All bombs",
   "spel.spellen.bom.status": "{seconden} s · {geld} · {status} · {bomstatus}",
   "spel.spellen.zichtbaar": "visible",
   "spel.spellen.verborgen": "hidden",
@@ -116,13 +116,13 @@ export const spelUiTekstenSpellenEn = {
   "spel.spellen.tik": "Tick 10 seconds",
   "spel.spellen.stop": "Stop",
   "spel.spellen.nieuwe.bom": "New bomb",
-  "spel.spellen.dilemma.titel": "Dilemmas",
+  "spel.spellen.dilemma.titel": "All dilemmas",
   "spel.spellen.keuze": "Choice {keuze}: {gevolg}",
   "spel.spellen.keuze.kort": "Choice",
   "spel.spellen.nog.geen.keuze": "No choice yet.",
   "spel.spellen.kies.dilemma": "Choose this dilemma",
   "spel.spellen.vastleggen": "Save choice",
-  "spel.spellen.jury.titel": "Jury",
+  "spel.spellen.jury.titel": "Jury votes",
   "spel.spellen.jury.uitleg": "Only eliminated players vote. The vote itself stays secret.",
   "spel.spellen.stemmer": "Voter",
   "spel.spellen.stem.op": "Vote for",
@@ -133,6 +133,49 @@ export const spelUiTekstenSpellenEn = {
   "spel.spellen.stemmen": "{naam}: {aantal} vote(s)",
   "spel.spellen.fout.algemeen": "That cannot be done.",
   "spel.spellen.nieuwe.veiling.naam": "New auction",
+
+  "spel.spellen.deel.pot.titel": "Pot and treasurer",
+  "spel.spellen.deel.pot.intro":
+    "Keep the pot, choose the treasurer and see every change.",
+  "spel.spellen.deel.troeven.titel": "Advantages",
+  "spel.spellen.deel.troeven.intro":
+    "Hand out jokers, exemptions, pass questions and doublers and play them.",
+  "spel.spellen.deel.afvallers.titel": "Eliminated",
+  "spel.spellen.deel.afvallers.intro":
+    "Mark who is out. Everyone else keeps playing.",
+  "spel.spellen.deel.veiling.titel": "Auction",
+  "spel.spellen.deel.veiling.intro":
+    "Auction a lot to the highest bidder.",
+  "spel.spellen.deel.koffers.titel": "Cases",
+  "spel.spellen.deel.koffers.intro":
+    "Let players pick, open, trade or steal cases.",
+  "spel.spellen.deel.bommen.titel": "Bombs",
+  "spel.spellen.deel.bommen.intro":
+    "Start a bomb, pass it on or stop it in time.",
+  "spel.spellen.deel.dilemma.titel": "Dilemmas",
+  "spel.spellen.deel.dilemma.intro":
+    "Record the choice of the group and see the result.",
+  "spel.spellen.deel.jury.titel": "Jury",
+  "spel.spellen.deel.jury.intro":
+    "Let eliminated players or finalists vote.",
+  "spel.spellen.afvallers.uitleg":
+    "Who is out? Eliminated players no longer join challenges, but they can still sit on the jury.",
+  "spel.spellen.afvallers.nog": "Still in",
+  "spel.spellen.afvallers.uit": "Eliminated",
+  "spel.spellen.afvallers.lijst": "Eliminated: {namen}.",
+  "spel.spellen.jury.geenAfvallers":
+    "Add eliminated players first. The jury cannot vote without them.",
+
+  "spel.spellen.dashboard.penningmeester": "Treasurer",
+  "spel.spellen.dashboard.penningmeester.uitleg":
+    "The money belongs to the group. The treasurer manages it.",
+  "spel.spellen.dashboard.geenPenningmeester": "Nobody yet",
+  "spel.spellen.dashboard.naarPot": "Manage the pot",
+  "spel.spellen.dashboard.afvallers": "Eliminated",
+  "spel.spellen.dashboard.afvallers.uitleg":
+    "Players who are out no longer take part. The rest keep playing.",
+  "spel.spellen.dashboard.geenAfvallers": "Nobody is out yet.",
+  "spel.spellen.dashboard.naarAfvallers": "Manage eliminated players",
 
   // Production
 } as const satisfies Record<string, Bericht>;

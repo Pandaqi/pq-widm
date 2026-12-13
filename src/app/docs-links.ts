@@ -7,8 +7,18 @@ import { BRAND } from "../brand";
 const BASIS = BRAND.docs.replace(/\/+$/, "");
 
 const TOOL_PADEN: Record<string, string> = {
+  afvallers: "tools/afvallers",
   biecht: "tools/biecht",
+  bommen: "tools/bommen",
   code: "tools/code",
+  dilemma: "tools/dilemma",
+  inzending: "tools/inzending",
+  jury: "tools/jury",
+  koffers: "tools/koffers",
+  pot: "tools/pot",
+  troeven: "tools/troeven",
+  veiling: "tools/veiling",
+  verhoor: "tools/verhoor",
   executie: "tools/executie",
   foto: "tools/foto",
   herinneringen: "tools/herinneringen",
@@ -80,7 +90,17 @@ const STANDAARD_ANKERS: Record<
   string,
   { tool: string; record?: string }
 > = {
-  biecht: { tool: "sleutels", record: "vraag" },
+  afvallers: { tool: "sleutels" },
+  biecht: { tool: "sleutels" },
+  bommen: { tool: "sleutels", record: "bom" },
+  dilemma: { tool: "sleutels", record: "dilemma" },
+  inzending: { tool: "sleutels", record: "opdracht" },
+  jury: { tool: "sleutels" },
+  koffers: { tool: "sleutels", record: "koffer" },
+  pot: { tool: "sleutels", record: "schuld" },
+  troeven: { tool: "sleutels", record: "joker" },
+  veiling: { tool: "sleutels", record: "veiling" },
+  verhoor: { tool: "sleutels", record: "vraag" },
   code: {
     tool: "alle-sleutels-van-het-code-blok",
     record: "alle-sleutels-van-een-slot",

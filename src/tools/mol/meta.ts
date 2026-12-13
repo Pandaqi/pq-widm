@@ -2,8 +2,9 @@ import type { ToolMeta } from "../../core/types";
 
 export const molMeta: ToolMeta = {
   id: "mol",
-  naam: "Mol",
-  blurb: "Rolcheck, molpost, hints en geheime opdrachten.",
+  naam: "Rollen",
+  blurb:
+    "Rolcheck, extra molinformatie, molpost, hints en geheime opdrachten.",
   familie: "geheim",
   rollen: ["spelleider", "speler"],
   heeftWeergave: true,

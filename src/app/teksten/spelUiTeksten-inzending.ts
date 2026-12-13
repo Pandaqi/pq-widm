@@ -8,6 +8,8 @@ export const spelUiTekstenInzending = {
   "spel.inzending.verwijderd": "Inzending verwijderd.",
   "spel.inzending.foto.meta": "Foto-opdracht",
   "spel.inzending.video.meta": "Video-opdracht",
+  "spel.inzending.audio.meta": "Audio-opdracht",
+  "spel.inzending.meta.alles": "Opdracht met foto, video of audio",
   "spel.inzending.intro": "Stuur je beste inzending in.",
   "spel.inzending.telling": "{aantal} van {maximum} inzendingen · maximaal {mb} MB per bestand",
   "spel.inzending.max.duur": " · maximaal {duur}",
@@ -18,6 +20,23 @@ export const spelUiTekstenInzending = {
   "spel.inzending.opdracht": "Opdracht",
   "spel.inzending.geen.opdracht": "Deze speler heeft geen opdracht in deze ronde.",
   "spel.inzending.bestand": "Bestand",
+  "spel.inzending.soort": "Soort inzending",
+  "spel.inzending.soort.foto": "Foto",
+  "spel.inzending.soort.video": "Video",
+  "spel.inzending.soort.audio": "Audio",
+  "spel.inzending.opnemen.video": "Video opnemen",
+  "spel.inzending.opnemen.audio": "Audio opnemen",
+  "spel.inzending.opnemen.stop": "Stop met opnemen ({seconden}s)",
+  "spel.inzending.opnemen.uitleg":
+    "Je kunt ook een bestand kiezen. Een opname duurt hoogstens {duur}.",
+  "spel.inzending.opnemen.bewaar": "Bewaar deze opname",
+  "spel.inzending.opnemen.opnieuw": "Opnieuw opnemen",
+  "spel.inzending.opnemen.geen":
+    "Deze browser kan geen opname maken. Kies dan een bestand.",
+  "spel.inzending.opnemen.toegang":
+    "De browser geeft geen toegang tot je camera of microfoon. Kies dan een bestand.",
+  "spel.inzending.opnemen.leeg":
+    "De opname is leeg. Probeer het opnieuw.",
   "spel.inzending.galerij": "Galerij",
   "spel.inzending.leeg": "Er zijn nog geen inzendingen.",
   "spel.inzending.van": "Inzending van {naam}",
@@ -26,5 +45,5 @@ export const spelUiTekstenInzending = {
   "spel.inzending.cijfer": "Cijfer",
   "spel.inzending.kies.winnaar": "Kies als winnaar",
   "spel.inzending.verwijder": "Verwijder",
-  "spel.inzending.beeld.laden": "Beeld laden…",
+  "spel.inzending.beeld.laden": "Bestand laden…",
 } as const satisfies Record<string, Bericht>;

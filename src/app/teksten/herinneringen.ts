@@ -7,14 +7,20 @@ export const herinneringenTeksten = {
   "herinneringen.intro":
     "Alles wat tijdens de avond gebeurde, verzameld op één tijdlijn. Chat, resultaten en belangrijke momenten blijven in deze sessie bewaard.",
     "herinneringen.leeg": "Er is nog niets om terug te kijken. Start een hulpmiddel of laat spelers chatten.",
-  "herinneringen.start": "Start afterparty",
+  "herinneringen.start": "Start de presentatie",
+  "herinneringen.presentatie": "Start de presentatie",
   "herinneringen.export": "Exporteer tijdlijn",
   "herinneringen.bekijk": "Bekijk dit moment",
+  "herinneringen.eerder":
+    "{aantal} oudere momenten staan in de volledige lijst.",
+  "herinneringen.alles": "Alle {aantal} herinneringen",
+  "herinneringen.allesTitel": "Alle herinneringen",
   "herinneringen.chat": "Chat",
   "herinneringen.log": "Logboek",
   "herinneringen.resultaat": "Resultaat",
   "herinneringen.test": "Test",
   "herinneringen.opname": "Opname",
+  "herinneringen.molboekje": "Molboekje",
   "herinneringen.afterparty.titel": "Afterparty",
   "herinneringen.afterparty.hint":
     "Pijlen wisselen, spatie pauzeert, Escape sluit.",
@@ -60,6 +66,36 @@ export const herinneringenTeksten = {
   "afterparty.galerij.geenBestand":
     "Dit bestand is niet meer beschikbaar.",
   "afterparty.galerij.nietBeschikbaar": "Niet beschikbaar",
+  "afterparty.biechten.titel": "Biechten",
+  "afterparty.biechten.uitleg":
+    "Alles wat spelers onderweg voor zichzelf inspraken, met de vraag erbij.",
+  "afterparty.biechten.leeg": "Niemand heeft een biecht opgenomen.",
+  "afterparty.biechten.anoniem": "Anoniem",
+  "afterparty.biechten.geenBestand": "De opname is niet meer beschikbaar.",
+  "afterparty.biechten.verborgen":
+    "{aantal} biechten wachten tot jij ze onthult.",
+  "afterparty.biechten.toon": "Toon deze biechten",
+  "afterparty.biechten.verberg": "Verberg ze weer",
+  "afterparty.biechten.wacht":
+    "Deze biechten blijven verborgen tot je ze zelf onthult.",
+  "afterparty.biechten.soort.video": "Video",
+  "afterparty.biechten.soort.audio": "Geluid",
+  "afterparty.biechten.soort.tekst": "Tekst",
+  "afterparty.molboekjes.meta": "Afterparty · molboekjes",
+  "afterparty.molboekjes.titel": "Molboekjes",
+  "afterparty.molboekjes.uitleg":
+    "Alle notities en verdenkingen per speler, precies zoals ze ze opschreven.",
+  "afterparty.molboekjes.telling": "{spelers} spelers · {notities} notities",
+  "afterparty.molboekjes.prive": "redenen blijven privé",
+  "afterparty.molboekjes.export": "Exporteer molboekjes",
+  "afterparty.molboekjes.leeg": "Er zijn nog geen molboekjes met notities.",
+  "afterparty.molboekjes.notities": "Notities",
+  "afterparty.molboekjes.verdenkingen": "Verdenkingen",
+  "afterparty.molboekjes.heleAvond": "Hele avond",
+  "afterparty.molboekjes.geld": "Geld: {bedrag}",
+  "afterparty.molboekjes.stem": "Stem: {stem}",
+  "afterparty.molboekjes.stemmen": "{aantal} stemmen",
+  "afterparty.molboekjes.ronde": "Ronde {nummer}",
 } as const satisfies Record<string, Bericht>;
 
 registreerTeksten(herinneringenTeksten);

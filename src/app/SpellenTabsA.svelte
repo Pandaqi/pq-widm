@@ -98,7 +98,11 @@
       <p class="muted">{t("spel.spellen.afgevallen", { namen: stand.afgevallen.join(", ") })}</p>
     {/if}
     <div class="rij">
-      <button class="knop" type="button" onclick={() => pas(draaiTerug(stand))}>
+      <button
+        class="knop knop--rustig"
+        type="button"
+        onclick={() => pas(draaiTerug(stand))}
+      >
         {t("spel.spellen.laatste.terug")}
       </button>
     </div>
@@ -133,6 +137,45 @@
         <li>{regel.tekst}</li>
       {/each}
     </ol>
+  </section>
+{:else if tab === "afvallers"}
+  <section class="vlak" aria-labelledby="afvallers-los-kop">
+    <h2 id="afvallers-los-kop">{t("spel.spellen.afgevallen.titel")}</h2>
+    <p class="muted">{t("spel.spellen.afvallers.uitleg")}</p>
+    <div class="cijfers">
+      <div>
+        <span>{t("spel.spellen.afvallers.nog")}</span>
+        <strong>{Math.max(0, spelers.length - stand.afgevallen.length)}</strong>
+      </div>
+      <div>
+        <span>{t("spel.spellen.afvallers.uit")}</span>
+        <strong>{stand.afgevallen.length}</strong>
+      </div>
+    </div>
+    <SpelersLijst
+      variant="compact"
+      label={t("spel.spellen.afgevallen.titel")}
+      spelers={spelers.map((naam) => {
+        const af = stand.afgevallen.includes(naam);
+        return {
+          naam,
+          afgevallen: af,
+          gekozen: af,
+          aria: `${naam}, ${t("spel.spellen.afgevallen.titel")}`,
+          badges: af
+            ? [{ tekst: t("spel.spellen.afgevallen.titel"), toon: "fout" as const }]
+            : [],
+        };
+      })}
+      onKies={toggleAfgevallen}
+    />
+    {#if stand.afgevallen.length}
+      <p class="muted">
+        {t("spel.spellen.afvallers.lijst", {
+          namen: stand.afgevallen.join(", "),
+        })}
+      </p>
+    {/if}
   </section>
 {:else if tab === "bezit"}
   <section class="vlak" aria-labelledby="bezit-kop">

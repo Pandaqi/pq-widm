@@ -25,6 +25,19 @@ export function spellenSessieVanSessie(
   return isSpellenSessie(waarde) ? waarde : undefined;
 }
 
+/** Alle spellendelen die dezelfde stand delen. */
+const SPELLEN_TYPES = new Set([
+  "pot",
+  "troeven",
+  "afvallers",
+  "veiling",
+  "koffers",
+  "bommen",
+  "dilemma",
+  "jury",
+  "spellen",
+]);
+
 /** Alle M20-definities uit het pakket van de sessie. */
 export function spellenDefinitiesVanSessie(
   sessie: WidmSessieBestand | null | undefined,
@@ -42,7 +55,7 @@ export function spellenDefinitiesVanSessie(
     const definities: SpellenDefinitie[] = [];
     for (const opdracht of pakket.opdrachten) {
       for (const tool of opdracht.tools) {
-        if (tool.type !== "spellen") continue;
+        if (!SPELLEN_TYPES.has(tool.type)) continue;
         definities.push(
           spellenDefinitieVanWaarden(tool.waarden, tool.records, {
             toolId: tool.id,

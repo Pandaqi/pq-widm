@@ -5,6 +5,16 @@ import { OPDRACHT_VELDEN, PAKKET_VELDEN, SPELER_VELDEN } from "../schemas";
 import type { DiagnoseMelder, Sectie, WidmExtraSectie, WidmOpdracht, WidmPakket, WidmRecord, WidmSpeler, WidmTool } from "../types";
 import { bewaarSleutel, pasOpdrachtToe, pasSpelerToe, verwerkVelden, type Doel, type ElementSleutel } from "./elementen";
 
+/** Sleutels van het oude Biecht-blok dat vragen aan de mol stelde. */
+const OUDE_VERHOOR_SLEUTELS = new Set([
+  "modus",
+  "liegen",
+  "kosten",
+  "betaal",
+  "hint",
+  "maxvragen",
+]);
+
 export interface SleutelContext {
   sectie: Sectie | null;
   onbekendeSectie: WidmExtraSectie | null;
@@ -123,7 +133,11 @@ export function verwerkSleutel(
     if (sectie === "opdrachten") {
       if (huidigRecord) {
         const tool = huidigeTool;
-        const schema = tool ? schemaVoor(tool.type) : undefined;
+        let schema = tool ? schemaVoor(tool.type) : undefined;
+        // Een oud Biecht-blok bewaart zijn Vraag-record met het Verhoor-schema.
+        if (tool?.type === "biecht" && huidigRecord.soort === "vraag") {
+          schema = schemaVoor("verhoor") ?? schema;
+        }
         const recordSchema: RecordSchema | undefined =
           schema?.records[huidigRecord.soort];
         if (!recordSchema) {
@@ -145,7 +159,16 @@ export function verwerkSleutel(
       if (recordOverslaan) return { gehad: true, molRegel };
 
       if (huidigeTool && !recordOverslaan) {
-        const schema = schemaVoor(huidigeTool.type);
+        let schema = schemaVoor(huidigeTool.type);
+        // Een oud Biecht-blok gebruikte de sleutels van Verhoor. Lees die met
+        // het Verhoor-schema, zodat de waarden en hun types kloppen en het
+        // bestaande pakket blijft werken.
+        if (
+          huidigeTool.type === "biecht" &&
+          OUDE_VERHOOR_SLEUTELS.has(normaliseer(element.sleutel))
+        ) {
+          schema = schemaVoor("verhoor") ?? schema;
+        }
         if (!schema) {
           huidigeTool.extra[element.sleutel] = element.waarde;
           return { gehad: true, molRegel };

@@ -54,6 +54,7 @@ export const codeTeksten = {
   "code.startKlaar": "De code is klaar.",
   "code.opnieuw": "Opnieuw",
   "code.veld": "Veld {nummer}",
+  "code.code": "Code",
   "code.schermKlaar": "De code is klaar.",
   "code.schermStart": "De code begint.",
   "code.schermWacht": "Wachten op de spelleider.",

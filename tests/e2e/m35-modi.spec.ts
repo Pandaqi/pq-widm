@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   SPELLEIDER_WIDM,
+  gevaarContrast,
   proefSessie,
   seedAlleenLokaal,
 } from "./helpers";
@@ -66,6 +67,11 @@ test("spelen toont het dashboard met de opdrachten en de pot", async ({
   await expect(
     page.getByRole("heading", { name: "Dashboard", level: 1 }),
   ).toBeVisible();
+  // De header blijft één regel, ook met de hulpmiddelen van het pakket.
+  const kop = await page.locator(".site-header").boundingBox();
+  expect(kop?.height ?? 0).toBeLessThan(62);
+  // Ook de stop- en noodknoppen van het dashboard zijn leesbaar.
+  expect(await gevaarContrast(page)).toBeGreaterThanOrEqual(4.5);
   await expect(page.locator(".modus-chip")).toContainText("Spelleider");
 
   const dashboard = page.locator(".dashboard");
@@ -133,6 +139,18 @@ test("een modus verlaten vraagt bevestiging en zet de volgende stap klaar", asyn
     page.getByRole("heading", { name: /Bereid je/ }),
   ).toBeVisible();
   await expect(page.getByText("Open de demo")).toBeVisible();
+  await expect(page.locator(".modus-chip .modus-icoon svg")).toBeVisible();
+
+  // In Start kun je overal beginnen: alle hulpmiddelen staan open.
+  await expect(
+    page.getByText("Kies een hulpmiddel. Je kunt overal beginnen.").first(),
+  ).toBeVisible();
+  await expect(
+    page
+      .locator("section[aria-labelledby='tools-kop']")
+      .getByRole("link", { name: /code/i })
+      .first(),
+  ).toBeVisible();
 });
 
 test("een afgeronde avond opent de afterparty als eigen modus", async ({

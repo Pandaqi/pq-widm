@@ -6,6 +6,7 @@
 import type { WidmSessieBestand } from "../formaten/sessie";
 import type { HoofdkwartierBericht, HoofdkwartierOpname } from "../hoofdkwartier";
 import { isTestSessie } from "../test";
+import { isMolboekjeState } from "../molboekje/types";
 import { portofoonStijl, type PortofoonSessie } from "../portofoon";
 
 export type HerinneringSoort =
@@ -13,7 +14,8 @@ export type HerinneringSoort =
   | "log"
   | "resultaat"
   | "test"
-  | "opname";
+  | "opname"
+  | "molboekje";
 
 export interface HerinneringItem {
   id: string;
@@ -105,6 +107,53 @@ function hqChatItems(
   }));
 }
 
+/** De notities uit de molboekjes. Ze horen bij de herinneringen van de avond. */
+function molboekjeItems(sessie: WidmSessieBestand): HerinneringItem[] {
+  const opdrachten = sessie.extra.opdrachten;
+  if (!opdrachten || typeof opdrachten !== "object") return [];
+  const slot = (opdrachten as Record<string, unknown>).molboekje;
+  if (!slot || typeof slot !== "object") return [];
+  const state = (slot as Record<string, unknown>).state;
+  if (!isMolboekjeState(state)) return [];
+
+  const items: HerinneringItem[] = [];
+  for (const [speler, notities] of Object.entries(state.notities ?? {})) {
+    for (const notitie of notities) {
+      const delen: string[] = [];
+      if (notitie.tekst) delen.push(notitie.tekst);
+      if (notitie.geld > 0) delen.push(`Geld: ${notitie.geld}`);
+      if (notitie.stem) delen.push(`Stem: ${notitie.stem}`);
+      items.push({
+        id: `molboekje-${speler}-${notitie.id}`,
+        soort: "molboekje",
+        tijd: notitie.tijd,
+        titel: `Molboekje · ${speler}`,
+        tekst: `${notitie.over ? `${notitie.over}: ` : ""}${delen.join(" · ")}`,
+        speler,
+        belangrijk: true,
+      });
+    }
+  }
+
+  for (const [speler, notities] of Object.entries(state.boekjes ?? {})) {
+    for (const notitie of notities) {
+      items.push({
+        id: `molboekje-verdacht-${speler}-${notitie.id}`,
+        soort: "molboekje",
+        tijd: notitie.tijd,
+        titel: `Molboekje · ${speler}`,
+        tekst: `Ronde ${notitie.ronde}: ${notitie.verdachte}${
+          notitie.reden ? ` · ${notitie.reden}` : ""
+        }`,
+        speler,
+        belangrijk: true,
+      });
+    }
+  }
+
+  return items;
+}
+
 function chatItems(chat: PortofoonSessie): HerinneringItem[] {
   const items: HerinneringItem[] = [];
   const leden = Object.keys(chat.state.leden).length;
@@ -191,6 +240,12 @@ export function bouwTijdlijn(
       speler: resultaat.speler,
       belangrijk: true,
     });
+  }
+
+  // Tijdens het spelen blijven de boekjes privé. Pas na de avond horen de
+  // notities bij de herinneringen.
+  if (sessie.status === "afgerond" || sessie.status === "gearchiveerd") {
+    items.push(...molboekjeItems(sessie));
   }
 
   const test = sessie.extra.test;

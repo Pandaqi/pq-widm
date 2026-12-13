@@ -40,6 +40,10 @@ test("een speler maakt de test en ziet na de onthulling het resultaat", async ({
   const wachtrij = host.locator("li.is-wacht", { hasText: "Tiamo" });
   await expect(wachtrij).toBeVisible();
   await wachtrij.getByRole("button", { name: "Toelaten" }).click();
+  // Een verbonden speler ziet geen lobby-uitleg meer.
+  await expect(
+    speler.getByRole("heading", { name: "Meedoen" }),
+  ).toHaveCount(0);
   await expect(
     speler.getByRole("button", { name: "Begin met de test" }),
   ).toBeVisible();

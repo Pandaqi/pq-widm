@@ -10,7 +10,7 @@ gelezen. Je hoeft de JSON dus niet zelf te typen.
 
 ## Zo gebruik je het
 
-1. Open de app op het apparaat van de spelleider.
+1. [Open de app](https://widm.pandaqi.com) op het apparaat van de spelleider.
 2. Kies **Importeren** en open het `.widm-sessie`-bestand.
 3. De app leest en controleert de sessie en toont de naam, het aantal spelers
    en het aantal resultaten.

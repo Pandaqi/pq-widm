@@ -13,8 +13,9 @@ export const spelUiTekstenBiechtEn = {
   "spel.biecht.fout.vraag": "The question cannot be asked.",
   "spel.biecht.fout.antwoord": "The answer cannot be saved.",
   "spel.biecht.fout.geen": "That cannot be done.",
-  "spel.biecht.meta": "Confession",
-  "spel.biecht.intro": "Ask one question. The app saves the answer but never says whether the mole lied.",
+  "spel.biecht.meta": "Interrogation",
+  "spel.biecht.intro":
+    "Ask the mole or a player a question. The app saves the answer and never says who lied.",
   "spel.biecht.nieuw": "New question",
   "spel.biecht.vraag": "Question",
   "spel.biecht.eigen": "Type your own question",
@@ -33,8 +34,6 @@ export const spelUiTekstenBiechtEn = {
   "spel.biecht.geen": "No answer",
   "spel.biecht.antwoorden": "Answers",
   "spel.biecht.leeg": "There are no answers yet.",
-
-  // Groups
 } as const satisfies Record<string, Bericht>;
 
 registreerTeksten(spelUiTekstenBiechtEn, "en");

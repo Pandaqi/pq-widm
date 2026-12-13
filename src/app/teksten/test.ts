@@ -29,10 +29,12 @@ export const testTeksten = {
     "Dit pakket heeft meer dan één test. Kies welke je nu wilt draaien.",
   "test.kies.start": "Start deze test",
   "test.config.vragen": "{aantal} vragen",
+  "test.config.vragen.een": "1 vraag",
   "test.config.tijd": "Maximaal {tijd}",
   "test.config.punten": "{aantal} punten per goed antwoord",
   "test.config.straf": "{aantal} punten aftrek per fout antwoord",
   "test.config.troeven": "{aantal} troeven per speler",
+  "test.config.troeven.een": "1 troef per speler",
   "test.config.geenTijd": "Geen tijdslimiet",
   "test.problemen.titel": "Let op",
   "test.problemen.uitleg":

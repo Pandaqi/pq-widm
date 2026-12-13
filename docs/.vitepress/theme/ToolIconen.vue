@@ -4,11 +4,15 @@ import { toolIcoon } from "../../../src/app/tool-iconen";
 const tools = [
   { id: "code", naam: "Code" },
   { id: "timer", naam: "Timer" },
-  { id: "mol", naam: "Mol" },
+  { id: "mol", naam: "Rollen" },
+  { id: "pot", naam: "Pot" },
+  { id: "troeven", naam: "Troeven" },
+  { id: "inzending", naam: "Inzendingen" },
   { id: "opdrachten", naam: "Opdrachten" },
   { id: "schermen", naam: "Schermen" },
   { id: "test", naam: "Test" },
   { id: "portofoon", naam: "Portofoon" },
+  { id: "verhoor", naam: "Verhoor" },
   { id: "media", naam: "Media" },
 ].map((tool) => ({ ...tool, vormen: toolIcoon(tool.id) }));
 </script>

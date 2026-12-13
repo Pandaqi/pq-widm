@@ -44,6 +44,7 @@ export type ToolRouteComponent = Component<{
   onBewaarPakket?: () => void;
   conceptTekst?: string;
   onWijzigPakket?: (tekst: string) => void;
+  onBewerkConcept?: () => void;
 }>;
 
 export interface AppState {

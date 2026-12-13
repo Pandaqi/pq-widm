@@ -44,13 +44,16 @@ export function maakToolRouteLader(
     waarden: Record<string, unknown>;
   }> | null>(null);
   let MolView = $state<Component<WaardenProps> | null>(null);
-  let SpellenView = $state<Component<WaardenProps> | null>(null);
+  let SpellenView = $state<Component<
+    WaardenProps & { deel?: string }
+  > | null>(null);
   let SpeurtochtView = $state<Component<WaardenProps> | null>(null);
   let InzendingView = $state<Component<
-    WaardenProps & { soort: "foto" | "video" }
+    WaardenProps & { soort: "foto" | "video" | "audio" | "alles" }
   > | null>(null);
   let KnopView = $state<Component<WaardenProps> | null>(null);
   let BiechtView = $state<Component<WaardenProps> | null>(null);
+  let BiechtOpnameView = $state<Component<WaardenProps> | null>(null);
   let MolboekjeView = $state<Component<WaardenProps> | null>(null);
   let HintsView = $state<Component<WaardenProps> | null>(null);
   let MediaView = $state<Component<WaardenProps> | null>(null);
@@ -108,7 +111,22 @@ export function maakToolRouteLader(
         MolView = component;
       });
     }
-    if (__PQ_SPELLEN__ && tool?.id === "spellen" && !SpellenView) {
+    if (
+      __PQ_SPELLEN__ &&
+      tool &&
+      [
+        "pot",
+        "troeven",
+        "afvallers",
+        "veiling",
+        "koffers",
+        "bommen",
+        "dilemma",
+        "jury",
+        "spellen",
+      ].includes(tool.id) &&
+      !SpellenView
+    ) {
       laad(() => import("./SpellenView.svelte"), (component) => {
         SpellenView = component;
       });
@@ -119,8 +137,9 @@ export function maakToolRouteLader(
       });
     }
     if (
-      (__PQ_FOTO__ && tool?.id === "foto") ||
-      (__PQ_VIDEO__ && tool?.id === "video")
+      (__PQ_FOTO__ || __PQ_VIDEO__) &&
+      tool &&
+      ["inzending", "foto", "video"].includes(tool.id)
     ) {
       if (!InzendingView) {
         laad(() => import("./InzendingView.svelte"), (component) => {
@@ -133,9 +152,14 @@ export function maakToolRouteLader(
         KnopView = component;
       });
     }
-    if (__PQ_BIECHT__ && tool?.id === "biecht" && !BiechtView) {
+    if (__PQ_BIECHT__ && tool?.id === "verhoor" && !BiechtView) {
       laad(() => import("./BiechtView.svelte"), (component) => {
         BiechtView = component;
+      });
+    }
+    if (__PQ_BIECHT__ && tool?.id === "biecht" && !BiechtOpnameView) {
+      laad(() => import("./BiechtOpnameView.svelte"), (component) => {
+        BiechtOpnameView = component;
       });
     }
     if (__PQ_MOLBOEKJE__ && tool?.id === "molboekje" && !MolboekjeView) {
@@ -200,6 +224,9 @@ export function maakToolRouteLader(
     },
     get BiechtView() {
       return BiechtView;
+    },
+    get BiechtOpnameView() {
+      return BiechtOpnameView;
     },
     get MolboekjeView() {
       return MolboekjeView;

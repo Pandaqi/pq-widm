@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { WidmSessieBestand } from "../src/core/formaten/sessie";
 import {
-  AVOND_TIMER_MAX_MINUTEN,
   AVOND_TIMER_MIN_MINUTEN,
   avondTimerDefinitie,
   isAvondTimer,
@@ -25,14 +24,14 @@ describe("maakAvondTimer", () => {
     expect(timer.state.startOp).toBeNull();
   });
 
-  test("houdt de duur tussen de grenzen", () => {
+  test("houdt alleen een ondergrens aan en laat elke lange duur toe", () => {
     expect(maakAvondTimer(0, 1000).duurMs).toBe(AVOND_TIMER_MIN_MINUTEN * MINUUT);
     expect(maakAvondTimer(-5, 1000).duurMs).toBe(
       AVOND_TIMER_MIN_MINUTEN * MINUUT,
     );
-    expect(maakAvondTimer(999, 1000).duurMs).toBe(
-      AVOND_TIMER_MAX_MINUTEN * MINUUT,
-    );
+    expect(maakAvondTimer(999, 1000).duurMs).toBe(999 * MINUUT);
+    expect(maakAvondTimer(10_000, 1000).duurMs).toBe(10_000 * MINUUT);
+    expect(Number.isFinite(maakAvondTimer(1e308, 1000).duurMs)).toBe(true);
     expect(maakAvondTimer(Number.NaN, 1000).duurMs).toBe(15 * MINUUT);
   });
 
@@ -111,7 +110,8 @@ describe("isAvondTimer en leesAvondTimer", () => {
     expect(isAvondTimer({})).toBe(false);
     expect(isAvondTimer({ ...geldig, versie: 2 })).toBe(false);
     expect(isAvondTimer({ ...geldig, duurMs: 0 })).toBe(false);
-    expect(isAvondTimer({ ...geldig, duurMs: 241 * MINUUT })).toBe(false);
+    expect(isAvondTimer({ ...geldig, duurMs: 241 * MINUUT })).toBe(true);
+    expect(isAvondTimer({ ...geldig, duurMs: 10_000 * MINUUT })).toBe(true);
     expect(
       isAvondTimer({ ...geldig, state: { ...geldig.state, status: "onbekend" } }),
     ).toBe(false);

@@ -131,7 +131,17 @@ export function maakTool(state: MaakState, element: ElementKop): WidmTool | null
 export function maakRecord(state: MaakState, element: ElementKop): WidmRecord | null {
     const tool = state.huidigeTool;
     if (!tool) return null;
-    const schema = state.schemaVoor(tool.type);
+    let schema = state.schemaVoor(tool.type);
+    // Een oud Biecht-blok had Vraag-records. Lees die met het Verhoor-schema,
+    // zodat de vraag en de bijbehorende velden niet verloren gaan.
+    if (
+      tool.type === "biecht" &&
+      schema &&
+      Object.keys(schema.records).length === 0 &&
+      normaliseer(splitsType(element.tekst).type) === "vraag"
+    ) {
+      schema = state.schemaVoor("verhoor") ?? schema;
+    }
 
     // Een onbekende tool heeft nog geen schema. Bewaar zijn records als
     // generieke records, zodat een nieuwer bestand of een pakkettool zonder

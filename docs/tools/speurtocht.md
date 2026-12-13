@@ -8,6 +8,14 @@ De kortste route: zet een `### Speurtocht`-blok met twee of meer checkpoints in
 je pakket, open de tool en typ de code van het eerste checkpoint. Zonder camera
 of GPS werkt de code altijd.
 
+## Wanneer gebruik je dit
+
+- **Een buitenroute met QR-codes.** Spelers scannen elke kaart en krijgen de
+  volgende aanwijzing.
+- **Een GPS-tocht.** De app controleert of spelers bij het checkpoint staan.
+- **Een puzzeltocht binnen.** Elke locatie heeft een code en de groep vult ze
+  in een vaste volgorde in.
+
 ## Zo gebruik je het
 
 1. Open de tool via **Home**.

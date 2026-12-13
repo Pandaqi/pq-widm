@@ -12,6 +12,15 @@ speler kiest zijn kanaal en zet zijn camera aan.
 Je hoeft niets aan te zetten. Opnemen staat standaard aan en je kunt alles
 tijdens de avond nog veranderen.
 
+## Wanneer gebruik je dit
+
+- **Je wilt de groep stiekem volgen.** Elke speler opent zijn camera en jij ziet
+  alle kanalen naast elkaar.
+- **Je wilt reacties bewaren.** Je neemt het beeld op en gebruikt het later in
+  de afterparty.
+- **Je wilt met de groep praten zonder naar ze toe te lopen.** De chat en de
+  notities zitten in hetzelfde scherm.
+
 ## Zo gebruik je het
 
 1. Open de spelleider en zoek het blok **Het hoofdkwartier**.

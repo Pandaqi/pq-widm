@@ -1,7 +1,8 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { t, type BerichtSleutel } from "../core/i18n";
   import type { WidmSessieBestand } from "../core/formaten/sessie";
-  import type { WidmPakket } from "../core/widm";
+  import { parseWidm, type WidmPakket } from "../core/widm";
   import {
     formatteerBedrag,
     type DraaiboekStatus,
@@ -14,8 +15,24 @@
   import AvondTimer from "./AvondTimer.svelte";
   import SpelersLijst from "./SpelersLijst.svelte";
   import Paneel from "./Paneel.svelte";
+  import Tooltip from "./Tooltip.svelte";
+  import { linkVoor, volgLink } from "./router";
+  import { standaardOpslag } from "./opslag-lagen";
+  import {
+    DASHBOARD_DELEN,
+    STANDAARD_DASHBOARD_DELEN,
+    leesDashboardDelen,
+    wisselDashboardDeel,
+    type DashboardDeel,
+  } from "./dashboard-delen";
+  import { PANEEL_DELEN, type PaneelDeel } from "./paneel-delen";
+  import { paneelDelen, zetPaneelDeel } from "./paneel-keuze";
+  import { spellenSessieVanSessie } from "./spellen-sessie";
   import "./teksten/kern-ui";
   import "./teksten/kern-ui-en-lader";
+  // De teksten van de spellendelen, zodat de pot en de afvallers ook hier
+  // dezelfde woorden gebruiken als op de spellenpagina.
+  import "./teksten/spel-ui-lader";
 
   interface Props {
     sessie: WidmSessieBestand;
@@ -40,7 +57,7 @@
     sessie,
     pakket = null,
     definitie = null,
-    state = null,
+    state: spelleiderState = null,
     voortgang = null,
     afvallers = [],
     avondTimer = null,
@@ -60,11 +77,140 @@
       sessie,
       pakket,
       definitie,
-      state,
+      state: spelleiderState,
       voortgang,
       afvallers,
     }),
   );
+
+  // De spellensessie is de bron voor de pot, de penningmeester en de
+  // afvallers. Zo staat overal hetzelfde bedrag en dezelfde namen. Zonder
+  // spellensessie gebruiken we de instellingen uit het pakket.
+  const gelezenPakket: WidmPakket | null = (() => {
+    if (pakket) return pakket;
+    try {
+      return parseWidm(sessie.pakket.tekst).pakket;
+    } catch {
+      return null;
+    }
+  })();
+
+  const pakketSpel = (() => {
+    for (const opdracht of gelezenPakket?.opdrachten ?? []) {
+      for (const tool of opdracht.tools) {
+        if (tool.type === "pot" || tool.type === "spellen") return tool;
+      }
+    }
+    return undefined;
+  })();
+
+  const PANEEL_VOOR_TOOL: Record<string, PaneelDeel> = {
+    spelleider: "spelleider",
+    timer: "timer",
+    code: "code",
+    mol: "mol",
+    portofoon: "portofoon",
+    hoofdkwartier: "hoofdkwartier",
+    schermen: "schermen",
+    test: "test",
+    executie: "executie",
+  };
+
+  // Alleen panelen die echt in het pakket zitten, krijgen een schakelaar.
+  const beschikbarePanelen = (() => {
+    const uit = new Set<PaneelDeel>(["herinneringen", "deelnemers"]);
+    for (const opdracht of gelezenPakket?.opdrachten ?? []) {
+      for (const tool of opdracht.tools) {
+        const deel = PANEEL_VOOR_TOOL[tool.type];
+        if (deel) uit.add(deel);
+      }
+    }
+    return uit;
+  })();
+
+  function tekstWaarde(waarde: unknown): string {
+    return typeof waarde === "string" ? waarde : "";
+  }
+
+  function getalWaarde(waarde: unknown): number {
+    return typeof waarde === "number" && Number.isFinite(waarde) ? waarde : 0;
+  }
+
+  const beginAfvallers = (() => {
+    const waarde = pakketSpel?.waarden.afvallers;
+    if (Array.isArray(waarde)) {
+      return waarde.filter((naam): naam is string => typeof naam === "string");
+    }
+    if (typeof waarde === "string" && waarde.trim()) {
+      return waarde
+        .split("|")
+        .map((naam) => naam.trim())
+        .filter(Boolean);
+    }
+    return [];
+  })();
+
+  const spellen = $derived(spellenSessieVanSessie(sessie));
+  const pot = $derived(spellen?.state.pot ?? samenvatting.pot);
+  const penningmeester = $derived(
+    spellen?.state.penningmeester ||
+      tekstWaarde(pakketSpel?.waarden.penningmeester),
+  );
+  const spellenAfvallers = $derived(
+    spellen?.state.afgevallen ?? beginAfvallers,
+  );
+  const potDoel = $derived(
+    samenvatting.potDoel > 0
+      ? samenvatting.potDoel
+      : getalWaarde(pakketSpel?.waarden.potdoel),
+  );
+  const alleAfvallers = $derived([
+    ...new Set([
+      ...afvallers,
+      ...spellenAfvallers,
+      ...samenvatting.afvallers,
+    ]),
+  ]);
+
+  const DEEL_TEKST: Record<DashboardDeel, BerichtSleutel> = {
+    timer: "dashboard.deel.timer",
+    nu: "dashboard.deel.nu",
+    pot: "dashboard.deel.pot",
+    spelers: "dashboard.deel.spelers",
+    opdrachten: "dashboard.deel.opdrachten",
+    penningmeester: "dashboard.deel.penningmeester",
+    afvallers: "dashboard.deel.afvallers",
+  };
+
+  const PANEEL_TEKST: Record<PaneelDeel, BerichtSleutel> = {
+    spelleider: "dashboard.paneel.spelleider",
+    timer: "dashboard.paneel.timer",
+    code: "dashboard.paneel.code",
+    mol: "dashboard.paneel.mol",
+    portofoon: "dashboard.paneel.portofoon",
+    hoofdkwartier: "dashboard.paneel.hoofdkwartier",
+    schermen: "dashboard.paneel.schermen",
+    test: "dashboard.paneel.test",
+    executie: "dashboard.paneel.executie",
+    herinneringen: "dashboard.paneel.herinneringen",
+    deelnemers: "dashboard.paneel.deelnemers",
+  };
+
+  const OPSLAG_DELEN = "pqwidm:v1:dashboard-delen";
+
+  let delen = $state<Set<DashboardDeel>>(
+    untrack(() => {
+      if (typeof window === "undefined") {
+        return new Set(STANDAARD_DASHBOARD_DELEN);
+      }
+      return leesDashboardDelen(standaardOpslag().lees(OPSLAG_DELEN));
+    }),
+  );
+
+  function wissel(deel: DashboardDeel, aan: boolean): void {
+    delen = wisselDashboardDeel(delen, deel, aan);
+    standaardOpslag().schrijf(OPSLAG_DELEN, JSON.stringify([...delen]));
+  }
 
   const statusTeksten: Record<DraaiboekStatus, BerichtSleutel> = {
     teDoen: "dashboard.status.teDoen",
@@ -74,14 +220,8 @@
   };
 
   const percent = $derived(
-    samenvatting.potDoel > 0
-      ? Math.min(
-          100,
-          Math.max(
-            0,
-            Math.round((samenvatting.pot / samenvatting.potDoel) * 100),
-          ),
-        )
+    potDoel > 0
+      ? Math.min(100, Math.max(0, Math.round((pot / potDoel) * 100)))
       : 0,
   );
 
@@ -98,59 +238,99 @@
 
 <section class="dashboard" aria-labelledby="dashboard-kop">
   <header class="dashboard-kop">
-    <span class="meta">{t("modus.spelen")}</span>
-    <h1 id="dashboard-kop">{t("dashboard.titel")}</h1>
-    <p class="intro">{t("dashboard.intro")}</p>
-    <p class="meta">
-      {t("modus.context", {
-        modus: t("modus.spelen"),
-        naam: samenvatting.naam,
-      })}
-    </p>
-    <div class="statusrij">
-      <span class="chip">
-        {t("dashboard.klaarVan", {
-          klaar: samenvatting.klaar,
-          totaal: samenvatting.totaal,
-        })}
-      </span>
+    <div class="titelrij">
+      <h1 id="dashboard-kop">{t("dashboard.titel")}</h1>
+      {#if samenvatting.naam}
+        <span class="chip">{samenvatting.naam}</span>
+      {/if}
     </div>
+    <details class="delen">
+      <summary>{t("dashboard.delen.titel")}</summary>
+      <p class="meta">{t("dashboard.delen.uitleg")}</p>
+      <div
+        class="delen-groep"
+        role="group"
+        aria-label={t("dashboard.delen.dashboard")}
+      >
+        <span class="delen-kop">{t("dashboard.delen.dashboard")}</span>
+        <div class="delen-lijst">
+          {#each DASHBOARD_DELEN as deel (deel)}
+            <label class="deel">
+              <input
+                type="checkbox"
+                checked={delen.has(deel)}
+                onchange={(event) =>
+                  wissel(deel, event.currentTarget.checked)}
+              />
+              <span>{t(DEEL_TEKST[deel])}</span>
+            </label>
+          {/each}
+        </div>
+      </div>
+
+      {#if beschikbarePanelen.size > 0}
+        <div
+          class="delen-groep"
+          role="group"
+          aria-label={t("dashboard.delen.panelen")}
+        >
+          <span class="delen-kop">{t("dashboard.delen.panelen")}</span>
+          <div class="delen-lijst">
+            {#each PANEEL_DELEN as deel (deel)}
+              {#if beschikbarePanelen.has(deel)}
+                <label class="deel">
+                  <input
+                    type="checkbox"
+                    checked={$paneelDelen.has(deel)}
+                    onchange={(event) =>
+                      zetPaneelDeel(deel, event.currentTarget.checked)}
+                  />
+                  <span>{t(PANEEL_TEKST[deel])}</span>
+                </label>
+              {/if}
+            {/each}
+          </div>
+        </div>
+      {/if}
+    </details>
   </header>
 
-  <AvondTimer
-    timer={avondTimer}
-    onKies={onAvondTimerKies}
-    onStart={onAvondTimerStart}
-    onPauze={onAvondTimerPauze}
-    onReset={onAvondTimerReset}
-  />
+  {#if delen.has("timer")}
+    <AvondTimer
+      timer={avondTimer}
+      onKies={onAvondTimerKies}
+      onStart={onAvondTimerStart}
+      onPauze={onAvondTimerPauze}
+      onReset={onAvondTimerReset}
+    />
+  {/if}
 
   <div class="dash-grid">
+    {#if delen.has("pot")}
     <article class="kaart pot-kaart" aria-labelledby="dashboard-pot-kop">
       <h2 id="dashboard-pot-kop">{t("dashboard.pot")}</h2>
-      <p class="pot-groot">{formatteerBedrag(samenvatting.pot)}</p>
-      {#if samenvatting.potDoel > 0}
+      <p class="pot-groot">{formatteerBedrag(pot)}</p>
+      {#if potDoel > 0}
         <p class="meta">
-          {t("dashboard.potVan", {
-            bedrag: formatteerBedrag(samenvatting.potDoel),
-          })}
+          {t("dashboard.potVan", { bedrag: formatteerBedrag(potDoel) })}
         </p>
         <div
           class="pot-balk"
           role="progressbar"
           aria-valuemin="0"
-          aria-valuemax={samenvatting.potDoel}
-          aria-valuenow={samenvatting.pot}
-          aria-valuetext={`${formatteerBedrag(samenvatting.pot)} ${t(
-            "dashboard.potVan",
-            { bedrag: formatteerBedrag(samenvatting.potDoel) },
-          )}`}
+          aria-valuemax={potDoel}
+          aria-valuenow={pot}
+          aria-valuetext={`${formatteerBedrag(pot)} ${t("dashboard.potVan", {
+            bedrag: formatteerBedrag(potDoel),
+          })}`}
         >
           <span style:width={`${percent}%`}></span>
         </div>
       {/if}
     </article>
+    {/if}
 
+    {#if delen.has("nu")}
     <article class="kaart nu-kaart" aria-labelledby="dashboard-nu-kop">
       <span class="meta"
         >{samenvatting.actief ? t("dashboard.nu") : t("dashboard.volgende")}</span
@@ -180,7 +360,9 @@
         </button>
       {/if}
     </article>
+    {/if}
 
+    {#if delen.has("spelers")}
     <article class="kaart spelers-kaart" aria-labelledby="dashboard-spelers-kop">
       <h2 id="dashboard-spelers-kop">{t("dashboard.spelers")}</h2>
       <SpelersLijst
@@ -189,13 +371,67 @@
         spelers={samenvatting.spelers.map((speler) => ({
           naam: speler.naam,
           kleur: sessie.spelers.find((item) => item.naam === speler.naam)?.kleur,
-          afgevallen: speler.afgevallen,
-          badges: speler.afgevallen
+          afgevallen: alleAfvallers.includes(speler.naam),
+          badges: alleAfvallers.includes(speler.naam)
             ? [{ tekst: t("dashboard.afgevallen"), toon: "fout" as const }]
             : [],
         }))}
       />
     </article>
+    {/if}
+
+    {#if delen.has("penningmeester")}
+    <article
+      class="kaart beheer-kaart"
+      aria-labelledby="dashboard-penningmeester-kop"
+    >
+      <h2 id="dashboard-penningmeester-kop">
+        {t("spel.spellen.dashboard.penningmeester")}
+      </h2>
+      <p class="beheer-naam">
+        {penningmeester || t("spel.spellen.dashboard.geenPenningmeester")}
+      </p>
+      <Tooltip tekst={t("spel.spellen.dashboard.penningmeester.uitleg")}>
+        <a
+          class="knop"
+          href={linkVoor({ naam: "tool", id: "pot" })}
+          onclick={(event) => volgLink(event, { naam: "tool", id: "pot" })}
+        >
+          {t("spel.spellen.dashboard.naarPot")}
+        </a>
+      </Tooltip>
+    </article>
+    {/if}
+
+    {#if delen.has("afvallers")}
+    <article
+      class="kaart beheer-kaart"
+      aria-labelledby="dashboard-spellen-afvallers-kop"
+    >
+      <h2 id="dashboard-spellen-afvallers-kop">
+        {t("spel.spellen.dashboard.afvallers")}
+      </h2>
+      {#if alleAfvallers.length > 0}
+        <ul class="afvallers-lijst">
+          {#each alleAfvallers as naam (naam)}
+            <li>{naam}</li>
+          {/each}
+        </ul>
+      {:else}
+        <p class="meta">{t("spel.spellen.dashboard.geenAfvallers")}</p>
+      {/if}
+      <Tooltip tekst={t("spel.spellen.dashboard.afvallers.uitleg")}>
+        <a
+          class="knop"
+          href={linkVoor({ naam: "tool", id: "afvallers" })}
+          onclick={(event) =>
+            volgLink(event, { naam: "tool", id: "afvallers" })}
+        >
+          {t("spel.spellen.dashboard.naarAfvallers")}
+        </a>
+      </Tooltip>
+    </article>
+    {/if}
   </div>
 
   {#snippet dashboardOpdrachtenActies()}
@@ -207,6 +443,7 @@
     </span>
   {/snippet}
 
+  {#if delen.has("opdrachten")}
   <Paneel
     klasse="kaart"
     id="dashboard-opdrachten-kop"
@@ -265,11 +502,14 @@
       </ol>
     {/if}
   </Paneel>
+  {/if}
 
   <div class="acties">
-    <button class="knop" type="button" onclick={onBewerk}>
-      {t("dashboard.bewerk")}
-    </button>
+    <Tooltip tekst={t("dashboard.bewerk.uitleg")}>
+      <button class="knop" type="button" onclick={onBewerk}>
+        {t("dashboard.bewerk")}
+      </button>
+    </Tooltip>
     <button class="knop knop--gevaar" type="button" onclick={onStop}>
       {t("dashboard.stop")}
     </button>
@@ -277,7 +517,6 @@
       {t("dashboard.afronden")}
     </button>
   </div>
-  <p class="meta">{t("dashboard.bewerk.uitleg")}</p>
 </section>
 
 <style>
@@ -305,29 +544,71 @@
     font-size: clamp(1.2rem, 2.6vw, 1.45rem);
   }
 
-  .intro {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-    font-size: 1.05rem;
-    line-height: 1.6;
-  }
-
-  .statusrij {
+  .titelrij {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-block-start: 0.35rem;
+    align-items: baseline;
+    gap: 0.5rem 0.9rem;
+    min-inline-size: 0;
   }
 
   .chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    max-inline-size: 100%;
     padding: 0.3rem 0.65rem;
     border: 1px solid var(--thema-lijn);
     border-radius: 999px;
     color: var(--thema-tekst-zwak);
-    font-size: 0.82rem;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+  }
+
+  .delen {
+    max-inline-size: 42rem;
+    min-inline-size: 0;
+  }
+
+  .delen summary {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 999px;
+    color: var(--thema-tekst-zwak);
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .delen[open] summary {
+    color: var(--thema-tekst);
+  }
+
+  .delen-groep {
+    display: grid;
+    gap: 0.25rem;
+    margin-block-start: 0.85rem;
+  }
+
+  .delen-kop {
+    color: var(--thema-tekst-zwak);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .delen-lijst {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.35rem;
+  }
+
+  .deel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.75rem;
   }
 
   .dash-grid {
@@ -375,8 +656,34 @@
     background: var(--thema-accent-zacht);
   }
 
-  .nu-kaart .knop {
+  .nu-kaart .knop,
+  .beheer-kaart .knop {
     justify-self: start;
+  }
+
+  .beheer-naam {
+    margin: 0;
+    font-family: var(--thema-font-cijfers);
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  .afvallers-lijst {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .afvallers-lijst li {
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--thema-gevaar);
+    border-radius: 999px;
+    color: var(--thema-gevaar);
+    font-size: 0.85rem;
   }
 
   .opdrachten {

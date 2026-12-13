@@ -174,16 +174,22 @@
     overflow-wrap: anywhere;
   }
 
+  /* Een gevarenknop houdt rode tekst. Een volle rode vulling maakte de
+     tekst onleesbaar zodra een ander onderdeel de tekst ook rood maakte. */
   .knop--gevaar {
     border-color: var(--thema-gevaar);
-    background: var(--thema-gevaar);
-    color: var(--thema-accent-tekst);
+    background: color-mix(
+      in srgb,
+      var(--thema-gevaar) 14%,
+      var(--thema-paneel)
+    );
+    color: var(--thema-gevaar);
     font-weight: 700;
   }
 
   .knop--gevaar:hover {
     border-color: var(--thema-gevaar);
-    color: var(--thema-accent-tekst);
+    color: var(--thema-gevaar);
     filter: brightness(1.08);
   }
 

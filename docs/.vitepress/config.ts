@@ -59,7 +59,7 @@ export default defineConfig({
         pageData.title ??
         pageData.frontmatter.title ??
         titelVanPad(pageData.relativePath);
-      const tekst = titel ? `${titel} — ${beschrijving}` : beschrijving;
+      const tekst = titel ? `${titel}: ${beschrijving}` : beschrijving;
       pageData.description = tekst;
       pageData.frontmatter.description = tekst;
     }
@@ -147,21 +147,34 @@ export default defineConfig({
             { text: "Code", link: "/tools/code" },
             { text: "Portofoon", link: "/tools/portofoon" },
             { text: "Hoofdkwartier", link: "/tools/hoofdkwartier" },
-            { text: "Mol", link: "/tools/mol" },
-            { text: "Spellen en geld", link: "/tools/spellen" },
+            { text: "Rollen", link: "/tools/mol" },
             { text: "Opdrachten", link: "/tools/opdrachten" },
             { text: "Speurtocht", link: "/tools/speurtocht" },
-            { text: "Foto", link: "/tools/foto" },
-            { text: "Video", link: "/tools/video" },
+            { text: "Inzendingen", link: "/tools/inzending" },
             { text: "Knop", link: "/tools/knop" },
+            { text: "Verhoor", link: "/tools/verhoor" },
             { text: "Biecht", link: "/tools/biecht" },
             { text: "Molboekje", link: "/tools/molboekje" },
             { text: "Hints", link: "/tools/hints" },
             { text: "Media", link: "/tools/media" },
             { text: "Productie", link: "/handleiding/productie" },
             { text: "Spelleider", link: "/tools/spelleider" },
-            { text: "Herinneringen", link: "/tools/herinneringen" },
+            { text: "Afterparty en herinneringen", link: "/tools/herinneringen" },
             { text: "Timer", link: "/handleiding/timer" },
+          ],
+        },
+        {
+          text: "Spelen en geld",
+          items: [
+            { text: "Pot en penningmeester", link: "/tools/pot" },
+            { text: "Troeven", link: "/tools/troeven" },
+            { text: "Afvallers", link: "/tools/afvallers" },
+            { text: "Veiling", link: "/tools/veiling" },
+            { text: "Koffers", link: "/tools/koffers" },
+            { text: "Bommen", link: "/tools/bommen" },
+            { text: "Dilemma's", link: "/tools/dilemma" },
+            { text: "Jury", link: "/tools/jury" },
+            { text: "Spellen (oude tool)", link: "/tools/spellen" },
           ],
         },
         {
@@ -209,28 +222,68 @@ export default defineConfig({
       ],
       "/tools/": [
         {
-          text: "Naslag",
+          text: "Besturing",
           items: [
+            { text: "Timer", link: "/tools/timer" },
+            { text: "Test", link: "/handleiding/test" },
+            { text: "Schermen", link: "/tools/schermen" },
+            { text: "Executie", link: "/tools/executie" },
+            { text: "Spelleider", link: "/tools/spelleider" },
             { text: "Code", link: "/tools/code" },
-            { text: "Portofoon", link: "/tools/portofoon" },
-            { text: "Hoofdkwartier", link: "/tools/hoofdkwartier" },
-            { text: "Mol", link: "/tools/mol" },
-            { text: "Spellen en geld", link: "/tools/spellen" },
-            { text: "Opdrachten", link: "/tools/opdrachten" },
-            { text: "Speurtocht", link: "/tools/speurtocht" },
-            { text: "Foto", link: "/tools/foto" },
-            { text: "Video", link: "/tools/video" },
-            { text: "Knop", link: "/tools/knop" },
+          ],
+        },
+        {
+          text: "Spelen en geld",
+          items: [
+            { text: "Pot en penningmeester", link: "/tools/pot" },
+            { text: "Troeven", link: "/tools/troeven" },
+            { text: "Afvallers", link: "/tools/afvallers" },
+            { text: "Veiling", link: "/tools/veiling" },
+            { text: "Koffers", link: "/tools/koffers" },
+            { text: "Bommen", link: "/tools/bommen" },
+            { text: "Dilemma's", link: "/tools/dilemma" },
+            { text: "Jury", link: "/tools/jury" },
+            { text: "Spellen (oude tool)", link: "/tools/spellen" },
+          ],
+        },
+        {
+          text: "Rollen en geheimen",
+          items: [
+            { text: "Rollen", link: "/tools/mol" },
+            { text: "Verhoor", link: "/tools/verhoor" },
             { text: "Biecht", link: "/tools/biecht" },
             { text: "Molboekje", link: "/tools/molboekje" },
             { text: "Hints", link: "/tools/hints" },
+          ],
+        },
+        {
+          text: "Opdrachten en media",
+          items: [
+            { text: "Opdrachten", link: "/tools/opdrachten" },
+            { text: "Speurtocht", link: "/tools/speurtocht" },
+            { text: "Inzendingen", link: "/tools/inzending" },
+            { text: "Knop", link: "/tools/knop" },
             { text: "Media", link: "/tools/media" },
             { text: "Productie", link: "/tools/productie" },
-            { text: "Spelleider", link: "/tools/spelleider" },
-            { text: "Herinneringen", link: "/tools/herinneringen" },
-            { text: "Timer", link: "/tools/timer" },
-            { text: "Schermen", link: "/tools/schermen" },
-            { text: "Executie", link: "/tools/executie" },
+          ],
+        },
+        {
+          text: "Verbinding en verloop",
+          items: [
+            { text: "Portofoon", link: "/tools/portofoon" },
+            { text: "Hoofdkwartier", link: "/tools/hoofdkwartier" },
+            { text: "Samen spelen", link: "/verbindingen" },
+            {
+              text: "Afterparty en herinneringen",
+              link: "/tools/herinneringen",
+            },
+          ],
+        },
+        {
+          text: "Oude namen en naslag",
+          items: [
+            { text: "Foto (oud)", link: "/tools/foto" },
+            { text: "Video (oud)", link: "/tools/video" },
             { text: "Toolreferentie", link: "/tools/referentie" },
           ],
         },

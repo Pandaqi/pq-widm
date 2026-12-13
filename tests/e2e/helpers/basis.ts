@@ -4,6 +4,58 @@ import type { WidmSessieBestand } from "../../../src/core/formaten/sessie";
 export const KAMER = "4F7K2M";
 export const SESSIE_ID = "e2e-sessie";
 
+/**
+ * De laagste contrastverhouding tussen tekst en achtergrond van alle
+ * gevarenknoppen op de pagina. 4,5 is de gangbare grens voor kleine tekst.
+ */
+export async function gevaarContrast(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const rgb = (kleur: string): [number, number, number] => {
+      const kleurFunctie = kleur.match(
+        /color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/,
+      );
+      if (kleurFunctie) {
+        return [
+          Number(kleurFunctie[1]) * 255,
+          Number(kleurFunctie[2]) * 255,
+          Number(kleurFunctie[3]) * 255,
+        ];
+      }
+      const rgbFunctie = kleur.match(/rgba?\(([^)]+)\)/);
+      if (rgbFunctie) {
+        const delen = (rgbFunctie[1] ?? "").split(/[, ]+/).filter(Boolean);
+        return [Number(delen[0] ?? 0), Number(delen[1] ?? 0), Number(delen[2] ?? 0)];
+      }
+      return [0, 0, 0];
+    };
+    const luminantie = ([rood, groen, blauw]: [number, number, number]) => {
+      const kanaal = (waarde: number) => {
+        const deel = waarde / 255;
+        return deel <= 0.03928
+          ? deel / 12.92
+          : ((deel + 0.055) / 1.055) ** 2.4;
+      };
+      return (
+        0.2126 * kanaal(rood) +
+        0.7152 * kanaal(groen) +
+        0.0722 * kanaal(blauw)
+      );
+    };
+    const verhoudingen = [...document.querySelectorAll(".knop--gevaar")].map(
+      (knop) => {
+        const stijl = getComputedStyle(knop);
+        const tekst = luminantie(rgb(stijl.color));
+        const achtergrond = luminantie(rgb(stijl.backgroundColor));
+        return (
+          (Math.max(tekst, achtergrond) + 0.05) /
+          (Math.min(tekst, achtergrond) + 0.05)
+        );
+      },
+    );
+    return verhoudingen.length > 0 ? Math.min(...verhoudingen) : 0;
+  });
+}
+
 /** Open een ingeklapt paneel op naam. */
 export async function openPaneel(page: Page, naam: string): Promise<void> {
   const paneel = page.getByRole("region", { name: naam });

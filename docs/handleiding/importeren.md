@@ -1,7 +1,9 @@
 # Importeren
 
 Je hebt een pakket gekregen en wilt het in de app openen. Dat is meestal in een
-paar klikken gedaan.
+paar klikken gedaan. Open eerst de app op
+[widm.pandaqi.com](https://widm.pandaqi.com), of dubbelklik je eigen
+`pq-widm.html`.
 
 ## Zo open je een pakket
 

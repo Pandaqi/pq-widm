@@ -6,10 +6,13 @@
   import { sessieStatusLabel, verbindingsStatusLabel } from "./verbinding-weergave";
   import type { SpelleiderContext } from "./spelleider-context";
   import SpelleiderPanelen from "./SpelleiderPanelen.svelte";
+  import Paneel from "./Paneel.svelte";
+  import { paneelDelen } from "./paneel-keuze";
   let { ctx }: { ctx: SpelleiderContext } = $props();
   let {
   sessie,
   alleenLokaal,
+  toonKamercode,
   onActie,
   onScherm,
   onSpeler,
@@ -192,9 +195,7 @@
 </script>
 
 <section class="spelleider-pagina" aria-labelledby="lobby-kop">
-  <span class="meta">{t("verbinding.meta")}</span>
   <h2 id="lobby-kop">{t("verbinding.titel")}</h2>
-  <p class="tool-intro">{t("verbinding.intro")}</p>
 
   {#if !sessie}
     <section class="kaart" aria-labelledby="geen-sessie-kop">
@@ -219,16 +220,16 @@
       <p class="spelleider-melding" role="status">{spelleiderMelding}</p>
     {/if}
 
-    <SpelleiderPanelen {ctx} />
-    {#if testModus !== "los"}
-      <div class="lobby-grid">
-      <section class="kaart lobby-kamer" aria-labelledby="kamer-kop">
-        <span class="meta">{t("verbinding.kamer.titel")}</span>
-        <h2 id="kamer-kop">{t("verbinding.kamer.titel")}</h2>
+    {#if toonKamercode && testModus !== "los"}
+      <Paneel
+        klasse="kaart kamer-paneel"
+        id="kamer-kop"
+        titel={t("verbinding.kamer.titel")}
+        uitleg={t("verbinding.kamer.uitleg")}
+      >
         <p class="kamer-code" aria-label={t("verbinding.kamer.label", { code: kamerId })}>
           {kamerId}
         </p>
-        <p>{t("verbinding.kamer.uitleg")}</p>
         {#if qr}
           <img class="qr" src={qr} alt={t("verbinding.qr.alt")} width="240" height="240" />
         {:else}
@@ -251,8 +252,10 @@
         {:else if gekopieerd === "fout"}
           <p class="waarschuwing" role="status">{t("verbinding.kamer.kopieerFout")}</p>
         {/if}
-      </section>
+      </Paneel>
+    {/if}
 
+    {#if testModus !== "los" && $paneelDelen.has("deelnemers")}
       <section class="kaart" aria-labelledby="deelnemers-kop">
         <span class="meta">{t("verbinding.deelnemers.titel")}</span>
         <h2 id="deelnemers-kop">{t("verbinding.deelnemers.titel")}</h2>
@@ -305,8 +308,9 @@
           <p class="meta">{t("verbinding.proef.leeg")}</p>
         {/if}
       </section>
-      </div>
     {/if}
+
+    <SpelleiderPanelen {ctx} />
 
     <section class="kaart lobby-fallback" aria-labelledby="fallback-kop">
       <span class="meta">{t("verbinding.fallback.titel")}</span>
@@ -337,44 +341,47 @@
       </div>
     </section>
 
-    <details class="kaart lobby-diagnose">
-      <summary>{t("verbinding.diagnose.titel")}</summary>
-      {#if diagnose}
-        <p>
-          {t("verbinding.diagnose.transport", {
-            transport:
-              diagnose.transport.length > 0
-                ? diagnose.transport.map(transportLabel).join(", ")
-                : t("verbinding.transport.geen"),
-          })}
-        </p>
-        <p>{t("verbinding.diagnose.peers", { aantal: diagnose.peers })}</p>
-        <p>
-          {t("verbinding.diagnose.berichten", {
-            verzonden: diagnose.verzonden,
-            ontvangen: diagnose.ontvangen,
-            geweigerd: diagnose.geweigerd,
-          })}
-        </p>
-        {#if diagnose.fouten.length > 0}
-          <p class="waarschuwing">
-            {t("verbinding.diagnose.fout", { fout: diagnose.fouten.at(-1) ?? "" })}
-          </p>
-        {/if}
-        <div class="acties">
-          <button class="knop" type="button" onclick={kopieerDiagnostiek}>
-            {t("verbinding.diagnose.kopieer")}
-          </button>
-          <button class="knop" type="button" onclick={() => activiteitOpnieuw()}>
-            {t("verbinding.opnieuw")}
-          </button>
-        </div>
-        {#if gekopieerd === "diagnose"}
-          <p class="goed" role="status">{t("verbinding.diagnose.gekopieerd")}</p>
-        {/if}
-      {:else}
-        <p>{t("verbinding.status.offline")}</p>
-      {/if}
-    </details>
   {/if}
 </section>
+
+{#if sessie}
+  <details class="verbinding-diagnose">
+    <summary>{t("verbinding.diagnose.titel")}</summary>
+    {#if diagnose}
+      <p>
+        {t("verbinding.diagnose.transport", {
+          transport:
+            diagnose.transport.length > 0
+              ? diagnose.transport.map(transportLabel).join(", ")
+              : t("verbinding.transport.geen"),
+        })}
+      </p>
+      <p>{t("verbinding.diagnose.peers", { aantal: diagnose.peers })}</p>
+      <p>
+        {t("verbinding.diagnose.berichten", {
+          verzonden: diagnose.verzonden,
+          ontvangen: diagnose.ontvangen,
+          geweigerd: diagnose.geweigerd,
+        })}
+      </p>
+      {#if diagnose.fouten.length > 0}
+        <p class="waarschuwing">
+          {t("verbinding.diagnose.fout", { fout: diagnose.fouten.at(-1) ?? "" })}
+        </p>
+      {/if}
+      <div class="acties">
+        <button class="knop" type="button" onclick={kopieerDiagnostiek}>
+          {t("verbinding.diagnose.kopieer")}
+        </button>
+        <button class="knop" type="button" onclick={() => activiteitOpnieuw()}>
+          {t("verbinding.opnieuw")}
+        </button>
+      </div>
+      {#if gekopieerd === "diagnose"}
+        <p class="goed" role="status">{t("verbinding.diagnose.gekopieerd")}</p>
+      {/if}
+    {:else}
+      <p>{t("verbinding.status.offline")}</p>
+    {/if}
+  </details>
+{/if}

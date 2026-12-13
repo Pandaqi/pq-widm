@@ -7,6 +7,15 @@ de finale.
 De kortste route: zet een `### Molboekje`-blok in je pakket, open de tool, kies
 wiens boekje je vasthoudt, kies een pincode en bewaar een verdachte.
 
+## Wanneer gebruik je dit
+
+- **Iedereen verdenkt iemand.** Elke speler schrijft per ronde op wie de mol is
+  en waarom. De notities zijn privé.
+- **Je wilt geld en stemmen per persoon bijhouden.** Naast een verdachte noteert
+  een speler hoeveel geld iemand opleverde en op wie die stemde.
+- **Je kijkt na met de groep.** Bij de afterparty zie je de boekjes en de
+  verdenkingen terug, zonder dat je de mol verraadt.
+
 ## Zo gebruik je het
 
 1. Open de tool via **Home**.
@@ -44,8 +53,11 @@ Vraag => Wie verdenk je?
 #### Ronde: ronde 2
 Vraag => En nu?
 
-#### Ronde: ronde 3
-Vraag => Wie is de mol?
+#### Notitie: de pot van ronde 1
+Over => Noor
+Tekst => Noor bracht 500 euro in de pot en bleef rustig.
+Geld => 500
+Stem => Bram
 ```
 
 ## Sleutels
@@ -67,6 +79,25 @@ verdachten. Geen enkele stand toont de redenen van een ander.
 | Sleutel | Type | Standaard | Betekenis |
 |---------|------|-----------|-----------|
 | `Vraag` | tekst | Wie verdenk je? | Vraag bij deze ronde |
+
+### Notitie
+
+| Sleutel | Type | Standaard | Betekenis |
+|---------|------|-----------|-----------|
+| `Over` | tekst | leeg | Over wie de notitie gaat. |
+| `Tekst` | tekstblok | leeg | Wat de speler wil onthouden. |
+| `Geld` | getal | `0` | Hoeveel geld deze speler opleverde. |
+| `Stem` | tekst | leeg | Op wie de speler stemde. |
+
+## Notities per persoon
+
+Een notitie is meer dan een verdachte. Een speler kan bij elke persoon
+bijhouden wat die deed. Denk aan geld dat iemand in de pot bracht, op wie die
+stemde of een detail dat verdacht was. De notitie komt in het eigen boekje van
+de speler. Andere spelers zien hem niet.
+
+Bij de afterparty telt de app de notities en de genoemde namen. De redenen
+blijven privé. De mol wordt nooit automatisch aangewezen.
 
 ## Privé en toch bruikbaar
 
@@ -91,7 +122,7 @@ De pincode houdt per ongeluk meekijken tegen. Het is geen versleuteling: de
 stand staat leesbaar in de lokale sessieopslag. Iemand die de browseropslag
 opent, kan de boekjes technisch lezen. Deel de pincode dus alleen met de speler
 en laat de spelleider niet in de spelersstand neuzen. Een vergeten pincode kan
-de spelleider wissen; de notities blijven dan staan.
+de spelleider wissen. De notities blijven dan staan.
 
 Stel de pincodes het liefst vóór de eerste ronde in via **Spelleider**. Een
 speler die zijn eigen pincode als eerste kiest, claimt het boekje met die naam.
@@ -115,6 +146,13 @@ Met **Exporteer mijn boekje** krijgt de speler een tekst met zijn eigen
 notities. De tekst komt ook op het scherm te staan, zodat kopiëren altijd werkt.
 Een ander boekje komt niet in de export.
 
+## Bij de afterparty
+
+De boekjes horen bij de herinneringen van de avond. In de afterparty zie je per
+speler hoeveel notities er zijn en welke namen het vaakst genoemd werden. De
+tijdlijn noemt de boekjes als apart moment. Zo kun je napraten over wat iedereen
+dacht zonder dat je de mol meteen verraadt.
+
 ## Randgevallen
 
 | Situatie | Wat de app doet |
@@ -132,6 +170,6 @@ boekje. `molboekjeSamenvatting` telt alle notities. `finaleSamenvatting` pakt pe
 speler de laatste notitie. `stelMolboekjePinIn`, `molboekjePinKlopt` en
 `resetMolboekjePin` regelen de pincode. De view heeft twee standen: `speler` en
 `spelleider`. De hoststand opent pas na de hostcode uit `src/app/hostcode.ts`.
-De stand staat in `sessie.extra.opdrachten.molboekje`; de pincode staat in
+De stand staat in `sessie.extra.opdrachten.molboekje`. De pincode staat in
 `pins` en wordt nooit getoond.
 De tests staan in `tests/opdrachten-molboekje.test.ts`.

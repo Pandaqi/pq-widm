@@ -27,6 +27,8 @@
     docs?: string;
     /** Een paneel dat dicht begint tot de gebruiker het opent. */
     standaardDicht?: boolean;
+    /** Opent het paneel opnieuw zodra deze waarde waar wordt. */
+    forceerOpen?: boolean;
     /** Grote kop als h3 in plaats van h2. */
     niveau?: 2 | 3;
     /** Knoppen of status rechts in de kop. */
@@ -43,6 +45,7 @@
     uitleg = "",
     docs = "",
     standaardDicht = false,
+    forceerOpen = false,
     niveau = 2,
     acties,
     children,
@@ -83,6 +86,12 @@
   const debug =
     typeof window !== "undefined" &&
     new URLSearchParams(window.location.search).has("panelen-debug");
+
+  $effect(() => {
+    if (!forceerOpen) return;
+    dicht = false;
+    bewaarPaneelStand(sleutel, false);
+  });
 
   function wissel(): void {
     dicht = !dicht;

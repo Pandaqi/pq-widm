@@ -2,9 +2,30 @@ import type {
   Inzending,
   InzendingDefinitie,
   InzendingOpdracht,
+  InzendingSoort,
   InzendingState,
   InzendingUitkomst,
 } from "./types";
+
+/** Welk medium een bestandstype is. Onbekend telt als foto. */
+export function soortVanType(type: string): InzendingSoort {
+  const schoon = type.toLowerCase();
+  if (schoon.startsWith("audio/")) return "audio";
+  if (schoon.startsWith("video/")) return "video";
+  return "foto";
+}
+
+/** Het Nederlandse woord bij een soort. */
+export function soortLabel(soort: InzendingSoort): string {
+  switch (soort) {
+    case "foto":
+      return "foto";
+    case "video":
+      return "video";
+    case "audio":
+      return "audio";
+  }
+}
 
 function isGetal(waarde: unknown): waarde is number {
   return typeof waarde === "number" && Number.isFinite(waarde);
@@ -53,10 +74,18 @@ export interface InzendingInvoer {
   duur?: number;
 }
 
-function typeKlopt(soort: "foto" | "video", type: string): boolean {
-  return soort === "foto"
-    ? type.toLowerCase().startsWith("image/")
-    : type.toLowerCase().startsWith("video/");
+function typeKlopt(soorten: readonly InzendingSoort[], type: string): boolean {
+  const schoon = type.toLowerCase();
+  if (schoon.startsWith("image/")) return soorten.includes("foto");
+  if (schoon.startsWith("video/")) return soorten.includes("video");
+  if (schoon.startsWith("audio/")) return soorten.includes("audio");
+  return false;
+}
+
+function typeFout(soorten: readonly InzendingSoort[]): string {
+  const namen = soorten.map((soort) => soortLabel(soort));
+  if (namen.length === 1) return `Kies een ${namen[0]}, geen ander bestand.`;
+  return `Kies een ${namen.slice(0, -1).join(", ")} of ${namen.at(-1)}, geen ander bestand.`;
 }
 
 function opdrachtVoorSpeler(
@@ -102,13 +131,9 @@ export function voegInzendingToe(
       `De galerij is vol. Er mogen maximaal ${definitie.maxInzendingen} inzendingen in.`,
     );
   }
-  if (!typeKlopt(definitie.soort, invoer.type)) {
-    return fout(
-      state,
-      definitie.soort === "foto"
-        ? "Kies een foto, geen ander bestand."
-        : "Kies een video, geen ander bestand.",
-    );
+  const soorten = definitie.soorten ?? [definitie.soort];
+  if (!typeKlopt(soorten, invoer.type)) {
+    return fout(state, typeFout(soorten));
   }
   if (!isGetal(invoer.bytes) || invoer.bytes <= 0) {
     return fout(state, "Dit bestand is leeg.");
@@ -120,14 +145,17 @@ export function voegInzendingToe(
       `Dit bestand is groter dan ${mb} MB. Verklein het bestand en probeer opnieuw.`,
     );
   }
+  const soort = soortVanType(invoer.type);
   if (
-    definitie.soort === "video" &&
+    (soort === "video" || soort === "audio") &&
     isGetal(invoer.duur) &&
     invoer.duur > definitie.maxDuur
   ) {
     return fout(
       state,
-      `Deze video is langer dan ${Math.round(definitie.maxDuur / 1000)} seconden.`,
+      `Deze ${soortLabel(soort)} is langer dan ${Math.round(
+        definitie.maxDuur / 1000,
+      )} seconden.`,
     );
   }
 
@@ -167,7 +195,9 @@ export function voegInzendingToe(
   volgende.revisie += 1;
   logToe(
     volgende,
-    `${speler} stuurde een ${definitie.soort} in${opdracht ? ` voor "${opdracht.naam}"` : ""}.`,
+    `${speler} stuurde een ${soortLabel(soort)} in${
+      opdracht ? ` voor "${opdracht.naam}"` : ""
+    }.`,
     nu,
   );
   return { state: volgende, ok: true };

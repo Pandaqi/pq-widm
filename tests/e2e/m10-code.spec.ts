@@ -51,7 +51,15 @@ test("een reeks codes werkt op de telefoon en de host ziet de voortgang", async 
     paneel.getByRole("heading", { name: "De code", exact: true }),
   ).toBeVisible();
   await expect(paneel).toContainText("2 slots");
-  await paneel.getByRole("button", { name: "Start de code" }).click();
+  // De twee startknoppen staan naast elkaar, niet onder elkaar.
+  const startKnop = paneel.getByRole("button", { name: "Start de code" });
+  const schermKnop = paneel.getByRole("button", { name: "Open het scherm" });
+  const startBox = await startKnop.boundingBox();
+  const schermBox = await schermKnop.boundingBox();
+  const startMidden = (startBox?.y ?? 0) + (startBox?.height ?? 0) / 2;
+  const schermMidden = (schermBox?.y ?? 0) + (schermBox?.height ?? 0) / 2;
+  expect(Math.abs(startMidden - schermMidden)).toBeLessThan(2);
+  await startKnop.click();
   await expect(paneel).toContainText("Slot 1 van 2");
 
   const speler = await laatSpelerToe(context, host, "Tiamo");

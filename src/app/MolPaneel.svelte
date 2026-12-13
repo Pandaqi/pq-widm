@@ -231,6 +231,15 @@
       </section>
     {/if}
 
+    {#if definitie.molinfo}
+      <section class="kaart" aria-labelledby="mol-info-kop">
+        <span class="meta">{t("mol.meta")}</span>
+        <h3 id="mol-info-kop">{t("mol.paneel.molinfo.titel")}</h3>
+        <p>{t("mol.paneel.molinfo.uitleg")}</p>
+        <p class="vraagtekst">{definitie.molinfo}</p>
+      </section>
+    {/if}
+
     {#if definitie.molpost}
       <section class="kaart" aria-labelledby="mol-molpost-kop">
         <span class="meta">{t("mol.meta")}</span>

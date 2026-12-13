@@ -209,7 +209,7 @@
       <p>{t("timerpaneel.geen.tekst")}</p>
     </div>
   {:else if !actief || !stand}
-    <div class="vlak start">
+    <div class="start">
       {#if timers.length > 1}
         <label class="keuze" for="timer-keuze">
           <span>{t("timerpaneel.kies.titel")}</span>

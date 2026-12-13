@@ -23,6 +23,7 @@
   import "./teksten/kern-ui-en-lader";
   import { maakHubBestand } from "./hub-bestand.svelte";
   import Paneel from "./Paneel.svelte";
+  import Tooltip from "./Tooltip.svelte";
 
   interface Props {
     pakketten: PakketRecord[];
@@ -80,7 +81,14 @@
     (aan) => (sleepActief = aan),
   );
   let zoek = $state("");
-  let toonAlle = $state(false);
+  // In START kun je overal beginnen. Toon daarom meteen alle hulpmiddelen.
+  let toonAlle = $state(true);
+
+  // Start toont altijd alle hulpmiddelen. Zodra de modus wisselt, springt de
+  // lijst terug naar wat bij die modus hoort.
+  $effect(() => {
+    toonAlle = modus === "start";
+  });
   let bewerken = $derived(modus === "editen" && actiefPakket !== null);
 
   let eigenToolIds = $derived.by(() => {
@@ -102,7 +110,8 @@
   );
 
   let zichtbareTools = $derived.by(() => {
-    const bron = toonAlle ? builtins : bruikbareTools;
+    const zichtbaar = builtins.filter((tool) => !tool.verborgen);
+    const bron = toonAlle ? zichtbaar : bruikbareTools;
     const term = zoek.trim().toLowerCase();
     if (!term) return bron;
     return bron.filter((tool) =>
@@ -158,9 +167,11 @@
           onclick={(event) => volgLink(event, { naam: "editor" })}
         >{t("hub.editen.bewerk")}</a>
       {/if}
-      <button class="knop knop--gevaar" type="button" onclick={onStopEditen}>
-        {t("hub.editen.stop")}
-      </button>
+      <Tooltip tekst={t("tip.stopModus")}>
+        <button class="knop knop--gevaar" type="button" onclick={onStopEditen}>
+          {t("hub.editen.stop")}
+        </button>
+      </Tooltip>
     </div>
   </section>
   <section aria-labelledby="edit-opdrachten-kop">
@@ -255,6 +266,60 @@
     <Onboarding {onDemo} onSluit={onOnboardingSluit} />
   {/if}
 
+  <section class="start" aria-labelledby="start-kop">
+    <div class="start-kop">
+      <h2 id="start-kop">{t("hub.start.titel")}</h2>
+      <p>{t("hub.start.intro")}</p>
+    </div>
+
+    <article class="start-hoofd">
+      <div class="start-hoofd-tekst">
+        <span class="meta">{t("hub.demo.meta")}</span>
+        <h3>{t("hub.demo.titel")}</h3>
+        <p>{t("hub.demo.tekst")}</p>
+      </div>
+      <button class="knop knop--primair" type="button" onclick={onDemo}>
+        {t("hub.demo.open")}
+      </button>
+    </article>
+
+    <div
+      class="start-rustig"
+      class:is-sleep={sleepActief}
+      role="group"
+      aria-label={t("hub.start.andere")}
+      ondragover={hubBestand.opDragOver}
+      ondragleave={hubBestand.opDragLeave}
+      ondrop={hubBestand.opDrop}
+    >
+      {#if __PQ_WIZARD__}
+        <a
+          class="start-link"
+          href={linkVoor({ naam: "nieuw" })}
+          onclick={(event) => volgLink(event, { naam: "nieuw" })}
+        >{t("hub.nieuw.open")}</a>
+      {/if}
+      <button
+        class="start-link"
+        type="button"
+        disabled={importBezig}
+        onclick={() => bestandInvoer?.click()}
+      >
+        {importBezig ? t("hub.import.bezig") : t("hub.import.kies")}
+      </button>
+      <input
+        bind:this={bestandInvoer}
+        class="bestand-invoer"
+        type="file"
+        accept={IMPORT_ACCEPT}
+        tabindex="-1"
+        aria-hidden="true"
+        onchange={hubBestand.kiesBestand}
+      />
+      <p class="meta">{t("hub.import.sleep")} {t("hub.import.plak")}</p>
+    </div>
+  </section>
+
   {#if galerijKaarten.length > 0}
     <Galerij
       kaarten={galerijKaarten}
@@ -287,93 +352,32 @@
     </section>
   {/if}
 
-  <section aria-labelledby="start-kop">
-    <div class="sectie-kop">
-      <h2 id="start-kop">{t("hub.start.titel")}</h2>
-      <p>{t("hub.start.intro")}</p>
-    </div>
-    <div class="kaarten">
-      <article class="kaart">
-        <span class="meta">{t("hub.demo.meta")}</span>
-        <h3>{t("hub.demo.titel")}</h3>
-        <p>{t("hub.demo.tekst")}</p>
-        <div class="acties">
-          <button class="knop knop--primair" type="button" onclick={onDemo}>
-            {t("hub.demo.open")}
-          </button>
-        </div>
-      </article>
-
-      {#if __PQ_WIZARD__}
-        <article class="kaart">
-          <span class="meta">{t("hub.nieuw.meta")}</span>
-          <h3>{t("hub.nieuw.titel")}</h3>
-          <p>{t("hub.nieuw.tekst")}</p>
-          <div class="acties">
-            <a
-              class="knop"
-              href={linkVoor({ naam: "nieuw" })}
-              onclick={(event) => volgLink(event, { naam: "nieuw" })}
-            >{t("hub.nieuw.open")}</a>
-          </div>
-        </article>
-      {/if}
-
-      <article
-        class="kaart"
-        class:is-sleep={sleepActief}
-        role="group"
-        aria-label={t("hub.import.titel")}
-        ondragover={hubBestand.opDragOver}
-        ondragleave={hubBestand.opDragLeave}
-        ondrop={hubBestand.opDrop}
-      >
-        <span class="meta">{t("hub.import.meta")}</span>
-        <h3>{t("hub.import.titel")}</h3>
-        <p>{t("hub.import.tekst")}</p>
-        <p class="meta">{t("hub.import.sleep")} {t("hub.import.plak")}</p>
-        <div class="acties">
-          <button
-            class="knop"
-            type="button"
-            disabled={importBezig}
-            onclick={() => bestandInvoer?.click()}
-          >
-            {importBezig ? t("hub.import.bezig") : t("hub.import.kies")}
-          </button>
-          <input
-            bind:this={bestandInvoer}
-            class="bestand-invoer"
-            type="file"
-            accept={IMPORT_ACCEPT}
-            tabindex="-1"
-            aria-hidden="true"
-            onchange={hubBestand.kiesBestand}
-          />
-        </div>
-      </article>
-    </div>
-  </section>
-
   {#snippet hubToolsActies()}
-    <button
-      class="knop hub-paneel-actie"
-      type="button"
-      aria-expanded={toonAlle}
-      onclick={() => (toonAlle = !toonAlle)}
-    >
-      {toonAlle ? t("hub.tools.minder") : t("hub.tools.alles")}
-    </button>
+    {#if pakketToolIds.length > 0}
+      <button
+        class="knop hub-paneel-actie"
+        type="button"
+        aria-expanded={toonAlle}
+        onclick={() => (toonAlle = !toonAlle)}
+      >
+        {toonAlle ? t("hub.tools.minder") : t("hub.tools.alles")}
+      </button>
+    {/if}
   {/snippet}
 
   <Paneel
     id="tools-kop"
     titel={t("hub.tools.titel")}
-    standaardDicht
+    standaardDicht={modus !== "start"}
+    forceerOpen={modus === "start"}
     acties={hubToolsActies}
   >
     <p class="meta">
-      {toonAlle ? t("hub.tools.uitleg.alles") : t("hub.tools.uitleg.bruikbaar")}
+      {modus === "start"
+        ? t("hub.tools.uitleg.start")
+        : toonAlle
+          ? t("hub.tools.uitleg.alles")
+          : t("hub.tools.uitleg.bruikbaar")}
     </p>
     <div class="sectie-kop">
       <label class="hub-zoek">
@@ -389,25 +393,24 @@
     {#if zichtbareTools.length === 0}
       <p class="meta">{t("hub.tools.geen")}</p>
     {:else}
-      <div class="kaarten">
+      <div class="tool-lijst">
         {#each zichtbareTools as tool (tool.id)}
-          <article class="kaart">
+          <article class="tool-rij">
             <span class="kaart-icoon" aria-hidden="true">
               <ToolIcoon id={tool.id} maat={26} />
             </span>
-            <span class="meta">{t("hub.builtin.meta", { familie: toolFamilie(tool.id) })}</span>
-            <h3>{toolNaam(tool.id)}</h3>
-            <p>{toolBlurb(tool.id)}</p>
-            <div class="acties">
-              <a
-                class="knop"
-                class:knop--primair={pakketToolIds.includes(tool.id)}
-                href={linkVoor({ naam: "tool", id: tool.id })}
-                onclick={(event) => volgLink(event, { naam: "tool", id: tool.id })}
-              >{pakketToolIds.includes(tool.id)
-                ? t("hub.builtin.open", { naam: toolNaam(tool.id).toLowerCase() })
-                : t("hub.tools.begin", { naam: toolNaam(tool.id) })}</a>
+            <div class="tool-rij-tekst">
+              <span class="meta">{t("hub.builtin.meta", { familie: toolFamilie(tool.id) })}</span>
+              <h3>{toolNaam(tool.id)}</h3>
+              <p>{toolBlurb(tool.id)}</p>
             </div>
+            <a
+              class="tool-actie"
+              href={linkVoor({ naam: "tool", id: tool.id })}
+              onclick={(event) => volgLink(event, { naam: "tool", id: tool.id })}
+            >{pakketToolIds.includes(tool.id)
+              ? t("hub.builtin.open", { naam: toolNaam(tool.id).toLowerCase() })
+              : t("hub.tools.begin", { naam: toolNaam(tool.id) })}</a>
           </article>
         {/each}
       </div>

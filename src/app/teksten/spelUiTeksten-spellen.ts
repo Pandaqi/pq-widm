@@ -78,7 +78,7 @@ export const spelUiTekstenSpellen = {
   "spel.spellen.inzet.vraag": "Inzet op vraag",
   "spel.spellen.mutaties.titel": "Mutaties",
   "spel.spellen.mutaties.leeg": "Nog geen mutaties.",
-  "spel.spellen.veiling.titel": "Veiling",
+  "spel.spellen.veiling.titel": "Lopende veilingen",
   "spel.spellen.nieuwe.veiling": "Nieuwe veiling",
   "spel.spellen.startbod": "Startbod {bedrag} · stap {stap} · {status}",
   "spel.spellen.hoogste": "Hoogste bod: {bod}",
@@ -93,7 +93,7 @@ export const spelUiTekstenSpellen = {
   "spel.spellen.bod": "Bod",
   "spel.spellen.bod.uitbrengen": "Bod uitbrengen",
   "spel.spellen.sluit.veiling": "Sluit veiling",
-  "spel.spellen.koffers.titel": "Koffers",
+  "spel.spellen.koffers.titel": "Alle koffers",
   "spel.spellen.drie.koffers": "Drie koffers maken",
   "spel.spellen.koffer.naam": "Koffer {nummer}",
   "spel.spellen.koffer.status": "{bedrag} · {status} · {gekozen}",
@@ -106,7 +106,7 @@ export const spelUiTekstenSpellen = {
   "spel.spellen.open.knop": "Open",
   "spel.spellen.steel": "Steel",
   "spel.spellen.ruil.koffers": "Ruil koffers",
-  "spel.spellen.bom.titel": "Bommen",
+  "spel.spellen.bom.titel": "Alle bommen",
   "spel.spellen.bom.status": "{seconden} s · {geld} · {status} · {bomstatus}",
   "spel.spellen.zichtbaar": "zichtbaar",
   "spel.spellen.verborgen": "verborgen",
@@ -115,13 +115,13 @@ export const spelUiTekstenSpellen = {
   "spel.spellen.tik": "Tik 10 seconden",
   "spel.spellen.stop": "Stop",
   "spel.spellen.nieuwe.bom": "Nieuwe bom",
-  "spel.spellen.dilemma.titel": "Dilemma's",
+  "spel.spellen.dilemma.titel": "Alle dilemma's",
   "spel.spellen.keuze": "Keuze {keuze}: {gevolg}",
   "spel.spellen.keuze.kort": "Keuze",
   "spel.spellen.nog.geen.keuze": "Nog geen keuze.",
   "spel.spellen.kies.dilemma": "Kies dit dilemma",
   "spel.spellen.vastleggen": "Keuze vastleggen",
-  "spel.spellen.jury.titel": "Jury",
+  "spel.spellen.jury.titel": "Stemmen van de jury",
   "spel.spellen.jury.uitleg": "Alleen afgevallen spelers stemmen. De stem zelf blijft geheim.",
   "spel.spellen.stemmer": "Stemmer",
   "spel.spellen.stem.op": "Stem op",
@@ -132,6 +132,49 @@ export const spelUiTekstenSpellen = {
   "spel.spellen.stemmen": "{naam}: {aantal} stem(men)",
   "spel.spellen.fout.algemeen": "Dat kan niet.",
   "spel.spellen.nieuwe.veiling.naam": "Nieuwe veiling",
+
+  "spel.spellen.deel.pot.titel": "Pot en penningmeester",
+  "spel.spellen.deel.pot.intro":
+    "Houd de pot bij, kies de penningmeester en zie elke mutatie.",
+  "spel.spellen.deel.troeven.titel": "Troeven",
+  "spel.spellen.deel.troeven.intro":
+    "Deel jokers, vrijstellingen, pasvragen en verdubbelaars uit en zet ze in.",
+  "spel.spellen.deel.afvallers.titel": "Afvallers",
+  "spel.spellen.deel.afvallers.intro":
+    "Vink af wie afgevallen is. De rest speelt door.",
+  "spel.spellen.deel.veiling.titel": "Veiling",
+  "spel.spellen.deel.veiling.intro":
+    "Veil een kavel aan de hoogste bieder.",
+  "spel.spellen.deel.koffers.titel": "Koffers",
+  "spel.spellen.deel.koffers.intro":
+    "Laat spelers koffers kiezen, openen, ruilen of stelen.",
+  "spel.spellen.deel.bommen.titel": "Bommen",
+  "spel.spellen.deel.bommen.intro":
+    "Start een bom, tik hem door of stop hem op tijd.",
+  "spel.spellen.deel.dilemma.titel": "Dilemma's",
+  "spel.spellen.deel.dilemma.intro":
+    "Leg de keuze van de groep vast en zie het gevolg.",
+  "spel.spellen.deel.jury.titel": "Jury",
+  "spel.spellen.deel.jury.intro":
+    "Laat afgevallen spelers of finalisten stemmen.",
+  "spel.spellen.afvallers.uitleg":
+    "Wie ligt eruit? Afgevallen spelers doen niet meer mee met opdrachten, maar kunnen wel in de jury zitten.",
+  "spel.spellen.afvallers.nog": "Doet nog mee",
+  "spel.spellen.afvallers.uit": "Afgevallen",
+  "spel.spellen.afvallers.lijst": "Afgevallen: {namen}.",
+  "spel.spellen.jury.geenAfvallers":
+    "Zet eerst afvallers. Zonder afvallers kan de jury niet stemmen.",
+
+  "spel.spellen.dashboard.penningmeester": "Penningmeester",
+  "spel.spellen.dashboard.penningmeester.uitleg":
+    "Het geld is van de groep. De penningmeester beheert het.",
+  "spel.spellen.dashboard.geenPenningmeester": "Nog niemand",
+  "spel.spellen.dashboard.naarPot": "Beheer de pot",
+  "spel.spellen.dashboard.afvallers": "Afvallers",
+  "spel.spellen.dashboard.afvallers.uitleg":
+    "Wie afviel, doet niet meer mee. De rest speelt door.",
+  "spel.spellen.dashboard.geenAfvallers": "Nog niemand afgevallen.",
+  "spel.spellen.dashboard.naarAfvallers": "Beheer afvallers",
 
   // Productie
 } as const satisfies Record<string, Bericht>;

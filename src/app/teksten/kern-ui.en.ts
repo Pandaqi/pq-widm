@@ -54,11 +54,12 @@ export const kernUiTekstenEn = {
   "kernui.modus.pakket": "Package: {naam}",
 
   "hub.tools.alles": "All helpers",
-  "hub.tools.minder": "Only what I can use now",
-  "hub.tools.uitleg.bruikbaar":
-    "You see only helpers that you can use right now.",
+  "hub.tools.minder": "Only my package",
+  "hub.tools.uitleg.start":
+    "Pick a helper. You can start anywhere. The app makes a draft package that you save later.",
+  "hub.tools.uitleg.bruikbaar": "These helpers are part of your package.",
   "hub.tools.uitleg.alles":
-    "These helpers work only inside a package. Open one to set it up.",
+    "Every helper in the app. Open one and set it up right away.",
   "hub.tools.begin": "Start with {naam}",
 
   "hub.modus.geen.titel": "You are not building a package yet",
@@ -70,6 +71,24 @@ export const kernUiTekstenEn = {
   "hub.modus.sessie.titel": "You are playing now",
   "hub.modus.sessie.tekst":
     "Click a helper to use it with the settings from your package.",
+
+  "tip.stopModus":
+    "Stops this mode and returns to the overview. Your work is kept.",
+  "tip.sessieVerwijderen":
+    "Removes this session with all answers and notes from this device.",
+  "tip.wisAlles":
+    "Removes all packages, sessions and settings from this device. This cannot be undone.",
+
+  "vorm.tip.verwijderRecord":
+    "Removes this part from the helper. You can add it again later.",
+  "vorm.tip.verwijderTool":
+    "Removes this helper from the challenge. The challenge itself stays.",
+  "vorm.tip.verwijderOpdracht":
+    "Removes the whole challenge with all its helpers.",
+
+  "instellingen.tooltips": "Help on fields and buttons",
+  "instellingen.tooltips.uitleg":
+    "Turn this off if the question marks and floating help get in your way. The documentation stays available.",
 
   "instellingen.snel.titel": "Quick links",
   "instellingen.snel.uitleg":
@@ -91,14 +110,16 @@ export const kernUiTekstenEn = {
   "tool.modus.concept.tekst":
     "This package grows as you open helpers. Save it as a file or open it on the home page.",
   "tool.modus.bewaar": "Save as a file",
-  "tool.modus.open": "Open the package",
+  "tool.modus.open": "Play this package",
   "tool.modus.bewaard": "The package is in your downloads.",
-  "tool.modus.instellen": "Set up",
-  "tool.modus.instellen.open": "Unfold",
+  "tool.modus.instellen": "Go to the editor",
   "tool.modus.instellen.titel": "Set up {naam}",
   "tool.modus.instellen.uitleg":
     "Change this helper here. The view below updates right away.",
+  "tool.modus.instellen.open": "Set up helper",
   "tool.modus.instellen.klaar": "Done",
+  "tool.modus.open.uitleg":
+    "Start a session with this package. You pick the players and your role next.",
 
   "modus.start": "Start",
   "modus.editen": "Editing",
@@ -119,7 +140,6 @@ export const kernUiTekstenEn = {
   "modus.klaar.afterparty": "The evening is in the archive.",
 
   "dashboard.titel": "Dashboard",
-  "dashboard.intro": "Everything you need right now, in one place.",
   "dashboard.pot": "Pot",
   "dashboard.potVan": "of {bedrag}",
   "dashboard.spelers": "Players",
@@ -151,6 +171,29 @@ export const kernUiTekstenEn = {
   "dashboard.geenOpdrachten":
     "This package has no challenges and no run sheet yet.",
   "dashboard.klaarVan": "{klaar} of {totaal} challenges done",
+  "dashboard.delen.titel": "Choose sections",
+  "dashboard.delen.dashboard": "Dashboard",
+  "dashboard.delen.panelen": "Panels",
+  "dashboard.paneel.spelleider": "Run sheet",
+  "dashboard.paneel.timer": "Timer",
+  "dashboard.paneel.code": "Code",
+  "dashboard.paneel.mol": "Roles",
+  "dashboard.paneel.portofoon": "Walkie-talkie",
+  "dashboard.paneel.hoofdkwartier": "Headquarters",
+  "dashboard.paneel.schermen": "Screens",
+  "dashboard.paneel.test": "Test",
+  "dashboard.paneel.executie": "Execution",
+  "dashboard.paneel.herinneringen": "Memories",
+  "dashboard.paneel.deelnemers": "Participants",
+  "dashboard.delen.uitleg":
+    "Turn on what you want to see here. The choice stays on this device.",
+  "dashboard.deel.timer": "Event timer",
+  "dashboard.deel.nu": "Playing now",
+  "dashboard.deel.pot": "Pot",
+  "dashboard.deel.spelers": "Players",
+  "dashboard.deel.opdrachten": "Challenges",
+  "dashboard.deel.penningmeester": "Treasurer",
+  "dashboard.deel.afvallers": "Eliminated",
   "dashboard.verbonden": "Connected",
   "dashboard.los": "Not connected",
 

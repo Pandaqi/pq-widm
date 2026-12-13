@@ -57,6 +57,10 @@
     naam: standaardThemaData(id)?.naam ?? id,
   }));
 
+  let zichtbareBuiltins = $derived(
+    builtins.filter((tool) => !tool.verborgen),
+  );
+
   let themaKeuzes = $derived.by(() => {
     const actief = huidigThema();
     return bouwThemaKeuzes(STANDAARD_THEMAS, eigenThemas, {
@@ -135,6 +139,7 @@
   );
   import "./styles/instellingen.css";
   import Paneel from "./Paneel.svelte";
+  import Tooltip from "./Tooltip.svelte";
 </script>
 
 <section class="instellingen" aria-labelledby="instellingen-kop">
@@ -215,6 +220,17 @@
     <p class="muted">{t("instellingen.uitlegOpen.uitleg")}</p>
 
     <label class="instelling-rij">
+      <span>{t("instellingen.tooltips")}</span>
+      <input
+        type="checkbox"
+        checked={instellingen.tooltips}
+        onchange={(event) =>
+          wijzig({ tooltips: (event.currentTarget as HTMLInputElement).checked })}
+      />
+    </label>
+    <p class="muted">{t("instellingen.tooltips.uitleg")}</p>
+
+    <label class="instelling-rij">
       <span>{t("instellingen.beweging")}</span>
       <select
         value={instellingen.beweging}
@@ -236,11 +252,11 @@
     titel={t("instellingen.snel.titel")}
   >
     <p>{t("instellingen.snel.uitleg")}</p>
-    {#if builtins.length === 0}
+    {#if zichtbareBuiltins.length === 0}
       <p class="muted">{t("instellingen.snel.leeg")}</p>
     {:else}
       <div class="snel-lijst">
-        {#each builtins as tool (tool.id)}
+        {#each zichtbareBuiltins as tool (tool.id)}
           {@const gekozen = instellingen.quickAccess.includes(tool.id)}
           <label class="snel-item" class:is-gekozen={gekozen}>
             <input
@@ -319,6 +335,18 @@
       />
     </label>
     <label class="instelling-rij">
+      <span>{t("instellingen.toonKamercode")}</span>
+      <input
+        type="checkbox"
+        checked={instellingen.toonKamercode}
+        onchange={(event) =>
+          wijzig({
+            toonKamercode: (event.currentTarget as HTMLInputElement).checked,
+          })}
+      />
+    </label>
+    <p class="meta">{t("instellingen.toonKamercode.uitleg")}</p>
+    <label class="instelling-rij">
       <span>{t("instellingen.alleenLokaal")}</span>
       <input
         type="checkbox"
@@ -369,9 +397,11 @@
       >
         {t("instellingen.exportAlles")}
       </button>
-      <button class="knop knop--gevaar" type="button" onclick={bevestigWissen}>
-        {t("instellingen.wisAlles")}
-      </button>
+      <Tooltip tekst={t("tip.wisAlles")}>
+        <button class="knop knop--gevaar" type="button" onclick={bevestigWissen}>
+          {t("instellingen.wisAlles")}
+        </button>
+      </Tooltip>
     </div>
     <p class="meta">{t("instellingen.wisAlles.uitleg")}</p>
   </Paneel>

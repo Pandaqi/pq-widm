@@ -12,7 +12,12 @@
     stelBiechtVraag,
     type BiechtState,
   } from "../core/biecht";
-  import { actieveSessie, bewaarSessie, bronVoor } from "./opdrachten-hulp";
+  import {
+    actieveSessie,
+    bewaarSessie,
+    bronVoor,
+    toolUitSessie,
+  } from "./opdrachten-hulp";
   import {
     bewaarOpdrachtState,
     leesOpdrachtSessie,
@@ -23,20 +28,37 @@
   interface Props {
     waarden?: Record<string, unknown>;
     records?: readonly WidmRecord[];
+    /** Waar de stand wordt bewaard. Oude pakketten gebruiken `biecht`. */
+    slot?: string;
+    /** Gebruik alleen de meegegeven waarden, niet die van de sessie. */
+    alleenMeegegeven?: boolean;
   }
 
-  let { waarden = {}, records = [] }: Props = $props();
+  let {
+    waarden = {},
+    records = [],
+    slot = "verhoor",
+    alleenMeegegeven = false,
+  }: Props = $props();
 
   const eersteSessie = actieveSessie();
   let sessie = $state(eersteSessie);
-  const bron = untrack(() => bronVoor(eersteSessie, "biecht", waarden, records));
+  const beginSlot = untrack(() => slot);
+  // De route kan de waarden van een ander hulpmiddel meegeven. In een sessie
+  // is het Verhoor zelf de betrouwbare bron.
+  const bron = untrack(() =>
+    alleenMeegegeven
+      ? { waarden, records }
+      : toolUitSessie(eersteSessie, beginSlot) ??
+        bronVoor(eersteSessie, beginSlot, waarden, records),
+  );
   const definitie = biechtDefinitieVanWaarden(bron.waarden, bron.records, {
-    toolId: "biecht",
-    naam: "Biecht",
+    toolId: "verhoor",
+    naam: "Verhoor",
   });
   const basis = maakBiechtState(definitie);
   const bewaard = eersteSessie
-    ? leesOpdrachtSessie(eersteSessie, "biecht", isBiechtState)
+    ? leesOpdrachtSessie(eersteSessie, beginSlot, isBiechtState)
     : undefined;
   let stand = $state<BiechtState>(
     bewaard ? leesBiechtState(basis, bewaard.state) : basis,
@@ -73,7 +95,7 @@
   function bewaarState(nieuw: BiechtState): void {
     stand = nieuw;
     if (!sessie) return;
-    sessie = bewaarOpdrachtState(sessie, "biecht", "biecht", nieuw);
+    sessie = bewaarOpdrachtState(sessie, slot, slot, nieuw);
     bewaarSessie(sessie);
   }
 

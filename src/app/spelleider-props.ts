@@ -16,6 +16,7 @@ import type { SpelleiderActie } from "./spelleider-sessie";
   export interface SpelleiderProps {
     sessie: WidmSessieBestand | null;
     alleenLokaal: boolean;
+    toonKamercode: boolean;
     onActie: (actie: SessieActie) => void;
     onScherm: () => boolean;
     onSpeler: () => void;
@@ -217,9 +218,12 @@ import type { SpelleiderActie } from "./spelleider-sessie";
       aantal: number,
       reden: string,
     ) => void;
-    onMolRolcheck: (
-      code: string,
-    ) => { ok: boolean; rol?: "mol" | "kandidaat"; code?: string };
+    onMolRolcheck: (code: string) => {
+      ok: boolean;
+      rol?: "mol" | "kandidaat";
+      code?: string;
+      molinfo?: string;
+    };
     onMolRolBestand: (speler: string) => void;
     onMolPrint: (soort: "rol" | "join" | "joker" | "vrijstelling") => void;
     onMolExportGeheimen: () => void;

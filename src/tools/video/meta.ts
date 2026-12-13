@@ -8,4 +8,5 @@ export const videoMeta: ToolMeta = {
   rollen: ["spelleider", "speler"],
   heeftWeergave: true,
   tags: ["video", "inzending", "galerij", "beoordeling"],
+  verborgen: true,
 };

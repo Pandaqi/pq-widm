@@ -16,6 +16,7 @@
   } from "../core/formaten";
   import { berichtData } from "./verbinding-weergave";
   import { apparaatId, kamerUitUrl, leesDeelname } from "./kamer-opslag";
+  import { maakRolhoud } from "./rolhoud.svelte";
   import "../tools/mol/teksten-lader";
 
   interface Props {
@@ -34,9 +35,10 @@
   let bestandInvoer = $state<HTMLInputElement | null>(null);
   let bezig = $state(false);
   let rol = $state<Spelrol | null>(null);
+  let rolInfo = $state("");
   let rolSpeler = $state("");
   let sessieId = $state("");
-  let zichtbaar = $state(false);
+  const rolhoud = maakRolhoud();
   let status = $state<Verbindingsstatus>("offline");
   let verbinding = $state.raw<Kamer | null>(null);
   let opschonen: Array<() => void> = [];
@@ -73,9 +75,10 @@
     event.preventDefault();
     fout = "";
     rol = null;
+    rolInfo = "";
     rolSpeler = "";
     sessieId = "";
-    zichtbaar = false;
+    rolhoud.verberg();
     const kamer = normaliseerKamerId(kamerCode);
     if (!kamer) {
       fout = t("mol.rol.geenKamer");
@@ -139,8 +142,9 @@
     wachtTimer = null;
     if (data.molRol === "mol" || data.molRol === "kandidaat") {
       rol = data.molRol === "mol" ? "Mol" : "Kandidaat";
+      rolInfo = typeof data.molinfo === "string" ? data.molinfo : "";
       fase = "resultaat";
-      zichtbaar = false;
+      rolhoud.verberg();
       const naam = typeof data.speler === "string" ? data.speler : "";
       rolSpeler = naam;
       const sessie = typeof data.sessie === "string" ? data.sessie : "";
@@ -157,9 +161,10 @@
   async function kiesBestand(event: Event): Promise<void> {
     bestandFout = "";
     rol = null;
+    rolInfo = "";
     rolSpeler = "";
     sessieId = "";
-    zichtbaar = false;
+    rolhoud.verberg();
     const invoer = event.currentTarget as HTMLInputElement;
     const bestand = invoer.files?.[0];
     if (!bestand) return;
@@ -176,6 +181,10 @@
         return;
       }
       rol = gelezen.rol.rol;
+      rolInfo =
+        typeof gelezen.rol.extra?.molinfo === "string"
+          ? gelezen.rol.extra.molinfo
+          : "";
       rolSpeler = gelezen.rol.speler;
       sessieId = gelezen.rol.sessieId;
       fase = "resultaat";
@@ -186,36 +195,15 @@
     }
   }
 
-  function toonVast(): void {
-    zichtbaar = true;
-  }
-
-  function verbergVast(): void {
-    zichtbaar = false;
-  }
-
-  function toetsOmlaag(event: KeyboardEvent): void {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      zichtbaar = true;
-    }
-  }
-
-  function toetsOmhoog(event: KeyboardEvent): void {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      zichtbaar = false;
-    }
-  }
-
   function opnieuw(): void {
     stop();
     fase = "formulier";
     code = "";
     rol = null;
+    rolInfo = "";
     rolSpeler = "";
     sessieId = "";
-    zichtbaar = false;
+    rolhoud.verberg();
     fout = "";
   }
 </script>
@@ -233,8 +221,14 @@
           : t("mol.rol.titel")}
       </span>
       <h2 id="rol-resultaat-kop">{t("mol.rol.titel")}</h2>
-      {#if zichtbaar}
+      {#if rolhoud.zichtbaar}
         <p class="rol groot" aria-live="polite">{rolTekst}</p>
+        {#if rol === "Mol" && rolInfo}
+          <div class="molinfo">
+            <span class="meta">{t("mol.rol.molinfo")}</span>
+            <p>{rolInfo}</p>
+          </div>
+        {/if}
         <p class="privacy">{t("mol.rol.privacy")}</p>
       {:else}
         <p>{t("mol.rol.online.uitleg")}</p>
@@ -244,14 +238,15 @@
         class="knop knop--primair groot"
         type="button"
         data-rol-houd
-        onpointerdown={toonVast}
-        onpointerup={verbergVast}
-        onpointercancel={verbergVast}
-        onpointerleave={verbergVast}
-        onkeydown={toetsOmlaag}
-        onkeyup={toetsOmhoog}
+        onpointerdown={rolhoud.toon}
+        onpointerup={rolhoud.verberg}
+        onpointercancel={rolhoud.verberg}
+        onkeydown={rolhoud.toetsOmlaag}
+        onkeyup={rolhoud.toetsOmhoog}
       >
-        {zichtbaar ? t("mol.rol.verberg") : t("mol.speler.rolcheck.houd")}
+        {rolhoud.zichtbaar
+          ? t("mol.rol.verberg")
+          : t("mol.speler.rolcheck.houd")}
       </button>
       <div class="acties">
         <button class="knop" type="button" onclick={opnieuw}>
@@ -417,6 +412,20 @@
 
   .resultaat {
     border-left: 4px solid var(--thema-accent);
+  }
+
+  .molinfo {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.85rem 1rem;
+    border-left: 3px solid var(--thema-accent);
+    border-radius: 0 0.5rem 0.5rem 0;
+    background: var(--thema-paneel-2);
+  }
+
+  .molinfo p {
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .bestandknop {

@@ -43,7 +43,7 @@ gebruikt en kijk in de tabel. Een voorbeeld staat eronder.
 | `Kleur` | kleur | nee | geen | geen |
 | `Team` | tekst | nee | geen | geen |
 | `Code` | tekst | nee | geen | geen |
-| `Mol` | jaNee | nee | geen | geen |
+| `Mol` | jaNee | nee | Nee | geen |
 
 ### Opdracht
 
@@ -58,7 +58,7 @@ gebruikt en kijk in de tabel. Een voorbeeld staat eronder.
 | `Reserve` | tekstblok | nee | geen | geen |
 | `Checklist` | lijst | nee | geen | geen |
 | `Print` | lijst | nee | geen | geen |
-| `Binnen` | jaNee | nee | geen | geen |
+| `Binnen` | jaNee | nee | Nee | geen |
 
 ## Tools
 
@@ -432,9 +432,9 @@ Opnemen => Ja
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de
 melding staat in de [formaatreferentie](/formaten/widm).
 
-### Mol
+### Rollen
 
-Hints en geheime opdrachten.
+Rolcheck, molinformatie, molpost, hints en geheime opdrachten.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
@@ -445,6 +445,7 @@ Hints en geheime opdrachten.
 | `Hulpmiddelen` | jaNee | nee | Ja | geen |
 | `Codes` | getal | nee | 1 | geen |
 | `MolpostLimiet` | getal | nee | 3 | geen |
+| `Molinfo` | tekstblok | nee | geen | geen |
 
 #### Eigenschap: Hint
 
@@ -472,8 +473,9 @@ Hints en geheime opdrachten.
 Voorbeeld:
 
 ```text
-### Mol
+### Rollen
 Rolcheck => Ja
+Molinfo => Jij mag één opdracht per ronde laten mislukken.
 Molpost => Ja
 Hints => Ja
 Hulpmiddelen => Ja
@@ -519,28 +521,68 @@ Draaiboek => welkom | test | executie
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de
 melding staat in de [formaatreferentie](/formaten/widm).
 
-### Spellen
+### Pot en penningmeester
 
-Jokers, kas, veiling, koffers, bommen en de jury.
+De pot, penningmeester en alle schulden en transacties.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
 | `Naam` | tekst | nee | geen | geen |
 | `Munteenheid` | tekst | nee | euro | geen |
-| `Pot` | keuze | nee | groep | groep, team, speler |
 | `PotDoel` | getal | nee | 0 | geen |
+| `Penningmeester` | tekst | nee | geen | geen |
+
+#### Eigenschap: Schuld
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Speler` | tekst | nee | geen | geen |
+| `Bedrag` | getal | nee | geen | geen |
+
+#### Eigenschap: Transactie
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Van` | tekst | nee | geen | geen |
+| `Naar` | tekst | nee | geen | geen |
+| `Bedrag` | getal | nee | geen | geen |
+| `Reden` | tekst | nee | geen | geen |
+
+Voorbeeld:
+
+```text
+### Pot en penningmeester
+Naam => De pot
+Munteenheid => euro
+PotDoel => 5000
+Penningmeester => Noor
+
+#### Schuld: Bram
+Speler => Bram
+Bedrag => 100
+
+#### Transactie: startpot
+Van => bank
+Naar => pot
+Bedrag => 1000
+Reden => Start
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
+### Troeven
+
+Jokers en vrijstellingen uitdelen en innen.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
 | `Jokers` | jaNee | nee | Nee | geen |
 | `Vrijstellingen` | lijst | nee | geen | geen |
 | `Pasvragen` | jaNee | nee | Nee | geen |
 | `Verdubbelaars` | jaNee | nee | Nee | geen |
 | `Inzet` | getal | nee | 0 | geen |
-| `Veiling` | jaNee | nee | Nee | geen |
-| `Koffers` | jaNee | nee | Nee | geen |
-| `Bommen` | jaNee | nee | Nee | geen |
-| `Dilemmas` | jaNee | nee | Nee | geen |
-| `Penningmeester` | tekst | nee | geen | geen |
-| `Jury` | keuze | nee | Nee | Nee, Afgevallen, TienMollen |
-| `Finale` | jaNee | nee | Nee | geen |
 
 #### Eigenschap: Joker
 
@@ -558,29 +600,161 @@ Jokers, kas, veiling, koffers, bommen en de jury.
 | `Voor` | tekst | nee | geen | geen |
 | `Verloopt` | jaNee | nee | Ja | geen |
 
-#### Eigenschap: Koffer
+Voorbeeld:
+
+```text
+### Troeven
+Naam => Troeven
+Jokers => Ja
+Vrijstellingen => Groen | Zwart | Groep
+Pasvragen => Ja
+Verdubbelaars => Ja
+Inzet => 100
+
+#### Joker: de eerste joker
+Aantal => 1
+Waarde => 1 punt
+Verhandelbaar => Ja
+
+#### Vrijstelling: de groene kaart
+Soort => Groen
+Voor => Noor
+Verloopt => Ja
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
+### Afvallers
+
+Wie ligt eruit, en met welke rol komt die terug?
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
-| `Bedrag` | getal | nee | 0 | geen |
-| `Open` | jaNee | nee | Nee | geen |
+| `Naam` | tekst | nee | geen | geen |
+| `Afvallers` | lijst | nee | geen | geen |
+
+Voorbeeld:
+
+```text
+### Afvallers
+Naam => Afvallers
+Afvallers => Bram | Noor
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
+### Veiling
+
+Kavels veilen met een klok en een startbod.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Munteenheid` | tekst | nee | euro | geen |
 
 #### Eigenschap: Veiling
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
 | `Kavel` | tekst | nee | Joker | geen |
-| `Startbod` | getal | nee | 0 | geen |
+| `Startbod` | getal | nee | geen | geen |
 | `Stap` | getal | nee | 50 | geen |
 | `Gesloten` | jaNee | nee | Nee | geen |
+
+Voorbeeld:
+
+```text
+### Veiling
+Naam => De veiling
+Munteenheid => euro
+
+#### Veiling: kavel 1
+Kavel => Joker
+Startbod => 100
+Stap => 50
+Gesloten => Nee
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
+### Koffers
+
+Koffers met bedragen openen of juist laten staan.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Munteenheid` | tekst | nee | euro | geen |
+
+#### Eigenschap: Koffer
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Bedrag` | getal | nee | geen | geen |
+| `Open` | jaNee | nee | Nee | geen |
+
+Voorbeeld:
+
+```text
+### Koffers
+Naam => De koffers
+Munteenheid => euro
+
+#### Koffer: koffer 1
+Bedrag => 500
+Open => Nee
+
+#### Koffer: koffer 2
+Bedrag => 0
+Open => Nee
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
+### Bommen
+
+Bommen met een klok en geld dat afgaat.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Munteenheid` | tekst | nee | euro | geen |
 
 #### Eigenschap: Bom
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
 | `Tijd` | duur | nee | 1m | geen |
-| `Geld` | getal | nee | 0 | geen |
+| `Geld` | getal | nee | geen | geen |
 | `Zichtbaar` | jaNee | nee | Nee | geen |
+
+Voorbeeld:
+
+```text
+### Bommen
+Naam => De bommen
+Munteenheid => euro
+
+#### Bom: de rode knop
+Tijd => 60s
+Geld => 250
+Zichtbaar => Ja
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
+### Dilemma's
+
+De groep kiest tussen twee gevolgen.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
 
 #### Eigenschap: Dilemma
 
@@ -591,66 +765,11 @@ Jokers, kas, veiling, koffers, bommen en de jury.
 | `GevolgA` | tekstblok | nee | geen | geen |
 | `GevolgB` | tekstblok | nee | geen | geen |
 
-#### Eigenschap: Schuld
-
-| Sleutel | Type | Verplicht | Standaard | Waarden |
-|---------|------|-----------|-----------|---------|
-| `Speler` | tekst | nee | geen | geen |
-| `Bedrag` | getal | nee | 0 | geen |
-
-#### Eigenschap: Transactie
-
-| Sleutel | Type | Verplicht | Standaard | Waarden |
-|---------|------|-----------|-----------|---------|
-| `Van` | tekst | nee | geen | geen |
-| `Naar` | tekst | nee | geen | geen |
-| `Bedrag` | getal | nee | 0 | geen |
-| `Reden` | tekst | nee | geen | geen |
-
 Voorbeeld:
 
 ```text
-### Spellen
-Naam => Spellen
-Munteenheid => euro
-Pot => groep
-PotDoel => 5000
-Jokers => Ja
-Vrijstellingen => Groen | Zwart | Groep
-Pasvragen => Ja
-Verdubbelaars => Ja
-Veiling => Ja
-Koffers => Ja
-Bommen => Ja
-Dilemmas => Ja
-Penningmeester => Noor
-Jury => Afgevallen
-Finale => Ja
-
-#### Joker: eerste joker
-Aantal => 1
-Waarde => 1 punt
-Verhandelbaar => Ja
-
-#### Vrijstelling: groene kaart
-Soort => Groen
-Voor => Noor
-Verloopt => Ja
-
-#### Koffer: koffer 3
-Bedrag => 500
-Open => Nee
-
-#### Veiling: kavel 1
-Kavel => Joker
-Startbod => 100
-Stap => 50
-Gesloten => Nee
-
-#### Bom: de rode knop
-Tijd => 60s
-Geld => 250
-Zichtbaar => Ja
+### Dilemma's
+Naam => De dilemma's
 
 #### Dilemma: de deur
 OptieA => De deur links
@@ -659,16 +778,28 @@ GevolgA => >
   De groep verliest 100 euro.
 GevolgB => >
   De groep wint een joker.
+```
 
-#### Schuld: Noor
-Speler => Noor
-Bedrag => 100
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
 
-#### Transactie: startpot
-Van => bank
-Naar => pot
-Bedrag => 1000
-Reden => Start
+### Jury
+
+Afgevallen spelers stemmen op de finalist.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Jury` | keuze | nee | Afgevallen | Nee, Afgevallen, TienMollen |
+| `Finale` | jaNee | nee | Nee | geen |
+
+Voorbeeld:
+
+```text
+### Jury
+Naam => De jury
+Jury => Afgevallen
+Finale => Ja
 ```
 
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de
@@ -745,63 +876,14 @@ Foto => Ja
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de
 melding staat in de [formaatreferentie](/formaten/widm).
 
-### Foto
+### Inzendingen
 
-Foto's inzamelen, beoordelen en één winnaar kiezen.
-
-| Sleutel | Type | Verplicht | Standaard | Waarden |
-|---------|------|-----------|-----------|---------|
-| `Naam` | tekst | nee | geen | geen |
-| `Opdracht` | tekstblok | nee | geen | geen |
-| `Beoordeling` | keuze | nee | Cijfers | Cijfers, Winnaar, Beide |
-| `MaxInzendingen` | getal | nee | 100 | geen |
-| `MaxGrootte` | getal | nee | 20 | geen |
-| `ToonNamen` | jaNee | nee | Ja | geen |
-
-#### Eigenschap: Opdracht
-
-| Sleutel | Type | Verplicht | Standaard | Waarden |
-|---------|------|-----------|-----------|---------|
-| `Tekst` | tekstblok | nee | geen | geen |
-| `Punten` | getal | nee | 1 | geen |
-| `Voor` | tekst | nee | Iedereen | geen |
-| `Verplicht` | jaNee | nee | Nee | geen |
-
-Voorbeeld:
-
-```text
-### Foto
-Naam => Fotoreportage
-Opdracht => >
-  Maak drie foto's die samen het verhaal van de avond vertellen.
-Beoordeling => Beide
-MaxInzendingen => 20
-MaxGrootte => 20
-ToonNamen => Ja
-
-#### Opdracht: de deur
-Tekst => >
-  Maak een foto van de deur waar je als eerste binnenkwam.
-Punten => 2
-Voor => Iedereen
-Verplicht => Ja
-
-#### Opdracht: het detail
-Tekst => >
-  Maak een foto van een detail dat niemand anders ziet.
-Punten => 1
-```
-
-Werkt iets niet? Kijk naar de melding in de editor. De naam van de
-melding staat in de [formaatreferentie](/formaten/widm).
-
-### Video
-
-Video's inzamelen, beoordelen en één winnaar kiezen.
+Foto's, video's of audio inzamelen, beoordelen en één winnaar kiezen.
 
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
 | `Naam` | tekst | nee | geen | geen |
+| `Soort` | keuze | nee | Alles | Foto, Video, Audio, Foto en video, Alles |
 | `Opdracht` | tekstblok | nee | geen | geen |
 | `Beoordeling` | keuze | nee | Cijfers | Cijfers, Winnaar, Beide |
 | `MaxInzendingen` | getal | nee | 100 | geen |
@@ -821,26 +903,23 @@ Video's inzamelen, beoordelen en één winnaar kiezen.
 Voorbeeld:
 
 ```text
-### Video
-Naam => Videoreportage
+### Inzendingen
+Naam => De reportage
+Soort => Alles
 Opdracht => >
-  Film een scène van tien seconden.
-Beoordeling => Winnaar
-MaxInzendingen => 12
+  Maak foto's, video's en audio die samen het verhaal vertellen.
+Beoordeling => Beide
+MaxInzendingen => 20
 MaxGrootte => 20
-MaxDuur => 10s
+MaxDuur => 30s
 ToonNamen => Ja
 
-#### Opdracht: de gang
+#### Opdracht: de deur
 Tekst => >
-  Film de gang alsof je de mol volgt.
+  Maak een foto van de deur waar je als eerste binnenkwam.
 Punten => 2
+Voor => Iedereen
 Verplicht => Ja
-
-#### Opdracht: de reactie
-Tekst => >
-  Film de reactie van de groep op de uitslag.
-Punten => 1
 ```
 
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de
@@ -895,7 +974,7 @@ Beloning => 2 punten
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de
 melding staat in de [formaatreferentie](/formaten/widm).
 
-### Biecht
+### Verhoor
 
 Vragen aan de mol, zonder dat de mol verraden wordt.
 
@@ -917,13 +996,13 @@ Vragen aan de mol, zonder dat de mol verraden wordt.
 | `Van` | tekst | nee | geen | geen |
 | `Onderwerp` | tekst | nee | geen | geen |
 | `Kosten` | getal | nee | geen | geen |
-| `Betaal` | keuze | nee | Gratis | Gratis, Punten, Geld, Joker |
+| `Betaal` | keuze | nee | geen | Gratis, Punten, Geld, Joker |
 
 Voorbeeld:
 
 ```text
-### Biecht
-Naam => De biecht
+### Verhoor
+Naam => Het verhoor
 Modus => WaarOnwaar
 Liegen => Wissel
 Kosten => 0
@@ -948,6 +1027,36 @@ Onderwerp => De gang
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de
 melding staat in de [formaatreferentie](/formaten/widm).
 
+### Biecht
+
+Een opname of tekst voor de afterparty.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Soort` | keuze | nee | Video | Video, Audio, Tekst |
+| `Vraag` | tekstblok | nee | geen | geen |
+| `MaxDuur` | duur | nee | 1m | geen |
+| `MaxTekens` | getal | nee | 600 | geen |
+| `Onthul` | keuze | nee | BijAfterparty | BijAfterparty, Nooit, Handmatig |
+| `Anoniem` | jaNee | nee | Nee | geen |
+
+Voorbeeld:
+
+```text
+### Biecht
+Naam => De biecht
+Soort => Video
+Vraag => Wie verdenk je en waarom?
+MaxDuur => 1m
+MaxTekens => 600
+Onthul => BijAfterparty
+Anoniem => Nee
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
 ### Molboekje
 
 Een privéboekje per speler dat de finale voedt.
@@ -965,6 +1074,15 @@ Een privéboekje per speler dat de finale voedt.
 | Sleutel | Type | Verplicht | Standaard | Waarden |
 |---------|------|-----------|-----------|---------|
 | `Vraag` | tekst | nee | geen | geen |
+
+#### Eigenschap: Notitie
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Over` | tekst | nee | geen | geen |
+| `Tekst` | tekstblok | nee | geen | geen |
+| `Geld` | getal | nee | geen | geen |
+| `Stem` | tekst | nee | geen | geen |
 
 Voorbeeld:
 
@@ -1215,6 +1333,265 @@ Telefoon => 0612345678
 #### Budgetpost: briefgeld
 Bedrag => 25
 Soort => Kost
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
+### Spellen
+
+Jokers, kas, veiling, koffers, bommen en de jury.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Munteenheid` | tekst | nee | euro | geen |
+| `Pot` | keuze | nee | groep | groep, team, speler |
+| `PotDoel` | getal | nee | 0 | geen |
+| `Jokers` | jaNee | nee | Nee | geen |
+| `Vrijstellingen` | lijst | nee | geen | geen |
+| `Pasvragen` | jaNee | nee | Nee | geen |
+| `Verdubbelaars` | jaNee | nee | Nee | geen |
+| `Inzet` | getal | nee | 0 | geen |
+| `Veiling` | jaNee | nee | Nee | geen |
+| `Koffers` | jaNee | nee | Nee | geen |
+| `Bommen` | jaNee | nee | Nee | geen |
+| `Dilemmas` | jaNee | nee | Nee | geen |
+| `Penningmeester` | tekst | nee | geen | geen |
+| `Jury` | keuze | nee | Nee | Nee, Afgevallen, TienMollen |
+| `Finale` | jaNee | nee | Nee | geen |
+
+#### Eigenschap: Joker
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Aantal` | getal | nee | 1 | geen |
+| `Waarde` | tekst | nee | 1 punt | geen |
+| `Verhandelbaar` | jaNee | nee | Nee | geen |
+
+#### Eigenschap: Vrijstelling
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Soort` | keuze | nee | Groen | Groen, Zwart, Groep |
+| `Voor` | tekst | nee | geen | geen |
+| `Verloopt` | jaNee | nee | Ja | geen |
+
+#### Eigenschap: Koffer
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Bedrag` | getal | nee | geen | geen |
+| `Open` | jaNee | nee | Nee | geen |
+
+#### Eigenschap: Veiling
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Kavel` | tekst | nee | Joker | geen |
+| `Startbod` | getal | nee | geen | geen |
+| `Stap` | getal | nee | 50 | geen |
+| `Gesloten` | jaNee | nee | Nee | geen |
+
+#### Eigenschap: Bom
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Tijd` | duur | nee | 1m | geen |
+| `Geld` | getal | nee | geen | geen |
+| `Zichtbaar` | jaNee | nee | Nee | geen |
+
+#### Eigenschap: Dilemma
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `OptieA` | tekst | nee | Optie A | geen |
+| `OptieB` | tekst | nee | Optie B | geen |
+| `GevolgA` | tekstblok | nee | geen | geen |
+| `GevolgB` | tekstblok | nee | geen | geen |
+
+#### Eigenschap: Schuld
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Speler` | tekst | nee | geen | geen |
+| `Bedrag` | getal | nee | geen | geen |
+
+#### Eigenschap: Transactie
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Van` | tekst | nee | geen | geen |
+| `Naar` | tekst | nee | geen | geen |
+| `Bedrag` | getal | nee | geen | geen |
+| `Reden` | tekst | nee | geen | geen |
+
+Voorbeeld:
+
+```text
+### Spellen
+Naam => Spellen
+Munteenheid => euro
+Pot => groep
+PotDoel => 5000
+Jokers => Ja
+Vrijstellingen => Groen | Zwart | Groep
+Pasvragen => Ja
+Verdubbelaars => Ja
+Veiling => Ja
+Koffers => Ja
+Bommen => Ja
+Dilemmas => Ja
+Penningmeester => Noor
+Jury => Afgevallen
+Finale => Ja
+
+#### Joker: eerste joker
+Aantal => 1
+Waarde => 1 punt
+Verhandelbaar => Ja
+
+#### Vrijstelling: groene kaart
+Soort => Groen
+Voor => Noor
+Verloopt => Ja
+
+#### Koffer: koffer 3
+Bedrag => 500
+Open => Nee
+
+#### Veiling: kavel 1
+Kavel => Joker
+Startbod => 100
+Stap => 50
+Gesloten => Nee
+
+#### Bom: de rode knop
+Tijd => 60s
+Geld => 250
+Zichtbaar => Ja
+
+#### Dilemma: de deur
+OptieA => De deur links
+OptieB => De deur rechts
+GevolgA => >
+  De groep verliest 100 euro.
+GevolgB => >
+  De groep wint een joker.
+
+#### Schuld: Noor
+Speler => Noor
+Bedrag => 100
+
+#### Transactie: startpot
+Van => bank
+Naar => pot
+Bedrag => 1000
+Reden => Start
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
+### Foto
+
+Foto's inzamelen, beoordelen en één winnaar kiezen.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Soort` | keuze | nee | Foto | Foto, Video, Audio, Foto en video, Alles |
+| `Opdracht` | tekstblok | nee | geen | geen |
+| `Beoordeling` | keuze | nee | Cijfers | Cijfers, Winnaar, Beide |
+| `MaxInzendingen` | getal | nee | 100 | geen |
+| `MaxGrootte` | getal | nee | 20 | geen |
+| `ToonNamen` | jaNee | nee | Ja | geen |
+| `MaxDuur` | duur | nee | 30s | geen |
+
+#### Eigenschap: Opdracht
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Tekst` | tekstblok | nee | geen | geen |
+| `Punten` | getal | nee | 1 | geen |
+| `Voor` | tekst | nee | Iedereen | geen |
+| `Verplicht` | jaNee | nee | Nee | geen |
+
+Voorbeeld:
+
+```text
+### Foto
+Naam => Fotoreportage
+Opdracht => >
+  Maak drie foto's die samen het verhaal van de avond vertellen.
+Beoordeling => Beide
+MaxInzendingen => 20
+MaxGrootte => 20
+ToonNamen => Ja
+
+#### Opdracht: de deur
+Tekst => >
+  Maak een foto van de deur waar je als eerste binnenkwam.
+Punten => 2
+Voor => Iedereen
+Verplicht => Ja
+
+#### Opdracht: het detail
+Tekst => >
+  Maak een foto van een detail dat niemand anders ziet.
+Punten => 1
+```
+
+Werkt iets niet? Kijk naar de melding in de editor. De naam van de
+melding staat in de [formaatreferentie](/formaten/widm).
+
+### Video
+
+Video's inzamelen, beoordelen en één winnaar kiezen.
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Naam` | tekst | nee | geen | geen |
+| `Soort` | keuze | nee | Video | Foto, Video, Audio, Foto en video, Alles |
+| `Opdracht` | tekstblok | nee | geen | geen |
+| `Beoordeling` | keuze | nee | Cijfers | Cijfers, Winnaar, Beide |
+| `MaxInzendingen` | getal | nee | 100 | geen |
+| `MaxGrootte` | getal | nee | 20 | geen |
+| `ToonNamen` | jaNee | nee | Ja | geen |
+| `MaxDuur` | duur | nee | 30s | geen |
+
+#### Eigenschap: Opdracht
+
+| Sleutel | Type | Verplicht | Standaard | Waarden |
+|---------|------|-----------|-----------|---------|
+| `Tekst` | tekstblok | nee | geen | geen |
+| `Punten` | getal | nee | 1 | geen |
+| `Voor` | tekst | nee | Iedereen | geen |
+| `Verplicht` | jaNee | nee | Nee | geen |
+
+Voorbeeld:
+
+```text
+### Video
+Naam => Videoreportage
+Opdracht => >
+  Film een scène van tien seconden.
+Beoordeling => Winnaar
+MaxInzendingen => 12
+MaxGrootte => 20
+MaxDuur => 10s
+ToonNamen => Ja
+
+#### Opdracht: de gang
+Tekst => >
+  Film de gang alsof je de mol volgt.
+Punten => 2
+Verplicht => Ja
+
+#### Opdracht: de reactie
+Tekst => >
+  Film de reactie van de groep op de uitslag.
+Punten => 1
 ```
 
 Werkt iets niet? Kijk naar de melding in de editor. De naam van de

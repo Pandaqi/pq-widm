@@ -12,6 +12,7 @@ export {
   TOOLNAMEN,
   formaatNaam,
   formaatSchema,
+  zichtbareFormaatTools,
   type FormaatTool,
   type FormaatToolId,
 } from "./schemas";

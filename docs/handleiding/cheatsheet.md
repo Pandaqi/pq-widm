@@ -84,7 +84,8 @@ Sneltoetsen doen niets terwijl je in een tekstvak typt.
 
 ## Controleer je tekst
 
-1. Open **Editor** in de app.
+1. Open de app op [widm.pandaqi.com](https://widm.pandaqi.com) en kies
+   **Editor**.
 2. Kijk naar de meldingen aan de rechterkant.
 3. Los de rode fouten op. Waarschuwingen mag je laten staan.
 4. Kies **Download .widm**.

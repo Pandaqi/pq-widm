@@ -56,6 +56,8 @@ export interface ToolMeta {
   rollen: Rol[];
   heeftWeergave?: boolean;
   tags: string[];
+  /** Een oude brede tool die alleen voor bestaande pakketten blijft. */
+  verborgen?: boolean;
 }
 
 export interface Speler {

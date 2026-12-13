@@ -8,6 +8,15 @@ De kortste route: zet een `### Timer`-blok in je pakket, open de spelleider en
 druk op **Start de timer**. Meer heb je niet nodig. De klok telt dan af vanaf
 de duur die je hebt ingesteld.
 
+## Wanneer gebruik je dit
+
+- **Een opdracht heeft een tijdslimiet.** De groep moet binnen twintig minuten
+  zoveel mogelijk zien te vinden.
+- **Je wilt een aftelling voor de start.** Iedereen ziet de klok van drie naar
+  nul lopen voordat de opdracht begint.
+- **Spelers krijgen om de beurt een minuut.** De beurt-timer laat zien wie aan
+  de beurt is en hoeveel spelers er nog komen.
+
 ## Zo gebruik je hem
 
 1. Open de spelleider en zoek het blok **De timer**.

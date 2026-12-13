@@ -146,6 +146,9 @@ export function molProjectie(
     molpost: definitie.molpost,
     hulpmiddelen: definitie.hulpmiddelen,
     rol,
+    ...(rol === "mol" && definitie.molinfo
+      ? { molinfo: definitie.molinfo }
+      : {}),
     opdracht: state.opdracht,
     vragen: eigenVragen.map((vraag) => ({
       id: vraag.id,
@@ -165,20 +168,23 @@ export function molProjectie(
 
 /** Een persoonlijk rolbestand voor één speler. Zonder code en zonder hints. */
 export function rolBestandVoorSpeler(
-  _definitie: MolDefinitie,
+  definitie: MolDefinitie,
   state: MolState,
   speler: string,
 ): WidmRolBestand | undefined {
   const canoniek = canoniekeSpeler(state, speler);
   if (!canoniek) return undefined;
+  const rol = state.mol === canoniek ? "Mol" : "Kandidaat";
   return {
     versie: 1,
     sessieId: state.sessieId,
     speler: canoniek,
-    rol: state.mol === canoniek ? "Mol" : "Kandidaat",
+    rol,
     hints: [],
     geheimen: [],
-    extra: {},
+    extra: rol === "Mol" && definitie.molinfo
+      ? { molinfo: definitie.molinfo }
+      : {},
   };
 }
 

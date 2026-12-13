@@ -29,7 +29,7 @@ test("de navigatie, editor-tabs en hoofdknoppen hebben een icoon", async ({
   await page.goto("/tool/code");
   await expect(
     page
-      .getByRole("button", { name: "Instellen", exact: true })
+      .getByRole("button", { name: "Hulpmiddel instellen", exact: true })
       .locator("svg"),
   ).toBeVisible();
 

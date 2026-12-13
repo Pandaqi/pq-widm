@@ -65,9 +65,10 @@ test("rolcheck, molpost en geheimen blijven privé", async ({ browser }) => {
   await expect(houd).toBeVisible();
   const rolBody = rol.locator("body");
   await expect(rolBody).not.toContainText("Noor");
-  await houd.dispatchEvent("pointerdown");
+  await houd.hover();
+  await rol.mouse.down();
   await expect(rolBody).toContainText("Jij bent de mol");
-  await houd.dispatchEvent("pointerup");
+  await rol.mouse.up();
   await expect(rolBody).not.toContainText("Jij bent de mol");
   await rol.setViewportSize({ width: 320, height: 800 });
   await geenOverloop(rol, "de rolcheck");
@@ -76,11 +77,18 @@ test("rolcheck, molpost en geheimen blijven privé", async ({ browser }) => {
   const speler = await laatSpelerToe(context, host, "Noor");
   const molSpeler = speler.locator(".mol-speler");
   await expect(molSpeler).toBeVisible({ timeout: 15_000 });
+  // De link brengt de speler naar zijn eigen pagina, niet naar het
+  // rolcheckformulier dat om een code vraagt.
+  await expect(speler.getByRole("link", { name: "Mijn rol" })).toHaveAttribute(
+    "href",
+    /\/speler\/?\?als=speler/,
+  );
 
   const houdSpeler = molSpeler.locator("[data-rol-houd]");
-  await houdSpeler.dispatchEvent("pointerdown");
+  await houdSpeler.hover();
+  await speler.mouse.down();
   await expect(molSpeler).toContainText("Jij bent de mol");
-  await houdSpeler.dispatchEvent("pointerup");
+  await speler.mouse.up();
 
   await molSpeler.getByLabel("Typ je vraag").fill("Waar is de sleutel?");
   await molSpeler.getByRole("button", { name: "Stuur" }).click();

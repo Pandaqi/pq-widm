@@ -189,10 +189,18 @@
             </label>
           </div>
           <div class="chips">
-            <button type="button" onclick={() => startKlok(veiling.id)}>
+            <button
+              class="knop"
+              type="button"
+              onclick={() => startKlok(veiling.id)}
+            >
               {t("spel.spellen.start.klok")}
             </button>
-            <button class="knop" type="button" onclick={() => stopKlok(veiling.id)}>
+            <button
+              class="knop knop--rustig"
+              type="button"
+              onclick={() => stopKlok(veiling.id)}
+            >
               {t("spel.spellen.stop.klok")}
             </button>
           </div>
@@ -207,8 +215,14 @@
             </label>
           </div>
           <div class="chips">
-            <button type="button" onclick={() => kiesBod(veiling.id)}>{t("spel.spellen.bod.uitbrengen")}</button>
-            <button class="knop" type="button" onclick={() => sluit(veiling.id)}>
+            <button class="knop" type="button" onclick={() => kiesBod(veiling.id)}>
+              {t("spel.spellen.bod.uitbrengen")}
+            </button>
+            <button
+              class="knop knop--rustig"
+              type="button"
+              onclick={() => sluit(veiling.id)}
+            >
               {t("spel.spellen.sluit.veiling")}
             </button>
           </div>
@@ -297,7 +311,11 @@
     <div class="chips">
       <button class="knop" type="button" onclick={bomStart}>{t("spel.spellen.start")}</button>
       <button type="button" onclick={bomTik}>{t("spel.spellen.tik")}</button>
-      <button type="button" onclick={bomStop}>{t("spel.spellen.stop")}</button>
+      <button
+        class="knop knop--rustig knop--stop"
+        type="button"
+        onclick={bomStop}
+      >{t("spel.spellen.stop")}</button>
       <button
         type="button"
         onclick={() =>
@@ -352,6 +370,9 @@
   <section class="vlak" aria-labelledby="jury-kop">
     <h2 id="jury-kop">{t("spel.spellen.jury.titel")}</h2>
     <p class="muted">{t("spel.spellen.jury.uitleg")}</p>
+    {#if stand.afgevallen.length === 0}
+      <p class="melding">{t("spel.spellen.jury.geenAfvallers")}</p>
+    {/if}
     <div class="velden">
       <label>{t("spel.spellen.stemmer")}
         <select bind:value={speler}>

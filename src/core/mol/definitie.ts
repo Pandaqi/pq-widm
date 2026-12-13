@@ -158,6 +158,7 @@ export function molDefinitieVanWaarden(
     hulpmiddelen: jaNee(waarden.hulpmiddelen, true),
     codes: getal(waarden.codes, 1, 0),
     molpostLimiet: getal(waarden.molpostlimiet, 3, 1),
+    molinfo: tekst(waarden.molinfo),
     hintLijst,
     geheimen,
     problemen,

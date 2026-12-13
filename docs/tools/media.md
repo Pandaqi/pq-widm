@@ -8,6 +8,13 @@ De kortste route: zet je mediabestanden in de map `media/` van je pakket, voeg
 een `### Media`-blok toe en open de tool via **Home**. Druk op **Start** en zet
 het scherm op de beamer.
 
+## Wanneer gebruik je dit
+
+- **De avond begint met een leader.** Een korte video met muziek zet de toon.
+- **De groep wacht op de uitslag.** Een aftelling of een donker scherm met
+  spanning houdt iedereen bij de les.
+- **De afterparty begint.** Een fotomuur of de molbrief komt groot in beeld.
+
 ## Zo gebruik je het
 
 1. Maak in je pakket een map `media/` met je video, muziek, ondertitels en

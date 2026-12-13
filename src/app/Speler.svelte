@@ -436,7 +436,7 @@
 </script>
 
 <section class="speler-pagina" aria-labelledby="speler-kop">
-  {#if !(fase === "binnen" && sessie?.test && !testGesloten)}
+  {#if fase !== "binnen"}
     <span class="meta">{t("verbinding.speler.meta")}</span>
     <h1 id="speler-kop">{t("verbinding.speler.titel")}</h1>
     <p class="tool-intro">{t("verbinding.speler.intro")}</p>

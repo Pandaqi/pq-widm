@@ -42,8 +42,8 @@ describe("moldocumentatie", () => {
   });
 
   test("de pagina heeft een werkend voorbeeld zonder problemen", () => {
-    expect(pagina).toContain("### Mol");
-    const blok = pagina.match(/```text\n(### Mol[\s\S]*?)```/)?.[1] ?? "";
+    expect(pagina).toContain("### Rollen");
+    const blok = pagina.match(/```text\n(### Rollen[\s\S]*?)```/)?.[1] ?? "";
     const { pakket, diagnoses } = parseWidm(
       `# Pakket\nNaam => Docs\n\n# Spelers\n## Noor\n\n# Mol\n## Noor\n\n# Opdrachten\n## De avond\n${blok}`,
     );

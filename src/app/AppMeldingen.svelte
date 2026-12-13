@@ -83,22 +83,22 @@
 {/if}
 
 <style>
+  /* Rechtsboven, zodat het bericht nooit een knop onderaan afdekt. */
   .toast {
     position: fixed;
-    inset-inline: 50%;
-    inset-block-end: 1.25rem;
+    inset-block-start: 4.75rem;
+    inset-inline-end: 1.25rem;
     z-index: 60;
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    inline-size: min(34rem, calc(100vw - 2rem));
+    inline-size: min(30rem, calc(100vw - 2rem));
     padding: 0.8rem 0.85rem 0.8rem 1rem;
     border: 1px solid var(--thema-accent);
     border-radius: 0.75rem;
     background: var(--thema-paneel);
     color: var(--thema-tekst);
     box-shadow: 0 12px 32px rgb(0 0 0 / 22%);
-    transform: translateX(-50%);
     animation: toast-in 180ms ease-out;
   }
 
@@ -129,11 +129,19 @@
   @keyframes toast-in {
     from {
       opacity: 0;
-      transform: translate(-50%, 0.6rem);
+      transform: translateY(-0.6rem);
     }
     to {
       opacity: 1;
-      transform: translate(-50%, 0);
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .toast {
+      inset-inline: 0.75rem;
+      inset-block-start: 4.25rem;
+      inline-size: auto;
     }
   }
 

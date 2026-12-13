@@ -4,6 +4,14 @@ Je wilt aan het eind van de avond de uitslag van de test spelen: één kandidaat
 tegelijk, groen of rood, en pas op het laatst de mol. Dat regel je met de
 executie.
 
+## Wanneer gebruik je dit
+
+- **Na elke test valt er iemand af.** De ceremonie toont de kandidaten één voor
+  één en onthult de afvaller.
+- **De finale is aangebroken.** De laatste executie onthult de mol.
+- **Je wilt een oefenrondje.** Je draait de ceremonie zonder dat er iemand
+  echt afvalt.
+
 ## Zo werkt het
 
 1. Zet in je pakket een blok `### Executie` onder een opdracht.

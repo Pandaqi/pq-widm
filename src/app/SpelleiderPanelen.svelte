@@ -10,6 +10,7 @@
   import HerinneringenPaneel from "./HerinneringenPaneel.svelte";
   import TimerPaneel from "./TimerPaneel.svelte";
   import ExecutiePaneel from "./ExecutiePaneel.svelte";
+  import { paneelDelen } from "./paneel-keuze";
   let { ctx }: { ctx: SpelleiderContext } = $props();
   let {
   sessie,
@@ -195,7 +196,7 @@
   } = $derived(ctx);
 </script>
 
-    {#if sessie && spelleiders.length > 0}
+    {#if sessie && spelleiders.length > 0 && $paneelDelen.has("spelleider")}
     <SpelleiderPaneel
       {sessie}
       definities={spelleiders}
@@ -213,7 +214,7 @@
     />
     {/if}
 
-    {#if sessie && hoofdkwartieren.length > 0}
+    {#if sessie && hoofdkwartieren.length > 0 && $paneelDelen.has("hoofdkwartier")}
     <HoofdkwartierPaneel
       definities={hoofdkwartieren}
       sessies={hoofdkwartierSessies}
@@ -242,7 +243,7 @@
     />
     {/if}
 
-    {#if sessie && schermen.length > 0}
+    {#if sessie && schermen.length > 0 && $paneelDelen.has("schermen")}
     <SchermenPaneel
       {schermen}
       show={schermenSessie}
@@ -257,7 +258,7 @@
     />
     {/if}
 
-    {#if sessie && testen.length > 0}
+    {#if sessie && testen.length > 0 && $paneelDelen.has("test")}
     <TestPaneel
       {testen}
       {testSessie}
@@ -276,7 +277,7 @@
     />
     {/if}
 
-    {#if sessie && codes.length > 0}
+    {#if sessie && codes.length > 0 && $paneelDelen.has("code")}
     <CodePaneel
       {codes}
       {code}
@@ -294,7 +295,7 @@
     />
     {/if}
 
-    {#if sessie && mollen.length > 0}
+    {#if sessie && mollen.length > 0 && $paneelDelen.has("mol")}
     <MolPaneel
       definities={mollen}
       {mol}
@@ -318,7 +319,7 @@
     />
     {/if}
 
-    {#if sessie && portofoons.length > 0}
+    {#if sessie && portofoons.length > 0 && $paneelDelen.has("portofoon")}
     <PortofoonPaneel
       {portofoons}
       {portofoon}
@@ -334,15 +335,7 @@
     />
     {/if}
 
-    <HerinneringenPaneel
-      {sessie}
-      chats={portofoonHerinneringen}
-      opnames={hoofdkwartierOpnames}
-      hoofdkwartierChats={hoofdkwartierChats}
-      onExport={onHerinneringenExport}
-    />
-
-    {#if sessie && timers.length > 0}
+    {#if sessie && timers.length > 0 && $paneelDelen.has("timer")}
     <TimerPaneel
       {timers}
       {timer}
@@ -356,7 +349,7 @@
     />
     {/if}
 
-    {#if sessie && executies.length > 0}
+    {#if sessie && executies.length > 0 && $paneelDelen.has("executie")}
     <ExecutiePaneel
       {executies}
       {executie}
@@ -376,6 +369,16 @@
       gedwongenAfvaller={spellenSessie?.state.afvaller ??
         testSessie?.afvaller ??
         undefined}
+    />
+    {/if}
+
+    {#if $paneelDelen.has("herinneringen")}
+    <HerinneringenPaneel
+      {sessie}
+      chats={portofoonHerinneringen}
+      opnames={hoofdkwartierOpnames}
+      hoofdkwartierChats={hoofdkwartierChats}
+      onExport={onHerinneringenExport}
     />
     {/if}
 

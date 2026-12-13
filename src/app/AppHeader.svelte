@@ -14,6 +14,7 @@
   import type { Route } from "./routes";
   import Icoon from "./Icoon.svelte";
   import ToolIcoon from "./ToolIcoon.svelte";
+  import type { IcoonNaam } from "./iconen";
 
   interface Props {
     rol: Rol;
@@ -58,6 +59,12 @@
     speler: "rol.speler",
     scherm: "rol.scherm",
   };
+  const MODUS_ICOON: Record<Modus, IcoonNaam> = {
+    start: "thuis",
+    editen: "potlood",
+    spelen: "play",
+    afterparty: "trofee",
+  };
 
   const ROUTE_HUB: Route = { naam: "hub" };
   const ROUTE_EDITOR: Route = { naam: "editor" };
@@ -100,7 +107,14 @@
       modus: t(MODUS_TEKST[modus]),
       naam: modusNaam,
     })}
+    aria-label={t("modus.context", {
+      modus: t(MODUS_TEKST[modus]),
+      naam: modusNaam,
+    })}
   >
+    <span class="modus-icoon" aria-hidden="true"
+      ><Icoon naam={MODUS_ICOON[modus]} maat={14} /></span
+    >
     <span class="modus-rol">{t(ROL_TEKST[rol])}</span>
     <span class="modus-label">{t(MODUS_TEKST[modus])}</span>
     {#if modus === "spelen" && actieveOpdracht}
@@ -216,8 +230,8 @@
           rol,
         )}
         onclick={() => (menuOpen = false)}
-      ><Icoon naam={rol === "speler" ? "play" : "oog"} maat={16} />{rol === "speler"
-          ? t("rol.naarSpeler")
+      ><Icoon naam="oog" maat={16} />{rol === "speler"
+          ? t("rol.mijnRol")
           : t("rol.naarScherm")}</a>
       <a href={BRAND.docs} target="_blank" rel="noreferrer"
         ><Icoon naam="help" maat={16} />{t("app.nav.help")}</a>

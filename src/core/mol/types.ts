@@ -63,6 +63,8 @@ export interface MolDefinitie {
   codes: number;
   /** Maximum aantal molpostvragen per speler per opdracht. */
   molpostLimiet: number;
+  /** Extra uitleg die de mol meteen bij de eigen rol ziet. */
+  molinfo?: string;
   hintLijst: MolHint[];
   geheimen: MolGeheim[];
   problemen: string[];
@@ -184,6 +186,8 @@ export interface MolProjectie {
   hulpmiddelen: boolean;
   /** Alleen de eigen rol. Null als de rolcheck uit staat. */
   rol: MolRol | null;
+  /** Extra uitleg voor de mol. Leeg voor een kandidaat. */
+  molinfo?: string;
   /** De opdracht waarvoor de molpostlimiet nu telt. */
   opdracht: string;
   vragen: MolProjectieVraag[];
@@ -333,6 +337,9 @@ export function isMolProjectie(waarde: unknown): waarde is MolProjectie {
     waarde.rol !== "mol" &&
     waarde.rol !== "kandidaat"
   ) {
+    return false;
+  }
+  if (waarde.molinfo !== undefined && typeof waarde.molinfo !== "string") {
     return false;
   }
   if (!Array.isArray(waarde.vragen) || !Array.isArray(waarde.hints) || !Array.isArray(waarde.geheimen)) {

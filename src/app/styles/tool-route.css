@@ -1,4 +1,4 @@
-@scope (.tool-modus) {
+@scope (.tool-modus, .tool-instellingen) {
 .tool-modus {
     display: flex;
     flex-wrap: wrap;

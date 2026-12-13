@@ -32,7 +32,7 @@
       <p>{t("onboarding.stap3.tekst")}</p>
     </li>
   </ol>
-  <button class="knop knop--primair" type="button" onclick={onDemo}>
+  <button class="knop" type="button" onclick={onDemo}>
     {t("onboarding.demo")}
   </button>
 </section>

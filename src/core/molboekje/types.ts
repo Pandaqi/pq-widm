@@ -10,11 +10,33 @@ export interface MolboekjeDefinitie {
   toolId: string;
   naam: string;
   rondes: MolboekjeRonde[];
+  /** Voorbeeldnotities uit het pakket, bijvoorbeeld per persoon of per ronde. */
+  notitieVoorbeelden?: MolboekjeNotitieVoorbeeld[];
   reden: boolean;
   export: boolean;
   finale: boolean;
   samenvatting: MolboekjeSamenvatting;
   spelers: string[];
+}
+
+export interface MolboekjeNotitieVoorbeeld {
+  over: string;
+  tekst: string;
+  geld: number;
+  stem: string;
+}
+
+/** Een vrije notitie die een speler zelf toevoegt. */
+export interface MolboekjeVrijeNotitie {
+  id: string;
+  /** Over wie de notitie gaat. Leeg betekent de hele avond. */
+  over: string;
+  tekst: string;
+  /** Geld dat deze speler voor de pot opleverde. Nul betekent niets. */
+  geld: number;
+  /** Op wie de speler stemde, bijvoorbeeld bij de test. */
+  stem: string;
+  tijd: number;
 }
 
 export interface MolboekjeNotitie {
@@ -29,6 +51,8 @@ export interface MolboekjeState {
   versie: 1;
   toolId: string;
   boekjes: Record<string, MolboekjeNotitie[]>;
+  /** Vrije notities per speler: wat die speler zelf wil onthouden. */
+  notities?: Record<string, MolboekjeVrijeNotitie[]>;
   /** Pincode per speler. Leeg betekent dat de speler hem nog moet kiezen. */
   pins: Record<string, string>;
   log: { tijd: number; tekst: string }[];

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from "../core/i18n";
   import type { MolGeheimStatus, MolProjectie } from "../core/mol";
+  import { maakRolhoud } from "./rolhoud.svelte";
   import "../tools/mol/teksten-lader";
 
   interface Props {
@@ -13,7 +14,7 @@
 
   let { projectie, melding = "", onVraag, onHint, onGeheim }: Props = $props();
 
-  let tonen = $state(false);
+  const rolhoud = maakRolhoud();
   let concept = $state("");
 
   const rolTekst = $derived(
@@ -39,27 +40,7 @@
     concept = "";
   }
 
-  function toonVast(): void {
-    tonen = true;
-  }
-
-  function verbergVast(): void {
-    tonen = false;
-  }
-
-  function toetsOmlaag(event: KeyboardEvent): void {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      tonen = true;
-    }
-  }
-
-  function toetsOmhoog(event: KeyboardEvent): void {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      tonen = false;
-    }
-  }
+  
 </script>
 
 <section class="mol-speler" aria-labelledby="mol-speler-kop">
@@ -83,10 +64,15 @@
 
   {#if projectie.rolcheck && projectie.rol}
     <section class="kaart rolkaart" aria-labelledby="rol-kop">
-      <span class="meta">{t("mol.speler.rolcheck.titel")}</span>
       <h3 id="rol-kop">{t("mol.speler.rolcheck.titel")}</h3>
-      {#if tonen}
+      {#if rolhoud.zichtbaar}
         <p class="rol groot" aria-live="polite">{rolTekst}</p>
+        {#if projectie.rol === "mol" && projectie.molinfo}
+          <div class="molinfo">
+            <span class="meta">{t("mol.speler.rolcheck.molinfo")}</span>
+            <p>{projectie.molinfo}</p>
+          </div>
+        {/if}
         <p class="privacy">{t("mol.speler.rolcheck.openbaar")}</p>
       {:else}
         <p>{t("mol.speler.rolcheck.uitleg")}</p>
@@ -95,14 +81,13 @@
         class="knop knop--primair"
         type="button"
         data-rol-houd
-        onpointerdown={toonVast}
-        onpointerup={verbergVast}
-        onpointercancel={verbergVast}
-        onpointerleave={verbergVast}
-        onkeydown={toetsOmlaag}
-        onkeyup={toetsOmhoog}
+        onpointerdown={rolhoud.toon}
+        onpointerup={rolhoud.verberg}
+        onpointercancel={rolhoud.verberg}
+        onkeydown={rolhoud.toetsOmlaag}
+        onkeyup={rolhoud.toetsOmhoog}
       >
-        {tonen
+        {rolhoud.zichtbaar
           ? t("mol.speler.rolcheck.verberg")
           : t("mol.speler.rolcheck.houd")}
       </button>
@@ -295,6 +280,20 @@
 
   .privacy {
     color: var(--thema-tekst-zwak);
+  }
+
+  .molinfo {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.85rem 1rem;
+    border-left: 3px solid var(--thema-accent);
+    border-radius: 0 0.5rem 0.5rem 0;
+    background: var(--thema-paneel-2);
+  }
+
+  .molinfo p {
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .leeg {

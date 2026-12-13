@@ -3,18 +3,23 @@
   import { untrack } from "svelte";
   import type { WidmRecord } from "../core/widm";
   import {
+    exporteerAlleMolboekjes,
     exporteerMolboekje,
     finaleSamenvatting,
     heeftMolboekjePin,
     leesMolboekjeState,
     maakMolboekjeState,
     mijnBoekje,
+    mijnVrijeNotities,
     molboekjeDefinitieVanWaarden,
     molboekjePinKlopt,
     molboekjeSamenvatting,
     noteerVerdachte,
     resetMolboekjePin,
     stelMolboekjePinIn,
+    verwijderVrijeNotitie,
+    voegVrijeNotitieToe,
+    vrijeNotitieTelling,
     type MolboekjeState,
   } from "../core/molboekje";
   import {
@@ -67,7 +72,13 @@
     spelers.find((naam) => naam !== vasthouder) ?? spelers[0] ?? "",
   );
   let reden = $state("");
+  let notitieOver = $state("");
+  let notitieTekst = $state("");
+  let notitieGeld = $state(0);
+  let notitieStem = $state("");
+  let hostExport = $state("");
   let melding = $state("");
+  let vrijMelding = $state("");
   let exportTekst = $state("");
   let modus = $state<"speler" | "spelleider">("speler");
   let ontgrendeld = $state<string | null>(null);
@@ -80,6 +91,9 @@
   let hostOntgrendeld = $state(false);
 
   let notities = $derived(mijnBoekje(stand, vasthouder));
+  let vrijeNotities = $derived(mijnVrijeNotities(stand, vasthouder));
+  let aantalVrije = $derived(vrijeNotitieTelling(stand));
+  let notitieVoorbeelden = $derived(definitie.notitieVoorbeelden ?? []);
   let samenvatting = $derived(molboekjeSamenvatting(stand));
   let finale = $derived(finaleSamenvatting(stand));
   let andereSpelers = $derived(
@@ -96,6 +110,11 @@
     Object.entries(stand.boekjes).map(([naam, notities]) => ({
       naam,
       aantal: notities.length,
+      vrijAantal: stand.notities?.[naam]?.length ?? 0,
+      geld: (stand.notities?.[naam] ?? []).reduce(
+        (som, notitie) => som + notitie.geld,
+        0,
+      ),
     })),
   );
   let heeftPin = $derived(heeftMolboekjePin(stand, vasthouder));
@@ -103,6 +122,8 @@
 
   function bewaarState(nieuw: MolboekjeState): void {
     stand = nieuw;
+    hostExport = "";
+    exportTekst = "";
     if (!sessie) return;
     sessie = bewaarMolboekjeState(sessie, nieuw);
     bewaarSessie(sessie);
@@ -112,6 +133,11 @@
     vasthouder = naam;
     verdachte = spelers.find((speler) => speler !== naam) ?? "";
     reden = "";
+    notitieOver = "";
+    notitieTekst = "";
+    notitieGeld = 0;
+    notitieStem = "";
+    vrijMelding = "";
     exportTekst = "";
     ontgrendeld = null;
     pin = "";
@@ -215,6 +241,44 @@
     bewaarState(uitkomst.state);
   }
 
+  function bewaarVrijeNotitie(): void {
+    if (!isOntgrendeld) {
+      melding = t("spel.molboekje.notitie.open");
+      return;
+    }
+    const uitkomst = voegVrijeNotitieToe(
+      stand,
+      vasthouder,
+      {
+        over: notitieOver,
+        tekst: notitieTekst,
+        geld: notitieGeld,
+        stem: notitieStem,
+      },
+      Date.now(),
+    );
+    if (!uitkomst.ok) {
+      vrijMelding = uitkomst.bericht ?? t("spel.molboekje.vrij.fout");
+      return;
+    }
+    bewaarState(uitkomst.state);
+    vrijMelding = t("spel.molboekje.vrij.bewaard");
+    notitieTekst = "";
+    notitieGeld = 0;
+    notitieStem = "";
+  }
+
+  function verwijderNotitie(id: string): void {
+    if (!isOntgrendeld) return;
+    const uitkomst = verwijderVrijeNotitie(stand, vasthouder, id, Date.now());
+    if (!uitkomst.ok) {
+      vrijMelding = uitkomst.bericht ?? t("spel.molboekje.vrij.fout");
+      return;
+    }
+    bewaarState(uitkomst.state);
+    vrijMelding = "";
+  }
+
   function exporteer(): void {
     if (!isOntgrendeld) {
       melding = t("spel.molboekje.notitie.open");
@@ -229,9 +293,21 @@
     }
   }
 
+  function exporteerAlles(): void {
+    const tekst = exporteerAlleMolboekjes(stand);
+    hostExport = tekst;
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(tekst).catch(() => {
+        // De tekst staat ook op het scherm.
+      });
+    }
+  }
+
   function kiesModus(nieuw: "speler" | "spelleider"): void {
     modus = nieuw;
+    hostExport = "";
     melding = "";
+    vrijMelding = "";
     exportTekst = "";
     ontgrendeld = null;
     pin = "";
@@ -408,7 +484,96 @@
       {#if exportTekst}
         <pre class="export">{exportTekst}</pre>
       {/if}
-          {/if}
+    {/if}
+    </Paneel>
+
+    <Paneel klasse="paneel" titel={t("spel.molboekje.vrij.titel")}>
+      <p class="meta">{t("spel.molboekje.vrij.uitleg")}</p>
+      {#if notitieVoorbeelden.length > 0}
+        <div class="voorbeelden">
+          <span class="meta">{t("spel.molboekje.vrij.voorbeelden")}</span>
+          <div class="acties">
+            {#each notitieVoorbeelden as voorbeeld, index (index)}
+              <button
+                class="knop knop--klein"
+                type="button"
+                onclick={() => {
+                  notitieOver = voorbeeld.over;
+                  notitieTekst = voorbeeld.tekst;
+                  notitieGeld = voorbeeld.geld;
+                  notitieStem = voorbeeld.stem;
+                }}
+              >{voorbeeld.over || t("spel.molboekje.vrij.heleAvond")}</button>
+            {/each}
+          </div>
+        </div>
+      {/if}
+      <div class="formulier">
+        <label class="veld">
+          <span>{t("spel.molboekje.vrij.over")}</span>
+          <select bind:value={notitieOver}>
+            <option value="">{t("spel.molboekje.vrij.heleAvond")}</option>
+            {#each spelers as naam (naam)}
+              <option value={naam}>{naam}</option>
+            {/each}
+          </select>
+        </label>
+        <label class="veld">
+          <span>{t("spel.molboekje.vrij.geld")}</span>
+          <input type="number" min="0" step="50" bind:value={notitieGeld} />
+        </label>
+        <label class="veld veld--breed">
+          <span>{t("spel.molboekje.vrij.tekst")}</span>
+          <input
+            type="text"
+            maxlength="500"
+            bind:value={notitieTekst}
+            placeholder={t("spel.molboekje.vrij.placeholder")}
+          />
+        </label>
+        <label class="veld">
+          <span>{t("spel.molboekje.vrij.stem")}</span>
+          <input
+            type="text"
+            maxlength="120"
+            bind:value={notitieStem}
+            placeholder={t("spel.molboekje.vrij.stemPlaceholder")}
+          />
+        </label>
+      </div>
+      <div class="acties">
+        <button class="knop knop--primair" type="button" onclick={bewaarVrijeNotitie}>
+          {t("spel.molboekje.vrij.bewaar")}
+        </button>
+      </div>
+      {#if vrijMelding}
+        <p class="melding" role="status">{vrijMelding}</p>
+      {/if}
+      {#if vrijeNotities.length === 0}
+        <p class="meta">{t("spel.molboekje.vrij.leeg")}</p>
+      {:else}
+        <ul class="notitielijst">
+          {#each vrijeNotities as notitie (notitie.id)}
+            <li>
+              <div class="notitie-kop">
+                <strong>{notitie.over || t("spel.molboekje.vrij.heleAvond")}</strong>
+                {#if notitie.geld > 0}
+                  <span class="chip">{t("spel.molboekje.vrij.geldKort", { bedrag: notitie.geld })}</span>
+                {/if}
+                {#if notitie.stem}
+                  <span class="chip">{t("spel.molboekje.vrij.stemKort", { stem: notitie.stem })}</span>
+                {/if}
+              </div>
+              {#if notitie.tekst}<p>{notitie.tekst}</p>{/if}
+              <button
+                class="knop knop--klein knop--gevaar"
+                type="button"
+                onclick={() => verwijderNotitie(notitie.id)}
+              >{t("spel.molboekje.vrij.verwijder")}</button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
     </Paneel>
   {/if}
 
@@ -426,6 +591,9 @@
       {samenvattingZichtbaar}
       {perSpeler}
       {finale}
+      aantalVrije={aantalVrije}
+      {hostExport}
+      onExportAlles={exporteerAlles}
       onVergrendel={() => (hostOntgrendeld = false)}
       onWijzigHostcode={wijzigHostcode}
       onStelPin={stelPinVoor}

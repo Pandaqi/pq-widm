@@ -11,12 +11,22 @@ import { TOOL_BESCHRIJVINGEN } from "../src/core/widm/vorm";
 
 const NIEUW = [
   "speurtocht",
+  "inzending",
   "foto",
   "video",
   "knop",
+  "verhoor",
   "biecht",
   "molboekje",
   "hints",
+  "pot",
+  "troeven",
+  "afvallers",
+  "veiling",
+  "koffers",
+  "bommen",
+  "dilemma",
+  "jury",
 ] as const;
 
 const PAKKET = `# Pakket
@@ -107,9 +117,9 @@ Geluid => Ja
 Vraag => Wie drukt eerst?
 Beloning => 1 punt
 
-## De biecht
-### Biecht
-Naam => Biecht
+## Het verhoor
+### Verhoor
+Naam => Verhoor
 Modus => WaarOnwaar
 Liegen => Wissel
 Kosten => 0
@@ -176,7 +186,7 @@ describe("de nieuwe tools in het formaat", () => {
       "foto",
       "video",
       "knop",
-      "biecht",
+      "verhoor",
       "molboekje",
       "hints",
     ]);
@@ -201,9 +211,9 @@ describe("de nieuwe tools in het formaat", () => {
     expect(knop.waarden.venster).toBe(50);
     expect(knop.waarden.toetsen).toEqual(["1", "2", "3"]);
 
-    const biecht = pakket.opdrachten[4]!.tools[0]!;
-    expect(biecht.waarden.modus).toBe("WaarOnwaar");
-    expect(biecht.waarden.liegen).toBe("Wissel");
+    const verhoor = pakket.opdrachten[4]!.tools[0]!;
+    expect(verhoor.waarden.modus).toBe("WaarOnwaar");
+    expect(verhoor.waarden.liegen).toBe("Wissel");
 
     const molboekje = pakket.opdrachten[5]!.tools[0]!;
     expect(molboekje.waarden.samenvatting).toBe("Beide");

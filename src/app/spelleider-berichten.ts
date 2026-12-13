@@ -111,7 +111,11 @@ export function verwerk(this: SpelleiderContext, bericht: Bericht): void {
             const uitslag = this.onMolRolcheck(code);
             // `rol` is al gereserveerd door het transport voor de afzender.
             this.verbinding?.stuur("gebeurtenis", uitslag.ok
-                ? { actie: "mol:rol", molRol: uitslag.rol }
+                ? {
+                    actie: "mol:rol",
+                    molRol: uitslag.rol,
+                    ...(uitslag.molinfo ? { molinfo: uitslag.molinfo } : {}),
+                }
                 : { actie: "mol:rol", fout: uitslag.code ?? "verkeerd" }, bericht.van);
             return;
         }

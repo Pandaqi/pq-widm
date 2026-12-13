@@ -5,14 +5,24 @@ export const TOOL_BESCHRIJVINGEN: Record<string, string> = {
   code: "Sloten, codes en pogingen.",
   portofoon: "Chat binnen de sessie.",
   hoofdkwartier: "Camera's en audio tussen apparaten.",
-  mol: "Hints en geheime opdrachten.",
+  mol: "Rolcheck, molinformatie, molpost, hints en geheime opdrachten.",
   spelleider: "Draaiboek en bediening.",
+  pot: "De pot, penningmeester en alle schulden en transacties.",
+  troeven: "Jokers en vrijstellingen uitdelen en innen.",
+  afvallers: "Wie ligt eruit, en met welke rol komt die terug?",
+  veiling: "Kavels veilen met een klok en een startbod.",
+  koffers: "Koffers met bedragen openen of juist laten staan.",
+  bommen: "Bommen met een klok en geld dat afgaat.",
+  dilemma: "De groep kiest tussen twee gevolgen.",
+  jury: "Afgevallen spelers stemmen op de finalist.",
   spellen: "Jokers, kas, veiling, koffers, bommen en de jury.",
   speurtocht: "Checkpoints met QR, GPS of een code, in een vaste volgorde.",
+  inzending: "Foto's, video's of audio inzamelen, beoordelen en één winnaar kiezen.",
   foto: "Foto's inzamelen, beoordelen en één winnaar kiezen.",
   video: "Video's inzamelen, beoordelen en één winnaar kiezen.",
   knop: "Eén gedeeld scherm waarop spelers zo snel mogelijk drukken.",
-  biecht: "Vragen aan de mol, zonder dat de mol verraden wordt.",
+  verhoor: "Vragen aan de mol, zonder dat de mol verraden wordt.",
+  biecht: "Een opname of tekst voor de afterparty.",
   molboekje: "Een privéboekje per speler dat de finale voedt.",
   hints: "Hints kopen met punten, geld of een joker.",
   media: "Een leader, muziek, ondertitels en sfeer op het scherm.",
@@ -113,8 +123,9 @@ Video => Ja
 Audio => Nee
 Opnemen => Ja`,
 
-  mol: `### Mol
+  mol: `### Rollen
 Rolcheck => Ja
+Molinfo => Jij mag één opdracht per ronde laten mislukken.
 Molpost => Ja
 Hints => Ja
 Hulpmiddelen => Ja
@@ -133,6 +144,83 @@ PotStap => 100
 Geluid => Ja
 Noodknop => Bevestigen
 Draaiboek => welkom | test | executie`,
+  pot: `### Pot en penningmeester
+Naam => De pot
+Munteenheid => euro
+PotDoel => 5000
+Penningmeester => Noor
+
+#### Schuld: Bram
+Speler => Bram
+Bedrag => 100
+
+#### Transactie: startpot
+Van => bank
+Naar => pot
+Bedrag => 1000
+Reden => Start`,
+  troeven: `### Troeven
+Naam => Troeven
+Jokers => Ja
+Vrijstellingen => Groen | Zwart | Groep
+Pasvragen => Ja
+Verdubbelaars => Ja
+Inzet => 100
+
+#### Joker: de eerste joker
+Aantal => 1
+Waarde => 1 punt
+Verhandelbaar => Ja
+
+#### Vrijstelling: de groene kaart
+Soort => Groen
+Voor => Noor
+Verloopt => Ja`,
+  afvallers: `### Afvallers
+Naam => Afvallers
+Afvallers => Bram | Noor`,
+  veiling: `### Veiling
+Naam => De veiling
+Munteenheid => euro
+
+#### Veiling: kavel 1
+Kavel => Joker
+Startbod => 100
+Stap => 50
+Gesloten => Nee`,
+  koffers: `### Koffers
+Naam => De koffers
+Munteenheid => euro
+
+#### Koffer: koffer 1
+Bedrag => 500
+Open => Nee
+
+#### Koffer: koffer 2
+Bedrag => 0
+Open => Nee`,
+  bommen: `### Bommen
+Naam => De bommen
+Munteenheid => euro
+
+#### Bom: de rode knop
+Tijd => 60s
+Geld => 250
+Zichtbaar => Ja`,
+  dilemma: `### Dilemma's
+Naam => De dilemma's
+
+#### Dilemma: de deur
+OptieA => De deur links
+OptieB => De deur rechts
+GevolgA => >
+  De groep verliest 100 euro.
+GevolgB => >
+  De groep wint een joker.`,
+  jury: `### Jury
+Naam => De jury
+Jury => Afgevallen
+Finale => Ja`,
   spellen: `### Spellen
 Naam => Spellen
 Munteenheid => euro
@@ -228,6 +316,23 @@ Foto => Ja
 Locatie => 52.0931, 5.1288
 Code => 0000
 Foto => Ja`,
+  inzending: `### Inzendingen
+Naam => De reportage
+Soort => Alles
+Opdracht => >
+  Maak foto's, video's en audio die samen het verhaal vertellen.
+Beoordeling => Beide
+MaxInzendingen => 20
+MaxGrootte => 20
+MaxDuur => 30s
+ToonNamen => Ja
+
+#### Opdracht: de deur
+Tekst => >
+  Maak een foto van de deur waar je als eerste binnenkwam.
+Punten => 2
+Voor => Iedereen
+Verplicht => Ja`,
   foto: `### Foto
 Naam => Fotoreportage
 Opdracht => >
@@ -286,8 +391,8 @@ Straf => 10 euro
 #### Ronde: ronde 2
 Vraag => Wie durft er nog te drukken?
 Beloning => 2 punten`,
-  biecht: `### Biecht
-Naam => De biecht
+  verhoor: `### Verhoor
+Naam => Het verhoor
 Modus => WaarOnwaar
 Liegen => Wissel
 Kosten => 0
@@ -307,6 +412,14 @@ Vraag => >
   Ben je door de gang gelopen?
 Van => Bram
 Onderwerp => De gang`,
+  biecht: `### Biecht
+Naam => De biecht
+Soort => Video
+Vraag => Wie verdenk je en waarom?
+MaxDuur => 1m
+MaxTekens => 600
+Onthul => BijAfterparty
+Anoniem => Nee`,
   molboekje: `### Molboekje
 Naam => Molboekje
 Reden => Ja

@@ -34,19 +34,28 @@
     color: var(--thema-waarschuwing);
   }
 
-  .lobby-grid {
+  .kamer-paneel .paneel-inhoud {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    justify-items: center;
     gap: 1rem;
-    align-items: start;
+    text-align: center;
+    min-inline-size: 0;
   }
 
-  .lobby-kamer .kamer-code {
+  .kamer-paneel .kamer-code {
     margin: 0;
     font-family: var(--thema-font-cijfers);
     font-size: clamp(2.4rem, 8vw, 4rem);
     letter-spacing: 0.18em;
     line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  .kamer-paneel .acties {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
   }
 
   .qr {
@@ -114,9 +123,39 @@
     color: var(--thema-waarschuwing);
   }
 
-  .lobby-diagnose summary {
+  .verbinding-diagnose {
+    max-inline-size: 68rem;
+    margin-block-start: 0.35rem;
+    color: var(--thema-tekst-zwak);
+    font-size: 0.85rem;
+  }
+
+  .verbinding-diagnose summary {
+    display: inline-block;
+    padding-block: 0.2rem;
     cursor: pointer;
-    font-weight: 700;
+    font-weight: 600;
+  }
+
+  .verbinding-diagnose[open] {
+    display: grid;
+    gap: 0.6rem;
+    margin-block-start: 0.75rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.75rem;
+    background: var(--thema-paneel);
+    color: var(--thema-tekst);
+  }
+
+  .verbinding-diagnose p {
+    margin: 0;
+  }
+
+  .verbinding-diagnose .acties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 
   .spelleider-melding {
@@ -131,7 +170,7 @@
   }
 
   @media (max-width: 420px) {
-    .lobby-kamer .kamer-code {
+    .kamer-paneel .kamer-code {
       letter-spacing: 0.1em;
     }
   }

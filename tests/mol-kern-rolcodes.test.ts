@@ -126,7 +126,10 @@ describe("rolcodes", () => {
     const eerste = maakRolcodes("sessie-1", ["Tiamo", "Noor"], "zout");
     const weer = maakRolcodes("sessie-1", ["Tiamo", "Noor"], "zout");
     const nieuw = maakRolcodes("sessie-1", ["Tiamo", "Noor"], "ander-zout");
-    expect(weer).toEqual(eerste);
+    // De tijd waarop de code is gemaakt telt niet mee: alleen de code zelf.
+    expect(weer.map((item) => item.code)).toEqual(
+      eerste.map((item) => item.code),
+    );
     expect(nieuw.map((item) => item.code)).not.toEqual(
       eerste.map((item) => item.code),
     );

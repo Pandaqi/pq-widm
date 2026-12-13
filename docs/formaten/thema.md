@@ -6,7 +6,7 @@ voor als je een thema wilt maken, aanpassen of met iemand wilt delen.
 
 ## Zo kies je een thema
 
-1. Open de app.
+1. [Open de app](https://widm.pandaqi.com).
 2. Ga naar **Thema**.
 3. Kies **Basis**, **Klassiek** of **Trol Ontwaakt**. In de minimale versie van de app is er één thema: **Klassiek**.
 

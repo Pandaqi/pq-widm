@@ -28,6 +28,7 @@
   } from "../core/widm/vorm";
   import VeldInvoer from "./VeldInvoer.svelte";
   import VormSpelers from "./VormSpelers.svelte";
+  import Tooltip from "./Tooltip.svelte";
   import "./teksten/editor";
   import "./teksten/editor-en-lader";
   import { docsVoorTool, docsVoorVeld } from "./docs-links";
@@ -198,13 +199,15 @@
         <span class="meta">{toolNaam(tool.id)}</span>
       </h3>
       {#if !alleenTool}
-        <button
-          class="knop knop--gevaar"
-          type="button"
-          onclick={() => verwijderTool(opdracht, toolIndex)}
-        >
-          {t("vorm.verwijderen")}
-        </button>
+        <Tooltip tekst={t("vorm.tip.verwijderTool")}>
+          <button
+            class="knop knop--gevaar"
+            type="button"
+            onclick={() => verwijderTool(opdracht, toolIndex)}
+          >
+            {t("vorm.verwijderen")}
+          </button>
+        </Tooltip>
       {/if}
     </div>
 
@@ -236,6 +239,24 @@
       </div>
 
       {#if Object.keys(toolSchema.records).length > 0}
+        <select
+          class="vorm-toevoegen"
+          aria-label={t("vorm.recordToevoegen")}
+          value=""
+          onchange={(event) => {
+            voegRecordToe(tool, event.currentTarget.value);
+            event.currentTarget.value = "";
+            // De cursor blijft bij het toevoegen staan, zodat de pagina niet
+            // naar het nieuwe onderdeel springt.
+            event.currentTarget.blur();
+          }}
+        >
+          <option value="">{t("vorm.recordToevoegen")}</option>
+          {#each Object.entries(toolSchema.records) as [soort, recordSchema] (soort)}
+            <option value={soort}>{schemaLabel(recordSchema.label)}</option>
+          {/each}
+        </select>
+
         <div class="vorm-records">
           {#each tool.records as record, recordIndex (record.soort + record.naam + recordIndex)}
             {@const recordSchema = toolSchema.records[record.soort]}
@@ -270,31 +291,18 @@
                   {/each}
                 </div>
               {/if}
-              <button
-                class="knop knop--gevaar"
-                type="button"
-                onclick={() => verwijderRecord(tool, recordIndex)}
-              >
-                {t("vorm.verwijderen")}
-              </button>
+              <Tooltip tekst={t("vorm.tip.verwijderRecord")}>
+                <button
+                  class="knop knop--gevaar"
+                  type="button"
+                  onclick={() => verwijderRecord(tool, recordIndex)}
+                >
+                  {t("vorm.verwijderen")}
+                </button>
+              </Tooltip>
             </fieldset>
           {/each}
         </div>
-
-        <select
-          class="vorm-toevoegen"
-          aria-label={t("vorm.recordToevoegen")}
-          value=""
-          onchange={(event) => {
-            voegRecordToe(tool, event.currentTarget.value);
-            event.currentTarget.value = "";
-          }}
-        >
-          <option value="">{t("vorm.recordToevoegen")}</option>
-          {#each Object.entries(toolSchema.records) as [soort, recordSchema] (soort)}
-            <option value={soort}>{schemaLabel(recordSchema.label)}</option>
-          {/each}
-        </select>
       {/if}
     {:else}
       <p class="vorm-leeg">{t("vorm.onbekendeTool")}</p>
@@ -462,12 +470,6 @@
           }}
         />
 
-        <div class="vorm-tools">
-          {#each opdracht.tools as tool, toolIndex (tool.id)}
-            {@render toolBlok(opdracht, tool, toolIndex, opdrachtIndex)}
-          {/each}
-        </div>
-
         <select
           class="vorm-toevoegen"
           aria-label={t("vorm.toolToevoegen")}
@@ -475,6 +477,7 @@
           onchange={(event) => {
             voegToolToe(opdracht, event.currentTarget.value);
             event.currentTarget.value = "";
+            event.currentTarget.blur();
           }}
         >
           <option value="">{t("vorm.toolToevoegen")}</option>
@@ -483,13 +486,21 @@
           {/each}
         </select>
 
-        <button
-          class="knop knop--gevaar"
-          type="button"
-          onclick={() => verwijderOpdracht(opdrachtIndex)}
-        >
-          {t("vorm.opdrachtVerwijderen")}
-        </button>
+        <div class="vorm-tools">
+          {#each opdracht.tools as tool, toolIndex (tool.id)}
+            {@render toolBlok(opdracht, tool, toolIndex, opdrachtIndex)}
+          {/each}
+        </div>
+
+        <Tooltip tekst={t("vorm.tip.verwijderOpdracht")}>
+          <button
+            class="knop knop--gevaar"
+            type="button"
+            onclick={() => verwijderOpdracht(opdrachtIndex)}
+          >
+            {t("vorm.opdrachtVerwijderen")}
+          </button>
+        </Tooltip>
       </fieldset>
     {/each}
   </Paneel>

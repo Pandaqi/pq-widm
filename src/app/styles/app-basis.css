@@ -222,10 +222,23 @@ html[data-heeft-logo] .merk-logo {
 
 .site-nav {
   display: flex;
-  flex-wrap: wrap;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
   gap: 0.2rem 1.15rem;
   align-items: center;
+  justify-content: flex-end;
+  min-inline-size: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
   font-size: 0.88rem;
+}
+
+.site-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.site-nav > * {
+  flex: 0 0 auto;
 }
 
 .site-nav a {
@@ -414,30 +427,64 @@ section.is-ingeklapt {
   min-block-size: 0;
 }
 
-/* Snelkoppelingen en de moduschip in de header. */
+/* Snelkoppelingen en de moduschip in de header. Elke modus heeft een eigen
+   gevulde kleur en een eigen icoon, zodat je nooit hoeft te raden waar je bent. */
 .modus-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
   block-size: 2rem;
-  padding: 0 0.6rem;
-  border: 1px solid var(--thema-lijn);
+  padding: 0 0.65rem;
+  border: 1px solid var(--thema-accent);
   border-radius: 999px;
-  color: var(--thema-tekst-zwak);
+  background: var(--thema-accent-zacht);
+  color: var(--thema-tekst);
   font-size: 0.78rem;
   line-height: 1;
   white-space: nowrap;
 }
 
-.modus-chip--spelen,
-.modus-chip--afterparty {
+.modus-icoon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--thema-accent);
+}
+
+.modus-chip--start {
   border-color: var(--thema-accent);
   background: var(--thema-accent-zacht);
   color: var(--thema-tekst);
 }
 
+.modus-chip--start .modus-icoon {
+  color: var(--thema-accent);
+}
+
 .modus-chip--editen {
+  border-color: var(--thema-accent);
+  background: color-mix(in srgb, var(--thema-accent) 26%, var(--thema-paneel));
   color: var(--thema-tekst);
+}
+
+.modus-chip--spelen {
+  border-color: var(--thema-accent);
+  background: var(--thema-accent);
+  color: var(--thema-accent-tekst);
+}
+
+.modus-chip--spelen .modus-icoon,
+.modus-chip--spelen .modus-rol {
+  color: var(--thema-accent-tekst);
+}
+
+.modus-chip--afterparty {
+  border-color: var(--thema-succes);
+  background: color-mix(in srgb, var(--thema-succes) 30%, var(--thema-paneel));
+  color: var(--thema-tekst);
+}
+
+.modus-chip--afterparty .modus-icoon {
+  color: var(--thema-succes);
 }
 
 .modus-rol {

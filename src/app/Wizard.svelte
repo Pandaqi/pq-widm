@@ -173,7 +173,7 @@
       </label>
       <label class="wizard-veld" for="wizard-duur">
         <span>{t("wizard.duur")}</span>
-        <input id="wizard-duur" type="number" min="1" max="600" bind:value={duur} />
+        <input id="wizard-duur" type="number" min="1" bind:value={duur} />
         <span class="wizard-help">{t("wizard.duurHelp")}</span>
       </label>
       {#if !stapOk}

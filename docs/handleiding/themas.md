@@ -3,7 +3,7 @@
 Je wilt dat de app bij jouw avond past: donker en kinematisch, aards en
 verweerd, of juist rustig en licht.
 
-1. Open de app.
+1. [Open de app](https://widm.pandaqi.com).
 2. Ga naar **Thema**.
 3. Kies **Basis**, **Klassiek** of **Trol Ontwaakt**.
 

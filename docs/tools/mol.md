@@ -1,12 +1,23 @@
-# Mol, rollen en geheimen
+# Rollen
 
 Je wilt dat één speler de mol is, dat de anderen dat niet weten en dat iedereen
-tijdens de avond geheime opdrachten en hints kan krijgen. De tool **Mol** regelt
-de rollen, de molpost, de hints en de jokers. Alles blijft in je sessie.
+tijdens de avond geheime opdrachten en hints kan krijgen. De tool **Rollen**
+regelt de rolcheck, de extra informatie voor de mol, de molpost, de hints en
+de jokers. Alles blijft in je sessie. In oude pakketten heet dit blok nog
+`### Mol`. Die naam blijft werken.
 
-De kortste route: zet een `### Mol`-blok in je pakket, open de spelleider en druk
-op **Start de mol**. Daarna deel je de rolcodes uit en kunnen spelers op hun
+De kortste route: zet een `### Rollen`-blok in je pakket, open de spelleider en
+druk op **Start de mol**. Daarna deel je de rolcodes uit en kunnen spelers op hun
 telefoon hun eigen rol checken.
+
+## Wanneer gebruik je dit
+
+- **Je speelt met rollen.** Eén speler is de mol en de rest weet van niets. De
+  rolcheck laat iedereen alleen zijn eigen rol zien.
+- **De mol moet iets extra's weten.** Je vult `Molinfo` in en de mol ziet die
+  informatie meteen bij zijn rol.
+- **Je hebt maar één telefoon.** Je geeft het apparaat rond. Elke speler kiest
+  zijn naam, houdt de knop vast en geeft daarna door.
 
 ## Zo gebruik je het
 
@@ -69,11 +80,21 @@ online te zijn.
 
 ## Extra informatie voor de mol
 
-De rolcheck vertelt alleen dát iemand de mol is. De extra informatie loopt via
-drie kanalen: **molpost** voor vragen aan jou, **hints** die de mol eerder of
-zonder uitleg krijgt, en **geheime opdrachten** die alleen op zijn scherm staan.
-Zet die kanalen aan in het pakket als de mol tijdens het spel informatie nodig
-heeft. De andere spelers zien daar niets van.
+De rolcheck vertelt alleen dát iemand de mol is. Een mol heeft vaak meer nodig.
+Daar zijn vier kanalen voor.
+
+- **Molinfo.** Eén tekstblok dat de mol meteen ziet zodra hij zijn rol opent.
+  Denk aan wat de mol mag doen, welke opdrachten hij moet laten mislukken of
+  welke regel alleen voor hem geldt. Zet het in het pakket als `Molinfo => ...`.
+- **Molpost.** De mol stelt een vraag en jij antwoordt. Alleen de mol ziet het
+  antwoord.
+- **Hints.** De mol krijgt een hint eerder, of zonder uitleg. Jij bepaalt wie de
+  hint krijgt en wanneer.
+- **Geheime opdrachten.** Een geheim staat alleen op het scherm van de speler
+  voor wie het bedoeld is. Zet `Voor` op de mol voor extra molinformatie, of op
+  een speler voor een geheime opdracht.
+
+De andere spelers zien hier niets van. De projector krijgt geen molbeeld.
 
 ## Molpost
 
@@ -243,8 +264,9 @@ je het bestand echt nodig hebt.
 
 | Sleutel | Type | Standaard | Betekenis |
 |---------|------|-----------|-----------|
-| `Naam` | tekst | `Mol` | Naam van het blok in het draaiboek. |
+| `Naam` | tekst | `Rollen` | Naam van het blok in het draaiboek. |
 | `Rolcheck` | ja/nee | `Ja` | Persoonlijke codes en de rolcheck aanzetten. |
+| `Molinfo` | tekstblok | leeg | Extra informatie die de mol meteen bij zijn rol ziet. |
 | `Molpost` | ja/nee | `Ja` | De brievenbus tussen mol en spelleider aanzetten. |
 | `Hints` | ja/nee | `Ja` | Hints uit het pakket aanbieden. |
 | `Hulpmiddelen` | ja/nee | `Ja` | Jokers en vrijstellingen tellen en tonen. |
@@ -277,14 +299,15 @@ je het bestand echt nodig hebt.
 ## Voorbeeld
 
 ```text
-### Mol
-Naam => De mol van de avond
+### Rollen
+Naam => De rollen van de avond
 Rolcheck => Ja
 Molpost => Ja
 Hints => Ja
 Hulpmiddelen => Ja
 Codes => 2
 MolpostLimiet => 3
+Molinfo => Jij mag één opdracht per ronde laten mislukken. Zeg niets en laat geen sporen achter.
 
 #### Hint: De kluis
 Hint => Tel de jaartallen op de poster op.

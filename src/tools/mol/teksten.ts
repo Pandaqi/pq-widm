@@ -9,12 +9,12 @@ import type { Bericht } from "../../core/i18n/types";
 
 export const molTeksten = {
   "mol.meta": "Ingebouwd hulpmiddel · geheim",
-  "mol.titel": "Mol",
-  "mol.view.titel": "Mol, rollen en geheimen",
+  "mol.titel": "Rollen",
+  "mol.view.titel": "Rollen en geheimen",
     "mol.view.intro": "Dit hulpmiddel bewaart wie de mol is, welke hints er zijn en welke geheime opdrachten er lopen. Spelers zien alleen hun eigen rol en hun eigen geheimen.",
   "mol.view.start": "Open de spelleider",
   "mol.view.uitleg":
-    "Start de mol in de spelleider. Daarna maakt de app per speler een code. De speler typt die code op de rolcheckpagina in en ziet alleen zijn eigen uitkomst.",
+    "Start de rollen in de spelleider. Daarna maakt de app per speler een code. De speler typt die code op de rolcheckpagina in en ziet alleen zijn eigen uitkomst. Zonder verbinding gebruik je de ronde met de telefoon hierboven.",
   "mol.view.naam": "Naam",
   "mol.view.rolcheck": "Rolcheck",
   "mol.view.molpost": "Molpost",
@@ -27,6 +27,49 @@ export const molTeksten = {
   "mol.view.problemen": "Let op",
   "mol.view.aan": "Ja",
   "mol.view.uit": "Nee",
+  "mol.view.molinfo": "Extra info voor de mol",
+  "mol.view.uitlegTitel": "Zo werkt het",
+  "mol.view.stap1.titel": "1. Iedereen checkt de eigen rol",
+  "mol.view.stap1.tekst":
+    "Elke speler ziet of die de mol is of kandidaat. Je kunt codes uitdelen of gewoon de telefoon rondgeven. Beide werkt zonder internet.",
+  "mol.view.stap2.titel": "2. De mol ziet extra informatie",
+  "mol.view.stap2.tekst":
+    "Vul in de instellingen van dit hulpmiddel Molinfo in. Die tekst verschijnt meteen bij de rol van de mol. Een kandidaat ziet hem nooit.",
+  "mol.view.stap3.titel": "3. Geheime info tijdens het spel",
+  "mol.view.stap3.tekst":
+    "Maak een Geheim-eigenschap met Voor = de mol. De mol ziet het dan op het eigen scherm. Met molpost kan de mol ook anoniem een vraag stellen.",
+  "mol.view.rond.meta": "Rollen · op één apparaat",
+  "mol.view.rond.titel": "Geef de telefoon rond",
+  "mol.view.rond.uitleg":
+    "Alles werkt op één apparaat. Geef de telefoon aan elke speler. Die tikt de eigen naam aan en ziet alleen de eigen rol. Daarna geef je de telefoon door.",
+  "mol.view.rond.namen": "Spelers",
+  "mol.view.rond.namen.uitleg":
+    "Gescheiden door een pijp, een komma of een nieuwe regel.",
+  "mol.view.rond.molvraag": "Wie is de mol?",
+  "mol.view.rond.mol.uitleg":
+    "Kies de speler die de mol is. Deze naam blijft alleen op dit apparaat.",
+  "mol.view.rond.kies": "Kies de mol",
+  "mol.view.rond.leeg":
+    "Vul minstens één speler in en kies de mol.",
+  "mol.view.rond.start": "Geef de telefoon rond",
+  "mol.view.rond.stop": "Stop de ronde",
+  "mol.view.rond.opnieuw": "Begin opnieuw",
+  "mol.view.rond.geef": "Geef de telefoon aan {naam}",
+  "mol.view.rond.wacht": "Laat {naam} op de knop drukken.",
+  "mol.view.rond.toon": "Toon mijn rol",
+  "mol.view.rond.volgende": "Volgende speler",
+  "mol.view.rond.afronden": "Klaar met de laatste speler",
+  "mol.view.rond.klaar":
+    "Iedereen is geweest. Geef de telefoon terug aan de spelleider.",
+  "mol.view.rond.teller": "Speler {huidig} van {totaal}",
+  "mol.view.rond.mol": "Jij bent de mol",
+  "mol.view.rond.kandidaat": "Jij bent kandidaat",
+  "mol.view.rond.molinfo": "Alleen voor jou",
+  "mol.view.rond.geheim": "Jouw geheime opdracht",
+  "mol.view.rond.beloning": "Beloning",
+  "mol.view.rond.straf": "Straf",
+  "mol.view.rond.privacy":
+    "Laat niemand meekijken en druk daarna op de volgende knop.",
 
   "mol.paneel.titel": "De mol",
   "mol.paneel.leeg":
@@ -44,7 +87,7 @@ export const molTeksten = {
 
   "mol.paneel.rolcheck.titel": "Rolcheck",
   "mol.paneel.rolcheck.uitleg":
-    "Elke speler heeft een eigen code. Geef de code persoonlijk door of print de joinkaart. De speler opent de rolcheckpagina en ziet alleen zijn eigen rol.",
+    "Elke speler heeft een eigen code. Geef de code persoonlijk door of print de joinkaart. De speler opent de rolcheckpagina en ziet alleen zijn eigen rol. Op één apparaat gebruik je de knop Geef de telefoon rond.",
   "mol.paneel.rolcheck.tonen": "Codes tonen",
   "mol.paneel.rolcheck.verbergen": "Codes verbergen",
   "mol.paneel.rolcheck.nieuweCodes": "Nieuwe codes maken",
@@ -59,6 +102,10 @@ export const molTeksten = {
     "De code staat nooit in de URL en nooit op de projector.",
   "mol.paneel.rolcheck.uitScherm":
     "Deze code is van {naam}. Houd het scherm voor jezelf.",
+
+  "mol.paneel.molinfo.titel": "Molinformatie",
+  "mol.paneel.molinfo.uitleg":
+    "Deze tekst ziet de mol meteen bij de eigen rol. Kandidaten zien hem nooit.",
 
   "mol.paneel.molpost.titel": "Molpost",
   "mol.paneel.molpost.uitleg":
@@ -101,7 +148,7 @@ export const molTeksten = {
 
   "mol.paneel.geheimen.titel": "Geheime opdrachten",
   "mol.paneel.geheimen.uitleg":
-    "Een geheime opdracht gaat alleen naar de speler die hem moet doen. De speler meldt het zelf en jij bevestigt of het gelukt is.",
+    "Een geheime opdracht gaat alleen naar de speler die hem moet doen. Vul bij Voor de mol in om de mol extra informatie te geven. De speler meldt het zelf en jij bevestigt of het gelukt is.",
   "mol.paneel.geheimen.leeg": "Dit pakket heeft geen geheime opdrachten.",
   "mol.paneel.geheimen.stuur": "Stuur naar speler",
   "mol.paneel.geheimen.geslaagd": "Geslaagd",
@@ -144,6 +191,7 @@ export const molTeksten = {
   "mol.speler.rolcheck.kandidaat": "Jij bent kandidaat",
   "mol.speler.rolcheck.openbaar": "Je rol is zichtbaar. Verberg hem als je klaar bent.",
   "mol.speler.rolcheck.uit": "De spelleider heeft de rolcheck uitgezet.",
+  "mol.speler.rolcheck.molinfo": "Alleen voor jou als mol",
 
   "mol.speler.molpost.titel": "Molpost",
   "mol.speler.molpost.uitleg":
@@ -219,6 +267,7 @@ export const molTeksten = {
     "Een rolcheck is een geheim voor de gezelligheid, geen beveiliging. Wie de sessie goed bekijkt, kan verbanden zien.",
   "mol.rol.bestandVoor": "Bestand voor {naam}",
   "mol.rol.sessie": "Sessie {id}",
+  "mol.rol.molinfo": "Alleen voor jou als mol",
 
   "mol.uitslag.maximum": "Je hebt voor deze opdracht al je vragen gesteld.",
   "mol.uitslag.kosten": "Je hebt niet genoeg jokers voor deze hint.",

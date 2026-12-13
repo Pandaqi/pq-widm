@@ -1,6 +1,5 @@
 import type { RecordSchema, ToolSchema, VeldDef } from "../../types";
 
-
 export const tekst = (label: string, extra: Partial<VeldDef> = {}): VeldDef => ({
   type: "tekst",
   label,
@@ -25,21 +24,28 @@ export const duur = (label: string, extra: Partial<VeldDef> = {}): VeldDef => ({
   ...extra,
 });
 
-export const jaNee = (label: string, standaard?: boolean): VeldDef => ({
+export const jaNee = (
+  label: string,
+  standaard?: boolean,
+  extra: Partial<VeldDef> = {},
+): VeldDef => ({
   type: "jaNee",
   label,
   ...(standaard === undefined ? {} : { default: standaard }),
+  ...extra,
 });
 
 export const keuze = (
   label: string,
   waarden: readonly string[],
   standaard?: string,
+  extra: Partial<VeldDef> = {},
 ): VeldDef => ({
   type: "keuze",
   label,
   waarden,
   ...(standaard === undefined ? {} : { default: standaard }),
+  ...extra,
 });
 
 export const lijst = (label: string, extra: Partial<VeldDef> = {}): VeldDef => ({
@@ -48,7 +54,11 @@ export const lijst = (label: string, extra: Partial<VeldDef> = {}): VeldDef => (
   ...extra,
 });
 
-export const kleur = (label: string): VeldDef => ({ type: "kleur", label });
+export const kleur = (label: string, extra: Partial<VeldDef> = {}): VeldDef => ({
+  type: "kleur",
+  label,
+  ...extra,
+});
 
 export const record = (
   starter: string,
@@ -72,10 +82,20 @@ export type FormaatToolId =
   | "mol"
   | "spelleider"
   | "spellen"
+  | "pot"
+  | "troeven"
+  | "veiling"
+  | "koffers"
+  | "bommen"
+  | "dilemma"
+  | "afvallers"
+  | "jury"
   | "speurtocht"
+  | "inzending"
   | "foto"
   | "video"
   | "knop"
+  | "verhoor"
   | "biecht"
   | "molboekje"
   | "hints"
@@ -86,4 +106,6 @@ export interface FormaatTool {
   id: FormaatToolId;
   naam: string;
   schema: ToolSchema;
+  /** Een oude naam die alleen voor bestaande pakketten blijft bestaan. */
+  verborgen?: boolean;
 }

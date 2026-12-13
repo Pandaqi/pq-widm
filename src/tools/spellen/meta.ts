@@ -8,4 +8,5 @@ export const spellenMeta: ToolMeta = {
   rollen: ["spelleider"],
   heeftWeergave: true,
   tags: ["joker", "geld", "pot", "veiling", "koffer", "jury"],
+  verborgen: true,
 };

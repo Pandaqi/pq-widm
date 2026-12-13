@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { WidmSessieBestand } from "../core/formaten/sessie";
   import { t } from "../core/i18n";
+  import Tooltip from "./Tooltip.svelte";
   import type { SessieActie } from "./sessie-acties";
   import "./teksten/sessie";
   import "./teksten/sessie-en-lader";
@@ -110,9 +111,11 @@
           {t("sessie.paneel.archiveer")}
         </button>
       {/if}
-      <button class="knop knop--gevaar" type="button" onclick={() => onActie("verwijder")}>
-        {t("sessie.paneel.verwijder")}
-      </button>
+      <Tooltip tekst={t("tip.sessieVerwijderen")}>
+        <button class="knop knop--gevaar" type="button" onclick={() => onActie("verwijder")}>
+          {t("sessie.paneel.verwijder")}
+        </button>
+      </Tooltip>
     </div>
   {/if}
 </section>

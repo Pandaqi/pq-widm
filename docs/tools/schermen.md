@@ -3,6 +3,15 @@
 Je wilt tijdens de avond grote beelden op een tv of beamer zetten, terwijl jij
 op je laptop de volgorde bedient. Dat regel je met de schermen-tool.
 
+## Wanneer gebruik je dit
+
+- **Je wilt een aftelling voor de opdracht.** Een scherm met een klok en een
+  korte boodschap zet iedereen klaar.
+- **Je wilt een foto of tekst groot tonen.** Eén scherm met een beeld en een
+  geluid is genoeg.
+- **Je wilt een reeks automatisch laten lopen.** De schermen wisselen vanzelf,
+  zodat jij niets hoeft te doen.
+
 ## Zo werkt het
 
 1. Zet in je pakket een blok `### Schermen` met daaronder je scènes.
@@ -35,8 +44,8 @@ show terwijl je een notitie typt.
 
 Sommige browsers blokkeren een nieuw venster. De app laat dan drie routes zien:
 
-- de instelling van je browser voor pop-ups;
-- een knop **Open in nieuw tabblad** met dezelfde link;
+- de instelling van je browser voor pop-ups
+- een knop **Open in nieuw tabblad** met dezelfde link
 - de link en een QR-code voor een ander apparaat op dezelfde wifi.
 
 Je kunt altijd verder met alleen je eigen scherm. Het kleine voorbeeld in het

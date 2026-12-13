@@ -14,6 +14,7 @@
     HoofdkwartierChatHerinnering,
     HoofdkwartierOpnameHerinnering,
   } from "../core/herinneringen";
+  import MolboekjesOverzicht from "./MolboekjesOverzicht.svelte";
   import "./teksten/herinneringen";
   import "./teksten/herinneringen-en-lader";
 
@@ -22,6 +23,10 @@
     chats: PortofoonSessie[];
     opnames?: HoofdkwartierOpnameHerinnering[];
     hoofdkwartierChats?: HoofdkwartierChatHerinnering[];
+    /** Toon de molboekjes onder de tijdlijn. Alleen na de avond. */
+    toonMolboekjes?: boolean;
+    /** Alleen de presentatie en de export, zonder de tijdlijn nog eens. */
+    presentatie?: boolean;
     onExport: (tekst: string) => void;
   }
 
@@ -30,6 +35,8 @@
     chats,
     opnames = [],
     hoofdkwartierChats = [],
+    toonMolboekjes = true,
+    presentatie = false,
     onExport,
   }: Props = $props();
 
@@ -47,6 +54,7 @@
     resultaat: t("herinneringen.resultaat"),
     test: t("herinneringen.test"),
     opname: t("herinneringen.opname"),
+    molboekje: t("herinneringen.molboekje"),
   };
 
   let open = $state(false);
@@ -54,6 +62,14 @@
   let autoplay = $state(true);
   let dialoog = $state<HTMLElement | null>(null);
   let terugNaar: HTMLElement | null = null;
+
+  // De tijdlijn groeit hard. Toon alleen de laatste momenten en zet de hele
+  // lijst achter een knop, zodat dit paneel niet de hele pagina vult.
+  const ZICHTBAAR = 5;
+  const zichtbaar = $derived(items.slice(-ZICHTBAAR));
+  const oudere = $derived(Math.max(0, items.length - zichtbaar.length));
+  let allesOpen = $state(false);
+  let lijstDialoog = $state<HTMLElement | null>(null);
 
   const huidig = $derived(afterpartyItems[index]);
 
@@ -117,6 +133,7 @@
         : null;
     index = plek;
     autoplay = false;
+    allesOpen = false;
     open = true;
   }
 
@@ -135,6 +152,48 @@
       index += 1;
     }, 8000);
     return () => clearTimeout(timer);
+  });
+
+  $effect(() => {
+    if (!allesOpen) return;
+    const vorige =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    const opToets = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        allesOpen = false;
+        return;
+      }
+      if (event.key !== "Tab" || !lijstDialoog) return;
+      const knoppen = [
+        ...lijstDialoog.querySelectorAll<HTMLElement>(
+          "button:not([disabled]), a[href]",
+        ),
+      ];
+      const eerste = knoppen[0];
+      const laatste = knoppen.at(-1);
+      if (!eerste || !laatste) return;
+      if (event.shiftKey && document.activeElement === eerste) {
+        event.preventDefault();
+        laatste.focus();
+      } else if (!event.shiftKey && document.activeElement === laatste) {
+        event.preventDefault();
+        eerste.focus();
+      }
+    };
+    window.addEventListener("keydown", opToets);
+    void Promise.resolve().then(() => {
+      const eerste = lijstDialoog?.querySelector<HTMLElement>(
+        "button:not([disabled]), a[href]",
+      );
+      (eerste ?? lijstDialoog)?.focus();
+    });
+    return () => {
+      window.removeEventListener("keydown", opToets);
+      vorige?.focus();
+    };
   });
 
   $effect(() => {
@@ -183,54 +242,102 @@
   });
 </script>
 
+{#snippet moment(item: HerinneringItem)}
+  <li class="moment" class:is-chat={item.soort === "chat"}>
+    <div class="tijdvak">
+      <time datetime={new Date(item.tijd).toISOString()}>{tijd(item.tijd)}</time>
+      <span class="soort">{soortLabel[item.soort]}</span>
+    </div>
+    <div class="inhoud">
+      <p class="titel">
+        {#if item.symbool}
+          <span
+            class="stip"
+            style:--kleur={item.kleur ?? "var(--thema-accent)"}
+            aria-hidden="true">{item.symbool}</span>
+        {/if}
+        {item.titel}
+      </p>
+      <p class="tekst">{item.tekst}</p>
+      {#if item.belangrijk}
+        <button
+          class="knop knop--klein"
+          type="button"
+          onclick={() => kies(item)}
+        >{t("herinneringen.bekijk")}</button>
+      {/if}
+    </div>
+  </li>
+{/snippet}
+
 <section class="herinneringen kaart" aria-labelledby="herinneringen-kop">
   <span class="meta">{t("herinneringen.meta")}</span>
   <h2 id="herinneringen-kop">{t("herinneringen.titel")}</h2>
-  <p class="intro">{t("herinneringen.intro")}</p>
 
   {#if items.length === 0}
     <p class="leeg">{t("herinneringen.leeg")}</p>
   {:else}
     <div class="acties">
       <button class="knop knop--primair" type="button" onclick={start}>
-        {t("herinneringen.start")}
+        {presentatie
+          ? t("herinneringen.presentatie")
+          : t("herinneringen.start")}
       </button>
       <button class="knop" type="button" onclick={exporteer}>
         {t("herinneringen.export")}
       </button>
     </div>
 
-    <ol class="tijdlijn" aria-label={t("herinneringen.titel")}>
-      {#each items as item (item.id)}
-        <li class="moment" class:is-chat={item.soort === "chat"}>
-          <div class="tijdvak">
-            <time datetime={new Date(item.tijd).toISOString()}>{tijd(item.tijd)}</time>
-            <span class="soort">{soortLabel[item.soort]}</span>
-          </div>
-          <div class="inhoud">
-            <p class="titel">
-              {#if item.symbool}
-                <span
-                  class="stip"
-                  style:--kleur={item.kleur ?? "var(--thema-accent)"}
-                  aria-hidden="true">{item.symbool}</span>
-              {/if}
-              {item.titel}
-            </p>
-            <p class="tekst">{item.tekst}</p>
-            {#if item.belangrijk}
-              <button
-                class="knop knop--klein"
-                type="button"
-                onclick={() => kies(item)}
-              >{t("herinneringen.bekijk")}</button>
-            {/if}
-          </div>
-        </li>
-      {/each}
-    </ol>
+    {#if !presentatie}
+      {#if oudere > 0}
+        <p class="meta">{t("herinneringen.eerder", { aantal: oudere })}</p>
+      {/if}
+      <ol class="tijdlijn" aria-label={t("herinneringen.titel")}>
+        {#each zichtbaar as item (item.id)}{@render moment(item)}{/each}
+      </ol>
+      {#if oudere > 0}
+        <div class="acties">
+          <button
+            class="knop"
+            type="button"
+            onclick={() => (allesOpen = true)}
+          >
+            {t("herinneringen.alles", { aantal: items.length })}
+          </button>
+        </div>
+      {/if}
+    {/if}
+  {/if}
+
+  {#if toonMolboekjes && sessie?.status === "afgerond"}
+    <MolboekjesOverzicht {sessie} {onExport} />
   {/if}
 </section>
+
+{#if allesOpen}
+  <div
+    class="herinneringen-lijst"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="herinneringen-lijst-kop"
+    tabindex="-1"
+    bind:this={lijstDialoog}
+  >
+    <div class="herinneringen-lijst-inhoud herinneringen">
+      <div class="lijst-kop">
+        <h2 id="herinneringen-lijst-kop">{t("herinneringen.allesTitel")}</h2>
+        <button
+          class="knop"
+          type="button"
+          onclick={() => (allesOpen = false)}
+        >{t("herinneringen.afterparty.sluit")}</button>
+      </div>
+      <ol class="tijdlijn" aria-label={t("herinneringen.titel")}>
+        {#each items as item (item.id)}{@render moment(item)}{/each}
+      </ol>
+    </div>
+  </div>
+{/if}
 
 {#if open && huidig}
   <div

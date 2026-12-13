@@ -53,6 +53,7 @@ export const codeTekstenEn = {
   "code.startKlaar": "The code is ready.",
   "code.opnieuw": "Again",
   "code.veld": "Field {nummer}",
+  "code.code": "Code",
   "code.schermKlaar": "The code is ready.",
   "code.schermStart": "The code begins.",
   "code.schermWacht": "Waiting for the host.",

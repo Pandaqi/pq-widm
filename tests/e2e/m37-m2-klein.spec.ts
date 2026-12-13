@@ -2,8 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { openPaneel, seedAlleenLokaal } from "./helpers";
 
 /**
- * Kleine Milestone 2-fixes: eigen thema's bij Instellingen en de timer niet
- * meer als los, opdringerig hulpmiddel op de startpagina.
+ * Kleine Milestone 2-fixes: eigen thema's bij Instellingen en de timer als
+ * gewoon hulpmiddel op de startpagina, zonder verplicht onderdeel.
  */
 
 async function seedEigenThema(page: Page): Promise<void> {
@@ -49,7 +49,9 @@ test("een eigen thema staat bij de themakeuze in de instellingen", async ({
   await expect(keuze).toContainText("eigen thema");
 });
 
-test("de timer is geen los startpunt meer", async ({ page }) => {
+test("de timer staat als gewoon hulpmiddel op de startpagina", async ({
+  page,
+}) => {
   await seedAlleenLokaal(page);
   await page.goto("/");
   await openPaneel(page, "Hulpmiddelen");
@@ -57,5 +59,9 @@ test("de timer is geen los startpunt meer", async ({ page }) => {
   const hulpmiddelen = page.getByRole("region", { name: "Hulpmiddelen" });
   await expect(
     hulpmiddelen.getByRole("heading", { name: "Timer", exact: true }),
-  ).toHaveCount(0);
+  ).toBeVisible();
+  // Je begint hem zelf als concept; hij zit niet standaard in elk pakket.
+  await expect(
+    hulpmiddelen.getByRole("link", { name: "Begin met Timer", exact: true }),
+  ).toBeVisible();
 });

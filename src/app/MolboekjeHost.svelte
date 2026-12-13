@@ -20,8 +20,16 @@
     definitie: MolboekjeDefinitie;
     samenvatting: { spelers: number; notities: number };
     samenvattingZichtbaar: { naam: string; aantal: number }[];
-    perSpeler: { naam: string; aantal: number }[];
+    perSpeler: {
+      naam: string;
+      aantal: number;
+      vrijAantal?: number;
+      geld?: number;
+    }[];
     finale: MolboekjeFinale;
+    aantalVrije?: number;
+    hostExport?: string;
+    onExportAlles?: () => void;
     onVergrendel: () => void;
     onWijzigHostcode: () => void;
     onStelPin: () => void;
@@ -41,6 +49,9 @@
     samenvattingZichtbaar,
     perSpeler,
     finale,
+    aantalVrije = 0,
+    hostExport = "",
+    onExportAlles,
     onVergrendel,
     onWijzigHostcode,
     onStelPin,
@@ -66,6 +77,9 @@
         notities: samenvatting.notities,
       })}
     </p>
+    <p class="meta">
+      {t("spel.molboekje.host.vrij", { aantal: aantalVrije })}
+    </p>
     {#if samenvattingZichtbaar.length === 0}
       <p>{t("spel.molboekje.geen.verdenkingen")}</p>
     {:else}
@@ -75,13 +89,30 @@
         {/each}
       </ul>
     {/if}
-    {#if definitie.samenvatting === "Beide"}
-      <h3>{t("spel.molboekje.per.speler")}</h3>
-      <ul class="lijst">
-        {#each perSpeler as speler (speler.naam)}
-          <li><strong>{speler.naam}</strong><span>{t("spel.molboekje.notities", { aantal: speler.aantal })}</span></li>
-        {/each}
-      </ul>
+    <h3>{t("spel.molboekje.per.speler")}</h3>
+    <ul class="lijst">
+      {#each perSpeler as speler (speler.naam)}
+        <li>
+          <strong>{speler.naam}</strong>
+          <span>{t("spel.molboekje.notities", { aantal: speler.aantal })}</span>
+          {#if (speler.vrijAantal ?? 0) > 0}
+            <span class="meta">{t("spel.molboekje.host.vrijPerSpeler", { aantal: speler.vrijAantal ?? 0 })}</span>
+          {/if}
+          {#if (speler.geld ?? 0) > 0}
+            <span class="meta">{t("spel.molboekje.host.geld", { bedrag: speler.geld ?? 0 })}</span>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+    {#if onExportAlles}
+      <div class="acties">
+        <button class="knop knop--primair" type="button" onclick={onExportAlles}>
+          {t("spel.molboekje.host.exportAlles")}
+        </button>
+      </div>
+      {#if hostExport}
+        <pre class="export">{hostExport}</pre>
+      {/if}
     {/if}
     <div class="acties">
       <button

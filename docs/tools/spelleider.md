@@ -11,6 +11,15 @@ begin je met de eerste.
 Je hebt geen account nodig. Alles staat in je sessie en blijft werken zonder
 internet.
 
+## Wanneer gebruik je dit
+
+- **Je draait de avond vanaf één plek.** Het draaiboek toont elke opdracht en
+  jij start en stopt ze.
+- **Je wilt de pot en de afvallers bij de hand hebben.** Ze staan op het
+  dashboard en in dit paneel.
+- **Er gaat iets mis.** De noodknop stopt de avond meteen, zodat je kunt
+  ingrijpen.
+
 ## Zo begin je
 
 1. Open je pakket en zet een `### Spelleider`-blok in de laatste opdracht.
@@ -144,9 +153,9 @@ dat nu speelt. De knoppen blijven werken, ook als het geluid uit staat.
 
 De noodknop staat altijd bovenaan. Eén klik doet vier dingen:
 
-- het projectiescherm wordt zwart;
-- alle timers pauzeren;
-- alle geluiden stoppen;
+- het projectiescherm wordt zwart
+- alle timers pauzeren
+- alle geluiden stoppen
 - de projector toont **Pauze**.
 
 Met **Herstel alles** komt de vorige stand terug: het scherm, de timer en de

@@ -56,6 +56,26 @@ function kiesBeoordeling(waarde: unknown): InzendingBeoordeling {
   return "Cijfers";
 }
 
+/**
+ * De instelling `Soort` mag één medium kiezen of meerdere. Zo werkt hetzelfde
+ * hulpmiddel voor foto's, video's, audio en elke combinatie daarvan.
+ */
+function kiesSoorten(
+  waarde: unknown,
+  standaard: InzendingSoort,
+): InzendingSoort[] {
+  const naam = typeof waarde === "string" ? normaliseer(waarde) : "";
+  if (!naam) return [standaard];
+  if (naam.includes("alles") || naam === "alle") {
+    return ["foto", "video", "audio"];
+  }
+  const soorten: InzendingSoort[] = [];
+  if (naam.includes("foto")) soorten.push("foto");
+  if (naam.includes("video")) soorten.push("video");
+  if (naam.includes("audio")) soorten.push("audio");
+  return soorten.length > 0 ? soorten : [standaard];
+}
+
 export interface InzendingDefinitieOpties {
   toolId: string;
   naam: string;
@@ -97,10 +117,13 @@ export function inzendingDefinitieVanWaarden(
     Math.max(1, positief(waarden, "maxinzendingen", INZENDING_MAX_AANTAL)),
   );
 
+  const soorten = kiesSoorten(waarden.soort, opties.soort);
+
   return {
     toolId: opties.toolId,
     naam: tekst(waarden, "naam", opties.naam),
-    soort: opties.soort,
+    soort: soorten[0] ?? opties.soort,
+    soorten,
     opdracht: tekst(waarden, "opdracht"),
     beoordeling: kiesBeoordeling(waarden.beoordeling),
     maxBytes: maxMb * 1024 * 1024,

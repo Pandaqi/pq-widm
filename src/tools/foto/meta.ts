@@ -8,4 +8,5 @@ export const fotoMeta: ToolMeta = {
   rollen: ["spelleider", "speler"],
   heeftWeergave: true,
   tags: ["foto", "inzending", "galerij", "beoordeling"],
+  verborgen: true,
 };

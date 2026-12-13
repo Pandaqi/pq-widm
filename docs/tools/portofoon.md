@@ -9,6 +9,15 @@ De kortste route: zet een `### Portofoon`-blok in je pakket, open de
 spelleider en druk op **Start de portofoon**. Elke toegelaten speler ziet de
 chat dan op zijn telefoon.
 
+## Wanneer gebruik je dit
+
+- **De groep is in twee kamers.** Elke kamer krijgt een eigen kanaal en de
+  spelleider hoort beide.
+- **De mol wil stiekem iets doorgeven.** De mol stuurt een bericht naar één
+  speler zonder dat de rest het ziet.
+- **Spelers vinden iets en willen het laten zien.** Ze sturen een foto of een
+  korte opname door de chat.
+
 ## Zo gebruik je hem
 
 1. Open de spelleider en zoek het blok **De portofoon**.
@@ -24,7 +33,7 @@ chat dan op zijn telefoon.
    herinnering bewaard.
 7. Met **Exporteer transcript** bewaar je de berichten als tekstbestand.
 8. Onder **Herinneringen** zie je later de hele tijdlijn van de avond terug. Met
-   **Start afterparty** komt die schermvullend in beeld.
+   **Start de presentatie** komt die schermvullend in beeld.
 
 De chat werkt op de telefoon en op een computer. Je hebt geen account nodig en
 er is geen app om te installeren.
@@ -106,7 +115,7 @@ meldingen toe te staan.
 
 De chat is onderdeel van de herinneringen van de avond. Het paneel
 [Herinneringen](/tools/herinneringen) in de spelleider zet chatberichten, het
-logboek, resultaten en de test op één tijdlijn. Met **Start afterparty** toon je die tijdlijn
+logboek, resultaten en de test op één tijdlijn. Met **Start de presentatie** toon je die tijdlijn
 schermvullend op de projector. Met de pijltjes ga je heen en weer, met spatie
 pauzeer je en met Escape sluit je. **Exporteer tijdlijn** bewaart alles als
 tekstbestand. De afterparty toont de echte namen, ook als de chat anoniem was.

@@ -37,9 +37,10 @@ de app verwacht.
 ## Als de app zelf niet opent
 
 1. Probeer een andere browser, bijvoorbeeld Chrome of Edge.
-2. Open de app vanaf je eigen computer, niet vanuit een chatvenster.
-3. Heb je de gehoste versie? Controleer of je internet hebt en of het adres
-   klopt.
+2. Open [widm.pandaqi.com](https://widm.pandaqi.com) rechtstreeks. Heb je
+   `pq-widm.html` gedownload? Open het bestand vanaf je eigen computer, niet
+   vanuit een chatvenster.
+3. Controleer of je internet hebt en of het adres klopt.
 4. Werkt niets? Vraag de maker om het bestand opnieuw te sturen.
 
 ## Verder lezen

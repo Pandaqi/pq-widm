@@ -63,13 +63,13 @@ test("een pakketoverride vervangt de losse codepagina", async ({ page }) => {
   await expect(page).toHaveURL(/#\/pakket\//);
 
   await page.getByRole("link", { name: "Home", exact: true }).click();
-  // De home staat in de editmodus: de hulpmiddelen van dit pakket staan
-  // meteen open, zonder de ingeklapte launcher van de startmodus.
+  // De home staat in de editmodus: elk hulpmiddel van het pakket linkt naar
+  // zijn eigen pagina, waar de pakketcode de losse code vervangt.
   await page
-    .getByRole("region", { name: "Hulpmiddelen" })
+    .locator('section[aria-labelledby="edit-tools-kop"]')
     .getByRole("article")
     .filter({ hasText: "Code" })
-    .getByRole("link", { name: "Instellen" })
+    .getByRole("link", { name: "Ga naar de editor" })
     .click();
 
   await expect(page).toHaveURL(/\/tool\/code\/?$/);

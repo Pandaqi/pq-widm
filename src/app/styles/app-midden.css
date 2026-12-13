@@ -378,6 +378,8 @@ html[data-beweging="uit"] *::after {
 
   .site-nav {
     display: none;
+    flex: none;
+    overflow: visible;
     position: absolute;
     z-index: 30;
     inset: calc(100% - 0.35rem) 0 auto;

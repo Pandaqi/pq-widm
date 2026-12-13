@@ -1,4 +1,4 @@
-export type InzendingSoort = "foto" | "video";
+export type InzendingSoort = "foto" | "video" | "audio";
 export type InzendingBeoordeling = "Cijfers" | "Winnaar" | "Beide";
 
 export interface InzendingOpdracht {
@@ -13,7 +13,10 @@ export interface InzendingOpdracht {
 export interface InzendingDefinitie {
   toolId: string;
   naam: string;
+  /** De eerste toegestane soort. Blijft staan voor oude aanroepen. */
   soort: InzendingSoort;
+  /** Alle soorten die dit hulpmiddel toestaat. Leeg betekent alleen `soort`. */
+  soorten?: InzendingSoort[];
   opdracht: string;
   beoordeling: InzendingBeoordeling;
   maxBytes: number;

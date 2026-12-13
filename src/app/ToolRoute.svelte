@@ -13,6 +13,7 @@
   import Placeholder from "./Placeholder.svelte";
   import Icoon from "./Icoon.svelte";
   import ToolIcoon from "./ToolIcoon.svelte";
+  import Tooltip from "./Tooltip.svelte";
   import { linkVoor, volgLink } from "./router";
   import { leesRol } from "./rol";
   import "./teksten/kern-ui";
@@ -39,6 +40,8 @@
     conceptTekst?: string;
     /** Schrijft een aanpassing terug naar het concept. */
     onWijzigPakket?: (tekst: string) => void;
+    /** Laadt het concept in de editor. */
+    onBewerkConcept?: () => void;
   }
 
   let {
@@ -53,6 +56,7 @@
     onBewaarPakket,
     conceptTekst = "",
     onWijzigPakket,
+    onBewerkConcept,
   }: Props = $props();
 
   let instellenOpen = $state(false);
@@ -108,10 +112,21 @@
   );
   let molWaarden = $derived(molTool?.waarden ?? {});
   let molRecords = $derived(molTool?.records ?? []);
+  const SPELLEN_DELEN = [
+    "pot",
+    "troeven",
+    "afvallers",
+    "veiling",
+    "koffers",
+    "bommen",
+    "dilemma",
+    "jury",
+    "spellen",
+  ];
   let spellenTool = $derived(
-    id === "spellen"
+    SPELLEN_DELEN.includes(id)
       ? pakketten
-          .map((pakket) => vindTool(pakket, "spellen"))
+          .map((pakket) => vindTool(pakket, id))
           .find((tool) => Boolean(tool))
       : undefined,
   );
@@ -124,7 +139,7 @@
   let speurtochtTool = $derived(toolVoor("speurtocht"));
   let inzendingTool = $derived(toolVoor(id));
   let knopTool = $derived(toolVoor("knop"));
-  let biechtTool = $derived(toolVoor("biecht"));
+  let biechtTool = $derived(toolVoor(id === "verhoor" ? "verhoor" : "biecht"));
   let molboekjeTool = $derived(toolVoor("molboekje"));
   let hintsTool = $derived(toolVoor("hints"));
   let mediaTool = $derived(toolVoor("media"));
@@ -133,6 +148,23 @@
   let speurtochtRecords = $derived(speurtochtTool?.records ?? []);
   let inzendingWaarden = $derived(inzendingTool?.waarden ?? {});
   let inzendingRecords = $derived(inzendingTool?.records ?? []);
+  // Een oud Foto- of Videopakket houdt zijn eigen soort. Het samengevoegde
+  // hulpmiddel leest de soort uit de instellingen.
+  let inzendingSoort: "foto" | "video" | "audio" | "alles" = $derived.by(() => {
+    if (id === "video") return "video" as const;
+    if (id === "foto") return "foto" as const;
+    const waarde =
+      typeof inzendingWaarden.soort === "string"
+        ? inzendingWaarden.soort.toLowerCase()
+        : "";
+    if (waarde.includes("audio") && !waarde.includes("foto") && !waarde.includes("video")) {
+      return "audio" as const;
+    }
+    if (waarde.includes("video") && !waarde.includes("foto")) {
+      return "video" as const;
+    }
+    return waarde.includes("alles") ? "alles" : "foto";
+  });
   let knopWaarden = $derived(knopTool?.waarden ?? {});
   let knopRecords = $derived(knopTool?.records ?? []);
   let biechtWaarden = $derived(biechtTool?.waarden ?? {});
@@ -201,22 +233,28 @@
     </p>
   </div>
   {#if conceptId}
-    {#if onWijzigPakket}
-      <button
+    <Tooltip tekst={t("tool.modus.instellen.uitleg")}>
+      <a
         class="knop knop--primair"
-        type="button"
-        aria-expanded={instellenOpen}
-        aria-controls="tool-instellingen"
-        onclick={() => (instellenOpen = !instellenOpen)}
-      >
-        <Icoon naam="instellingen" maat={16} />{t("tool.modus.instellen")}
-      </button>
-    {/if}
-    <a
-      class="knop"
-      href={linkVoor({ naam: "pakket", id: conceptId })}
-      onclick={(event) => volgLink(event, { naam: "pakket", id: conceptId })}
-    ><Icoon naam="pakket" maat={16} />{t("tool.modus.open")}</a>
+        href={linkVoor({ naam: "editor" })}
+        onclick={(event) => {
+          if (!onBewerkConcept) {
+            volgLink(event, { naam: "editor" });
+            return;
+          }
+          event.preventDefault();
+          onBewerkConcept();
+        }}
+      ><Icoon naam="potlood" maat={16} />{t("tool.modus.instellen")}</a>
+    </Tooltip>
+    <Tooltip tekst={t("tool.modus.open.uitleg")}>
+      <a
+        class="knop"
+        href={linkVoor({ naam: "pakket", id: conceptId, start: true })}
+      onclick={(event) =>
+        volgLink(event, { naam: "pakket", id: conceptId!, start: true })}
+      ><Icoon naam="play" maat={16} />{t("tool.modus.open")}</a>
+    </Tooltip>
     <button class="knop" type="button" onclick={onBewaarPakket}>
       <Icoon naam="download" maat={16} />{t("tool.modus.bewaar")}
     </button>
@@ -231,7 +269,7 @@
   {/if}
 </div>
 
-{#if conceptId && conceptTekst && onWijzigPakket}
+{#if conceptTekst && onWijzigPakket}
   <section
     class="tool-instellingen"
     class:is-open={instellenOpen}
@@ -322,9 +360,13 @@
   {:else}
     <p>{t("app.laden")}</p>
   {/if}
-{:else if __PQ_SPELLEN__ && builtin?.id === "spellen"}
+{:else if __PQ_SPELLEN__ && builtin && SPELLEN_DELEN.includes(builtin.id)}
   {#if lader.SpellenView}
-    <lader.SpellenView waarden={spellenWaarden} records={spellenRecords} />
+    <lader.SpellenView
+      waarden={spellenWaarden}
+      records={spellenRecords}
+      deel={builtin.id}
+    />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}
@@ -337,13 +379,13 @@
   {:else}
     <p>{t("app.laden")}</p>
   {/if}
-{:else if (__PQ_FOTO__ && builtin?.id === "foto") || (__PQ_VIDEO__ && builtin?.id === "video")}
+{:else if (__PQ_FOTO__ || __PQ_VIDEO__) && builtin && ["inzending", "foto", "video"].includes(builtin.id)}
   {#if lader.InzendingView}
-    {#key id}
+    {#key `${id}|${JSON.stringify(inzendingWaarden)}`}
       <lader.InzendingView
         waarden={inzendingWaarden}
         records={inzendingRecords}
-        soort={id === "video" ? "video" : "foto"}
+        soort={inzendingSoort}
       />
     {/key}
   {:else}
@@ -355,9 +397,18 @@
   {:else}
     <p>{t("app.laden")}</p>
   {/if}
-{:else if __PQ_BIECHT__ && builtin?.id === "biecht"}
+{:else if __PQ_BIECHT__ && builtin?.id === "verhoor"}
   {#if lader.BiechtView}
     <lader.BiechtView waarden={biechtWaarden} records={biechtRecords} />
+  {:else}
+    <p>{t("app.laden")}</p>
+  {/if}
+{:else if __PQ_BIECHT__ && builtin?.id === "biecht"}
+  {#if lader.BiechtOpnameView}
+    <lader.BiechtOpnameView
+      waarden={biechtWaarden}
+      records={biechtRecords}
+    />
   {:else}
     <p>{t("app.laden")}</p>
   {/if}

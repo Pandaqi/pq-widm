@@ -12,6 +12,8 @@
     maakInzendingState,
     verwijderInzending,
     voegInzendingToe,
+    soortVanType,
+    type InzendingSoort,
     type InzendingState,
   } from "../core/inzending";
   import { actieveSessie, bewaarSessie, bronVoor, formaatDuur } from "./opdrachten-hulp";
@@ -24,30 +26,59 @@
     bewaarOpdrachtState,
     leesOpdrachtSessie,
   } from "./opdrachten-sessie";
+  import { leesMediaDuur, startMediaOpname } from "./opname";
   import { t } from "../core/i18n";
   import Paneel from "./Paneel.svelte";
 
   interface Props {
     waarden?: Record<string, unknown>;
     records?: readonly WidmRecord[];
-    soort?: "foto" | "video";
+    soort?: InzendingSoort | "alles";
   }
 
   let { waarden = {}, records = [], soort = "foto" }: Props = $props();
 
   const eersteSessie = actieveSessie();
   let sessie = $state(eersteSessie);
-  const bron = untrack(() => bronVoor(eersteSessie, soort, waarden, records));
+
+  // De route geeft deze waarden één keer mee. Daarna is de sessie de bron.
+  const beginSoort = untrack(() => soort);
+  const beginWaarden = untrack(() => waarden);
+
+  // Een samengevoegd hulpmiddel bewaart zijn stand onder één vaste sleutel.
+  // Een oud Foto- of Videopakket houdt de oude sleutel, zodat niets verdwijnt.
+  const heeftEigenSoort =
+    typeof beginWaarden.soort === "string" && Boolean(beginWaarden.soort);
+  const slot = heeftEigenSoort
+    ? "inzending"
+    : beginSoort === "foto" || beginSoort === "video" || beginSoort === "audio"
+      ? beginSoort
+      : "inzending";
+  const basisSoort: InzendingSoort =
+    beginSoort === "foto" || beginSoort === "video" || beginSoort === "audio"
+      ? beginSoort
+      : "foto";
+
+  const bron = untrack(() =>
+    bronVoor(eersteSessie, slot, beginWaarden, untrack(() => records)),
+  );
   const definitie = untrack(() =>
     inzendingDefinitieVanWaarden(bron.waarden, bron.records, {
-      toolId: soort,
-      naam: soort === "foto" ? "Foto" : "Video",
-      soort,
+      toolId: slot,
+      naam:
+        beginSoort === "alles" || heeftEigenSoort
+          ? "Inzendingen"
+          : basisSoort === "foto"
+            ? "Foto"
+            : basisSoort === "video"
+              ? "Video"
+              : "Audio",
+      soort: basisSoort,
     }),
   );
   const basis = maakInzendingState(definitie);
   const bewaard = eersteSessie
-    ? untrack(() => leesOpdrachtSessie(eersteSessie, soort, isInzendingState))
+    ? untrack(() => leesOpdrachtSessie(eersteSessie, slot, isInzendingState))
     : undefined;
   let stand = $state<InzendingState>(
     bewaard ? leesInzendingState(basis, bewaard.state) : basis,
@@ -60,6 +91,31 @@
   let opdrachtId = $state(definitie.opdrachten[0]?.id ?? "");
   let melding = $state("");
   let bestandsUrls = $state<Record<string, string>>({});
+  const gemaakteUrls = new Set<string>();
+
+  let soorten = $derived(definitie.soorten ?? [definitie.soort]);
+  let soortKeuze = $state<InzendingSoort>(
+    definitie.soorten?.[0] ?? basisSoort,
+  );
+  let actieveSoort = $derived(
+    soorten.includes(soortKeuze) ? soortKeuze : (soorten[0] ?? basisSoort),
+  );
+  let meerdereSoorten = $derived(soorten.length > 1);
+
+  // Opnemen in de browser. De opname blijft eerst een voorbeeld en gaat pas
+  // naar de galerij als de speler op Bewaar drukt.
+  let opname = $state<{
+    url: string;
+    blob: Blob;
+    soort: InzendingSoort;
+    duur: number;
+  } | null>(null);
+  let neemtOp = $state(false);
+  let seconden = $state(0);
+  let opnameFout = $state("");
+  let actieveOpname: { stop: () => void; opruimen: () => void } | null = null;
+  let opnameVerzoek = 0;
+  let opnameAnnuleer = false;
 
   let gekozenOpdracht = $derived(
     definitie.opdrachten.find((opdracht) => opdracht.id === opdrachtId),
@@ -88,10 +144,9 @@
       try {
         const blob = await leesInzendingBytes(inzending.id);
         if (blob) {
-          bestandsUrls = {
-            ...bestandsUrls,
-            [inzending.id]: URL.createObjectURL(blob),
-          };
+          const url = URL.createObjectURL(blob);
+          gemaakteUrls.add(url);
+          bestandsUrls = { ...bestandsUrls, [inzending.id]: url };
         }
       } catch {
         // Zonder bytes blijft de metadata zichtbaar.
@@ -102,71 +157,46 @@
   onMount(() => {
     void laadBeelden();
     return () => {
-      for (const url of Object.values(bestandsUrls)) {
-        URL.revokeObjectURL(url);
-      }
+      opnameVerzoek += 1;
+      actieveOpname?.opruimen();
+      actieveOpname = null;
+      for (const url of gemaakteUrls) URL.revokeObjectURL(url);
+      gemaakteUrls.clear();
     };
   });
 
   function bewaarState(nieuw: InzendingState): void {
     stand = nieuw;
     if (!sessie) return;
-    sessie = bewaarOpdrachtState(sessie, soort, soort, nieuw);
+    sessie = bewaarOpdrachtState(sessie, slot, slot, nieuw);
     bewaarSessie(sessie);
   }
 
-  async function leesDuurMs(bestand: File): Promise<number | undefined> {
-    if (!bestand.type.startsWith("video/")) return undefined;
-    if (typeof document === "undefined") return undefined;
-    return await new Promise<number | undefined>((resolve) => {
-      const video = document.createElement("video");
-      const url = URL.createObjectURL(bestand);
-      let klaar = false;
-      let timer: number | undefined;
-      const afronden = (duur?: number): void => {
-        if (klaar) return;
-        klaar = true;
-        if (timer !== undefined) clearTimeout(timer);
-        video.onloadedmetadata = null;
-        video.ondurationchange = null;
-        video.onseeked = null;
-        video.onerror = null;
-        video.removeAttribute("src");
-        video.load();
-        URL.revokeObjectURL(url);
-        resolve(duur);
-      };
-      timer = window.setTimeout(() => afronden(undefined), 5000);
-      video.preload = "metadata";
-      const probeerDuur = (): boolean => {
-        const duur = video.duration;
-        if (!Number.isFinite(duur) || duur <= 0) return false;
-        afronden(Math.round(duur * 1000));
-        return true;
-      };
-      video.onloadedmetadata = () => {
-        if (probeerDuur()) return;
-        // Een WebM uit MediaRecorder heeft soms geen duur in de metadata.
-        // Zoek het einde op, dan vult de browser de duur alsnog in.
-        video.currentTime = 1e101;
-      };
-      video.ondurationchange = () => {
-        probeerDuur();
-      };
-      video.onseeked = () => {
-        probeerDuur();
-      };
-      video.onerror = () => afronden(undefined);
-      video.src = url;
-    });
+  /** Een bestand zonder type krijgt een type op basis van zijn extensie. */
+  function typeVoorBestand(bestand: File): string {
+    if (bestand.type) return bestand.type;
+    const naam = bestand.name.toLowerCase();
+    if (/\.(jpe?g|png|gif|webp|heic|avif)$/.test(naam)) return "image/jpeg";
+    // Een webm-bestand kan beeld of alleen geluid zijn. De gekozen soort
+    // bepaalt dan wat het is.
+    if (/\.webm$/.test(naam)) {
+      return actieveSoort === "audio" ? "audio/webm" : "video/webm";
+    }
+    if (/\.(mp4|mov|m4v)$/.test(naam)) return "video/mp4";
+    if (/\.(mp3|wav|m4a|ogg|opus|flac)$/.test(naam)) return "audio/mpeg";
+    return "application/octet-stream";
   }
 
-  async function kiesBestand(event: Event): Promise<void> {
-    const invoer = event.currentTarget as HTMLInputElement;
-    const bestand = invoer.files?.[0];
-    invoer.value = "";
-    if (!bestand) return;
-    const duur = soort === "video" ? await leesDuurMs(bestand) : undefined;
+  async function voegBestandToe(
+    bestand: File,
+    duurMs?: number,
+  ): Promise<void> {
+    const type = typeVoorBestand(bestand);
+    const duur =
+      duurMs ??
+      (type.startsWith("video/") || type.startsWith("audio/")
+        ? await leesMediaDuur(bestand, type)
+        : undefined);
     const uitkomst = voegInzendingToe(
       stand,
       definitie,
@@ -174,7 +204,7 @@
         speler,
         ...(opdrachtId ? { opdrachtId } : {}),
         bestandsnaam: bestand.name,
-        type: bestand.type,
+        type,
         bytes: bestand.size,
         ...(duur !== undefined ? { duur } : {}),
       },
@@ -196,6 +226,94 @@
     melding = t("spel.inzending.toegevoegd");
   }
 
+  async function kiesBestand(event: Event): Promise<void> {
+    const invoer = event.currentTarget as HTMLInputElement;
+    const bestand = invoer.files?.[0];
+    invoer.value = "";
+    if (!bestand) return;
+    await voegBestandToe(bestand);
+  }
+
+  function stopOpname(): void {
+    if (actieveOpname) {
+      actieveOpname.stop();
+      actieveOpname = null;
+      neemtOp = false;
+      return;
+    }
+    // De opname wacht nog op toestemming: stop hem zodra hij begint.
+    opnameAnnuleer = true;
+    neemtOp = false;
+  }
+
+  function opnieuwOpnemen(): void {
+    if (opname) URL.revokeObjectURL(opname.url);
+    opname = null;
+    opnameFout = "";
+  }
+
+  async function startOpname(): Promise<void> {
+    opnameFout = "";
+    opnameAnnuleer = false;
+    opnieuwOpnemen();
+    neemtOp = true;
+    seconden = 0;
+    const verzoek = ++opnameVerzoek;
+    const start = await startMediaOpname({
+      soort: actieveSoort === "video" ? "video" : "audio",
+      camera: "omgeving",
+      maxSeconden: Math.max(1, Math.round(definitie.maxDuur / 1000)),
+      onTik: (waarde) => {
+        seconden = waarde;
+      },
+      onKlaar: (uitkomst) => {
+        if (verzoek !== opnameVerzoek) return;
+        neemtOp = false;
+        actieveOpname = null;
+        if ("fout" in uitkomst) {
+          opnameFout =
+            uitkomst.fout === "leeg"
+              ? t("spel.inzending.opnemen.leeg")
+              : t("spel.inzending.opnemen.geen");
+          return;
+        }
+        const url = URL.createObjectURL(uitkomst.blob);
+        gemaakteUrls.add(url);
+        opname = {
+          url,
+          blob: uitkomst.blob,
+          soort: actieveSoort,
+          duur: uitkomst.duur,
+        };
+      },
+    });
+    if (opnameAnnuleer || verzoek !== opnameVerzoek) {
+      if (start.ok) start.opruimen();
+      return;
+    }
+    if (!start.ok) {
+      neemtOp = false;
+      opnameFout =
+        start.fout === "toegang"
+          ? t("spel.inzending.opnemen.toegang")
+          : t("spel.inzending.opnemen.geen");
+      return;
+    }
+    actieveOpname = { stop: start.stop, opruimen: start.opruimen };
+  }
+
+  async function bewaarOpname(): Promise<void> {
+    if (!opname) return;
+    const extensie = opname.blob.type.includes("mp4") ? "mp4" : "webm";
+    const bestand = new File(
+      [opname.blob],
+      `opname-${stand.inzendingen.length + 1}.${extensie}`,
+      { type: opname.blob.type || (opname.soort === "video" ? "video/webm" : "audio/webm") },
+    );
+    await voegBestandToe(bestand, opname.duur);
+    opnieuwOpnemen();
+  }
+
   function beoordeel(id: string, cijfer: number): void {
     const uitkomst = beoordeelInzending(stand, id, cijfer);
     if (!uitkomst.ok) {
@@ -214,7 +332,10 @@
     const uitkomst = verwijderInzending(stand, id);
     if (!uitkomst.ok) return;
     const url = bestandsUrls[id];
-    if (url) URL.revokeObjectURL(url);
+    if (url) {
+      URL.revokeObjectURL(url);
+      gemaakteUrls.delete(url);
+    }
     bestandsUrls = Object.fromEntries(
       Object.entries(bestandsUrls).filter(([sleutel]) => sleutel !== id),
     );
@@ -228,12 +349,33 @@
   }
 
   let aantal = $derived(stand.inzendingen.length);
+  const ACCEPT: Record<InzendingSoort, string> = {
+    foto: "image/*",
+    video: "video/*",
+    audio: "audio/*",
+  };
+  const accept = $derived(
+    meerdereSoorten
+      ? soorten.map((optie) => ACCEPT[optie]).join(",")
+      : ACCEPT[actieveSoort],
+  );
+
+  function metaTekst(): string {
+    if (soorten.length > 1) {
+      return t("spel.inzending.meta.alles");
+    }
+    return actieveSoort === "audio"
+      ? t("spel.inzending.audio.meta")
+      : actieveSoort === "video"
+        ? t("spel.inzending.video.meta")
+        : t("spel.inzending.foto.meta");
+  }
 </script>
 
 <section class="opdracht inzending-view">
   <header class="kop">
     <div>
-      <p class="meta">{soort === "foto" ? t("spel.inzending.foto.meta") : t("spel.inzending.video.meta")}</p>
+      <p class="meta">{metaTekst()}</p>
       <h1>{definitie.naam}</h1>
       <p>{definitie.opdracht || t("spel.inzending.intro")}</p>
     </div>
@@ -242,8 +384,7 @@
         aantal,
         maximum: definitie.maxInzendingen,
         mb: Math.round(definitie.maxBytes / 1024 / 1024),
-      })}{#if soort === "video"
-        }{t("spel.inzending.max.duur", { duur: formaatDuur(definitie.maxDuur) })}{/if}
+      })}{#if soorten.includes("video") || soorten.includes("audio")}{t("spel.inzending.max.duur", { duur: formaatDuur(definitie.maxDuur) })}{/if}
     </p>
   </header>
 
@@ -274,6 +415,22 @@
           {/each}
         </select>
       </label>
+      {#if meerdereSoorten}
+        <label class="veld">
+          <span>{t("spel.inzending.soort")}</span>
+          <select bind:value={soortKeuze}>
+            {#each soorten as optie (optie)}
+              <option value={optie}>
+                {optie === "foto"
+                  ? t("spel.inzending.soort.foto")
+                  : optie === "video"
+                    ? t("spel.inzending.soort.video")
+                    : t("spel.inzending.soort.audio")}
+              </option>
+            {/each}
+          </select>
+        </label>
+      {/if}
       {#if kiesbareOpdrachten.length > 0}
         <label class="veld">
           <span>{t("spel.inzending.opdracht")}</span>
@@ -292,12 +449,58 @@
         <span>{t("spel.inzending.bestand")}</span>
         <input
           type="file"
-          accept={soort === "foto" ? "image/*" : "video/*"}
+          {accept}
           disabled={definitie.opdrachten.length > 0 && kiesbareOpdrachten.length === 0}
           onchange={kiesBestand}
         />
       </label>
     </div>
+
+    {#if actieveSoort !== "foto"}
+      <div class="opnemen">
+        {#if !opname}
+          <button
+            class="knop knop--primair"
+            type="button"
+            disabled={!neemtOp &&
+              definitie.opdrachten.length > 0 &&
+              kiesbareOpdrachten.length === 0}
+            onclick={neemtOp ? stopOpname : startOpname}
+          >
+            {neemtOp
+              ? t("spel.inzending.opnemen.stop", { seconden })
+              : actieveSoort === "video"
+                ? t("spel.inzending.opnemen.video")
+                : t("spel.inzending.opnemen.audio")}
+          </button>
+          <p class="meta">
+            {t("spel.inzending.opnemen.uitleg", {
+              duur: formaatDuur(definitie.maxDuur),
+            })}
+          </p>
+          {#if opnameFout}<p class="melding" role="alert">{opnameFout}</p>{/if}
+        {:else}
+          <div class="opname-voorbeeld">
+            {#if opname.soort === "video"}
+              <!-- svelte-ignore a11y_media_has_caption -->
+              <video src={opname.url} controls></video>
+            {:else}
+              <!-- svelte-ignore a11y_media_has_caption -->
+              <audio src={opname.url} controls></audio>
+            {/if}
+            <div class="acties">
+              <button class="knop knop--primair" type="button" onclick={bewaarOpname}>
+                {t("spel.inzending.opnemen.bewaar")}
+              </button>
+              <button class="knop" type="button" onclick={opnieuwOpnemen}>
+                {t("spel.inzending.opnemen.opnieuw")}
+              </button>
+            </div>
+          </div>
+        {/if}
+      </div>
+    {/if}
+
     {#if gekozenOpdracht}
       <p class="meta">{gekozenOpdracht.tekst}</p>
     {/if}
@@ -312,9 +515,10 @@
     {:else}
       <div class="galerij">
         {#each stand.inzendingen as inzending (inzending.id)}
+          {@const soortVanInzending = soortVanType(inzending.type)}
           <article class="inzending" class:winnaar={inzending.winnaar}>
             {#if bestandsUrls[inzending.id]}
-              {#if soort === "foto"}
+              {#if soortVanInzending === "foto"}
                 <img
                   src={bestandsUrls[inzending.id]}
                   alt={definitie.toonNamen
@@ -322,13 +526,16 @@
                     : t("spel.inzending.inzending")}
                   loading="lazy"
                 />
-              {:else}
+              {:else if soortVanInzending === "video"}
                 <!-- svelte-ignore a11y_media_has_caption -->
                 <video
                   src={bestandsUrls[inzending.id]}
                   controls
                   preload="metadata"
                 ></video>
+              {:else}
+                <!-- svelte-ignore a11y_media_has_caption -->
+                <audio src={bestandsUrls[inzending.id]} controls></audio>
               {/if}
             {:else}
               <p class="geen-beeld">{t("spel.inzending.beeld.laden")}</p>

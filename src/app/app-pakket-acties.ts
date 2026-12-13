@@ -16,7 +16,11 @@ import {
   bewaarPakketten,
 } from "./pakket-opslag";
 import { verwijderPakketAssets } from "./pakket-assets";
-import { leesConcept, wisConceptOpties } from "./editor-opslag";
+import {
+  bewaarConcept as bewaarEditorConcept,
+  leesConcept,
+  wisConceptOpties,
+} from "./editor-opslag";
 import { startTekst, voegToolToe } from "../core/pakketten/start";
 import { toolNaam } from "../tools/meta-teksten";
 import { importeerTest } from "./app-test-acties";
@@ -348,6 +352,15 @@ export function maakConcept(toolId: string): void {
       : pakket,
   );
   if (!bewaarPakketten(app.pakketten)) app.opslagFoutPakketten = true;
+}
+
+export function bewerkConceptInEditor(): void {
+  const concept = app.pakketten.find(
+    (pakket) => pakket.bron === "concept",
+  );
+  if (!concept) return;
+  bewaarEditorConcept(concept.tekst);
+  navigeer({ naam: "editor" });
 }
 
 export function bewaarConcept(): void {

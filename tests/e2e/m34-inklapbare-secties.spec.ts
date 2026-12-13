@@ -12,10 +12,10 @@ test("de hub houdt de lange lijsten inklapbaar", async ({ page }) => {
   const hulpmiddelenKnop = hulpmiddelen.locator(".paneel-inklap");
   const pakkettenKnop = pakketten.locator(".paneel-inklap");
 
-  // De galerij en de lange lijst met hulpmiddelen beginnen dicht. Je eigen
-  // pakketten blijven zichtbaar.
+  // De startpagina toont meteen alle hulpmiddelen; de galerij en pakketten
+  // blijven ook zichtbaar, maar elke lange lijst is in te klappen.
   await expect(galerijKnop).toHaveAttribute("aria-expanded", "false");
-  await expect(hulpmiddelenKnop).toHaveAttribute("aria-expanded", "false");
+  await expect(hulpmiddelenKnop).toHaveAttribute("aria-expanded", "true");
   await expect(pakkettenKnop).toHaveAttribute("aria-expanded", "true");
   await expect(
     galerij.getByRole("heading", { name: "De Verdwenen Burgemeester" }),
@@ -25,7 +25,8 @@ test("de hub houdt de lange lijsten inklapbaar", async ({ page }) => {
   ).toBeVisible();
   await expect(
     hulpmiddelen.getByPlaceholder("Zoek een hulpmiddel"),
-  ).toBeHidden();
+  ).toBeVisible();
+  // Zonder eigen pakket is er niets om op te filteren.
   await expect(
     hulpmiddelen.getByRole("button", {
       name: "Alle hulpmiddelen",
@@ -40,15 +41,15 @@ test("de hub houdt de lange lijsten inklapbaar", async ({ page }) => {
   ).toBeVisible();
 
   await hulpmiddelenKnop.click();
+  await expect(hulpmiddelenKnop).toHaveAttribute("aria-expanded", "false");
+  await expect(
+    hulpmiddelen.getByPlaceholder("Zoek een hulpmiddel"),
+  ).toBeHidden();
+
+  await hulpmiddelenKnop.click();
   await expect(hulpmiddelenKnop).toHaveAttribute("aria-expanded", "true");
   await expect(
     hulpmiddelen.getByPlaceholder("Zoek een hulpmiddel"),
-  ).toBeVisible();
-  await expect(
-    hulpmiddelen.getByRole("button", {
-      name: "Alle hulpmiddelen",
-      exact: true,
-    }),
   ).toBeVisible();
 
   // De keuze blijft na een herlaad bij dit paneel.

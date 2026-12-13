@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openPaneel } from "./helpers";
+import { gevaarContrast, openPaneel } from "./helpers";
 
 /**
  * De demo-avond uit M17, van hub tot afronden. De test gebruikt het
@@ -31,6 +31,11 @@ test("de demo-avond start, speelt de eerste opdracht en sluit af", async ({
     await page.getByRole("button", { name: "Volgende" }).click();
   }
   await expect(page.getByText("Alles klopt.")).toBeVisible();
+  // De controle laat zien wat er per opdracht klaarstaat.
+  await expect(
+    page.getByRole("heading", { name: "Opdrachten", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("Timer, Code", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "Start avond" }).click();
 
   await expect(
@@ -75,6 +80,9 @@ test("de demo-avond start, speelt de eerste opdracht en sluit af", async ({
     page.getByRole("heading", { name: "Nabespreken", level: 1 }),
   ).toBeVisible();
   await expect(page.locator(".modus-chip")).toContainText("Afterparty");
+
+  // Een gevarenknop moet leesbaar blijven: genoeg contrast, niet rood op rood.
+  expect(await gevaarContrast(page)).toBeGreaterThanOrEqual(4.5);
 
   await page.setViewportSize({ width: 320, height: 800 });
   const overloop = await page.evaluate(

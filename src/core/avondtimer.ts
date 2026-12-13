@@ -16,7 +16,6 @@ import {
 
 export const AVOND_TIMER_SLEUTEL = "avondtimer";
 export const AVOND_TIMER_MIN_MINUTEN = 1;
-export const AVOND_TIMER_MAX_MINUTEN = 240;
 export const AVOND_TIMER_STANDAARD_MINUTEN = 15;
 
 export interface AvondTimer {
@@ -31,10 +30,8 @@ function isRecord(waarde: unknown): waarde is Record<string, unknown> {
 
 function minutenBinnenGrenzen(minuten: number): number {
   if (!Number.isFinite(minuten)) return AVOND_TIMER_STANDAARD_MINUTEN;
-  return Math.min(
-    AVOND_TIMER_MAX_MINUTEN,
-    Math.max(AVOND_TIMER_MIN_MINUTEN, Math.round(minuten)),
-  );
+  // Er is geen bovengrens. Een langere avond mag ook.
+  return Math.max(AVOND_TIMER_MIN_MINUTEN, Math.round(minuten));
 }
 
 /** De vaste definitie van de activiteitstimer. */
@@ -67,7 +64,11 @@ export function avondTimerDefinitie(timer: AvondTimer): TimerDefinitie {
 }
 
 export function maakAvondTimer(minuten: number, nu = Date.now()): AvondTimer {
-  const duurMs = minutenBinnenGrenzen(minuten) * 60_000;
+  // Ook een absurde invoer mag geen oneindige duur opleveren.
+  const duurMs = Math.min(
+    minutenBinnenGrenzen(minuten) * 60_000,
+    Number.MAX_SAFE_INTEGER,
+  );
   const basis: AvondTimer = { versie: 1, duurMs, state: legeState() };
   return { ...basis, state: maakTimerState(avondTimerDefinitie(basis), nu) };
 }
@@ -119,10 +120,7 @@ export function isAvondTimer(waarde: unknown): waarde is AvondTimer {
   if (typeof waarde.duurMs !== "number" || !Number.isFinite(waarde.duurMs)) {
     return false;
   }
-  if (
-    waarde.duurMs < AVOND_TIMER_MIN_MINUTEN * 60_000 ||
-    waarde.duurMs > AVOND_TIMER_MAX_MINUTEN * 60_000
-  ) {
+  if (waarde.duurMs < AVOND_TIMER_MIN_MINUTEN * 60_000) {
     return false;
   }
   return isTimerState(waarde.state);

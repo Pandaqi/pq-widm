@@ -7,6 +7,15 @@ ook gratis geven of terugbetalen.
 De kortste route: zet een `### Hints`-blok met hint-eigenschappen in je pakket, open de
 tool en kies een speler. Daarna koop je een hint met wat die speler heeft.
 
+## Wanneer gebruik je dit
+
+- **De groep zit vast.** Je verkoopt een hint voor een joker en de opdracht
+  gaat verder.
+- **De mol heeft een voorsprong nodig.** De mol koopt een hint die andere
+  spelers niet kunnen zien.
+- **Je wilt geld uit de pot halen.** Spelers betalen met geld voor een hint en
+  de pot groeit weer.
+
 ## Zo gebruik je het
 
 1. Open de tool via **Home**.

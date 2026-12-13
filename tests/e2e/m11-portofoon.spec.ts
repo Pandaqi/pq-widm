@@ -102,10 +102,16 @@ test("spelers chatten, de host modereert en het kanaal sluit netjes", async ({
 
   await paneel.getByRole("button", { name: "Stop de portofoon" }).click();
   const herinneringen = host.locator(".herinneringen");
-  await expect(herinneringen).toContainText("Hallo vanuit de keuken");
+  // Het paneel toont de laatste momenten. De oudere staan in de hele lijst.
+  await herinneringen.getByRole("button", { name: /Alle \d+ herinneringen/ }).click();
+  const heleLijst = host.getByRole("dialog", { name: "Alle herinneringen" });
+  await expect(heleLijst).toContainText("Hallo vanuit de keuken");
+  await host.keyboard.press("Escape");
+  await expect(heleLijst).toHaveCount(0);
+
   await herinneringen
     .locator(".acties")
-    .getByRole("button", { name: "Start afterparty" })
+    .getByRole("button", { name: "Start de presentatie" })
     .click();
   const afterparty = host.getByRole("dialog");
   await expect(afterparty).toContainText("Afterparty");

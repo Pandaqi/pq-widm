@@ -3,35 +3,69 @@
 Je hebt nog nooit met PQ WIDM gewerkt en wilt je eerste avond openen. Dit is de
 kortste route. Je hoeft geen code te schrijven en niets te installeren.
 
+## Zo zit een avond in elkaar
+
+Je activiteit heeft drie lagen. Je vult ze van boven naar beneden in.
+
+1. **De activiteit.** Die heeft een naam, spelers en een mol. Die gegevens
+gelden voor de hele avond.
+2. **De opdrachten.** Elke opdracht heeft een naam, een uitleg, een bedrag voor
+de pot en een plaats in het draaiboek.
+3. **De hulpmiddelen.** Elke opdracht heeft één of meer hulpmiddelen. Een timer,
+een code, een molboekje of een inzending. Een hulpmiddel heeft ook een naam en
+een plaats in het draaiboek.
+
+Je hoeft niet alles vooraf te weten. De app bewaart je werk en je kunt later
+verder.
+
 ## Zo werkt het
 
-1. **[Open de app](https://widm.pandaqi.com/pq-widm.html).** De app opent in je
-   browser. Je kunt het bestand ook bewaren en later dubbelklikken.
-2. **Kies je pakket.** Klik op **Kies pakket** en zoek het bestand van de
-   organisator.
+1. **[Open de app](https://widm.pandaqi.com).** De app opent in je browser.
+2. **Kies je pakket.** Klik op **Kies pakket** en zoek het `.widm`-bestand van
+   de organisator.
 3. **Bekijk je avond.** Je ziet de spelers, de mol en de opdrachten.
-4. **Start de timer.** Ga naar **Timer**, kies een tijd en druk op **Start**.
+4. **Begin.** De app zet je in de juiste stand: **Editen** als je nog iets wilt
+   aanpassen, **Spelen** als de avond begint. De header laat altijd zien waar je
+   bent.
 
 De rest van deze pagina legt elke stap uit, plus de vragen die je onderweg
 tegenkomt.
 
+## Twee dingen die je uit elkaar houdt
+
+Mensen zeggen snel "het bestand" tegen allebei. Toch zijn het twee verschillende
+dingen.
+
+- **De app** is de webpagina die je opent. Hij is leeg als je hem voor het eerst
+  ziet. Je gebruikt de online versie op
+  [widm.pandaqi.com](https://widm.pandaqi.com), of je downloadt
+  [pq-widm.html](https://github.com/Pandaqi/pq-widm/releases/latest/download/pq-widm.html)
+  en dubbelklikt dat bestand. De app is het programma.
+- **Je pakket** is het bestand met jouw avond erin. Het eindigt op `.widm` of
+  `.widm-pakket`. Je krijgt het van de organisator of je maakt het zelf. De app
+  leest het pakket en toont wat erin staat.
+
+Je opent dus eerst de app. Daarna kies je je pakket. Andersom kan niet.
+
 ## Wat heb je nodig?
 
-- Een computer met een browser.
-- De app. Dat is één bestand dat je van de maker krijgt.
+- Een computer of telefoon met een browser.
+- De app. Dat is een webpagina of één bestand.
 - Een pakket. Dat krijg je van de organisator, of je maakt het zelf.
-- Eventueel een groot scherm voor de timer.
+- Eventueel een groot scherm voor de timer en de presentatie.
 
-Je hebt geen account, internetverbinding of server nodig. Alles gebeurt in je
-browser.
+Je hebt geen account, geen internetverbinding en geen server nodig. Alles
+gebeurt in je browser en blijft op je apparaat.
 
 ## Stap 1: Open de app
 
-1. Ga naar [widm.pandaqi.com/pq-widm.html](https://widm.pandaqi.com/pq-widm.html).
-   De app opent in je browser.
-2. Wil je liever offline werken? Bewaar het bestand dan in een map die je
-   terugvindt, bijvoorbeeld **Documenten → PQ WIDM**, en dubbelklik erop.
-3. Je ziet de hub. Er staat nog geen pakket in. Dat is goed.
+1. Ga naar [widm.pandaqi.com](https://widm.pandaqi.com). De app opent in je
+   browser.
+2. Wil je liever offline werken? Download `pq-widm.html` van de
+   [laatste release](https://github.com/Pandaqi/pq-widm/releases/latest/), bewaar
+   het in een map die je terugvindt en dubbelklik het bestand.
+3. Je ziet de hub met de knop **Start** in de header. Er staat nog geen pakket
+   in. Dat is goed.
 
 Werkt dubbelklikken niet? Open je browser, druk op **Ctrl+O** (Windows) of
 **Cmd+O** (Mac) en kies het bestand.
@@ -39,7 +73,8 @@ Werkt dubbelklikken niet? Open je browser, druk op **Ctrl+O** (Windows) of
 ## Stap 2: Kies je pakket
 
 1. Klik in de hub op **Kies pakket**.
-2. Zoek het pakketbestand van de organisator.
+2. Zoek het pakketbestand van de organisator. Dat eindigt op `.widm` of
+   `.widm-pakket`.
 3. Klik op **Openen**.
 4. Lees de melding die verschijnt.
 
@@ -58,48 +93,40 @@ op gaan. Daarom vraagt de app eerst om toestemming.
 
 Een pakket zonder code krijgt deze vraag niet. Dat is alleen tekst.
 
-## Wat is een pakket?
-
-Een pakket beschrijft je avond: de spelers, de mol en de opdrachten. Er zijn
-twee soorten.
-
-- **Eén tekstbestand.** Je kunt het openen in de editor van de app, maar ook in
-  Notepad of een ander tekstprogramma. Het heeft de naam die eindigt op
-  `.widm`.
-- **Een pakketmap.** Dat is één bestand waarin het tekstbestand en eventueel
-  code, een thema en afbeeldingen zitten. Het eindigt op `.widm-pakket`. Je
-  hoeft zo'n bestand niet zelf uit te pakken; de app leest het.
-
-Een pakket zonder code is de veiligste vorm om uit te wisselen.
-
 ## Stap 3: Bekijk je avond
 
 Na het openen zie je wat er in het pakket zit:
 
-- hoeveel spelers, opdrachten, tools en eigenschappen er zijn;
-- welke spelers en welke mol erin staan;
-- per opdracht de intro, de pot en de tools;
-- of de tekst ergens niet klopt.
+- hoeveel spelers, opdrachten en hulpmiddelen er zijn
+- welke spelers en welke mol erin staan
+- per opdracht de uitleg, de pot en de hulpmiddelen
+- of de tekst ergens niet klopt
 
-Met **Open in editor** ga je naar de tekst. Met **Download** bewaar je een
+Met **Ga naar de editor** pas je het pakket aan. Met **Download** bewaar je een
 schoon tekstbestand. Met **Verwijder** haal je het pakket uit deze lijst.
 
-## Stap 4: Start de timer
+## Stap 4: Kies je stand
 
-1. Ga naar **Timer** in de navigatie.
-2. Kies 5, 10, 20 of 30 minuten.
-3. Druk op **Start**.
+De header toont altijd één van deze vier standen.
 
-Met **Pauze** stop je tijdelijk. Met **Reset** ga je terug naar de gekozen
-duur. De klok en de balk blijven op hetzelfde scherm staan.
+| Stand | Wat je doet |
+|-------|-------------|
+| **Start** | Je kiest een pakket of een hulpmiddel. Je kunt overal beginnen. |
+| **Editen** | Je past je pakket aan. De app bewaart je wijzigingen. |
+| **Spelen** | Je draait de avond. Het dashboard toont de pot, de spelers en de opdrachten. |
+| **Afterparty** | Je bespreekt na. Alle berichten, opnames en notities staan op een tijdlijn. |
 
-## Stap 5: Pas je tekst aan
+Met de knop in het menu verlaat je de stand. De app vraagt eerst om bevestiging,
+zodat je niet per ongeluk stopt.
 
-1. Ga naar **Editor**.
-2. Typ je tekst of open een bestaand pakket.
-3. Kijk naar de meldingen aan de rechterkant. Rode meldingen moet je oplossen;
-   waarschuwingen mag je laten staan als je weet wat je doet.
-4. Klik op **Download .widm** om je tekst te bewaren.
+## Stap 5: Maak je eigen pakket
+
+1. Ga in **Start** naar **Nieuwe avond maken**.
+2. Vul de naam, de spelers en de mol in.
+3. Voeg per opdracht een hulpmiddel toe, bijvoorbeeld een timer of een code.
+4. Kijk naar de meldingen aan de rechterkant. Rode meldingen moet je oplossen.
+   Waarschuwingen mag je laten staan als je weet wat je doet.
+5. Klik op **Download .widm** om je tekst te bewaren.
 
 De editor bewaart je laatste tekst ook als concept in je browser. Dat is geen
 vervangend pakket: bewaar belangrijke bestanden altijd op je computer.
@@ -123,7 +150,7 @@ vervangend pakket: bewaar belangrijke bestanden altijd op je computer.
 - **De timer staat stil.** Controleer of je op **Start** hebt gedrukt. De timer
   stopt niet als je naar een ander tabblad gaat, maar de weergave kan dan even
   niet verversen.
-- **De tekst heeft een rode melding.** Klik op de melding; de editor springt
+- **De tekst heeft een rode melding.** Klik op de melding. De editor springt
   naar de regel. De uitleg staat erbij.
 
 ## Verder lezen
@@ -132,7 +159,7 @@ vervangend pakket: bewaar belangrijke bestanden altijd op je computer.
   code.
 - [Een pakket maken](/handleiding/pakket-maken): zelf een avond schrijven.
 - [De editor](/handleiding/editor): alle knoppen en meldingen.
-- [Timer](/handleiding/timer): de timer op een groot scherm.
+- [Timer](/tools/timer): de timer op een groot scherm.
 - [Veelgestelde vragen](/handleiding/veelgestelde-vragen): korte antwoorden.
 
 ## Voor ontwikkelaars

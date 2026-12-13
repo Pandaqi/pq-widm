@@ -228,7 +228,10 @@
       <h2>{t("sessie.start.stap.controle")}</h2>
       <p class="sessie-help">{t("sessie.start.controleHelp")}</p>
       <ul class="sessie-controle">
-        <li>{t("sessie.start.controle.spelers", { aantal: spelers.length })}</li>
+        <li>
+          {t("sessie.start.controle.spelers", { aantal: spelers.length })}
+          <span class="sessie-namen">{spelers.join(", ")}</span>
+        </li>
         <li>{t("sessie.start.controle.mol", { naam: mol })}</li>
         <li>{t("sessie.start.controle.thema", { naam: THEMAS.find((keuze) => keuze.id === thema)?.naam ?? thema })}</li>
         <li>{t("sessie.start.controle.opdrachten", { aantal: record.pakket.opdrachten.length })}</li>
@@ -243,6 +246,29 @@
               : t("hub.pakket.geldig")}
         </li>
       </ul>
+      {#if record.pakket.opdrachten.length > 0}
+        <div class="sessie-opdrachten">
+          <h3>{t("dashboard.opdrachten")}</h3>
+          <ol>
+            {#each record.pakket.opdrachten as opdracht (opdracht.id)}
+              <li>
+                <strong>{opdracht.naam}</strong>
+                {#if opdracht.tools.length > 0}
+                  <span class="sessie-tools">
+                    {opdracht.tools
+                      .map((tool) => tool.naam || tool.typeNaam)
+                      .join(", ")}
+                  </span>
+                {:else}
+                  <span class="sessie-tools">
+                    {t("sessie.start.controle.geenTools")}
+                  </span>
+                {/if}
+              </li>
+            {/each}
+          </ol>
+        </div>
+      {/if}
       {#if fouten.length > 0}
         <p class="sessie-fout" role="alert">{t("sessie.start.controle.fouten")}</p>
       {:else}
@@ -431,6 +457,47 @@
     margin: 0;
     padding-inline-start: 1.2rem;
     line-height: 1.7;
+  }
+
+  .sessie-namen {
+    display: block;
+    color: var(--thema-tekst-zwak);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+  }
+
+  .sessie-opdrachten {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.9rem 1rem;
+    border-left: 3px solid var(--thema-accent);
+    border-radius: 0 0.5rem 0.5rem 0;
+    background: var(--thema-paneel-2);
+  }
+
+  .sessie-opdrachten h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .sessie-opdrachten ol {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sessie-opdrachten li {
+    display: grid;
+    gap: 0.15rem;
+    min-inline-size: 0;
+  }
+
+  .sessie-tools {
+    color: var(--thema-tekst-zwak);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
   }
 
   .sessie-fout {

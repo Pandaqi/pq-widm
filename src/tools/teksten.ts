@@ -55,8 +55,9 @@ const hoofdkwartier = {
 } as const satisfies Record<string, Bericht>;
 
 const mol = {
-  "tool.mol.naam": "Mol",
-  "tool.mol.blurb": "Rolcheck, molpost, hints en geheime opdrachten.",
+  "tool.mol.naam": "Rollen",
+  "tool.mol.blurb":
+    "Rolcheck, extra molinformatie, molpost, hints en geheime opdrachten.",
   "tool.mol.familie": "geheim",
   "tool.mol.tags": "mol, rol, hint, geheim, joker, vrijstelling",
 } as const satisfies Record<string, Bericht>;
@@ -66,6 +67,41 @@ const spellen = {
   "tool.spellen.blurb": "Jokers, de pot, veiling, koffers, bommen en de jury.",
   "tool.spellen.familie": "spel",
   "tool.spellen.tags": "joker, geld, pot, veiling, koffer, jury",
+} as const satisfies Record<string, Bericht>;
+
+const spellenLos = {
+  "tool.pot.naam": "Pot en penningmeester",
+  "tool.pot.blurb": "Houd de pot, de penningmeester en elke geldboeking bij.",
+  "tool.pot.familie": "spel",
+  "tool.pot.tags": "pot, geld, penningmeester, schuld, betaling",
+  "tool.troeven.naam": "Troeven",
+  "tool.troeven.blurb": "Jokers, vrijstellingen, pasvragen en verdubbelaars.",
+  "tool.troeven.familie": "spel",
+  "tool.troeven.tags": "joker, vrijstelling, pasvraag, verdubbelaar",
+  "tool.afvallers.naam": "Afvallers",
+  "tool.afvallers.blurb": "Houd bij wie al afgevallen is en wie nog meedoet.",
+  "tool.afvallers.familie": "spel",
+  "tool.afvallers.tags": "afvaller, eliminatie, spelers",
+  "tool.veiling.naam": "Veiling",
+  "tool.veiling.blurb": "Veil een joker of vrijstelling aan de hoogste bieder.",
+  "tool.veiling.familie": "spel",
+  "tool.veiling.tags": "veiling, bod, geld, kavel",
+  "tool.koffers.naam": "Koffers",
+  "tool.koffers.blurb": "Laat spelers koffers kiezen, openen, ruilen of stelen.",
+  "tool.koffers.familie": "spel",
+  "tool.koffers.tags": "koffer, geld, keuze, ruilen",
+  "tool.bommen.naam": "Bommen",
+  "tool.bommen.blurb": "Een tikkende bom met een geldbedrag eraan.",
+  "tool.bommen.familie": "spel",
+  "tool.bommen.tags": "bom, klok, geld, spanning",
+  "tool.dilemma.naam": "Dilemma's",
+  "tool.dilemma.blurb": "Laat de groep kiezen tussen twee opties met gevolgen.",
+  "tool.dilemma.familie": "spel",
+  "tool.dilemma.tags": "dilemma, keuze, gevolg",
+  "tool.jury.naam": "Jury",
+  "tool.jury.blurb": "Laat afgevallen spelers of finalisten meestemmen.",
+  "tool.jury.familie": "spel",
+  "tool.jury.tags": "jury, stem, finale, afgevallen",
 } as const satisfies Record<string, Bericht>;
 
 const speurtocht = {
@@ -80,6 +116,14 @@ const foto = {
   "tool.foto.blurb": "Foto's inzamelen, beoordelen en één winnaar kiezen.",
   "tool.foto.familie": "opdracht",
   "tool.foto.tags": "foto, inzending, galerij, beoordeling",
+} as const satisfies Record<string, Bericht>;
+
+const inzending = {
+  "tool.inzending.naam": "Inzendingen",
+  "tool.inzending.blurb":
+    "Foto's, video's en audio inzamelen, beoordelen en presenteren.",
+  "tool.inzending.familie": "opdracht",
+  "tool.inzending.tags": "foto, video, audio, inzending, beoordeling",
 } as const satisfies Record<string, Bericht>;
 
 const video = {
@@ -98,9 +142,15 @@ const knop = {
 
 const biecht = {
   "tool.biecht.naam": "Biecht",
-  "tool.biecht.blurb": "Vragen aan de mol, zonder dat de mol verraden wordt.",
+  "tool.biecht.blurb":
+    "Spelers spreken voor zichzelf uit. Alles komt terug in de afterparty.",
   "tool.biecht.familie": "opdracht",
-  "tool.biecht.tags": "biecht, mol, vraag, antwoord",
+  "tool.biecht.tags": "biecht, opname, afterparty, verdenking",
+  "tool.verhoor.naam": "Verhoor",
+  "tool.verhoor.blurb":
+    "Stel de mol of een speler vragen, met of zonder leugens.",
+  "tool.verhoor.familie": "opdracht",
+  "tool.verhoor.tags": "vraag, verhoor, mol, leugen, antwoord",
 } as const satisfies Record<string, Bericht>;
 
 const molboekje = {
@@ -166,10 +216,18 @@ export const toolMetaTeksten = {
   ...(typeof __PQ_PORTOFOON__ === "undefined" || __PQ_PORTOFOON__ ? portofoon : {}),
   ...(typeof __PQ_HOOFDKWARTIER__ === "undefined" || __PQ_HOOFDKWARTIER__ ? hoofdkwartier : {}),
   ...(typeof __PQ_MOL__ === "undefined" || __PQ_MOL__ ? mol : {}),
-  ...(typeof __PQ_SPELLEN__ === "undefined" || __PQ_SPELLEN__ ? spellen : {}),
+  ...(typeof __PQ_SPELLEN__ === "undefined" || __PQ_SPELLEN__
+    ? { ...spellen, ...spellenLos }
+    : {}),
   ...(typeof __PQ_SPEURTOCHT__ === "undefined" || __PQ_SPEURTOCHT__ ? speurtocht : {}),
   ...(typeof __PQ_FOTO__ === "undefined" || __PQ_FOTO__ ? foto : {}),
   ...(typeof __PQ_VIDEO__ === "undefined" || __PQ_VIDEO__ ? video : {}),
+  ...(typeof __PQ_FOTO__ === "undefined" ||
+  __PQ_FOTO__ ||
+  typeof __PQ_VIDEO__ === "undefined" ||
+  __PQ_VIDEO__
+    ? inzending
+    : {}),
   ...(typeof __PQ_KNOP__ === "undefined" || __PQ_KNOP__ ? knop : {}),
   ...(typeof __PQ_BIECHT__ === "undefined" || __PQ_BIECHT__ ? biecht : {}),
   ...(typeof __PQ_MOLBOEKJE__ === "undefined" || __PQ_MOLBOEKJE__ ? molboekje : {}),

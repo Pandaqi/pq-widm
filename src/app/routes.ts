@@ -31,11 +31,21 @@ export const STATISCHE_ROUTES = [
   "/tool/portofoon",
   "/tool/hoofdkwartier",
   "/tool/mol",
+  "/tool/pot",
+  "/tool/troeven",
+  "/tool/afvallers",
+  "/tool/veiling",
+  "/tool/koffers",
+  "/tool/bommen",
+  "/tool/dilemma",
+  "/tool/jury",
   "/tool/spellen",
   "/tool/speurtocht",
+  "/tool/inzending",
   "/tool/foto",
   "/tool/video",
   "/tool/knop",
+  "/tool/verhoor",
   "/tool/biecht",
   "/tool/molboekje",
   "/tool/hints",
@@ -89,16 +99,26 @@ export function routeVereist(pad: string): Onderdeel | null {
       return "hoofdkwartier";
     case "/tool/mol":
       return "mol";
+    case "/tool/pot":
+    case "/tool/troeven":
+    case "/tool/afvallers":
+    case "/tool/veiling":
+    case "/tool/koffers":
+    case "/tool/bommen":
+    case "/tool/dilemma":
+    case "/tool/jury":
     case "/tool/spellen":
       return "spellen";
     case "/tool/speurtocht":
       return "speurtocht";
+    case "/tool/inzending":
     case "/tool/foto":
       return "foto";
     case "/tool/video":
       return "video";
     case "/tool/knop":
       return "knop";
+    case "/tool/verhoor":
     case "/tool/biecht":
       return "biecht";
     case "/tool/molboekje":

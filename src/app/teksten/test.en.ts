@@ -29,10 +29,12 @@ export const testTekstenEn = {
     "This package has more than one quiz. Choose which one you want to run now.",
   "test.kies.start": "Start this quiz",
   "test.config.vragen": "{aantal} questions",
+  "test.config.vragen.een": "1 question",
   "test.config.tijd": "Maximum {tijd}",
   "test.config.punten": "{aantal} points per correct answer",
   "test.config.straf": "{aantal} points deducted per wrong answer",
   "test.config.troeven": "{aantal} power-ups per player",
+  "test.config.troeven.een": "1 power-up per player",
   "test.config.geenTijd": "No time limit",
   "test.problemen.titel": "Note",
   "test.problemen.uitleg":

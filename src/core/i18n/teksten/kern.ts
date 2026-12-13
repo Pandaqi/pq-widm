@@ -73,8 +73,10 @@ export const kern = {
   "hub.hero.titel.1": "Bereid je",
   "hub.hero.titel.2": "avond voor.",
   "hub.hero.intro": "Spelers, opdrachten en een mol. De app houdt het bij elkaar. Jij bepaalt hoe de avond loopt.",
-  "hub.start.titel": "Wat wil je doen?",
-  "hub.start.intro": "Open een pakket om te beginnen.",
+  "hub.start.titel": "Waar wil je beginnen?",
+  "hub.start.intro":
+    "Kies een hulpmiddel, een voorbeeld of je eigen pakket. Je kunt overal beginnen.",
+  "hub.start.andere": "Of begin op een andere manier",
   "hub.builtin.meta": "Ingebouwd · {familie}",
   "hub.builtin.open": "Open {naam}",
   "hub.import.meta": "Lokaal bestand",

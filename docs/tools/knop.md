@@ -7,6 +7,15 @@ met grote knoppen en toetsenbordtoetsen.
 De kortste route: zet een `### Knop`-blok in je pakket, open de tool op het
 gedeelde scherm, kies een ronde en druk op **Start ronde**.
 
+## Wanneer gebruik je dit
+
+- **Een gelijke stand na de test.** De snelste druk beslist wie de tiebreak
+  wint.
+- **Wie pakt het laatste voorwerp?** Iedereen staat klaar en de eerste druk
+  wint.
+- **Een snelle opener van de avond.** De groep drukt om de beurt en de winnaar
+  krijgt de eerste joker.
+
 ## Zo gebruik je het
 
 1. Open de tool op het scherm dat iedereen ziet.

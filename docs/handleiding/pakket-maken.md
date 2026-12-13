@@ -251,13 +251,15 @@ korte bestanden mogelijk.
 
 ### `### Tool`
 
-Een toolkop noemt de tool. De ingebouwde namen zijn `Timer`, `Test`,
-`Schermen`, `Code`, `Portofoon`, `Hoofdkwartier`, `Mol`, `Spelleider`,
-`Spellen`, `Media` en `Productie`.
+Een toolkop noemt de tool. De ingebouwde namen staan in de
+[toolreferentie](/tools/referentie). De meest gebruikte zijn `Timer`, `Test`,
+`Schermen`, `Executie`, `Code`, `Portofoon`, `Hoofdkwartier`, `Rollen`,
+`Spelleider`, `Pot en penningmeester`, `Troeven`, `Afvallers`, `Inzendingen`,
+`Verhoor`, `Biecht`, `Molboekje`, `Knop`, `Hints`, `Media` en `Productie`.
 
-De timer, de test, de schermen, de executie, de code en de portofoon werken.
-De spellen, de media en de productie hebben ook een eigen scherm. Het
-Productie-blok lees je in de [productiehandleiding](/handleiding/productie).
+Elke tool heeft een eigen scherm. Het Productie-blok lees je in de
+[productiehandleiding](/handleiding/productie). De oude brede namen `Spellen`,
+`Foto` en `Video` blijven werken.
 
 Met een dubbele punt geef je een instantie een eigen naam:
 
@@ -274,7 +276,7 @@ Een eigenschap is één vraag, scherm, slot of hint. De kop is de naam. Heeft ee
 tool meerdere eigenschapssoorten, zet dan de soort voor de dubbele punt:
 
 ```text
-### Mol
+### Rollen
 #### Hint: kluis
 Hint => Tel de jaartallen op de poster op.
 Voor => Noor

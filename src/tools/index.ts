@@ -16,6 +16,18 @@ import { spellenModule } from "./spellen";
 import { speurtochtModule } from "./speurtocht";
 import { timerModule } from "./timer";
 import { videoModule } from "./video";
+import {
+  afvallersModule,
+  bommenModule,
+  dilemmaModule,
+  inzendingModule,
+  juryModule,
+  koffersModule,
+  potModule,
+  troevenModule,
+  veilingModule,
+  verhoorModule,
+} from "./extra-tools";
 
 declare const __PQ_CODE__: boolean;
 declare const __PQ_TIMER__: boolean;
@@ -48,12 +60,25 @@ export function ingebouwdeTools(): ToolModule[] {
     ...(__PQ_PORTOFOON__ ? [portofoonModule] : []),
     ...(__PQ_HOOFDKWARTIER__ ? [hoofdkwartierModule] : []),
     ...(__PQ_MOL__ ? [molModule] : []),
-    ...(__PQ_SPELLEN__ ? [spellenModule] : []),
+    ...(__PQ_SPELLEN__
+      ? [
+          potModule,
+          troevenModule,
+          afvallersModule,
+          veilingModule,
+          koffersModule,
+          bommenModule,
+          dilemmaModule,
+          juryModule,
+          spellenModule,
+        ]
+      : []),
     ...(__PQ_SPEURTOCHT__ ? [speurtochtModule] : []),
+    ...(__PQ_FOTO__ || __PQ_VIDEO__ ? [inzendingModule] : []),
     ...(__PQ_FOTO__ ? [fotoModule] : []),
     ...(__PQ_VIDEO__ ? [videoModule] : []),
     ...(__PQ_KNOP__ ? [knopModule] : []),
-    ...(__PQ_BIECHT__ ? [biechtModule] : []),
+    ...(__PQ_BIECHT__ ? [biechtModule, verhoorModule] : []),
     ...(__PQ_MOLBOEKJE__ ? [molboekjeModule] : []),
     ...(__PQ_HINTS__ ? [hintsModule] : []),
     ...(__PQ_MEDIA__ ? [mediaModule] : []),

@@ -5,6 +5,15 @@ kan op één telefoon die rondgaat, op vier telefoons in dezelfde kamer of op
 telefoons die ergens anders zijn. De spelleider start, de spelers antwoorden en
 de uitslag komt pas als de spelleider hem onthult.
 
+## Wanneer gebruik je dit
+
+- **De groep moet laten zien wie de mol het beste kent.** Iedereen maakt
+  dezelfde test en de score bepaalt de uitslag.
+- **Je wilt een oefenronde.** De test telt niet mee, maar de groep leert hoe
+  het werkt.
+- **Je wilt de executie voorbereiden.** De test levert de ranglijst en de
+  afvaller meteen aan de executie.
+
 ## In één minuut
 
 1. De spelleider opent **Lobby** en zorgt dat de spelers binnen zijn.

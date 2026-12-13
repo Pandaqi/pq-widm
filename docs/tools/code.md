@@ -8,6 +8,15 @@ De kortste route: zet een `### Code`-blok met één of meer `#### Slot`-eigensch
 je pakket, open de spelleider en druk op **Start de code**. Daarna typt een
 speler de code op zijn telefoon.
 
+## Wanneer gebruik je dit
+
+- **Een escaperoom met meerdere sloten.** Elk slot heeft een eigen code en de
+  groep opent ze in een vaste volgorde.
+- **Een woordpuzzel met losse letters.** Meerdere velden vormen samen één code.
+  De app plakt ze aan elkaar of vergelijkt ze los.
+- **Een kluis met een beperkt aantal pogingen.** Na drie foute pogingen komt er
+  een hint en daarna gaat het slot op slot.
+
 ## Zo gebruik je hem
 
 1. Open de spelleider en zoek het blok **De code**.

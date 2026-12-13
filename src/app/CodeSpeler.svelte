@@ -177,7 +177,12 @@
       <form class="invoer" onsubmit={verstuur}>
         {#each { length: aantal } as _, index (index)}
           <label class="veld" for={`code-veld-${index}`}>
-            <span>{slot.labels[index] || t("code.veld", { nummer: index + 1 })}</span>
+            <span>
+              {slot.labels[index] ||
+                (aantal === 1
+                  ? t("code.code")
+                  : t("code.veld", { nummer: index + 1 }))}
+            </span>
             <input
               id={`code-veld-${index}`}
               bind:this={velden[index]}

@@ -4,6 +4,13 @@ Je wilt een avond organiseren en niets vergeten. De tool **Productie** maakt é�
 lijst van het draaiboek, het materiaal, de crew, de locatie, het budget en de
 print. Je vult hem in je pakket en de app maakt de rest.
 
+## Wanneer gebruik je dit
+
+- **Je plant de avond vooraf.** Je zet taken, materiaal en crew in één lijst.
+- **Je houdt het budget bij.** Elke post staat op dezelfde plek als de rest van
+  de productie.
+- **Je print de checklist.** De app maakt een overzicht dat je kunt meenemen.
+
 ## Zo begin je
 
 1. Open je pakket in de editor.

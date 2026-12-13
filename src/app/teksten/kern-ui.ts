@@ -59,11 +59,12 @@ export const kernUiTeksten = {
   "kernui.modus.pakket": "Pakket: {naam}",
 
   "hub.tools.alles": "Alle hulpmiddelen",
-  "hub.tools.minder": "Alleen wat ik nu kan gebruiken",
-  "hub.tools.uitleg.bruikbaar":
-    "Je ziet alleen hulpmiddelen die je nu kunt gebruiken.",
+  "hub.tools.minder": "Alleen mijn pakket",
+  "hub.tools.uitleg.start":
+    "Kies een hulpmiddel. Je kunt overal beginnen. De app maakt meteen een conceptpakket dat je daarna bewaart.",
+  "hub.tools.uitleg.bruikbaar": "Deze hulpmiddelen zitten in je pakket.",
   "hub.tools.uitleg.alles":
-    "Deze hulpmiddelen werken pas in een pakket. Open er een om hem in te stellen.",
+    "Alle hulpmiddelen van de app. Je kunt er elk eentje openen en meteen instellen.",
   "hub.tools.begin": "Begin met {naam}",
 
   "hub.modus.geen.titel": "Je stelt nog geen pakket samen",
@@ -75,6 +76,24 @@ export const kernUiTeksten = {
   "hub.modus.sessie.titel": "Je speelt nu",
   "hub.modus.sessie.tekst":
     "Klik op een hulpmiddel om het te gebruiken zoals je het hebt ingesteld.",
+
+  "tip.stopModus":
+    "Stopt deze modus en gaat terug naar het overzicht. Je werk blijft bewaard.",
+  "tip.sessieVerwijderen":
+    "Verwijdert deze sessie met alle antwoorden en notities van dit apparaat.",
+  "tip.wisAlles":
+    "Verwijdert alle pakketten, sessies en instellingen van dit apparaat. Dit kan niet ongedaan worden gemaakt.",
+
+  "vorm.tip.verwijderRecord":
+    "Verwijdert dit onderdeel uit het hulpmiddel. Je kunt het daarna opnieuw toevoegen.",
+  "vorm.tip.verwijderTool":
+    "Verwijdert dit hulpmiddel uit de opdracht. De opdracht zelf blijft staan.",
+  "vorm.tip.verwijderOpdracht":
+    "Verwijdert de hele opdracht met alle hulpmiddelen erin.",
+
+  "instellingen.tooltips": "Uitleg bij velden en knoppen",
+  "instellingen.tooltips.uitleg":
+    "Zet dit uit als de vraagtekens en zwevende uitleg je storen. De documentatie blijft bereikbaar.",
 
   "instellingen.snel.titel": "Snelkoppelingen",
   "instellingen.snel.uitleg":
@@ -94,16 +113,18 @@ export const kernUiTeksten = {
     "Je gebruikt dit hulpmiddel nu in een lopende sessie.",
   "tool.modus.concept.titel": "Conceptpakket",
   "tool.modus.concept.tekst":
-    "Dit pakket groeit terwijl je hulpmiddelen opent. Bewaar het als bestand of open het op de home-pagina.",
+    "Dit pakket groeit terwijl je hulpmiddelen opent. Ga naar de editor om het af te maken, of bewaar het als bestand.",
   "tool.modus.bewaar": "Bewaar als bestand",
-  "tool.modus.open": "Open het pakket",
+  "tool.modus.open": "Ga dit pakket spelen",
   "tool.modus.bewaard": "Het pakket staat in je downloads.",
-  "tool.modus.instellen": "Instellen",
-  "tool.modus.instellen.open": "Uitklappen",
+  "tool.modus.instellen": "Ga naar de editor",
   "tool.modus.instellen.titel": "{naam} instellen",
   "tool.modus.instellen.uitleg":
     "Pas dit hulpmiddel hier aan. De weergave eronder verandert meteen.",
+  "tool.modus.instellen.open": "Hulpmiddel instellen",
   "tool.modus.instellen.klaar": "Klaar",
+  "tool.modus.open.uitleg":
+    "Start een sessie met dit pakket. Je kiest daarna de spelers en je rol.",
 
   "modus.start": "Start",
   "modus.editen": "Editen",
@@ -125,7 +146,6 @@ export const kernUiTeksten = {
   "modus.klaar.afterparty": "De avond staat in het archief.",
 
   "dashboard.titel": "Dashboard",
-  "dashboard.intro": "Alles wat je nu nodig hebt, op één plek.",
   "dashboard.pot": "Pot",
   "dashboard.potVan": "van {bedrag}",
   "dashboard.spelers": "Spelers",
@@ -157,6 +177,29 @@ export const kernUiTeksten = {
   "dashboard.geenOpdrachten":
     "Dit pakket heeft nog geen opdrachten en ook geen draaiboek.",
   "dashboard.klaarVan": "{klaar} van {totaal} opdrachten klaar",
+  "dashboard.delen.titel": "Onderdelen kiezen",
+  "dashboard.delen.dashboard": "Dashboard",
+  "dashboard.delen.panelen": "Panelen",
+  "dashboard.paneel.spelleider": "Draaiboek",
+  "dashboard.paneel.timer": "Timer",
+  "dashboard.paneel.code": "Code",
+  "dashboard.paneel.mol": "Rollen",
+  "dashboard.paneel.portofoon": "Portofoon",
+  "dashboard.paneel.hoofdkwartier": "Hoofdkwartier",
+  "dashboard.paneel.schermen": "Schermen",
+  "dashboard.paneel.test": "Test",
+  "dashboard.paneel.executie": "Executie",
+  "dashboard.paneel.herinneringen": "Herinneringen",
+  "dashboard.paneel.deelnemers": "Deelnemers",
+  "dashboard.delen.uitleg":
+    "Zet aan wat je op dit scherm wilt zien. De keuze blijft op dit apparaat bewaard.",
+  "dashboard.deel.timer": "Activiteitstimer",
+  "dashboard.deel.nu": "Wat nu speelt",
+  "dashboard.deel.pot": "Pot",
+  "dashboard.deel.spelers": "Spelers",
+  "dashboard.deel.opdrachten": "Opdrachten",
+  "dashboard.deel.penningmeester": "Penningmeester",
+  "dashboard.deel.afvallers": "Afvallers",
   "dashboard.verbonden": "Verbonden",
   "dashboard.los": "Niet verbonden",
 

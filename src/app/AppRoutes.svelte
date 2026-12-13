@@ -46,7 +46,7 @@
     modusNaam={app.modusNaam}
     actieveOpdracht={app.actieveOpdracht}
     route={app.route}
-    quickAccess={app.quickAccess}
+    quickAccess={app.modus === "spelen" ? app.quickAccess : []}
     {builtins}
     onVerlaat={acties.verlaatHuidigeModus}
     onTaal={acties.kiesUiTaal}
@@ -129,6 +129,7 @@
           onBeginPakket={acties.beginPakket}
           onBewaarPakket={acties.bewaarConcept}
           onWijzigPakket={acties.wijzigConcept}
+          onBewerkConcept={acties.bewerkConceptInEditor}
         />
       {:else}
         <p>{app.laadFout || t("app.laden")}</p>
@@ -234,6 +235,7 @@
       <Spelleider
         sessie={app.hostSessie}
         alleenLokaal={app.instellingen.alleenLokaal}
+        toonKamercode={app.instellingen.toonKamercode}
         testen={app.hostTesten}
         testSessie={app.hostTestSessie ?? null}
         spellenSessie={app.hostSpellenSessie ?? null}

@@ -1,8 +1,6 @@
 <script lang="ts">
   import { t } from "../core/i18n";
   import {
-    AVOND_TIMER_MAX_MINUTEN,
-    AVOND_TIMER_MIN_MINUTEN,
     AVOND_TIMER_STANDAARD_MINUTEN,
     avondTimerDefinitie,
     type AvondTimer,
@@ -67,11 +65,19 @@
     instellen = false;
   }
 
-  function wijzigDuur(): void {
+  function openFormulier(): void {
     minuten = Math.round(
       (timer?.duurMs ?? AVOND_TIMER_STANDAARD_MINUTEN * 60_000) / 60_000,
     );
     instellen = true;
+  }
+
+  function sluitFormulier(): void {
+    instellen = false;
+  }
+
+  function startStandaard(): void {
+    onKies(minuten);
   }
 
   const statusTekst = $derived(
@@ -89,7 +95,6 @@
   <div class="kop">
     <span class="meta">{t("avondtimer.meta")}</span>
     <h2 id="avondtimer-kop">{t("avondtimer.titel")}</h2>
-    <p class="uitleg">{t("avondtimer.uitleg")}</p>
   </div>
 
   {#if timer}
@@ -120,60 +125,72 @@
         {t("avondtimer.van", { tijd: klok(timer.duurMs) })}
       </p>
     </div>
-
-    <div class="bediening">
-      {#if status === "loopt"}
-        <button class="knop knop--stop" type="button" onclick={onPauze}>
-          {t("avondtimer.pauze")}
-        </button>
-      {:else}
-        <button class="knop knop--primair" type="button" onclick={onStart}>
-          {status === "gepauzeerd"
-            ? t("avondtimer.hervat")
-            : status === "afgelopen"
-              ? t("avondtimer.opnieuw")
-              : t("avondtimer.start")}
-        </button>
-      {/if}
-      <button class="knop" type="button" onclick={onReset}>
-        {t("avondtimer.reset")}
-      </button>
-      <button class="knop knop--rustig" type="button" onclick={wijzigDuur}>
-        {t("avondtimer.nieuweDuur")}
-      </button>
-    </div>
   {/if}
 
-  {#if instellen || !timer}
-    {#if !instellen}
-      <div class="bediening">
-        <button
-          class="knop"
-          type="button"
-          onclick={() => (instellen = true)}
-        >
+  {#if !instellen}
+    <div class="bediening">
+      {#if timer}
+        {#if status === "loopt"}
+          <button class="knop knop--stop" type="button" onclick={onPauze}>
+            {t("avondtimer.pauze")}
+          </button>
+        {:else}
+          <button class="knop knop--primair" type="button" onclick={onStart}>
+            {status === "gepauzeerd"
+              ? t("avondtimer.hervat")
+              : status === "afgelopen"
+                ? t("avondtimer.opnieuw")
+                : t("avondtimer.start")}
+          </button>
+        {/if}
+        <button class="knop" type="button" onclick={onReset}>
+          {t("avondtimer.reset")}
+        </button>
+        <button class="knop knop--rustig" type="button" onclick={openFormulier}>
+          {t("avondtimer.nieuweDuur")}
+        </button>
+      {:else}
+        <button class="knop" type="button" onclick={openFormulier}>
           {t("avondtimer.instellen")}
         </button>
-      </div>
-    {/if}
+        <button
+          class="knop knop--primair"
+          type="button"
+          title={t("avondtimer.startTitel", {
+            tijd: klok(minuten * 60_000),
+          })}
+          onclick={startStandaard}
+        >
+          {t("avondtimer.start")}
+        </button>
+      {/if}
+    </div>
+  {:else}
     <form class="formulier" onsubmit={kies}>
       <label class="veld">
         <span>{t("avondtimer.minuten")}</span>
         <input
           type="number"
-          min={AVOND_TIMER_MIN_MINUTEN}
-          max={AVOND_TIMER_MAX_MINUTEN}
+          min="1"
           step="1"
           bind:value={minuten}
-          aria-describedby="avondtimer-minuten-uitleg"
+          inputmode="numeric"
         />
       </label>
-      <button class="knop knop--primair" type="submit">
-        {t("avondtimer.start")}
-      </button>
-      <p id="avondtimer-minuten-uitleg" class="uitleg veld--breed">
-        {t("avondtimer.minuten.uitleg")}
-      </p>
+      <div class="formulier-acties">
+        <button
+          class="knop knop--primair"
+          type="submit"
+          title={t("avondtimer.startTitel", {
+            tijd: klok(minuten * 60_000),
+          })}
+        >
+          {t("avondtimer.start")}
+        </button>
+        <button class="knop" type="button" onclick={sluitFormulier}>
+          {t("avondtimer.annuleer")}
+        </button>
+      </div>
     </form>
   {/if}
 </section>
@@ -208,13 +225,6 @@
   h2 {
     margin: 0;
     font-size: clamp(1.2rem, 2.6vw, 1.45rem);
-  }
-
-  .uitleg {
-    margin: 0;
-    color: var(--thema-tekst-zwak);
-    line-height: 1.55;
-    overflow-wrap: anywhere;
   }
 
   .klokvak {
@@ -261,7 +271,8 @@
     font-size: 0.85rem;
   }
 
-  .bediening {
+  .bediening,
+  .formulier-acties {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
@@ -284,8 +295,6 @@
 
   .formulier {
     display: grid;
-    grid-template-columns: minmax(0, 12rem) auto;
-    align-items: end;
     gap: 0.75rem;
     min-inline-size: 0;
   }
@@ -293,6 +302,7 @@
   .veld {
     display: grid;
     gap: 0.3rem;
+    max-inline-size: 12rem;
     min-inline-size: 0;
     font-size: 0.9rem;
   }
@@ -309,19 +319,10 @@
     font: inherit;
   }
 
-  .veld--breed {
-    grid-column: 1 / -1;
-    font-size: 0.85rem;
-  }
-
   @media (max-width: 480px) {
-    .formulier {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
     .bediening .knop,
-    .formulier .knop {
-      flex: 1 1 100%;
+    .formulier-acties .knop {
+      flex: 1 1 8rem;
     }
   }
 </style>

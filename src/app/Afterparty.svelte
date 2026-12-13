@@ -9,7 +9,10 @@
     HoofdkwartierOpnameHerinnering,
   } from "../core/herinneringen";
   import HerinneringenPaneel from "./HerinneringenPaneel.svelte";
+  import MolboekjesOverzicht from "./MolboekjesOverzicht.svelte";
   import AfterpartyGalerij from "./AfterpartyGalerij.svelte";
+  import BiechtenOverzicht from "./BiechtenOverzicht.svelte";
+  import Tooltip from "./Tooltip.svelte";
   import Paneel from "./Paneel.svelte";
   import "./teksten/herinneringen";
   import "./teksten/herinneringen-en-lader";
@@ -120,27 +123,46 @@
   </section>
 
   <Paneel
-    klasse="herinneringen-blok"
-    id="afterparty-herinneringen-kop"
-    titel={t("afterparty.herinneringen")}
+    klasse="kaart biechten-blok"
+    id="afterparty-biechten-kop"
+    titel={t("afterparty.biechten.titel")}
+    boven={t("modus.afterparty")}
+    uitleg={t("afterparty.biechten.uitleg")}
   >
-    <p class="meta">{t("afterparty.herinneringenUitleg")}</p>
+    <BiechtenOverzicht {sessie} />
+  </Paneel>
+
+  <Paneel
+    klasse="kaart molboekjes-blok"
+    id="afterparty-molboekjes-kop"
+    titel={t("afterparty.molboekjes.titel")}
+    boven={t("modus.afterparty")}
+  >
+    <p class="meta">{t("afterparty.molboekjes.uitleg")}</p>
+    <MolboekjesOverzicht {sessie} onExport={onExport} toonTitel={false} />
+  </Paneel>
+
+  <div class="herinneringen-blok">
     <HerinneringenPaneel
       {sessie}
       {chats}
       {opnames}
       {hoofdkwartierChats}
+      toonMolboekjes={false}
+      presentatie
       onExport={onExport}
     />
-  </Paneel>
+  </div>
 
   <div class="acties">
     <button class="knop knop--primair" type="button" onclick={onOpnieuw}>
       {t("afterparty.opnieuw")}
     </button>
-    <button class="knop knop--gevaar" type="button" onclick={onStop}>
-      {t("afterparty.stop")}
-    </button>
+    <Tooltip tekst={t("tip.stopModus")}>
+      <button class="knop knop--gevaar" type="button" onclick={onStop}>
+        {t("afterparty.stop")}
+      </button>
+    </Tooltip>
   </div>
 </section>
 
@@ -244,7 +266,9 @@
   }
 
   .galerij-blok,
-  :global(.herinneringen-blok) {
+  :global(.herinneringen-blok),
+  :global(.biechten-blok),
+  :global(.molboekjes-blok) {
     display: grid;
     gap: 1rem;
     min-inline-size: 0;
@@ -258,11 +282,6 @@
 
   .knop {
     min-block-size: 3rem;
-  }
-
-  .knop--gevaar {
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
   }
 
   @media (max-width: 480px) {

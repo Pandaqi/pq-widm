@@ -6,13 +6,13 @@ import type { Bericht } from "../../core/i18n/types";
 
 export const molTekstenEn = {
   "mol.meta": "Built-in tool · secret",
-  "mol.titel": "Mole",
-  "mol.view.titel": "Mole, roles and secrets",
+  "mol.titel": "Roles",
+  "mol.view.titel": "Roles and secrets",
   "mol.view.intro":
     "This tool stores who the mole is, which hints exist and which secret challenges are running. Players see only their own role and their own secrets.",
   "mol.view.start": "Open the host panel",
   "mol.view.uitleg":
-    "Start the mole in the host panel. The app then makes a code for each player. The player types that code on the role check page and sees only their own result.",
+    "Start the roles in the host panel. The app then makes a code for each player. The player types that code on the role check page and sees only their own result. Without a connection you use the phone round above.",
   "mol.view.naam": "Name",
   "mol.view.rolcheck": "Role check",
   "mol.view.molpost": "Mole post",
@@ -25,6 +25,48 @@ export const molTekstenEn = {
   "mol.view.problemen": "Watch out",
   "mol.view.aan": "Yes",
   "mol.view.uit": "No",
+  "mol.view.molinfo": "Extra info for the mole",
+  "mol.view.uitlegTitel": "How it works",
+  "mol.view.stap1.titel": "1. Everyone checks their own role",
+  "mol.view.stap1.tekst":
+    "Each player sees whether they are the mole or a candidate. You can hand out codes or simply pass the phone around. Both work without internet.",
+  "mol.view.stap2.titel": "2. The mole sees extra information",
+  "mol.view.stap2.tekst":
+    "Fill in Molinfo in the settings of this helper. That text appears right away with the role of the mole. A candidate never sees it.",
+  "mol.view.stap3.titel": "3. Secret information during the game",
+  "mol.view.stap3.tekst":
+    "Make a Secret property with For = the mole. The mole then sees it on their own screen. Mole post also lets the mole ask a question anonymously.",
+  "mol.view.rond.meta": "Roles · on one device",
+  "mol.view.rond.titel": "Pass the phone around",
+  "mol.view.rond.uitleg":
+    "Everything works on one device. Give the phone to each player. They tap their own name and see only their own role. Then pass the phone on.",
+  "mol.view.rond.namen": "Players",
+  "mol.view.rond.namen.uitleg":
+    "Separated by a pipe, a comma or a new line.",
+  "mol.view.rond.molvraag": "Who is the mole?",
+  "mol.view.rond.mol.uitleg":
+    "Pick the player who is the mole. This name stays on this device only.",
+  "mol.view.rond.kies": "Pick the mole",
+  "mol.view.rond.leeg": "Add at least one player and pick the mole.",
+  "mol.view.rond.start": "Pass the phone around",
+  "mol.view.rond.stop": "Stop the round",
+  "mol.view.rond.opnieuw": "Start again",
+  "mol.view.rond.geef": "Give the phone to {naam}",
+  "mol.view.rond.wacht": "Let {naam} press the button.",
+  "mol.view.rond.toon": "Show my role",
+  "mol.view.rond.volgende": "Next player",
+  "mol.view.rond.afronden": "Done with the last player",
+  "mol.view.rond.klaar":
+    "Everyone has had a turn. Give the phone back to the host.",
+  "mol.view.rond.teller": "Player {huidig} of {totaal}",
+  "mol.view.rond.mol": "You are the mole",
+  "mol.view.rond.kandidaat": "You are a candidate",
+  "mol.view.rond.molinfo": "Only for you",
+  "mol.view.rond.geheim": "Your secret challenge",
+  "mol.view.rond.beloning": "Reward",
+  "mol.view.rond.straf": "Penalty",
+  "mol.view.rond.privacy":
+    "Do not let anyone look and press the next button afterwards.",
 
   "mol.paneel.titel": "The mole",
   "mol.paneel.leeg":
@@ -42,7 +84,7 @@ export const molTekstenEn = {
 
   "mol.paneel.rolcheck.titel": "Role check",
   "mol.paneel.rolcheck.uitleg":
-    "Each player has their own code. Hand the code over in person or print the join card. The player opens the role check page and sees only their own role.",
+    "Each player has their own code. Hand the code over in person or print the join card. The player opens the role check page and sees only their own role. On one device you use the Pass the phone around button.",
   "mol.paneel.rolcheck.tonen": "Show codes",
   "mol.paneel.rolcheck.verbergen": "Hide codes",
   "mol.paneel.rolcheck.nieuweCodes": "Make new codes",
@@ -57,6 +99,10 @@ export const molTekstenEn = {
     "The code never appears in the URL and never on the projector.",
   "mol.paneel.rolcheck.uitScherm":
     "This code belongs to {naam}. Keep the screen to yourself.",
+
+  "mol.paneel.molinfo.titel": "Mole information",
+  "mol.paneel.molinfo.uitleg":
+    "The mole sees this text right away with their own role. Candidates never see it.",
 
   "mol.paneel.molpost.titel": "Mole post",
   "mol.paneel.molpost.uitleg":
@@ -99,7 +145,7 @@ export const molTekstenEn = {
 
   "mol.paneel.geheimen.titel": "Secret challenges",
   "mol.paneel.geheimen.uitleg":
-    "A secret challenge goes only to the player who must do it. The player reports it and you confirm whether it worked.",
+    "A secret challenge goes only to the player who must do it. Fill in the mole at For to give the mole extra information. The player reports it and you confirm whether it worked.",
   "mol.paneel.geheimen.leeg": "This package has no secret challenges.",
   "mol.paneel.geheimen.stuur": "Send to player",
   "mol.paneel.geheimen.geslaagd": "Success",
@@ -142,6 +188,7 @@ export const molTekstenEn = {
   "mol.speler.rolcheck.kandidaat": "You are a candidate",
   "mol.speler.rolcheck.openbaar": "Your role is visible. Hide it when you are done.",
   "mol.speler.rolcheck.uit": "The host turned the role check off.",
+  "mol.speler.rolcheck.molinfo": "Only for you as the mole",
 
   "mol.speler.molpost.titel": "Mole post",
   "mol.speler.molpost.uitleg":
@@ -217,6 +264,7 @@ export const molTekstenEn = {
     "A role check is a secret for fun, not security. Anyone who studies the session well can see connections.",
   "mol.rol.bestandVoor": "File for {naam}",
   "mol.rol.sessie": "Session {id}",
+  "mol.rol.molinfo": "Only for you as the mole",
 
   "mol.uitslag.maximum": "You have asked all your questions for this challenge.",
   "mol.uitslag.kosten": "You do not have enough jokers for this hint.",

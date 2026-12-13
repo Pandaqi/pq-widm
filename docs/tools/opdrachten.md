@@ -9,6 +9,15 @@ De kortste route: kies een vorm uit de tabel, zet het blok in je pakket en open
 de tool via **Home**. Elke pagina hieronder heeft een werkend voorbeeld dat je
 kunt kopiëren.
 
+## Wanneer gebruik je dit
+
+- **Je zoekt een kant-en-klare opdracht.** Je kiest een vorm en past de tekst
+  aan je groep aan.
+- **Je wilt een werkend fragment in je pakket.** Je kopieert het voorbeeld en
+  plakt het in je eigen tekst.
+- **Je weet niet welke hulpmiddelen je nodig hebt.** De bibliotheek laat per
+  vorm zien welke tools erbij horen.
+
 ## De vormen
 
 | Vorm | Wat het doet | Tool | Pagina |
@@ -17,7 +26,8 @@ kunt kopiëren.
 | **Foto** | Foto's inzamelen, beoordelen en één winnaar kiezen | `### Foto` | [Foto](/tools/foto) |
 | **Video** | Korte video's inzamelen en beoordelen | `### Video` | [Video](/tools/video) |
 | **Knop** | Iedereen drukt, de eerste wint | `### Knop` | [Knop](/tools/knop) |
-| **Biecht** | Een vraag aan de mol, zonder oordeel | `### Biecht` | [Biecht](/tools/biecht) |
+| **Biecht** | Een korte biecht inspreken of filmen | `### Biecht` | [Biecht](/tools/biecht) |
+| **Verhoor** | Vragen aan de mol, met of zonder leugens | `### Verhoor` | [Verhoor](/tools/verhoor) |
 | **Molboekje** | Privé per speler wie je verdenkt | `### Molboekje` | [Molboekje](/tools/molboekje) |
 | **Hints** | Hints kopen met punten, geld of een joker | `### Hints` | [Hints](/tools/hints) |
 

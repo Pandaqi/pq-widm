@@ -74,8 +74,10 @@ export const kernEn = {
   "hub.hero.titel.1": "Prepare your",
   "hub.hero.titel.2": "evening.",
   "hub.hero.intro": "Players, challenges and a mole. The app keeps it together. You decide how the evening goes.",
-  "hub.start.titel": "What do you want to do?",
-  "hub.start.intro": "Open a package to begin.",
+  "hub.start.titel": "Where do you want to start?",
+  "hub.start.intro":
+    "Pick a helper, an example or your own package. You can start anywhere.",
+  "hub.start.andere": "Or start another way",
   "hub.builtin.meta": "Built in · {familie}",
   "hub.builtin.open": "Open {naam}",
   "hub.import.meta": "Local file",

@@ -199,7 +199,7 @@
       <p>{t("code.geen.tekst")}</p>
     </div>
   {:else if !actief || !stand || !projectie || !definitie}
-    <div class="vlak start">
+    <div class="start">
       {#if definitie}
       {#if codes.length > 1}
         <label class="keuze" for="code-keuze">

@@ -157,6 +157,8 @@ export function stopMolSessie(sessie: WidmSessieBestand): WidmSessieBestand {
 export interface MolRolcheckSessie {
   ok: boolean;
   rol?: MolRol;
+  /** Extra uitleg voor de mol, zodat de rolcheck die kan tonen. */
+  molinfo?: string;
   code?: "verkeerd" | "sessie" | "uit";
   bericht?: string;
 }
@@ -185,7 +187,14 @@ export function molRolcheckSessie(
       bericht: uitslag.bericht,
     };
   }
-  return { ok: true, rol: uitslag.rol };
+  const definitie = definitieVoor(sessie, mol);
+  return {
+    ok: true,
+    rol: uitslag.rol,
+    ...(uitslag.rol === "mol" && definitie?.molinfo
+      ? { molinfo: definitie.molinfo }
+      : {}),
+  };
 }
 
 export function vernieuwMolCodesSessie(

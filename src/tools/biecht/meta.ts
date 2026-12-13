@@ -3,9 +3,9 @@ import type { ToolMeta } from "../../core/types";
 export const biechtMeta: ToolMeta = {
   id: "biecht",
   naam: "Biecht",
-  blurb: "Vragen aan de mol, zonder dat de mol verraden wordt.",
+  blurb: "Spelers spreken of filmen een korte biecht in.",
   familie: "opdracht",
   rollen: ["spelleider", "speler"],
   heeftWeergave: true,
-  tags: ["biecht", "mol", "vraag", "antwoord"],
+  tags: ["biecht", "opname", "video", "audio", "tekst", "herinnering"],
 };

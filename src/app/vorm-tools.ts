@@ -1,4 +1,9 @@
-import { FORMAAT_TOOLS, formaatSchema, type WidmOpties, type WidmTool } from "../core/widm";
+import {
+  formaatSchema,
+  zichtbareFormaatTools,
+  type WidmOpties,
+  type WidmTool,
+} from "../core/widm";
 import type { ToolSchema } from "../core/types";
 import { toolNaam } from "../tools/meta-teksten";
 
@@ -10,10 +15,11 @@ export function schemaVoorTool(
 }
 
 export function maakBeschikbareTools(opties?: WidmOpties) {
+  const zichtbaar = zichtbareFormaatTools();
   return [
-    ...FORMAAT_TOOLS.map((tool) => ({ id: tool.id, naam: toolNaam(tool.id) })),
+    ...zichtbaar.map((tool) => ({ id: tool.id, naam: toolNaam(tool.id) })),
     ...Object.entries(opties?.schemas ?? {})
-      .filter(([id]) => !FORMAAT_TOOLS.some((tool) => tool.id === id))
+      .filter(([id]) => !zichtbaar.some((tool) => tool.id === id))
       .map(([id]) => ({ id, naam: opties?.toolNamen?.[id] ?? id })),
   ];
 }

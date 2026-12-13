@@ -5,10 +5,12 @@ programmeur te zijn en je hoeft niets te installeren als je de app al hebt.
 
 ## In drie stappen
 
-1. **Open de app.** Dubbelklik op het bestand dat je hebt gekregen. De app
-   opent in je browser.
-2. **Kies je pakket.** Klik in de hub op **Kies pakket**.
-3. **Start de timer.** Ga naar **Timer**, kies een tijd en druk op **Start**.
+1. **[Open de app](https://widm.pandaqi.com).** De pagina opent in je browser.
+   Je kunt ook `pq-widm.html` van de laatste release downloaden en dubbelklikken.
+2. **Kies je pakket.** Klik in de hub op **Kies pakket** en zoek je
+   `.widm`-bestand.
+3. **Begin.** De app zet je in de juiste stand. In **Spelen** zie je het
+dashboard met de pot en de opdrachten.
 
 De volledige uitleg, met de vragen die je onderweg tegenkomt, staat in de
 [Snelstart](/handleiding/snelstart).
@@ -51,7 +53,7 @@ De volledige uitleg, met de vragen die je onderweg tegenkomt, staat in de
 
 De namen van de bestanden leggen we uit bij
 [Importeren](/handleiding/importeren#wat-is-een-pakket). Je hoeft ze niet uit je
-hoofd te kennen; de app herkent ze zelf.
+hoofd te kennen. De app herkent ze zelf.
 
 ## Wat je nodig hebt
 

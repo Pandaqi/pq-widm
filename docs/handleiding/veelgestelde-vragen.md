@@ -5,16 +5,23 @@ eerst de [Snelstart](/handleiding/snelstart).
 
 ## Ik heb een bestand gekregen. Wat moet ik doen?
 
-Heb je de app gekregen? Zet hem in een map en dubbelklik erop. Open daarna de
-hub en kies je pakket.
+Kijk eerst welke van de twee je hebt.
 
-Heb je alleen een pakket en geen app? Vraag de maker om de app. Zonder de app
-kun je het pakket niet openen.
+- **De app** is de webpagina. Open hem op
+  [widm.pandaqi.com](https://widm.pandaqi.com), of download `pq-widm.html` van de
+  [laatste release](https://github.com/Pandaqi/pq-widm/releases/latest/) en
+  dubbelklik dat bestand.
+- **Het pakket** beschrijft je avond. Het eindigt op `.widm` of `.widm-pakket`.
+  Je kiest het in de app met **Kies pakket**.
+
+Heb je alleen een pakket en geen app? Open dan de app via de link hierboven.
+Zonder de app kun je het pakket niet openen.
 
 ## Moet ik iets installeren?
 
-Nee, als je de app hebt. Dat is één bestand dat je in je browser opent. Je hebt
-geen account en geen internetverbinding nodig.
+Nee. De app is een webpagina. Open hem op
+[widm.pandaqi.com](https://widm.pandaqi.com), of dubbelklik je eigen
+`pq-widm.html`. Je hebt geen account en geen internetverbinding nodig.
 
 Alleen als je de broncode wilt draaien, heb je Bun nodig. Dat staat onderaan
 deze pagina.
