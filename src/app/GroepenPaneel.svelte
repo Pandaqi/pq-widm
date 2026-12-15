@@ -106,6 +106,7 @@
   klasse="vlak groepen-paneel"
   id="groepen-kop"
   titel={t("spel.groepen.titel")}
+  icoon="personen"
   acties={groepActies}
 >
   <p class="muted">{t("spel.groepen.intro")}</p>

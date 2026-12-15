@@ -195,6 +195,7 @@
 {#if lader.laadFout}
   <p class="fout" role="alert">{lader.laadFout}</p>
 {:else}
+<div class="tool-route">
 <div
   class="tool-modus"
   class:is-actief={Boolean(sessieNaam)}
@@ -232,6 +233,7 @@
             : t("tool.modus.geen.tekst")}
     </p>
   </div>
+  <div class="tool-modus-acties">
   {#if conceptId}
     <Tooltip tekst={t("tool.modus.instellen.uitleg")}>
       <a
@@ -267,6 +269,7 @@
       <Icoon naam="toevoegen" maat={16} />{t("tool.modus.begin")}
     </button>
   {/if}
+  </div>
 </div>
 
 {#if conceptTekst && onWijzigPakket}
@@ -467,6 +470,7 @@
     tekst={t("tool.nietGevonden.tekst")}
   />
 {/if}
+</div>
 {/if}
 
 

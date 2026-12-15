@@ -217,6 +217,7 @@
   id="executie-kop"
   titel={t("executie.titel")}
   boven={t("executie.meta")}
+  icoon="kruis"
   uitleg={t("executie.intro")}
   acties={executieActies}
 >

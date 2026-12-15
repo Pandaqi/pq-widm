@@ -10,6 +10,7 @@ export const DASHBOARD_DELEN = [
   "opdrachten",
   "penningmeester",
   "afvallers",
+  "acties",
 ] as const;
 
 export type DashboardDeel = (typeof DASHBOARD_DELEN)[number];
@@ -17,8 +18,7 @@ export type DashboardDeel = (typeof DASHBOARD_DELEN)[number];
 export const STANDAARD_DASHBOARD_DELEN: DashboardDeel[] = [
   "nu",
   "opdrachten",
-  "pot",
-  "spelers",
+  "acties",
 ];
 
 const ALLE_DELEN = new Set<string>(DASHBOARD_DELEN);

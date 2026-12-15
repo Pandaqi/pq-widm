@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 export const MOL_WIDM = `# Pakket
 Naam => Geheimenavond
 Thema => basis
+DigitaleTools => Ja
 
 # Spelers
 ## Tiamo
@@ -43,6 +44,7 @@ Onthul => Handmatig
 export const MOL_PANEEL_WIDM = `# Pakket
 Naam => Paneelavond
 Thema => basis
+DigitaleTools => Ja
 
 # Spelers
 ## Tiamo
@@ -131,6 +133,7 @@ Duur => 5m
 export const HOOFDKWARTIER_WIDM = `# Pakket
 Naam => Controleavond
 Thema => basis
+DigitaleTools => Ja
 
 # Spelers
 ## Tiamo
@@ -197,6 +200,7 @@ Opnemen => Nee
 export const SPELLEIDER_WIDM = `# Pakket
 Naam => Regieavond
 Thema => basis
+DigitaleTools => Ja
 
 # Spelers
 ## Tiamo

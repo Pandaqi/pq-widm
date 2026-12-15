@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { seedTestSessie, seedTimerSessie } from "./helpers";
+import {
+  seedAllePanelen,
+  seedTestSessie,
+  seedTimerSessie,
+} from "./helpers";
 
 /** Zet acht logregels in de zojuist gezette sessie. */
 async function seedVeelHerinneringen(page: import("@playwright/test").Page) {
@@ -39,15 +43,20 @@ test("de dashboardbalk zet onderdelen aan en uit en onthoudt de keuze", async ({
   await expect(dashboard.locator(".avondtimer")).toHaveCount(0);
   await expect(
     dashboard.getByRole("heading", { name: "Spelers", exact: true }),
+  ).toHaveCount(0);
+
+  await dashboard
+    .getByRole("button", { name: "Kies welke panelen zichtbaar zijn" })
+    .click();
+  await dashboard.getByRole("checkbox", { name: "Spelers" }).check();
+  await expect(
+    dashboard.getByRole("heading", { name: "Spelers", exact: true }),
   ).toBeVisible();
 
-  await dashboard.getByText("Onderdelen kiezen", { exact: true }).click();
   await dashboard.getByLabel("Activiteitstimer").check();
   await expect(dashboard.locator(".avondtimer")).toBeVisible();
 
-  await dashboard
-    .getByRole("checkbox", { name: "Spelers", exact: true })
-    .uncheck();
+  await dashboard.getByRole("checkbox", { name: "Spelers" }).uncheck();
   await expect(
     dashboard.getByRole("heading", { name: "Spelers", exact: true }),
   ).toHaveCount(0);
@@ -66,7 +75,9 @@ test("de activiteitstimer accepteert een lange duur", async ({ page }) => {
   await page.goto("/");
 
   const dashboard = page.locator(".dashboard");
-  await dashboard.getByText("Onderdelen kiezen", { exact: true }).click();
+  await dashboard
+    .getByRole("button", { name: "Kies welke panelen zichtbaar zijn" })
+    .click();
   await dashboard.getByLabel("Activiteitstimer").check();
 
   const timer = dashboard.locator(".avondtimer");
@@ -84,6 +95,7 @@ test("herinneringen tonen de laatste vijf en openen de hele lijst", async ({
   page,
 }) => {
   await seedTimerSessie(page);
+  await seedAllePanelen(page);
   await seedVeelHerinneringen(page);
   await page.goto("/spelleider/?als=spelleider");
 
@@ -118,14 +130,19 @@ test("de onderdelenbalk verbergt ook panelen op de spelleiderpagina", async ({
   await page.goto("/spelleider/?als=spelleider");
 
   const dashboard = page.locator(".dashboard");
-  await dashboard.getByText("Onderdelen kiezen", { exact: true }).click();
+  await dashboard
+    .getByRole("button", { name: "Kies welke panelen zichtbaar zijn" })
+    .click();
   const panelen = dashboard.getByRole("group", { name: "Panelen" });
   const timerVak = panelen.getByRole("checkbox", {
     name: "Timer",
     exact: true,
   });
 
-  await expect(timerVak).toBeChecked();
+  await expect(timerVak).not.toBeChecked();
+  await expect(page.locator(".timer-paneel")).toHaveCount(0);
+
+  await timerVak.check();
   await expect(page.locator(".timer-paneel")).toBeVisible();
   await timerVak.uncheck();
   await expect(page.locator(".timer-paneel")).toHaveCount(0);
@@ -133,7 +150,9 @@ test("de onderdelenbalk verbergt ook panelen op de spelleiderpagina", async ({
   // De keuze geldt ook na een herlaad.
   await page.reload();
   await expect(page.locator(".timer-paneel")).toHaveCount(0);
-  await dashboard.getByText("Onderdelen kiezen", { exact: true }).click();
+  await dashboard
+    .getByRole("button", { name: "Kies welke panelen zichtbaar zijn" })
+    .click();
   await panelen
     .getByRole("checkbox", { name: "Timer", exact: true })
     .check();
@@ -167,6 +186,7 @@ test("de deelnemerslijst staat direct onder de kamercode", async ({
 
 test("de kamercode volgt de instelling en staat bovenaan", async ({ page }) => {
   await seedTimerSessie(page);
+  await seedAllePanelen(page);
   await page.goto("/spelleider/?als=spelleider");
 
   const kamerKop = page.getByRole("heading", { name: "Kamercode" });

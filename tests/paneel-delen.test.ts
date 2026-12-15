@@ -8,10 +8,13 @@ import {
 } from "../src/app/paneel-delen";
 
 describe("paneelkeuze", () => {
-  test("standaard staat elk paneel aan", () => {
-    expect([...STANDAARD_PANEEL_DELEN].sort()).toEqual(
-      [...PANEEL_DELEN].sort(),
-    );
+  test("standaard staan alleen de lobby en de deelnemers aan", () => {
+    expect([...STANDAARD_PANEEL_DELEN].sort()).toEqual([
+      "deelnemers",
+      "lobby",
+    ]);
+    expect(STANDAARD_PANEEL_DELEN).not.toContain("timer");
+    expect(STANDAARD_PANEEL_DELEN).not.toContain("fallback");
   });
 
   test("leest een bewaarde keuze en gooit onbekende namen weg", () => {

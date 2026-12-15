@@ -55,6 +55,8 @@ export const kernUiTekstenEn = {
 
   "hub.tools.alles": "All helpers",
   "hub.tools.minder": "Only my package",
+  "hub.tools.meer": "More helpers ({aantal})",
+  "hub.tools.toonMinder": "Show less",
   "hub.tools.uitleg.start":
     "Pick a helper. You can start anywhere. The app makes a draft package that you save later.",
   "hub.tools.uitleg.bruikbaar": "These helpers are part of your package.",
@@ -171,7 +173,9 @@ export const kernUiTekstenEn = {
   "dashboard.geenOpdrachten":
     "This package has no challenges and no run sheet yet.",
   "dashboard.klaarVan": "{klaar} of {totaal} challenges done",
-  "dashboard.delen.titel": "Choose sections",
+  "dashboard.uitleg":
+    "Choose what you see on the right, collapse a panel with the arrow and use the buttons at the bottom to edit, stop or finish.",
+  "dashboard.delen.titel": "Choose which panels are visible",
   "dashboard.delen.dashboard": "Dashboard",
   "dashboard.delen.panelen": "Panels",
   "dashboard.paneel.spelleider": "Run sheet",
@@ -186,7 +190,7 @@ export const kernUiTekstenEn = {
   "dashboard.paneel.herinneringen": "Memories",
   "dashboard.paneel.deelnemers": "Participants",
   "dashboard.delen.uitleg":
-    "Turn on what you want to see here. The choice stays on this device.",
+    "Turn panels on or off. The choice stays on this device.",
   "dashboard.deel.timer": "Event timer",
   "dashboard.deel.nu": "Playing now",
   "dashboard.deel.pot": "Pot",
@@ -194,6 +198,9 @@ export const kernUiTekstenEn = {
   "dashboard.deel.opdrachten": "Challenges",
   "dashboard.deel.penningmeester": "Treasurer",
   "dashboard.deel.afvallers": "Eliminated",
+  "dashboard.deel.acties": "Buttons at the bottom",
+  "dashboard.paneel.lobby": "Lobby and room code",
+  "dashboard.paneel.fallback": "No connection?",
   "dashboard.verbonden": "Connected",
   "dashboard.los": "Not connected",
 

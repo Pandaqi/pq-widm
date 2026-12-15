@@ -49,7 +49,6 @@
     quickAccess={app.modus === "spelen" ? app.quickAccess : []}
     {builtins}
     onVerlaat={acties.verlaatHuidigeModus}
-    onTaal={acties.kiesUiTaal}
   />
 
   <main id="main" tabindex="-1">
@@ -115,17 +114,17 @@
       {#if ToolRoute}
         <ToolRoute
           id={app.route.id}
-          pakketten={app.pakketten}
+          pakketten={app.actiefPakket ? [app.actiefPakket] : []}
           {builtins}
           {registry}
-          heeftPakket={app.hubPakketten.length > 0}
+          heeftPakket={app.actiefPakket !== null}
           sessieNaam={app.actieveSessie?.naam ?? null}
-          conceptId={app.hubPakketten.find(
-            (pakket) => pakket.bron === "concept",
-          )?.id ?? null}
-          conceptTekst={app.hubPakketten.find(
-            (pakket) => pakket.bron === "concept",
-          )?.tekst ?? ""}
+          conceptId={app.actiefPakket?.bron === "concept"
+            ? app.actiefPakket.id
+            : null}
+          conceptTekst={app.actiefPakket?.bron === "concept"
+            ? app.actiefPakket.tekst
+            : ""}
           onBeginPakket={acties.beginPakket}
           onBewaarPakket={acties.bewaarConcept}
           onWijzigPakket={acties.wijzigConcept}
@@ -149,6 +148,7 @@
             onStartSessie={acties.startSessieVoorRoute}
             onKopieer={acties.kopieerPakket}
             onThema={acties.gebruikThema}
+            onDigitaleTools={acties.zetDigitaleTools}
           />
         {/key}
       {:else}
@@ -222,6 +222,7 @@
         voortgang={app.hostVoortgang}
         afvallers={app.hostAfvallers}
         avondTimer={app.hostAvondTimer}
+        digitaal={app.sessieDigitaal}
         onStop={acties.verlaatHuidigeModus}
         onBewerk={acties.bewerkTijdensSpelen}
         onAfronden={acties.rondAvondAf}
@@ -234,6 +235,7 @@
       />
       <Spelleider
         sessie={app.hostSessie}
+        digitaal={app.sessieDigitaal}
         alleenLokaal={app.instellingen.alleenLokaal}
         toonKamercode={app.instellingen.toonKamercode}
         testen={app.hostTesten}
@@ -377,7 +379,7 @@
     {/if}
   </main>
 
-  <AppFooter online={app.online} />
+  <AppFooter online={app.online} onTaal={acties.kiesUiTaal} />
 </div>
 
 {#if new URLSearchParams(window.location.search).has("panelen-debug")}

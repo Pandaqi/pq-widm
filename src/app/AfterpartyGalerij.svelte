@@ -232,6 +232,7 @@
   id="afterparty-galerij-kop"
   titel={t("afterparty.galerij.titel")}
   boven={t("afterparty.galerij.meta")}
+  icoon="oog"
   acties={afterpartyGalerijActies}
 >
   <p class="meta">{t("afterparty.galerij.intro")}</p>

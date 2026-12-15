@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { gevaarContrast, openPaneel } from "./helpers";
+import { gevaarContrast, openPaneel, seedAllePanelen } from "./helpers";
 
 /**
  * De demo-avond uit M17, van hub tot afronden. De test gebruikt het
@@ -10,6 +10,7 @@ import { gevaarContrast, openPaneel } from "./helpers";
 test("de demo-avond start, speelt de eerste opdracht en sluit af", async ({
   page,
 }) => {
+  await seedAllePanelen(page);
   await page.goto("/");
   await openPaneel(page, "Galerij");
 

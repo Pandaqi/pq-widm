@@ -68,6 +68,10 @@ export function rondAf(ctx: AfrondContext): WidmResultaat {
   }
 
   pakket.thema = tekstVan(pakketWaarden, "thema")?.trim() || "basis";
+  const digitaleTools = pakketWaarden.digitaletools;
+  if (typeof digitaleTools === "boolean") {
+    pakket.digitaleTools = digitaleTools;
+  }
   const taal = tekstVan(pakketWaarden, "taal")?.trim().toLowerCase();
   if (taal) pakket.taal = taal.split(/[-_]/)[0];
   const groep = tekstVan(pakketWaarden, "groep")?.trim();

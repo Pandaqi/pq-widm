@@ -32,8 +32,9 @@ een release of een wijziging die builds, documentatie en browserflows raakt.
 | `test:ui` | Alle browserflows in Chrome |
 | `test:docs` | De documentsite op 320 pixels, met toetsenbord en print |
 
-De workflow `.github/workflows/kwaliteit.yml` draait dezelfde poort bij elke
-push naar `main` en bij elke pull request.
+De site publiceert automatisch wanneer de repository bijwerkt. Daar is geen
+publicatieworkflow voor nodig. De volledige poort (`bun run check`) draai je
+lokaal voor een release.
 
 ## Testen
 
@@ -113,7 +114,9 @@ terugverdienen.
 
 ## Release
 
-Je start een release met de hand. Een push naar `main` publiceert niets.
+Je start een release met de hand. De site publiceert automatisch bij een update
+van de repository. De release-workflow doet de versie, npm en de GitHub
+Release.
 
 1. Zet de wijziging in `CHANGELOG.md`, in dezelfde commit als de code.
 2. Draai `bun run check` en zorg dat die groen is.
@@ -136,9 +139,10 @@ De workflow doet daarna dit:
 5. Publiceert naar npm als `@pandaqi/pq-widm`.
 6. Maakt een GitHub Release met `pq-widm.html`, `pq-widm.zip`,
    `pq-widm-tools.zip` en `SHA256SUMS.txt`.
-7. Start de workflows **Deploy** en **Documentatie**, zodat de site en de docs
-   meegaan. De push van de versie start die zelf niet, want GitHub Actions
-   start geen workflow voor een push met het eigen token.
+7. Start de workflow **Documentatie**, zodat de docs meegaan. De site
+   publiceert automatisch bij de repo-update. De push van de versie start de
+   docs niet zelf, want GitHub Actions start geen workflow voor een push met
+   het eigen token.
 
 Er is geen dry run meer. Wil je alleen de bestanden, draai dan lokaal
 `bun run build:site`, `bun run build:tools` en `bun run release:artifacts`.
@@ -173,7 +177,6 @@ tests/e2e/m17-demo-avond.spec.ts
 tests/e2e/m17-thema.spec.ts
 tests/e2e/m17-import.spec.ts
 tests/e2e/m17-herstel.spec.ts
-.github/workflows/kwaliteit.yml
 ```
 
 Een nieuwe test toevoegen:

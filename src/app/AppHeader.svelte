@@ -1,11 +1,6 @@
 <script lang="ts">
   import { BRAND } from "../brand";
-  import {
-    beschikbareTalen,
-    huidigeTaal,
-    t,
-    type BerichtSleutel,
-  } from "../core/i18n";
+  import { t, type BerichtSleutel } from "../core/i18n";
   import type { Modus } from "../core/modus";
   import type { ToolMeta } from "../core/types";
   import { toolNaam } from "../tools/meta-teksten";
@@ -25,7 +20,6 @@
     quickAccess: string[];
     builtins: ToolMeta[];
     onVerlaat: () => void;
-    onTaal: (code: string) => void;
   }
 
   let {
@@ -37,7 +31,6 @@
     quickAccess,
     builtins,
     onVerlaat,
-    onTaal,
   }: Props = $props();
 
   let menuOpen = $state(false);
@@ -84,11 +77,6 @@
     menuOpen = false;
     volgLink(event, doel);
   }
-
-  function wisselTaal(event: Event): void {
-    onTaal((event.currentTarget as HTMLSelectElement).value);
-    menuOpen = false;
-  }
 </script>
 
 <header class="site-header">
@@ -120,18 +108,6 @@
     {#if modus === "spelen" && actieveOpdracht}
       <span class="modus-opdracht">· {actieveOpdracht}</span>
     {/if}
-  </span>
-  <span class="taal-kiezer">
-    <select
-      aria-label={t("app.nav.taal")}
-      value={huidigeTaal()}
-      onchange={(event) =>
-        onTaal((event.currentTarget as HTMLSelectElement).value)}
-    >
-      {#each beschikbareTalen() as taal (taal.code)}
-        <option value={taal.code}>{taal.naam}</option>
-      {/each}
-    </select>
   </span>
   <button
     class="menu-knop"
@@ -201,18 +177,6 @@
         onclick={(event) => volgEnSluit(event, ROUTE_SETTINGS)}
         aria-current={route.naam === "instellingen" ? "page" : undefined}
       ><Icoon naam="instellingen" maat={16} />{t("app.nav.settings")}</a>
-      <label class="taal-menu">
-        <span>{t("app.nav.taal")}</span>
-        <select
-          aria-label={t("app.nav.taal")}
-          value={huidigeTaal()}
-          onchange={wisselTaal}
-        >
-          {#each beschikbareTalen() as taal (taal.code)}
-            <option value={taal.code}>{taal.naam}</option>
-          {/each}
-        </select>
-      </label>
     </nav>
   {:else}
     <nav
@@ -235,44 +199,6 @@
           : t("rol.naarScherm")}</a>
       <a href={BRAND.docs} target="_blank" rel="noreferrer"
         ><Icoon naam="help" maat={16} />{t("app.nav.help")}</a>
-      <label class="taal-menu">
-        <span>{t("app.nav.taal")}</span>
-        <select
-          aria-label={t("app.nav.taal")}
-          value={huidigeTaal()}
-          onchange={wisselTaal}
-        >
-          {#each beschikbareTalen() as taal (taal.code)}
-            <option value={taal.code}>{taal.naam}</option>
-          {/each}
-        </select>
-      </label>
     </nav>
   {/if}
 </header>
-
-<style>
-  .taal-menu {
-    display: none;
-  }
-
-  @media (max-width: 720px) {
-    .taal-menu {
-      display: grid;
-      gap: 0.3rem;
-      padding: 0.55rem 0.7rem;
-      color: var(--thema-tekst-zwak);
-      font-size: 0.8rem;
-    }
-
-    .taal-menu select {
-      min-height: 2.75rem;
-      padding: 0.4rem 0.5rem;
-      border: 1px solid var(--thema-lijn);
-      border-radius: 0.45rem;
-      background: var(--thema-paneel-2);
-      color: var(--thema-tekst);
-      font: inherit;
-    }
-  }
-</style>

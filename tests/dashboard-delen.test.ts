@@ -13,6 +13,9 @@ describe("dashboardonderdelen", () => {
     expect(delen.has("timer")).toBe(false);
     expect(delen.has("penningmeester")).toBe(false);
     expect(delen.has("afvallers")).toBe(false);
+    expect(delen.has("nu")).toBe(true);
+    expect(delen.has("opdrachten")).toBe(true);
+    expect(delen.has("acties")).toBe(true);
   });
 
   test("leest een bewaarde keuze en slaat onbekende namen over", () => {
@@ -20,7 +23,7 @@ describe("dashboardonderdelen", () => {
       JSON.stringify(["timer", "pot", "onbekend", 42]),
     );
     expect([...delen]).toEqual(["timer", "pot"]);
-    expect(leesDashboardDelen("geen json").has("pot")).toBe(true);
+    expect(leesDashboardDelen("geen json").has("nu")).toBe(true);
   });
 
   test("een lege keuze blijft leeg in plaats van terug naar de standaard", () => {

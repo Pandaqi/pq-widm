@@ -1,5 +1,6 @@
 export { parseWidm } from "./parser";
 export { serialiseerWidm, type SerialiseerOpties } from "./serialiseer";
+export { zetDigitaleTools } from "./bewerk";
 export { VOORBEELD_WIDM } from "./voorbeeld";
 export { codeerDeel, decodeerDeel, MAX_DEEL_BYTES } from "./delen";
 export {

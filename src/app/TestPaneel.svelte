@@ -164,6 +164,7 @@
   klasse="test-paneel"
   titel={t("test.titel")}
   boven={t("test.meta")}
+  icoon="check"
   acties={testActies}
 >
 

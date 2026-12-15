@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 export const SPELLEN_WIDM = `# Pakket
 Naam => Spellenavond
 Thema => basis
+DigitaleTools => Ja
 
 # Spelers
 ## Tiamo
@@ -68,6 +69,7 @@ Molbrief => Nee
 export const SPELLEN_MINIMAAL_WIDM = `# Pakket
 Naam => Stille kas
 Thema => basis
+DigitaleTools => Ja
 
 # Spelers
 ## Tiamo
@@ -86,6 +88,7 @@ Kas => groep
 export const M21_WIDM = `# Pakket
 Naam => Opdrachtenavond
 Thema => basis
+DigitaleTools => Ja
 
 # Spelers
 ## Tiamo
@@ -169,6 +172,7 @@ export const M21_HOSTCODE_WIDM = M21_WIDM.replace(
 export const MEDIA_WIDM = `# Pakket
 Naam => Media-avond
 Thema => basis
+DigitaleTools => Ja
 
 # Spelers
 ## Tiamo
@@ -208,6 +212,7 @@ Op => 40s
 export const PRODUCTIE_WIDM = `# Pakket
 Naam => Productieavond
 Thema => basis
+DigitaleTools => Ja
 
 # Spelers
 ## Tiamo

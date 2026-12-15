@@ -60,6 +60,8 @@ export const kernUiTeksten = {
 
   "hub.tools.alles": "Alle hulpmiddelen",
   "hub.tools.minder": "Alleen mijn pakket",
+  "hub.tools.meer": "Meer hulpmiddelen ({aantal})",
+  "hub.tools.toonMinder": "Minder tonen",
   "hub.tools.uitleg.start":
     "Kies een hulpmiddel. Je kunt overal beginnen. De app maakt meteen een conceptpakket dat je daarna bewaart.",
   "hub.tools.uitleg.bruikbaar": "Deze hulpmiddelen zitten in je pakket.",
@@ -177,7 +179,9 @@ export const kernUiTeksten = {
   "dashboard.geenOpdrachten":
     "Dit pakket heeft nog geen opdrachten en ook geen draaiboek.",
   "dashboard.klaarVan": "{klaar} van {totaal} opdrachten klaar",
-  "dashboard.delen.titel": "Onderdelen kiezen",
+  "dashboard.uitleg":
+    "Kies rechts wat je ziet, klap een paneel in met de pijl en gebruik de knoppen onderaan om te bewerken, stoppen of afronden.",
+  "dashboard.delen.titel": "Kies welke panelen zichtbaar zijn",
   "dashboard.delen.dashboard": "Dashboard",
   "dashboard.delen.panelen": "Panelen",
   "dashboard.paneel.spelleider": "Draaiboek",
@@ -192,7 +196,7 @@ export const kernUiTeksten = {
   "dashboard.paneel.herinneringen": "Herinneringen",
   "dashboard.paneel.deelnemers": "Deelnemers",
   "dashboard.delen.uitleg":
-    "Zet aan wat je op dit scherm wilt zien. De keuze blijft op dit apparaat bewaard.",
+    "Zet panelen aan of uit. De keuze blijft op dit apparaat bewaard.",
   "dashboard.deel.timer": "Activiteitstimer",
   "dashboard.deel.nu": "Wat nu speelt",
   "dashboard.deel.pot": "Pot",
@@ -200,6 +204,9 @@ export const kernUiTeksten = {
   "dashboard.deel.opdrachten": "Opdrachten",
   "dashboard.deel.penningmeester": "Penningmeester",
   "dashboard.deel.afvallers": "Afvallers",
+  "dashboard.deel.acties": "Knoppen onderaan",
+  "dashboard.paneel.lobby": "Lobby en kamercode",
+  "dashboard.paneel.fallback": "Geen verbinding?",
   "dashboard.verbonden": "Verbonden",
   "dashboard.los": "Niet verbonden",
 

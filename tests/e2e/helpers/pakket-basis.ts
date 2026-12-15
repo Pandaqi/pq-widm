@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 export const SCHERMEN_WIDM = `# Pakket
 Naam => Schermavond
 Thema => basis
+DigitaleTools => Ja
 
 # Spelers
 ## Tiamo
@@ -60,6 +61,7 @@ Boodschap => Even pauze.
 export const EXECUTIE_WIDM = `# Pakket
 Naam => Executieavond
 Thema => basis
+DigitaleTools => Ja
 
 # Spelers
 ## Tiamo
@@ -96,6 +98,7 @@ Molbrief => Nee
 export const TIMER_WIDM = `# Pakket
 Naam => Timeravond
 Thema => basis
+DigitaleTools => Ja
 
 # Spelers
 ## Tiamo
@@ -135,6 +138,7 @@ Straf => 10s
 export const PORTOFOON_WIDM = `# Pakket
 Naam => Chatavond
 Thema => basis
+DigitaleTools => Ja
 
 # Spelers
 ## Tiamo
@@ -160,6 +164,7 @@ Snelheid => 20
 export const CODE_WIDM = `# Pakket
 Naam => Codeavond
 Thema => basis
+DigitaleTools => Ja
 
 # Spelers
 ## Tiamo

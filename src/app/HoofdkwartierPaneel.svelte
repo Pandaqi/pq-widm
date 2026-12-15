@@ -415,6 +415,7 @@
   id="hq-paneel-kop"
   titel={t("hoofdkwartier.paneel.titel")}
   boven={t("hoofdkwartier.meta")}
+  icoon="verbinding"
 >
   {#if definities.length === 0}
     <p class="meta">{t("hoofdkwartier.paneel.leeg")}</p>

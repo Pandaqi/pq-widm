@@ -174,7 +174,7 @@
   const props: SpelleiderProps = $props();
   // svelte-ignore state_referenced_locally
   let {
-    sessie, alleenLokaal, onActie, onScherm, onSpeler, onSpelerGedeeld, onImport, onKamer,
+    sessie, digitaal = true, alleenLokaal, onActie, onScherm, onSpeler, onSpelerGedeeld, onImport, onKamer,
 testen, testSessie, spellenSessie, onSpellenTroef, onTestStart, onTestSluit, onTestOnthul, onTestKiesAfvaller,
 onTestKiesGeen, onTestExecutie, onTestNieuwe, onTestImport, onTestAntwoord, schermen, schermenSessie, schermLink,
 geluidVolume, onSchermenStart, onSchermenState, onSchermenStop, executies, executie, onExecutieStart, onExecutieState,
@@ -309,7 +309,7 @@ onMolRolBestand, onMolPrint, onMolExportGeheimen, spelleiders, spelleider, afval
 
   $effect(() => {
     const huidig = sessie;
-    if (!huidig) {
+    if (!digitaal || !huidig) {
       if (actieveId) {
         actieveId = "";
         ctx.stopKamer();
@@ -496,4 +496,4 @@ onMolRolBestand, onMolPrint, onMolExportGeheimen, spelleiders, spelleider, afval
   }
 </script>
 
-<SpelleiderWeergave {ctx} />
+<SpelleiderWeergave {ctx} {digitaal} />

@@ -6,23 +6,27 @@
   }
 
 .pakket-detail .badge {
-    padding: 0.15rem 0.5rem;
+    padding: 0.2rem 0.55rem;
     border: 1px solid var(--thema-lijn);
     border-radius: 999px;
-    color: var(--thema-tekst-zwak);
+    background: var(--thema-paneel-2);
+    color: var(--thema-tekst);
     font-size: 0.72rem;
+    font-weight: 650;
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
 
 .pakket-detail .badge--accent {
     border-color: var(--thema-accent);
-    color: var(--thema-accent);
+    background: var(--thema-accent-zacht);
+    color: var(--thema-tekst);
   }
 
 .pakket-detail .badge--code {
     border-color: var(--thema-waarschuwing);
-    color: var(--thema-waarschuwing);
+    background: color-mix(in srgb, var(--thema-waarschuwing) 16%, var(--thema-paneel));
+    color: var(--thema-tekst);
   }
 
 .pakket-detail {
@@ -66,8 +70,7 @@
   }
 
 .pakket-detail .pakket-spelers-blok {
-    display: grid;
-    gap: 0.9rem;
+    display: block;
   }
 
 .pakket-detail .pakket-spelers-blok h2 {
@@ -99,25 +102,35 @@
     overflow-wrap: anywhere;
   }
 
-.pakket-detail .thema-voorstel, .pakket-detail .printcentrum {
+.pakket-detail > section > .paneel-kop {
+    margin-block-end: 0.9rem;
+  }
+
+.pakket-detail .digitaal-rij {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    min-inline-size: 0;
+    cursor: pointer;
+  }
+
+.pakket-detail .digitaal-rij input {
+    flex: 0 0 auto;
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    margin: 0.1rem 0 0;
+    accent-color: var(--thema-accent);
+  }
+
+.pakket-detail .digitaal-tekst {
     display: grid;
-    gap: 0.85rem;
-    padding: 1.5rem;
-    border: 1px solid var(--thema-lijn);
-    border-inline-start: 4px solid var(--thema-accent);
-    border-radius: 0.75rem;
-    background: var(--thema-paneel);
-    min-width: 0;
+    gap: 0.15rem;
+    min-inline-size: 0;
+    line-height: 1.5;
   }
 
-.pakket-detail .thema-voorstel h2, .pakket-detail .printcentrum h2 {
-    margin: 0;
-    font-size: 1.35rem;
-  }
-
-.pakket-detail .thema-voorstel p, .pakket-detail .printcentrum p {
-    margin: 0;
-    line-height: 1.55;
+.pakket-detail .digitaal-tekst .meta {
+    color: var(--thema-tekst-zwak);
   }
 
 .pakket-detail .pakket-beelden {
@@ -162,6 +175,50 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+  }
+
+.pakket-detail .acties .pakket-start {
+    flex: 1 1 100%;
+    inline-size: 100%;
+    min-block-size: 3.6rem;
+    font-size: 1.05rem;
+  }
+
+.pakket-detail .knop:not(.pakket-start) {
+    background: transparent;
+    border-color: var(--thema-lijn);
+    color: var(--thema-tekst);
+  }
+
+.pakket-detail .knop:not(.pakket-start):hover {
+    border-color: var(--thema-accent);
+    background: var(--thema-paneel-2);
+  }
+
+.pakket-detail .eigen-tools {
+    margin: 0;
+    padding-inline-start: 1.1rem;
+    line-height: 1.7;
+  }
+
+.pakket-detail .opdracht {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+.pakket-detail .toolblok {
+    margin: 1.25rem 0 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+.pakket-detail .toolblok > .paneel-kop {
+    margin-block-end: 0.9rem;
   }
 
 .pakket-detail .waarschuwing {

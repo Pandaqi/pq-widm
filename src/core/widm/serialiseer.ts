@@ -165,6 +165,9 @@ export function serialiseerWidm(
   if (pakket.bijgewerkt) pakketWaarden.bijgewerkt = pakket.bijgewerkt;
   if (pakket.taal) pakketWaarden.taal = pakket.taal;
   if (pakket.groep) pakketWaarden.groep = pakket.groep;
+  if (pakket.digitaleTools !== undefined) {
+    pakketWaarden.digitaletools = pakket.digitaleTools;
+  }
 
   blokken.push([
     "# Pakket",

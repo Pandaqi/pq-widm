@@ -30,6 +30,7 @@ export type PakketViewComponent = Component<{
   onStartSessie: (config: SessieStartConfig) => void;
   onKopieer?: (record: PakketRecord) => void;
   onThema?: (id: string) => void;
+  onDigitaleTools?: (aan: boolean) => void;
 }>;
 
 export type ToolRouteComponent = Component<{

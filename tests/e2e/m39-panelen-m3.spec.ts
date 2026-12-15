@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
   seedAlleenLokaal,
+  seedAllePanelen,
   seedTestSessie,
   seedTimerSessie,
 } from "./helpers";
@@ -27,6 +28,7 @@ test("een paneel met een header.kop klapt in met een pijl omhoog en omlaag", asy
   page,
 }) => {
   await seedTestSessie(page);
+  await seedAllePanelen(page);
   await page.goto("/spelleider/?als=spelleider");
 
   const paneel = page.locator(".test-paneel");
@@ -53,6 +55,7 @@ test("de spelleider toont alleen panelen die in het pakket staan", async ({
   page,
 }) => {
   await seedTimerSessie(page);
+  await seedAllePanelen(page);
   await page.goto("/spelleider/?als=spelleider");
 
   await expect(page.locator(".timer-paneel")).toBeVisible();
@@ -75,6 +78,7 @@ test("de spelleider toont alleen panelen die in het pakket staan", async ({
 test("de panelen met pijl passen op 320 pixels", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await seedTimerSessie(page);
+  await seedAllePanelen(page);
   await page.goto("/spelleider/?als=spelleider");
 
   const paneel = page.locator(".timer-paneel");

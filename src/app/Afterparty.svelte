@@ -14,6 +14,7 @@
   import BiechtenOverzicht from "./BiechtenOverzicht.svelte";
   import Tooltip from "./Tooltip.svelte";
   import Paneel from "./Paneel.svelte";
+  import Icoon from "./Icoon.svelte";
   import "./teksten/herinneringen";
   import "./teksten/herinneringen-en-lader";
   import "./teksten/kern-ui";
@@ -58,7 +59,11 @@
 <section class="afterparty-pagina" aria-labelledby="afterparty-pagina-kop">
   <header class="afterparty-kop">
     <span class="meta">{t("modus.afterparty")}</span>
-    <h1 id="afterparty-pagina-kop">{t("afterparty.titel")}</h1>
+    <h1 id="afterparty-pagina-kop">
+      <span class="pagina-icoon" aria-hidden="true"
+        ><Icoon naam="trofee" maat={30} /></span
+      >{t("afterparty.titel")}
+    </h1>
     <p class="intro">{t("afterparty.intro")}</p>
     <p class="meta">{t("modus.context", { modus: t("modus.afterparty"), naam: sessie.naam })}</p>
   </header>
@@ -68,6 +73,7 @@
     id="afterparty-samenvatting-kop"
     titel={t("afterparty.samenvatting")}
     boven={t("modus.afterparty")}
+    icoon="lijst"
   >
     <div class="cijfers">
       <div class="cijfer">
@@ -101,7 +107,11 @@
     </p>
 
     <div class="tijdlijn-kop">
-      <h3>{t("afterparty.tijdlijn")}</h3>
+      <h3>
+        <span class="kop-icoon" aria-hidden="true"
+          ><Icoon naam="klok" maat={18} /></span
+        >{t("afterparty.tijdlijn")}
+      </h3>
       <p class="meta">{t("afterparty.tijdlijnUitleg")}</p>
     </div>
     {#if sessie.log.length > 0}
@@ -128,6 +138,7 @@
     titel={t("afterparty.biechten.titel")}
     boven={t("modus.afterparty")}
     uitleg={t("afterparty.biechten.uitleg")}
+    icoon="personen"
   >
     <BiechtenOverzicht {sessie} />
   </Paneel>
@@ -137,6 +148,7 @@
     id="afterparty-molboekjes-kop"
     titel={t("afterparty.molboekjes.titel")}
     boven={t("modus.afterparty")}
+    icoon="tekst"
   >
     <p class="meta">{t("afterparty.molboekjes.uitleg")}</p>
     <MolboekjesOverzicht {sessie} onExport={onExport} toonTitel={false} />
@@ -182,9 +194,17 @@
   }
 
   h1 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     margin: 0;
     font-size: clamp(2rem, 5vw, 2.8rem);
     line-height: 1.1;
+  }
+
+  .pagina-icoon {
+    display: inline-flex;
+    color: var(--thema-accent);
   }
 
   .intro {
@@ -228,8 +248,16 @@
   }
 
   h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
     margin: 0;
     font-size: 1.05rem;
+  }
+
+  .kop-icoon {
+    display: inline-flex;
+    color: var(--thema-accent);
   }
 
   .tijdlijn-kop {

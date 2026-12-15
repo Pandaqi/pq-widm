@@ -7,7 +7,7 @@ test("het pakketdetail groepeert de kop en maakt spelers groot", async ({
   await seedAlleenLokaal(page);
   await page.goto("/");
 
-  await page.getByRole("button", { name: "Probeer de demo", exact: true }).click();
+  await page.locator(".start-kaart--demo").click();
   await expect(page).toHaveURL(/\/pakket\//);
   await expect(
     page.getByRole("heading", {
@@ -22,6 +22,27 @@ test("het pakketdetail groepeert de kop en maakt spelers groot", async ({
     .locator(".pakket-kop")
     .evaluate((element) => Number.parseFloat(getComputedStyle(element).rowGap));
   expect(kopGap).toBeLessThanOrEqual(10);
+
+  // Elk opdrachtblok is een echte, inklapbare sectie met dezelfde kopstijl.
+  const eersteOpdracht = page.locator(".pakket-detail .opdracht").first();
+  const opdrachtKnop = eersteOpdracht.locator(
+    ":scope > .paneel-kop > .paneel-inklap",
+  );
+  await expect(opdrachtKnop).toBeVisible();
+  await expect(eersteOpdracht.locator(".toolblok").first()).toBeVisible();
+  await opdrachtKnop.click();
+  await expect(eersteOpdracht.locator(".toolblok").first()).toBeHidden();
+  await opdrachtKnop.click();
+
+  const startKnop = page.getByRole("button", {
+    name: "Start avond",
+    exact: true,
+  });
+  const breedte = await startKnop.evaluate((element) => ({
+    knop: element.getBoundingClientRect().width,
+    ouder: element.parentElement?.getBoundingClientRect().width ?? 0,
+  }));
+  expect(breedte.knop).toBeGreaterThan(breedte.ouder * 0.95);
 
   const avatar = page.locator(".pakket-avatar").first();
   await expect(avatar).toBeVisible();

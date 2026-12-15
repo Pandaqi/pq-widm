@@ -15,6 +15,7 @@
     HoofdkwartierOpnameHerinnering,
   } from "../core/herinneringen";
   import MolboekjesOverzicht from "./MolboekjesOverzicht.svelte";
+  import Paneel from "./Paneel.svelte";
   import "./teksten/herinneringen";
   import "./teksten/herinneringen-en-lader";
 
@@ -270,10 +271,13 @@
   </li>
 {/snippet}
 
-<section class="herinneringen kaart" aria-labelledby="herinneringen-kop">
-  <span class="meta">{t("herinneringen.meta")}</span>
-  <h2 id="herinneringen-kop">{t("herinneringen.titel")}</h2>
-
+<Paneel
+  klasse="herinneringen kaart"
+  id="herinneringen-kop"
+  titel={t("herinneringen.titel")}
+  boven={t("herinneringen.meta")}
+  icoon="lijst"
+>
   {#if items.length === 0}
     <p class="leeg">{t("herinneringen.leeg")}</p>
   {:else}
@@ -312,7 +316,7 @@
   {#if toonMolboekjes && sessie?.status === "afgerond"}
     <MolboekjesOverzicht {sessie} {onExport} />
   {/if}
-</section>
+</Paneel>
 
 {#if allesOpen}
   <div

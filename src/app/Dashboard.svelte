@@ -16,6 +16,7 @@
   import SpelersLijst from "./SpelersLijst.svelte";
   import Paneel from "./Paneel.svelte";
   import Tooltip from "./Tooltip.svelte";
+  import Icoon from "./Icoon.svelte";
   import { linkVoor, volgLink } from "./router";
   import { standaardOpslag } from "./opslag-lagen";
   import {
@@ -42,6 +43,8 @@
     voortgang?: SpeelVoortgang | null;
     afvallers?: string[];
     avondTimer?: AvondTimerStand | null;
+    /** De digitale lobby, deelnemerslijst en verbinding zijn aan. */
+    digitaal?: boolean;
     onStop: () => void;
     onBewerk: () => void;
     onAfronden: () => void;
@@ -61,6 +64,7 @@
     voortgang = null,
     afvallers = [],
     avondTimer = null,
+    digitaal = true,
     onStop,
     onBewerk,
     onAfronden,
@@ -118,7 +122,12 @@
 
   // Alleen panelen die echt in het pakket zitten, krijgen een schakelaar.
   const beschikbarePanelen = (() => {
-    const uit = new Set<PaneelDeel>(["herinneringen", "deelnemers"]);
+    const uit = new Set<PaneelDeel>(["herinneringen"]);
+    if (digitaal) {
+      uit.add("deelnemers");
+      uit.add("lobby");
+      uit.add("fallback");
+    }
     for (const opdracht of gelezenPakket?.opdrachten ?? []) {
       for (const tool of opdracht.tools) {
         const deel = PANEEL_VOOR_TOOL[tool.type];
@@ -180,6 +189,7 @@
     opdrachten: "dashboard.deel.opdrachten",
     penningmeester: "dashboard.deel.penningmeester",
     afvallers: "dashboard.deel.afvallers",
+    acties: "dashboard.deel.acties",
   };
 
   const PANEEL_TEKST: Record<PaneelDeel, BerichtSleutel> = {
@@ -194,9 +204,13 @@
     executie: "dashboard.paneel.executie",
     herinneringen: "dashboard.paneel.herinneringen",
     deelnemers: "dashboard.paneel.deelnemers",
+    lobby: "dashboard.paneel.lobby",
+    fallback: "dashboard.paneel.fallback",
   };
 
   const OPSLAG_DELEN = "pqwidm:v1:dashboard-delen";
+
+  let kiezerOpen = $state(false);
 
   let delen = $state<Set<DashboardDeel>>(
     untrack(() => {
@@ -239,60 +253,77 @@
 <section class="dashboard" aria-labelledby="dashboard-kop">
   <header class="dashboard-kop">
     <div class="titelrij">
-      <h1 id="dashboard-kop">{t("dashboard.titel")}</h1>
+      <h1 id="dashboard-kop">
+        <span class="pagina-icoon" aria-hidden="true"
+          ><Icoon naam="paneel" maat={30} /></span
+        >{t("dashboard.titel")}
+        <Tooltip tekst={t("dashboard.uitleg")} />
+      </h1>
       {#if samenvatting.naam}
         <span class="chip">{samenvatting.naam}</span>
       {/if}
-    </div>
-    <details class="delen">
-      <summary>{t("dashboard.delen.titel")}</summary>
-      <p class="meta">{t("dashboard.delen.uitleg")}</p>
-      <div
-        class="delen-groep"
-        role="group"
-        aria-label={t("dashboard.delen.dashboard")}
+      <button
+        class="chip chip--knop"
+        type="button"
+        aria-expanded={kiezerOpen}
+        aria-controls="dashboard-paneel-keuze"
+        onclick={() => (kiezerOpen = !kiezerOpen)}
       >
-        <span class="delen-kop">{t("dashboard.delen.dashboard")}</span>
-        <div class="delen-lijst">
-          {#each DASHBOARD_DELEN as deel (deel)}
-            <label class="deel">
-              <input
-                type="checkbox"
-                checked={delen.has(deel)}
-                onchange={(event) =>
-                  wissel(deel, event.currentTarget.checked)}
-              />
-              <span>{t(DEEL_TEKST[deel])}</span>
-            </label>
-          {/each}
-        </div>
-      </div>
+        <Icoon naam="paneel" maat={16} />
+        <span>{t("dashboard.delen.titel")}</span>
+      </button>
+    </div>
 
-      {#if beschikbarePanelen.size > 0}
+    {#if kiezerOpen}
+      <div class="delen" id="dashboard-paneel-keuze">
+        <p class="delen-uitleg">{t("dashboard.delen.uitleg")}</p>
         <div
           class="delen-groep"
           role="group"
-          aria-label={t("dashboard.delen.panelen")}
+          aria-label={t("dashboard.delen.dashboard")}
         >
-          <span class="delen-kop">{t("dashboard.delen.panelen")}</span>
+          <span class="delen-kop">{t("dashboard.delen.dashboard")}</span>
           <div class="delen-lijst">
-            {#each PANEEL_DELEN as deel (deel)}
-              {#if beschikbarePanelen.has(deel)}
-                <label class="deel">
-                  <input
-                    type="checkbox"
-                    checked={$paneelDelen.has(deel)}
-                    onchange={(event) =>
-                      zetPaneelDeel(deel, event.currentTarget.checked)}
-                  />
-                  <span>{t(PANEEL_TEKST[deel])}</span>
-                </label>
-              {/if}
+            {#each DASHBOARD_DELEN as deel (deel)}
+              <label class="deel">
+                <input
+                  type="checkbox"
+                  checked={delen.has(deel)}
+                  onchange={(event) =>
+                    wissel(deel, event.currentTarget.checked)}
+                />
+                <span>{t(DEEL_TEKST[deel])}</span>
+              </label>
             {/each}
           </div>
         </div>
-      {/if}
-    </details>
+
+        {#if beschikbarePanelen.size > 0}
+          <div
+            class="delen-groep"
+            role="group"
+            aria-label={t("dashboard.delen.panelen")}
+          >
+            <span class="delen-kop">{t("dashboard.delen.panelen")}</span>
+            <div class="delen-lijst">
+              {#each PANEEL_DELEN as deel (deel)}
+                {#if beschikbarePanelen.has(deel)}
+                  <label class="deel">
+                    <input
+                      type="checkbox"
+                      checked={$paneelDelen.has(deel)}
+                      onchange={(event) =>
+                        zetPaneelDeel(deel, event.currentTarget.checked)}
+                    />
+                    <span>{t(PANEEL_TEKST[deel])}</span>
+                  </label>
+                {/if}
+              {/each}
+            </div>
+          </div>
+        {/if}
+      </div>
+    {/if}
   </header>
 
   {#if delen.has("timer")}
@@ -308,7 +339,11 @@
   <div class="dash-grid">
     {#if delen.has("pot")}
     <article class="kaart pot-kaart" aria-labelledby="dashboard-pot-kop">
-      <h2 id="dashboard-pot-kop">{t("dashboard.pot")}</h2>
+      <h2 id="dashboard-pot-kop">
+        <span class="kop-icoon" aria-hidden="true"
+          ><Icoon naam="geld" maat={18} /></span
+        >{t("dashboard.pot")}
+      </h2>
       <p class="pot-groot">{formatteerBedrag(pot)}</p>
       {#if potDoel > 0}
         <p class="meta">
@@ -336,7 +371,9 @@
         >{samenvatting.actief ? t("dashboard.nu") : t("dashboard.volgende")}</span
       >
       <h2 id="dashboard-nu-kop">
-        {samenvatting.actief?.naam ??
+        <span class="kop-icoon" aria-hidden="true"
+          ><Icoon naam="play" maat={18} /></span
+        >{samenvatting.actief?.naam ??
           samenvatting.volgende?.naam ??
           t("dashboard.geenActief")}
       </h2>
@@ -364,7 +401,11 @@
 
     {#if delen.has("spelers")}
     <article class="kaart spelers-kaart" aria-labelledby="dashboard-spelers-kop">
-      <h2 id="dashboard-spelers-kop">{t("dashboard.spelers")}</h2>
+      <h2 id="dashboard-spelers-kop">
+        <span class="kop-icoon" aria-hidden="true"
+          ><Icoon naam="personen" maat={18} /></span
+        >{t("dashboard.spelers")}
+      </h2>
       <SpelersLijst
         variant="groot"
         label={t("dashboard.spelers")}
@@ -386,7 +427,9 @@
       aria-labelledby="dashboard-penningmeester-kop"
     >
       <h2 id="dashboard-penningmeester-kop">
-        {t("spel.spellen.dashboard.penningmeester")}
+        <span class="kop-icoon" aria-hidden="true"
+          ><Icoon naam="geld" maat={18} /></span
+        >{t("spel.spellen.dashboard.penningmeester")}
       </h2>
       <p class="beheer-naam">
         {penningmeester || t("spel.spellen.dashboard.geenPenningmeester")}
@@ -409,7 +452,9 @@
       aria-labelledby="dashboard-spellen-afvallers-kop"
     >
       <h2 id="dashboard-spellen-afvallers-kop">
-        {t("spel.spellen.dashboard.afvallers")}
+        <span class="kop-icoon" aria-hidden="true"
+          ><Icoon naam="kruis" maat={18} /></span
+        >{t("spel.spellen.dashboard.afvallers")}
       </h2>
       {#if alleAfvallers.length > 0}
         <ul class="afvallers-lijst">
@@ -449,6 +494,7 @@
     id="dashboard-opdrachten-kop"
     titel={t("dashboard.opdrachten")}
     boven={t("modus.spelen")}
+    icoon="lijst"
     acties={dashboardOpdrachtenActies}
   >
     {#if samenvatting.opdrachten.length === 0}
@@ -504,6 +550,7 @@
   </Paneel>
   {/if}
 
+  {#if delen.has("acties")}
   <div class="acties">
     <Tooltip tekst={t("dashboard.bewerk.uitleg")}>
       <button class="knop" type="button" onclick={onBewerk}>
@@ -517,26 +564,35 @@
       {t("dashboard.afronden")}
     </button>
   </div>
+  {/if}
 </section>
 
 <style>
   .dashboard {
     display: grid;
-    gap: 2rem;
+    gap: 2.5rem;
     min-inline-size: 0;
     margin-block-end: 2.75rem;
   }
 
   .dashboard-kop {
     display: grid;
-    gap: 0.65rem;
-    max-inline-size: 52rem;
+    gap: 1rem;
+    min-inline-size: 0;
   }
 
   h1 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     margin: 0;
     font-size: clamp(2rem, 5vw, 2.8rem);
     line-height: 1.1;
+  }
+
+  .pagina-icoon {
+    display: inline-flex;
+    color: var(--thema-accent);
   }
 
   h2 {
@@ -547,7 +603,7 @@
   .titelrij {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     gap: 0.5rem 0.9rem;
     min-inline-size: 0;
   }
@@ -564,31 +620,55 @@
     overflow-wrap: anywhere;
   }
 
-  .delen {
-    max-inline-size: 42rem;
-    min-inline-size: 0;
+  .chip--knop {
+    margin-inline-start: auto;
+    min-block-size: 2.6rem;
+    padding: 0.3rem 0.8rem;
+    gap: 0.55rem;
+    border-color: var(--thema-accent);
+    background: var(--thema-accent-zacht);
+    color: var(--thema-tekst);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition:
+      background-color 0.18s ease,
+      border-color 0.18s ease;
   }
 
-  .delen summary {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 2.75rem;
-    padding: 0.3rem 0.8rem;
+  .chip--knop:hover {
+    border-color: var(--thema-tekst);
+  }
+
+  .chip--knop[aria-expanded="true"] {
+    border-color: var(--thema-accent);
+    background: var(--thema-accent);
+    color: var(--thema-accent-tekst);
+  }
+
+  .delen {
+    display: grid;
+    gap: 1rem;
+    max-inline-size: 52rem;
+    min-inline-size: 0;
+    padding: 1rem 1.15rem;
     border: 1px solid var(--thema-lijn);
-    border-radius: 999px;
+    border-radius: 0.75rem;
+    background: var(--thema-paneel);
+  }
+
+  .delen-uitleg {
+    margin: 0;
     color: var(--thema-tekst-zwak);
     font-size: 0.9rem;
-    cursor: pointer;
-  }
-
-  .delen[open] summary {
-    color: var(--thema-tekst);
+    line-height: 1.5;
   }
 
   .delen-groep {
     display: grid;
-    gap: 0.25rem;
-    margin-block-start: 0.85rem;
+    gap: 0.5rem;
+    margin-block-start: 1rem;
   }
 
   .delen-kop {
@@ -599,22 +679,43 @@
   }
 
   .delen-lijst {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.35rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.35rem 1rem;
   }
 
   .deel {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 0.5rem;
     min-block-size: 2.75rem;
+    min-inline-size: 0;
+  }
+
+  .deel input {
+    flex: 0 0 auto;
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    margin: 0;
+    accent-color: var(--thema-accent);
+  }
+
+  .deel span {
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .kop-icoon {
+    display: inline-flex;
+    margin-inline-end: 0.45rem;
+    color: var(--thema-accent);
+    vertical-align: -0.1em;
   }
 
   .dash-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-    gap: 1.75rem;
+    gap: 1.25rem;
     align-items: start;
   }
 
@@ -774,6 +875,12 @@
   }
 
   @media (max-width: 640px) {
+    .chip--knop {
+      margin-inline-start: 0;
+      inline-size: 100%;
+      justify-content: center;
+    }
+
     .opdrachten li {
       grid-template-columns: auto minmax(0, 1fr);
     }

@@ -78,6 +78,7 @@
   klasse="galerij"
   id="galerij-kop"
   titel={t("pakket.galerij.titel")}
+  icoon="trofee"
   standaardDicht
 >
   <p class="stappenplan">{t("pakket.stap.intro")}</p>

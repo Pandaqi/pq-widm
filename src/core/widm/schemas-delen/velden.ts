@@ -64,6 +64,9 @@ export const PAKKET_VELDEN: Record<string, VeldDef> = {
   thema: tekst("Thema", {
     help: "De naam van het thema, bijvoorbeeld basis of trol.",
   }),
+  digitaletools: jaNee("Digitale tools", undefined, {
+    help: "Zet aan voor de lobby, deelnemerslijst en verbinding. Laat uit voor een handmatige avond.",
+  }),
   spelleider: tekst("Spelleider", {
     help: "De naam van de spelleider.",
   }),

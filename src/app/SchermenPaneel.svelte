@@ -251,6 +251,7 @@
   id="schermen-kop"
   titel={t("schermen.titel")}
   boven={t("schermen.meta")}
+  icoon="paneel"
   uitleg={t("schermen.intro")}
   acties={schermenActies}
 >

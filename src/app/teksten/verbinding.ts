@@ -47,7 +47,9 @@ export const verbindingTeksten = {
   "verbinding.transport.broadcast": "Lokaal gedeeld",
   "verbinding.transport.trystero": "Via het netwerk",
   "verbinding.transport.geen": "Nog geen transport",
-  "verbinding.diagnose.titel": "Verbinding",
+  "verbinding.diagnose.titel": "Verbindingsstatus",
+  "verbinding.diagnose.uitleg":
+    "Bekijk het transport, de deelnemers en de berichten. Je kunt de verbinding hier ook opnieuw starten.",
   "verbinding.diagnose.transport": "Transport: {transport}",
   "verbinding.diagnose.peers": "Deelnemers: {aantal}",
   "verbinding.diagnose.berichten":

@@ -1,8 +1,8 @@
 name: Release
 
 # Manual release: bumps the version, commits and tags it, publishes to npm, and opens a GitHub
-# release. Nothing else releases: pushing to main never publishes. Run it from
-# Actions -> Release -> Run workflow, on the default branch.
+# release. The site publishes automatically when the repository updates; this workflow does not
+# publish it. Run it from Actions -> Release -> Run workflow, on the default branch.
 #
 # One-time setup, in this repository: Settings -> Secrets and variables -> Actions -> New repository
 # secret named `NPM_TOKEN`. A granular npm access token with "Read and write" on this package is
@@ -22,7 +22,7 @@ on:
 
 permissions:
   contents: write # push the version commit and tag, create the release
-  actions: write # start the deploy and docs workflows
+  actions: write # start the docs workflow
 
 concurrency:
   group: release
@@ -155,11 +155,11 @@ jobs:
             "dist/pq-widm-tools.zip#The loose offline tools" \
             "dist/SHA256SUMS.txt#Checksums"
 
-      # The push above uses the workflow token, so it starts no other workflow. The site and the docs
-      # are published here instead. A failure is a warning: the release itself is done.
-      - name: Start the site and docs publishes
+      # The site publishes automatically when the repository updates. The push above uses the
+      # workflow token, so it starts no other workflow; the docs publish is started here instead.
+      # A failure is a warning: the release itself is done.
+      - name: Start the docs publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh workflow run deploy.yml --ref "${{ github.event.repository.default_branch }}" || echo "::warning::The site deploy did not start. Start the Deploy workflow by hand."
           gh workflow run docs.yml --ref "${{ github.event.repository.default_branch }}" || echo "::warning::The docs build did not start. Start the Documentatie workflow by hand."

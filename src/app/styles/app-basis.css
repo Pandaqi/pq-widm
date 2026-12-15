@@ -192,25 +192,6 @@ html[data-heeft-logo] .merk-logo {
   display: inline-block;
 }
 
-.taal-kiezer {
-  display: inline-flex;
-  align-items: center;
-  margin-left: auto;
-  min-width: 0;
-}
-
-.taal-kiezer select {
-  max-inline-size: 7.5rem;
-  min-width: 0;
-  padding: 0.35rem 0.4rem;
-  border: 1px solid var(--thema-lijn);
-  border-radius: 0.4rem;
-  background: var(--thema-paneel);
-  color: var(--thema-tekst);
-  font: inherit;
-  font-size: 0.8rem;
-}
-
 .visueel-verborgen {
   position: absolute;
   inline-size: 1px;

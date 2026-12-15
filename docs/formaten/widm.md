@@ -155,6 +155,7 @@ een subkop is hier een fout.
 | `Naam` | tekst | ja | Naam van de avond |
 | `Versie` | getal | nee | Formaatversie; nu `1` |
 | `Thema` | tekst | nee | Naam van het thema; standaard `basis` |
+| `DigitaleTools` | ja/nee | nee | Lobby, deelnemerslijst en verbinding aan; standaard `Nee` |
 | `Spelleider` | tekst | nee | Naam van de organisator |
 | `Beschrijving` | tekstblok | nee | Korte uitleg |
 | `AantalSpelers` | getal | nee | Verwacht aantal; een afwijking is een waarschuwing |

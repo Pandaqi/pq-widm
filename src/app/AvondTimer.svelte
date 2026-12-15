@@ -6,6 +6,7 @@
     type AvondTimer,
   } from "../core/avondtimer";
   import { restMs, verstrekenMs } from "../core/timer";
+  import Icoon from "./Icoon.svelte";
   import "./teksten/avondtimer";
   import "./teksten/avondtimer-en-lader";
 
@@ -94,7 +95,11 @@
 <section class="avondtimer" aria-labelledby="avondtimer-kop">
   <div class="kop">
     <span class="meta">{t("avondtimer.meta")}</span>
-    <h2 id="avondtimer-kop">{t("avondtimer.titel")}</h2>
+    <h2 id="avondtimer-kop">
+      <span class="kop-icoon" aria-hidden="true"
+        ><Icoon naam="klok" maat={18} /></span
+      >{t("avondtimer.titel")}
+    </h2>
   </div>
 
   {#if timer}
@@ -223,8 +228,16 @@
   }
 
   h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
     margin: 0;
     font-size: clamp(1.2rem, 2.6vw, 1.45rem);
+  }
+
+  .kop-icoon {
+    display: inline-flex;
+    color: var(--thema-accent);
   }
 
   .klokvak {

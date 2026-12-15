@@ -190,6 +190,7 @@
   id="code-paneel-kop"
   titel={t("code.titel")}
   boven={t("code.meta")}
+  icoon="code"
   uitleg={t("code.intro")}
   acties={codeActies}
 >

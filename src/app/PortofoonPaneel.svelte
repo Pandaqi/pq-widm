@@ -96,6 +96,7 @@
   id="portofoon-kop"
   titel={t("portofoon.paneel.titel")}
   boven={t("portofoon.meta")}
+  icoon="verbinding"
 >
   {#if portofoons.length === 0}
     <p>{t("portofoon.paneel.leeg")}</p>

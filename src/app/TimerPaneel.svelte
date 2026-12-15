@@ -199,6 +199,7 @@
   id="timer-kop"
   titel={t("timerpaneel.titel")}
   boven={t("timerpaneel.meta")}
+  icoon="klok"
   uitleg={t("timerpaneel.intro")}
   acties={timerActies}
 >

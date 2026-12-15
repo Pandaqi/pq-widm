@@ -137,6 +137,11 @@ export interface WidmPakket {
   taal?: string;
   /** Pakketten met dezelfde groep horen bij elkaar als taalvarianten. */
   groep?: string;
+  /**
+   * Zet de digitale lobby, deelnemerslijst en verbinding aan. Zonder deze
+   * sleutel staat alles uit en werkt de avond volledig handmatig.
+   */
+  digitaleTools?: boolean;
   spelers: WidmSpeler[];
   mol?: string;
   opdrachten: WidmOpdracht[];

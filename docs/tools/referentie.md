@@ -25,6 +25,7 @@ gebruikt en kijk in de tabel. Een voorbeeld staat eronder.
 | `Naam` | tekst | ja | geen | geen |
 | `Versie` | getal | nee | geen | geen |
 | `Thema` | tekst | nee | geen | geen |
+| `DigitaleTools` | jaNee | nee | geen | geen |
 | `Spelleider` | tekst | nee | geen | geen |
 | `Hostcode` | tekst | nee | geen | geen |
 | `Beschrijving` | tekstblok | nee | geen | geen |

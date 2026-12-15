@@ -22,9 +22,10 @@
     record: PakketRecord;
     onStart: (config: SessieStartConfig) => void;
     onAnnuleer: () => void;
+    onDigitaleTools?: (aan: boolean) => void;
   }
 
-  let { record, onStart, onAnnuleer }: Props = $props();
+  let { record, onStart, onAnnuleer, onDigitaleTools }: Props = $props();
 
   const STAPPEN = [
     "sessie.start.stap.pakket",
@@ -52,6 +53,7 @@
     ),
   );
   let themaFout = $state("");
+  let digitaleTools = $derived(record.pakket.digitaleTools === true);
 
   const THEMAS = $derived.by(() => {
     const keuzes = STANDAARD_IDS.map((id) => ({
@@ -154,6 +156,19 @@
           {t("hub.pakket.controle", { aantal: record.diagnoses.length })}
         </p>
       {/if}
+      <label class="sessie-digitaal">
+        <input
+          type="checkbox"
+          aria-label={t("sessie.start.digitaal")}
+          checked={digitaleTools}
+          onchange={(event) =>
+            onDigitaleTools?.(event.currentTarget.checked)}
+        />
+        <span class="sessie-digitaal-tekst">
+          <strong>{t("sessie.start.digitaal")}</strong>
+          <span>{t("sessie.start.digitaal.uitleg")}</span>
+        </span>
+      </label>
     {:else if stap === 2}
       <h2>{t("sessie.start.stap.spelers")}</h2>
       <p class="sessie-help">{t("sessie.start.spelersHelp")}</p>
@@ -236,6 +251,13 @@
         <li>{t("sessie.start.controle.thema", { naam: THEMAS.find((keuze) => keuze.id === thema)?.naam ?? thema })}</li>
         <li>{t("sessie.start.controle.opdrachten", { aantal: record.pakket.opdrachten.length })}</li>
         <li>
+          {t("sessie.start.controle.digitaal", {
+            status: digitaleTools
+              ? t("sessie.start.digitaal.aan")
+              : t("sessie.start.digitaal.uit"),
+          })}
+        </li>
+        <li>
           {record.geladen
             ? t("sessie.start.controle.code")
             : record.code ||
@@ -298,7 +320,7 @@
       </button>
     {:else}
       <button
-        class="knop knop--primair"
+        class="knop knop--primair sessie-start-knop"
         type="button"
         disabled={!stapOk || fouten.length > 0 || !codeKlaar}
         onclick={start}
@@ -383,6 +405,34 @@
     padding: 0.6rem 0.8rem;
     border-left: 3px solid var(--thema-waarschuwing);
     background: var(--thema-paneel-2);
+  }
+
+  .sessie-digitaal {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    min-inline-size: 0;
+    cursor: pointer;
+  }
+
+  .sessie-digitaal input {
+    flex: 0 0 auto;
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    margin: 0.15rem 0 0;
+    accent-color: var(--thema-accent);
+  }
+
+  .sessie-digitaal-tekst {
+    display: grid;
+    gap: 0.15rem;
+    min-inline-size: 0;
+    line-height: 1.5;
+  }
+
+  .sessie-digitaal-tekst span {
+    color: var(--thema-tekst-zwak);
+    font-size: 0.9rem;
   }
 
   .sessie-spelers {
@@ -516,5 +566,12 @@
     flex-wrap: wrap;
     gap: 0.5rem;
     justify-content: flex-end;
+  }
+
+  .sessie-start-knop {
+    flex: 1 1 100%;
+    inline-size: 100%;
+    min-block-size: 3.5rem;
+    font-size: 1.05rem;
   }
 </style>

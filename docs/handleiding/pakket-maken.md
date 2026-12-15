@@ -33,6 +33,24 @@ werkend skelet.
 Daarna kun je verder werken in de editor. De wizard maakt een skelet, geen
 volledig verhaal.
 
+## Online of handmatig spelen
+
+De digitale lobby staat standaard uit. Dat is bewust: de meeste avonden kun je
+volledig handmatig doen, met spelers die je zelf invoert en een pot die je zelf
+bijhoudt. Lobby, deelnemerslijst, kamercode en verbinding blijven dan weg.
+
+Wil je wel met telefoons of schermen spelen? Zet **Digitale lobby** aan op de
+pakketpagina of in stap 1 van de startwizard. In de tekst zet je:
+
+```text
+# Pakket
+Naam => Mijn avond
+DigitaleTools => Ja
+```
+
+Zonder deze regel, of met `DigitaleTools => Nee`, blijft alles digitaal uit.
+Je kunt de keuze later altijd aanpassen.
+
 ## Het kleinste werkende pakket
 
 Dit is genoeg voor een geldig pakket:

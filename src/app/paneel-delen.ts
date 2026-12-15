@@ -1,9 +1,12 @@
 /**
  * De panelen op de spelleiderpagina. De keuze hoort bij dit apparaat en
- * blijft bewaard. Standaard staat elk paneel aan, zodat niemand een
- * hulpmiddel kwijtraakt. De onderdelenbalk zet ze uit.
+ * blijft bewaard. Standaard staan alleen de lobby en de deelnemers aan.
+ * Zo zie je bij de start niets wat je nog niet nodig hebt.
  */
 export const PANEEL_DELEN = [
+  "lobby",
+  "deelnemers",
+  "fallback",
   "spelleider",
   "timer",
   "code",
@@ -14,12 +17,11 @@ export const PANEEL_DELEN = [
   "test",
   "executie",
   "herinneringen",
-  "deelnemers",
 ] as const;
 
 export type PaneelDeel = (typeof PANEEL_DELEN)[number];
 
-export const STANDAARD_PANEEL_DELEN: PaneelDeel[] = [...PANEEL_DELEN];
+export const STANDAARD_PANEEL_DELEN: PaneelDeel[] = ["lobby", "deelnemers"];
 
 const ALLE_DELEN = new Set<string>(PANEEL_DELEN);
 

@@ -15,6 +15,8 @@ import type { SpelleiderDefinitie, SpelleiderSessie, SpelleiderUitslag } from ".
 import type { SpelleiderActie } from "./spelleider-sessie";
   export interface SpelleiderProps {
     sessie: WidmSessieBestand | null;
+    /** De lobby, deelnemerslijst en verbinding zijn aan. */
+    digitaal: boolean;
     alleenLokaal: boolean;
     toonKamercode: boolean;
     onActie: (actie: SessieActie) => void;

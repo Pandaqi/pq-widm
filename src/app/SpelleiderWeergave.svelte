@@ -7,8 +7,12 @@
   import type { SpelleiderContext } from "./spelleider-context";
   import SpelleiderPanelen from "./SpelleiderPanelen.svelte";
   import Paneel from "./Paneel.svelte";
+  import Icoon from "./Icoon.svelte";
   import { paneelDelen } from "./paneel-keuze";
-  let { ctx }: { ctx: SpelleiderContext } = $props();
+  let {
+    ctx,
+    digitaal = true,
+  }: { ctx: SpelleiderContext; digitaal?: boolean } = $props();
   let {
   sessie,
   alleenLokaal,
@@ -194,10 +198,18 @@
   } = $derived(ctx);
 </script>
 
-<section class="spelleider-pagina" aria-labelledby="lobby-kop">
-  <h2 id="lobby-kop">{t("verbinding.titel")}</h2>
-
+<section
+  class="spelleider-pagina"
+  aria-labelledby={digitaal ? "lobby-kop" : undefined}
+  aria-label={digitaal ? undefined : t("dashboard.paneel.spelleider")}
+>
   {#if !sessie}
+    {#if digitaal}
+    <h2 id="lobby-kop" class="lobby-kop">
+      <span class="kop-icoon" aria-hidden="true"
+        ><Icoon naam="verbinding" maat={22} /></span
+      >{t("verbinding.titel")}
+    </h2>
     <section class="kaart" aria-labelledby="geen-sessie-kop">
       <h2 id="geen-sessie-kop">{t("verbinding.geenSessie.titel")}</h2>
       <p>{t("verbinding.geenSessie.tekst")}</p>
@@ -207,7 +219,14 @@
         onclick={(event) => volgLink(event, { naam: "hub" })}
       >{t("verbinding.geenSessie.knop")}</a>
     </section>
+    {/if}
   {:else}
+    {#if digitaal && $paneelDelen.has("lobby")}
+    <h2 id="lobby-kop" class="lobby-kop">
+      <span class="kop-icoon" aria-hidden="true"
+        ><Icoon naam="verbinding" maat={22} /></span
+      >{t("verbinding.titel")}
+    </h2>
     <div class="lobby-status">
       <span class="chip">{t("verbinding.sessie.status", { status: sessieStatus })}</span>
       <span class="chip" class:is-warn={status === "verzwakt" || status === "verbroken"}>
@@ -226,6 +245,7 @@
         id="kamer-kop"
         titel={t("verbinding.kamer.titel")}
         uitleg={t("verbinding.kamer.uitleg")}
+        icoon="code"
       >
         <p class="kamer-code" aria-label={t("verbinding.kamer.label", { code: kamerId })}>
           {kamerId}
@@ -256,10 +276,12 @@
     {/if}
 
     {#if testModus !== "los" && $paneelDelen.has("deelnemers")}
-      <section class="kaart" aria-labelledby="deelnemers-kop">
-        <span class="meta">{t("verbinding.deelnemers.titel")}</span>
-        <h2 id="deelnemers-kop">{t("verbinding.deelnemers.titel")}</h2>
-
+      <Paneel
+        klasse="kaart deelnemers-paneel"
+        id="deelnemers-kop"
+        titel={t("verbinding.deelnemers.titel")}
+        icoon="personen"
+      >
         {#if wachtrij.length > 0}
           <h3>{t("verbinding.deelnemers.wacht")}</h3>
           <ul class="deelnemers">
@@ -307,46 +329,58 @@
         {:else}
           <p class="meta">{t("verbinding.proef.leeg")}</p>
         {/if}
-      </section>
+      </Paneel>
+    {/if}
     {/if}
 
     <SpelleiderPanelen {ctx} />
 
-    <section class="kaart lobby-fallback" aria-labelledby="fallback-kop">
-      <span class="meta">{t("verbinding.fallback.titel")}</span>
-      <h2 id="fallback-kop">{t("verbinding.fallback.titel")}</h2>
-      <p>{t("verbinding.fallback.tekst")}</p>
-      <div class="acties">
-        <button class="knop" type="button" onclick={() => bestandInvoer?.click()}>
-          {t("verbinding.fallback.knop")}
-        </button>
-        <input
-          bind:this={bestandInvoer}
-          class="bestand-invoer"
-          type="file"
-          accept={IMPORT_ACCEPT}
-          tabindex="-1"
-          aria-hidden="true"
-          onchange={kiesBestand}
-        />
-        {#if sessie.status === "actief"}
-          <button class="knop" type="button" onclick={() => onActie("pauzeer")}>
-            {t("sessie.paneel.pauzeer")}
+    {#if digitaal && $paneelDelen.has("fallback")}
+      <Paneel
+        klasse="kaart lobby-fallback"
+        id="fallback-kop"
+        titel={t("verbinding.fallback.titel")}
+        icoon="verbinding"
+      >
+        <p>{t("verbinding.fallback.tekst")}</p>
+        <div class="acties">
+          <button class="knop" type="button" onclick={() => bestandInvoer?.click()}>
+            {t("verbinding.fallback.knop")}
           </button>
-        {:else if sessie.status === "gepauzeerd"}
-          <button class="knop" type="button" onclick={() => onActie("hervat")}>
-            {t("sessie.paneel.hervat")}
-          </button>
-        {/if}
-      </div>
-    </section>
+          <input
+            bind:this={bestandInvoer}
+            class="bestand-invoer"
+            type="file"
+            accept={IMPORT_ACCEPT}
+            tabindex="-1"
+            aria-hidden="true"
+            onchange={kiesBestand}
+          />
+          {#if sessie.status === "actief"}
+            <button class="knop" type="button" onclick={() => onActie("pauzeer")}>
+              {t("sessie.paneel.pauzeer")}
+            </button>
+          {:else if sessie.status === "gepauzeerd"}
+            <button class="knop" type="button" onclick={() => onActie("hervat")}>
+              {t("sessie.paneel.hervat")}
+            </button>
+          {/if}
+        </div>
+      </Paneel>
+    {/if}
 
   {/if}
 </section>
 
-{#if sessie}
-  <details class="verbinding-diagnose">
-    <summary>{t("verbinding.diagnose.titel")}</summary>
+{#if sessie && digitaal}
+  <Paneel
+    klasse="verbinding-diagnose"
+    id="verbinding-status-kop"
+    titel={t("verbinding.diagnose.titel")}
+    uitleg={t("verbinding.diagnose.uitleg")}
+    icoon="verbinding"
+    standaardDicht
+  >
     {#if diagnose}
       <p>
         {t("verbinding.diagnose.transport", {
@@ -383,5 +417,5 @@
     {:else}
       <p>{t("verbinding.status.offline")}</p>
     {/if}
-  </details>
+  </Paneel>
 {/if}

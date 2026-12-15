@@ -2,7 +2,7 @@
 
 Je hebt de avond gebouwd en wilt hem delen, geheel op je eigen server / zonder bestanden uit te hoeven wisselen. 
 
-Deze pagina laat twee routes zien om dat te doen. Daarna lees je hoe je met één knop een nieuwe versie uitbrengt.
+Deze pagina laat de automatische route zien om dat te doen. Daarna lees je hoe je met één knop een nieuwe versie uitbrengt.
 
 Ik gebruik mijn eigen adres (`widm.pandaqi.com`) als voorbeeld, maar het werkt natuurlijk met elke domeinnaam. 
 
@@ -46,30 +46,19 @@ Er is bewust geen Content-Security-Policy. Pakketten mogen eigen code en stijl
 meenemen. Een strikte policy zou dat breken. De vertrouwensvraag bij het
 importeren is de grens.
 
-## De route met GitHub Actions
+## Publiceren
 
-De repository heeft een workflow `Deploy` die de site bouwt en met `wrangler`
-naar Cloudflare Pages stuurt. Deze route geeft previews per pull request.
-
-1. Maak een API-token in Cloudflare met de rechten voor **Cloudflare Pages**.
-2. Zet twee repository-secrets: `CLOUDFLARE_API_TOKEN` en
-   `CLOUDFLARE_ACCOUNT_ID`.
-3. Maak een Pages-project met de naam `pq-widm`.
-
-Zonder die twee secrets blijft de workflow groen. Hij bouwt de site, bewaart
-`dist` als artifact en slaat de deploy over met een uitleg in de samenvatting.
-Zo werkt de controle al voordat je Cloudflare koppelt.
+De site publiceert automatisch bij een update van de repository. Cloudflare
+bouwt dan zelf de site. Je hoeft geen aparte deploy-workflow te starten.
 
 Draai de volledige `bun run check` voordat je **Release** start. De bump-commit
-van de release start zelf geen nieuwe **Kwaliteit**-run, omdat GitHub Actions
-geen nieuwe run start voor een push met het eigen token.
-
-Let op: kies één route. Als Cloudflare zelf bouwt en de workflow ook publiceert,
-dan wint de laatste deploy.
+van de release start zelf geen nieuwe run, omdat GitHub Actions geen nieuwe run
+start voor een push met het eigen token.
 
 ## Een nieuwe versie uitbrengen
 
-Een push naar `main` publiceert niets. Je start een release met de hand.
+De site publiceert automatisch bij een update van de repository. Een release
+start je met de hand.
 
 1. Zet de wijziging in `CHANGELOG.md`, in dezelfde commit als de code.
 2. Draai `bun run check` en zorg dat die groen is.
@@ -77,7 +66,6 @@ Een push naar `main` publiceert niets. Je start een release met de hand.
 4. Kies links de workflow **Release**.
 5. Klik op **Run workflow**, kies de branch `main` en kies `patch`, `minor` of
    `major`.
-6. Controleer dat **Kwaliteit** groen is op de commit vóór de release.
 
 De workflow doet daarna het volgende:
 
@@ -91,8 +79,8 @@ De workflow doet daarna het volgende:
   `vX.Y.Z`.
 - Het pakket gaat naar npm als `@pandaqi/pq-widm`.
 - Er komt een GitHub Release met de bestanden.
-- De workflows **Deploy** en **Documentatie** starten, zodat de site en de docs
-  meegaan.
+- De workflow **Documentatie** start, zodat de docs meegaan. De site
+  publiceert automatisch bij de repo-update.
 
 Voor npm heb je één secret nodig: `NPM_TOKEN`. Zonder dat token stopt de run
 meteen met een foutmelding. Zet het token onder Settings → Secrets and
@@ -117,8 +105,7 @@ cookies en er is geen cookiebanner.
 
 ## Technische details
 
-- De workflows staan in `.github/workflows/deploy.yml` en
-  `.github/workflows/release.yml`.
+- De releaseworkflow staat in `.github/workflows/release.yml`.
 - De site gebruikt `https://widm.pandaqi.com` als vaste basis voor de canonical,
   de deelkaart en de sitemap.
 - De docs-publicatie gebruikt `DOCS_BASE`. Zet die repositoryvariabele op `/`

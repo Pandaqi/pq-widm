@@ -41,6 +41,7 @@
     onStartSessie?: (config: SessieStartConfig) => void;
     onKopieer?: (record: PakketRecord) => void;
     onThema?: (id: string) => void;
+    onDigitaleTools?: (aan: boolean) => void;
   }
 
   let {
@@ -50,6 +51,7 @@
     onStartSessie,
     onKopieer,
     onThema,
+    onDigitaleTools,
   }: Props = $props();
   let starten = $state(untrack(() => startDirect));
   let toonTestloop = $state(false);
@@ -58,6 +60,7 @@
   let printBezig = $state(false);
 
   let themaGekozen = $state(false);
+  const digitaleTools = $derived(record.pakket.digitaleTools === true);
   const statusBadge = $derived(pakketStatus(record.pakket));
   const themaActief = $derived(
     themaGekozen ||
@@ -189,6 +192,7 @@
 {#if starten}
   <SessieStart
     {record}
+    onDigitaleTools={onDigitaleTools}
     onStart={(config) => {
       starten = false;
       onStartSessie?.(config);
@@ -242,11 +246,38 @@
     </div>
   </div>
 
+  <Paneel
+    klasse="digitaal-paneel"
+    id="digitaal-kop"
+    titel={t("pakket.digitaal.titel")}
+    icoon="verbinding"
+  >
+    <label class="digitaal-rij">
+      <input
+        type="checkbox"
+        aria-label={t("pakket.digitaal.schakel")}
+        checked={digitaleTools}
+        onchange={(event) =>
+          onDigitaleTools?.(event.currentTarget.checked)}
+      />
+      <span class="digitaal-tekst">
+        <strong>{t("pakket.digitaal.schakel")}</strong>
+        <span class="meta">
+          {digitaleTools
+            ? t("pakket.digitaal.aan")
+            : t("pakket.digitaal.uit")}
+        </span>
+      </span>
+    </label>
+    <p class="meta">{t("pakket.digitaal.uitleg")}</p>
+  </Paneel>
+
   {#if record.themaVoorstel}
     <Paneel
       klasse="thema-voorstel"
       id="thema-voorstel-kop"
       titel={t("pakket.thema.voorstel", { naam: record.themaVoorstel.naam })}
+      icoon="palet"
     >
       <p>{t("pakket.thema.voorstelUitleg")}</p>
       {#if themaActief}
@@ -267,7 +298,7 @@
   {/if}
 
   {#if beeldPaden.length > 0}
-    <Paneel id="beelden-kop" titel={t("pakket.beelden")}>
+    <Paneel id="beelden-kop" titel={t("pakket.beelden")} icoon="oog">
       <p class="meta">{t("pakket.beelden.uitleg")}</p>
       <div class="pakket-beelden">
         {#each beeldPaden as pad (pad)}
@@ -290,6 +321,7 @@
       klasse="diagnoseblok"
       id="diagnoses-kop"
       titel={t("pakket.controle")}
+      icoon="waarschuwing"
     >
       <ol class="diagnoses">
         {#each record.diagnoses.slice(0, 12) as diagnose (diagnose.code + diagnose.regel + diagnose.bericht)}
@@ -315,6 +347,7 @@
       klasse="pakket-spelers-blok"
       id="pakket-spelers-kop"
       titel={t("pakket.spelers")}
+      icoon="personen"
     >
       <div class="pakket-spelers" use:voegPakketKlassen>
         <SpelersLijst
@@ -330,21 +363,28 @@
   {/if}
 
   {#each record.pakket.opdrachten as opdracht (opdracht.id)}
-    <article class="opdracht">
-      <h2>{opdracht.naam}</h2>
+    <Paneel
+      klasse="opdracht"
+      id={`opdracht-${opdracht.id}-kop`}
+      titel={opdracht.naam}
+      icoon="tekst"
+    >
       {#if opdracht.intro}<p class="intro">{opdracht.intro}</p>{/if}
       {#if opdracht.pot !== undefined}
         <p class="meta">{t("pakket.pot", { pot: formatteerGetal(opdracht.pot) })}</p>
       {/if}
 
       {#each opdracht.tools as tool (tool.id)}
-        <div class="toolblok">
-          <h3>
-            {tool.naam}
-            {#if tool.typeNaam.toLowerCase() !== tool.naam.toLowerCase()}
-              <span class="meta">{tool.typeNaam}</span>
-            {/if}
-          </h3>
+        <Paneel
+          klasse="toolblok"
+          id={`tool-${opdracht.id}-${tool.id}-kop`}
+          titel={tool.naam}
+          boven={tool.typeNaam.toLowerCase() !== tool.naam.toLowerCase()
+            ? tool.typeNaam
+            : ""}
+          icoon="gereedschap"
+          niveau={3}
+        >
           {#if tool.records.length > 0}
             <p class="meta">{t("eenheid.record", { aantal: tool.records.length })}</p>
             <ul>
@@ -357,39 +397,46 @@
           {:else}
             <p class="meta">{t("pakket.geenInstellingen")}</p>
           {/if}
-        </div>
+        </Paneel>
       {/each}
-    </article>
+    </Paneel>
   {/each}
 
   {#if record.geladen}
-    <h2>{t("pakket.eigenTools")}</h2>
-    <ul>
-      {#each record.geladen.toolIds as id (id)}
-        {@const tool = record.geladen.metaFor(id)}
-        <li>
-          <a href={`#/tool/${id}`}>{tool.naam}</a>
-          <span> · {tool.blurb}</span>
-        </li>
-      {/each}
-    </ul>
+    <Paneel id="eigen-tools-kop" titel={t("pakket.eigenTools")} icoon="gereedschap">
+      <ul class="eigen-tools">
+        {#each record.geladen.toolIds as id (id)}
+          {@const tool = record.geladen.metaFor(id)}
+          <li>
+            <a href={`#/tool/${id}`}>{tool.naam}</a>
+            <span> · {tool.blurb}</span>
+          </li>
+        {/each}
+      </ul>
+    </Paneel>
   {/if}
 
-  <Paneel klasse="printcentrum" id="print-kop" titel={t("pakket.print.titel")}>
+  <Paneel klasse="printcentrum" id="print-kop" titel={t("pakket.print.titel")} icoon="printer">
     <p>{t("pakket.print.uitleg")}</p>
     <div class="print-knoppen">
       <button class="knop" type="button" disabled={printBezig} onclick={() => print("draaiboek")}>{t("pakket.print.draaiboek")}</button>
       <button class="knop" type="button" disabled={printBezig} onclick={() => print("spelers")}>{t("pakket.print.spelers")}</button>
       <button class="knop" type="button" disabled={printBezig} onclick={() => print("codekaarten")}>{t("pakket.print.codekaarten")}</button>
       <button class="knop" type="button" disabled={printBezig} onclick={() => print("hintkaarten")}>{t("pakket.print.hintkaarten")}</button>
-      <button class="knop" type="button" disabled={printBezig} onclick={() => print("qr")}>{t("pakket.print.qr")}</button>
+      {#if digitaleTools}
+        <button class="knop" type="button" disabled={printBezig} onclick={() => print("qr")}>{t("pakket.print.qr")}</button>
+      {/if}
       <button class="knop" type="button" disabled={printBezig} onclick={() => print("testvel")}>{t("pakket.print.testvel")}</button>
     </div>
   </Paneel>
 
   <div class="acties">
     {#if onStartSessie}
-      <button class="knop knop--primair" type="button" onclick={() => (starten = true)}>
+      <button
+        class="knop knop--primair pakket-start"
+        type="button"
+        onclick={() => (starten = true)}
+      >
         {t("sessie.start.start")}
       </button>
     {/if}

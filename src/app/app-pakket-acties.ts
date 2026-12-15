@@ -2,7 +2,7 @@ import { bestandsnaamVoor } from "../core/bestandsnamen";
 import type { GeladenPakket } from "../core/package-runtime";
 import type { PakketRecord } from "./types";
 import { t } from "../core/i18n";
-import { parseWidm } from "../core/widm";
+import { parseWidm, zetDigitaleTools as zetDigitaleToolsInTekst } from "../core/widm";
 import { VOORBEELD_WIDM } from "../core/widm/voorbeeld";
 import { pauzeerAndereActieve } from "../core/sessie/cyclus";
 import { voegResultaatToe } from "../core/formaten";
@@ -380,6 +380,28 @@ export function wijzigConcept(tekst: string): void {
   const resultaat = parseWidm(tekst);
   app.pakketten = app.pakketten.map((pakket) =>
     pakket.id === concept.id
+      ? {
+          ...pakket,
+          tekst,
+          pakket: resultaat.pakket,
+          diagnoses: resultaat.diagnoses,
+        }
+      : pakket,
+  );
+  if (!bewaarPakketten(app.pakketten)) app.opslagFoutPakketten = true;
+}
+
+export function zetDigitaleTools(aan: boolean): void {
+  const id = app.route.naam === "pakket" ? app.route.id : app.actiefPakketId;
+  const record = id ? app.vindPakket(id) : app.actiefPakket;
+  if (!record) return;
+
+  const tekst = zetDigitaleToolsInTekst(record.tekst, aan);
+  if (tekst === record.tekst) return;
+
+  const resultaat = parseWidm(tekst);
+  app.pakketten = app.pakketten.map((pakket) =>
+    pakket.id === record.id
       ? {
           ...pakket,
           tekst,

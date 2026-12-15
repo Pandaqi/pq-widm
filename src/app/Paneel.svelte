@@ -3,6 +3,8 @@
   import { t } from "../core/i18n";
   import { docsVoorKop, docsVoorRoute } from "./docs-links";
   import { leesInstellingen } from "./instellingen";
+  import Icoon from "./Icoon.svelte";
+  import type { IcoonNaam } from "./iconen";
   import {
     bewaarPaneelStand,
     huidigePaneelSleutels,
@@ -21,6 +23,8 @@
     paneelId?: string;
     /** Extra klassen voor de section. */
     klasse?: string;
+    /** Icoon voor de titel. Zo zie je meteen wat dit paneel doet. */
+    icoon?: IcoonNaam;
     /** Uitleg die achter de vraagknop verdwijnt. */
     uitleg?: string;
     /** Documentatielink achter de uitleg. */
@@ -42,6 +46,7 @@
     id,
     paneelId,
     klasse = "",
+    icoon,
     uitleg = "",
     docs = "",
     standaardDicht = false,
@@ -140,6 +145,11 @@
         id={id}
         aria-labelledby={id ? `${id}-titel` : undefined}
       >
+        {#if icoon}
+          <span class="paneel-icoon" aria-hidden="true"
+            ><Icoon naam={icoon} maat={niveau === 3 ? 18 : 22} /></span
+          >
+        {/if}
         <span id={id ? `${id}-titel` : undefined}>{titel}</span>
         {#if uitleg}
           <span class="paneel-tip paneel-tip--titel">
@@ -180,3 +190,25 @@
     {@render children()}
   </div>
 </section>
+
+<style>
+  .paneel-kop h2 {
+    margin: 0;
+    font-size: clamp(1.4rem, 3vw, 1.75rem);
+    line-height: 1.2;
+  }
+
+  .paneel-kop h3 {
+    margin: 0;
+    font-size: clamp(1.15rem, 2.4vw, 1.3rem);
+    line-height: 1.2;
+  }
+
+  .paneel-icoon {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-end: 0.5rem;
+    color: var(--thema-accent);
+    vertical-align: -0.12em;
+  }
+</style>

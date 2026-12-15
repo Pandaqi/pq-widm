@@ -80,7 +80,8 @@ export function proefSessie(): WidmSessieBestand {
     appVersie: "0.1.0",
     pakket: {
       naam: "Testpakket",
-      tekst: "# Testpakket\nNaam => Testpakket\n",
+      tekst:
+        "# Pakket\nNaam => Testpakket\nDigitaleTools => Ja\n",
       thema: "basis",
     },
     spelers: [
@@ -114,6 +115,30 @@ export async function seedSessie(page: Page): Promise<void> {
   }, sessie);
   await seedAlleenLokaal(page);
 }
+/** Zet alle panelen van de spelleiderpagina aan. */
+export async function seedAllePanelen(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "pqwidm:v1:paneel-delen",
+      JSON.stringify([
+        "lobby",
+        "deelnemers",
+        "fallback",
+        "spelleider",
+        "timer",
+        "code",
+        "mol",
+        "portofoon",
+        "hoofdkwartier",
+        "schermen",
+        "test",
+        "executie",
+        "herinneringen",
+      ]),
+    );
+  });
+}
+
 export async function seedAlleenLokaal(page: Page): Promise<void> {
   await page.addInitScript(() => {
     // Alleen de eerste keer zaaien. Een herlaad mag een keuze van de gebruiker,

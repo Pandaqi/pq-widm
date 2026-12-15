@@ -154,6 +154,7 @@
   id="mol-paneel-kop"
   titel={t("mol.paneel.titel")}
   boven={t("mol.meta")}
+  icoon="oog"
   uitleg={t("mol.paneel.legUit", { naam: "de mol" })}
 >
   {#if definities.length === 0}

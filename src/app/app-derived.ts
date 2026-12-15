@@ -134,6 +134,8 @@ export function maakAfgeleiden(state: AppState) {
     }
   })();
 
+  const sessieDigitaal = sessiePakket?.digitaleTools === true;
+
   const actieveOpdracht = (() => {
     const id = hostSpelleider?.state.actief ?? hostVoortgang?.actief;
     if (!id) return "";
@@ -243,6 +245,7 @@ export function maakAfgeleiden(state: AppState) {
     modus,
     modusNaam: actieveSessie?.naam ?? actiefPakket?.naam ?? "",
     sessiePakket,
+    sessieDigitaal,
     actieveOpdracht,
     toonOnboarding: !state.onboardingGezien && state.sessies.length === 0,
     toegang: rolHeeftToegang(state.rol, state.route),
