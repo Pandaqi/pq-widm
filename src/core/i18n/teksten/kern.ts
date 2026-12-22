@@ -79,6 +79,11 @@ export const kern = {
   "hub.hero.titel.1": "Bereid je",
   "hub.hero.titel.2": "avond voor.",
   "hub.hero.intro": "Spelers, opdrachten en een mol. De app houdt het bij elkaar. Jij bepaalt hoe de avond loopt.",
+  "hub.hero.vraag": "Wie van je vrienden is de mol?",
+  "hub.hero.begin": "Begin hier",
+  "hub.lokker.pakketten": "Je eigen avonden, klaar om te spelen.",
+  "hub.lokker.tools": "Timer, codes, test en meer. Los te gebruiken.",
+  "hub.lokker.galerij": "Kant-en-klare avonden om zo te spelen.",
   "hub.start.titel": "Waar wil je beginnen?",
   "hub.start.intro":
     "Kies een hulpmiddel, een voorbeeld of je eigen pakket. Je kunt overal beginnen.",

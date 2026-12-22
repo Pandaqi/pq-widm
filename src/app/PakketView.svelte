@@ -202,6 +202,7 @@
   />
 {:else}
 <section class="pakket-detail" aria-labelledby="pakket-kop">
+  <div class="pakket-affiche op-nacht">
   <header class="pakket-kop">
     <div class="pakket-badges">
       <span class="badge">{record.bron === "meegeleverd" ? t("pakket.bron.meegeleverd") : t("pakket.bron.import")}</span>
@@ -219,10 +220,6 @@
     {#if record.pakket.beschrijving}<p class="intro">{record.pakket.beschrijving}</p>{/if}
   </header>
 
-  {#if record.bron !== "import" || record.id.startsWith("demo-")}
-    <p class="melding demo-hint">{t("pakket.demoHint")}</p>
-  {/if}
-
   <div class="acties pakket-hoofdacties">
     {#if onStartSessie}
       <button
@@ -239,6 +236,11 @@
     {#if __PQ_EDITOR__}
       <button class="knop" type="button" onclick={bewerk}>{t("pakket.openEditor")}</button>
     {/if}
+  </div>
+
+  {#if record.bron !== "import" || record.id.startsWith("demo-")}
+    <p class="melding demo-hint">{t("pakket.demoHint")}</p>
+  {/if}
   </div>
 
   <div class="pakket-meta">

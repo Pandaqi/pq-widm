@@ -4,6 +4,7 @@
   import type { WidmThemaBestand } from "../core/formaten";
   import {
     SYSTEEMKEUZE,
+    SPEELSE_LETTER,
     fontTokens,
     fontWaarde,
     kleurTokens,
@@ -79,6 +80,7 @@
                 onZet(token.sleutel, zetFontWaarde((event.currentTarget as HTMLSelectElement).value))}
             >
               <option value={SYSTEEMKEUZE}>{t("thema.editor.fontSysteem")}</option>
+              <option value={SPEELSE_LETTER}>{t("thema.editor.fontSpeels")}</option>
               {#each fontKeuzes as familie (familie)}
                 <option value={familie}>{familie}</option>
               {/each}

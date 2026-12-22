@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Mascotte from "./Mascotte.svelte";
   import { t } from "../core/i18n";
   import { toolBlurb, toolNaam } from "../tools/meta-teksten";
   import "./teksten/wizard";
@@ -169,8 +170,16 @@
 {/snippet}
 
 <section class="wizard" aria-labelledby="wizard-kop">
-  <h1 id="wizard-kop">{t("wizard.titel")}</h1>
-  <p class="tool-intro">{t("wizard.intro")}</p>
+  <header class="wizard-kop">
+    <div>
+      <h1 id="wizard-kop">{t("wizard.titel")}</h1>
+      <p class="tool-intro">{t("wizard.intro")}</p>
+    </div>
+    <div class="wizard-mol"><Mascotte /></div>
+  </header>
+  <div class="wizard-voortgang" aria-hidden="true">
+    <span style:width={`${(stap / STAPPEN.length) * 100}%`}></span>
+  </div>
 
   <ol class="wizard-stappen">
     {#each STAPPEN as sleutel, index (sleutel)}
@@ -481,5 +490,62 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 0.5rem;
+  }
+
+  /* Eén rustige kolom in het midden, met zicht op de voortgang. */
+  .wizard {
+    max-inline-size: 46rem;
+    inline-size: 100%;
+    margin-inline: auto;
+  }
+
+  .wizard-kop {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.25rem;
+    padding: 1.25rem clamp(1.25rem, 4vw, 2rem) 0;
+    border-radius: 1.5rem;
+    background: linear-gradient(150deg, var(--nacht-licht), var(--nacht));
+    color: #fff;
+  }
+
+  .wizard-kop > div:first-child {
+    flex: 1;
+    min-inline-size: 0;
+    padding-block-end: 1.25rem;
+  }
+
+  .wizard-kop h1 {
+    margin: 0;
+    color: #fff;
+  }
+
+  .wizard-kop .tool-intro {
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  .wizard-mol {
+    flex: 0 0 clamp(5rem, 22vw, 9rem);
+  }
+
+  .wizard-voortgang {
+    block-size: 0.6rem;
+    border-radius: 999px;
+    background: var(--thema-paneel-2);
+    overflow: hidden;
+  }
+
+  .wizard-voortgang span {
+    display: block;
+    block-size: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--thema-accent), var(--koraal), var(--goud));
+    transition: width 0.3s ease;
+  }
+
+  .wizard-paneel {
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+    border-radius: 1.5rem;
+    box-shadow: var(--zweef);
   }
 </style>

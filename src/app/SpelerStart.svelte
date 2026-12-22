@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from "../core/i18n";
+  import Mascotte from "./Mascotte.svelte";
   import "./teksten/verbinding";
   import "./teksten/verbinding-en-lader";
 
@@ -35,7 +36,8 @@
 </script>
 
 {#if fase === "code"}
-    <form class="kaart speler-form" onsubmit={onKiesCode}>
+    <form class="kaart speler-form op-nacht" onsubmit={onKiesCode}>
+      <div class="speler-mol"><Mascotte /></div>
       <label for="kamer-code">{t("verbinding.speler.code")}</label>
       <input
         id="kamer-code"

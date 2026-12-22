@@ -101,6 +101,7 @@ export const pakkettenTeksten = {
   "pakket.galerij.kopieer": "Kopieer",
   "pakket.galerij.importeer": "Importeer eigen bestand",
   "pakket.galerij.open": "Al geopend",
+  "pakket.galerij.info": "Wat zit erin?",
   "pakket.galerij.meer": "Deze lijst is meegeleverd met de app. Eigen imports staan onderaan bij je pakketten.",
   "pakket.galerij.thema": "thema: {thema}",
   "pakket.galerij.duurOnbekend": "duur onbekend",

@@ -314,7 +314,7 @@ section:has(> .paneel-inklap) {
   outline-offset: 2px;
 }
 
-section.is-ingeklapt > :not(.paneel-kop):not(.paneel-inklap) {
+section.is-ingeklapt > :not(.paneel-kop):not(.paneel-inklap):not(.paneel-lokker) {
   display: none !important;
 }
 

@@ -12,9 +12,18 @@
   --ruimte-m: 1.25rem;
   --ruimte-l: 1.75rem;
   --ruimte-xl: 2.5rem;
-  --rond-s: 0.6rem;
-  --rond-l: 1rem;
-  --zweef: 0 1px 2px rgb(0 0 0 / 0.05), 0 8px 24px rgb(0 0 0 / 0.06);
+  --rond-s: 0.8rem;
+  --rond-l: 1.4rem;
+  --zweef: 0 1px 2px rgb(40 20 90 / 0.06), 0 14px 34px -12px rgb(40 20 90 / 0.18);
+  --goud: #ffc247;
+  --koraal: #ff7a66;
+}
+
+/* De nacht volgt de accentkleur van het thema. */
+:root,
+.app-shell {
+  --nacht: color-mix(in srgb, var(--thema-accent) 30%, #0c0820);
+  --nacht-licht: color-mix(in srgb, var(--thema-accent) 62%, #140c33);
 }
 
 body {
@@ -87,6 +96,13 @@ body {
   border-color: var(--thema-accent);
   background: var(--thema-accent);
   color: var(--thema-accent-tekst);
+  box-shadow: 0 0.25rem 0
+    color-mix(in srgb, var(--thema-accent) 55%, #000);
+}
+
+.knop.knop--primair:active {
+  translate: 0 0.2rem;
+  box-shadow: none;
 }
 
 .knop.knop--primair:hover {
@@ -117,6 +133,32 @@ body {
   border-color: var(--thema-gevaar);
   background: color-mix(in srgb, var(--thema-gevaar) 14%, var(--thema-paneel));
   color: var(--thema-gevaar);
+}
+
+/* Knoppen op een nachtelijk vlak: een lijntje, en goud voor de hoofdactie. */
+.op-nacht .knop {
+  border-color: rgb(255 255 255 / 0.45);
+  background: transparent;
+  color: #fff;
+}
+
+.op-nacht .knop:hover {
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+}
+
+.op-nacht .knop.knop--primair {
+  min-block-size: 3.5rem;
+  border-color: var(--goud);
+  background: var(--goud);
+  color: #1d1230;
+  font-size: 1.15rem;
+  box-shadow: 0 0.3rem 0 #b7791f;
+}
+
+.op-nacht .knop.knop--primair:hover {
+  background: #ffd27a;
+  color: #1d1230;
 }
 
 /* Aan of uit. */

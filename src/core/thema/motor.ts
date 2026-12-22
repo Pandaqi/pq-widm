@@ -5,6 +5,7 @@ import {
 import { normaliseer } from "../widm/normaliseer";
 import { themaVariabelen } from "./css";
 import { isDonker } from "./kleur";
+import { STANDAARD_THEMAS } from "./standaard";
 
 /**
  * De themamotor. Zet tokens als CSS-variabelen op het document, laadt de fonts
@@ -185,7 +186,32 @@ function maakObjectUrl(bytes: Uint8Array, pad: string): string {
  * weer opruimt. Een ongeldig thema komt hier nooit: de parser en de editor
  * houden dat tegen.
  */
+let merkletterGeladen = false;
+
+/**
+ * Het standaardthema schrijft in "PQ Recursive". Die letter zit al in het
+ * ingebouwde thema Klassiek, dus we gebruiken dezelfde bytes en niet een kopie.
+ */
+function laadMerkletter(): void {
+  if (merkletterGeladen || typeof FontFace === "undefined" || !document.fonts) return;
+  merkletterGeladen = true;
+  const bron = STANDAARD_THEMAS.find((thema) => thema.id === "widm")?.bestanden;
+  for (const [naam, gewicht] of [
+    ["Regular", "100 600"],
+    ["Black", "601 1000"],
+  ] as const) {
+    const data = bron?.[`fonts/Recursive-${naam}.woff2`];
+    if (!data) continue;
+    const bytes = Uint8Array.from(atob(data), (teken) => teken.charCodeAt(0));
+    const face = new FontFace("PQ Recursive", bytes, { weight: gewicht });
+    document.fonts.add(face);
+    // Lukt het niet, dan blijft de systeemletter staan.
+    face.load().catch(() => {});
+  }
+}
+
 export function pasThemaToe(thema: WidmThemaBestand): ThemaToepassing {
+  if (typeof document !== "undefined") laadMerkletter();
   const wortel = document.documentElement;
   const variabelen = themaVariabelen(thema);
 

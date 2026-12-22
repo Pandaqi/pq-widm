@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { themaNaam } from "./thema-hulp";
   import { t } from "../core/i18n";
   import {
     filterPakketten,
@@ -79,6 +80,7 @@
   id="galerij-kop"
   titel={t("pakket.galerij.titel")}
   icoon="trofee"
+  lokker={t("hub.lokker.galerij")}
   standaardDicht
 >
   <p class="stappenplan">{t("pakket.stap.intro")}</p>
@@ -160,6 +162,17 @@
       {#each zichtbaar as kaart (kaart.id)}
         {@const status = pakketStatus(kaart)}
         <article class="galerij-kaart">
+          <div class={`galerij-omslag galerij-omslag--${stapVan(kaart)}`}>
+            <span class="galerij-duur">{duurTekst(kaart.duur)}</span>
+            <Icoon
+              naam={stapVan(kaart) === 1
+                ? "toevoegen"
+                : stapVan(kaart) === 2
+                  ? "gereedschap"
+                  : "trofee"}
+              maat={54}
+            />
+          </div>
           <div class="galerij-badges">
             {#if stapVan(kaart) > 0}
               <span class="badge badge--stap">
@@ -195,11 +208,11 @@
             {t("eenheid.speler", { aantal: kaart.spelers })}
             <span aria-hidden="true">·</span>
             {t("eenheid.opdracht", { aantal: kaart.opdrachten })}
-            <span aria-hidden="true">·</span>
-            {duurTekst(kaart.duur)}
           </p>
-          <p class="galerij-meta">{t("pakket.galerij.thema", { thema: kaart.thema })}</p>
+          <p class="galerij-meta">{t("pakket.galerij.thema", { thema: themaNaam(kaart.thema) })}</p>
 
+          <details class="galerij-info">
+            <summary>{t("pakket.galerij.info")}</summary>
           {#if kaart.toolNamen.length > 0}
             <p class="galerij-tools">{kaart.toolNamen.join(" · ")}</p>
           {/if}
@@ -209,6 +222,8 @@
           {#if kaart.licentie}
             <p class="galerij-licentie">{t("pakket.licentie", { licentie: kaart.licentie })}</p>
           {/if}
+
+          </details>
 
           <div class="galerij-acties">
             <button class="knop" type="button" onclick={() => onBekijk(kaart.id)}>
@@ -437,5 +452,60 @@
 .galerij-import .knop {
       inline-size: 100%;
 }
+  }
+
+  /* Een omslag per avond: in een oogopslag zie je het verschil. */
+  .galerij-kaart {
+    overflow: hidden;
+    border: 0;
+    border-radius: 1.5rem;
+    box-shadow: var(--zweef);
+    transition: translate 0.18s ease;
+  }
+
+  .galerij-kaart:hover {
+    translate: 0 -4px;
+  }
+
+  .galerij-omslag {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-block-size: 8rem;
+    margin: -1.5rem -1.5rem 0.25rem;
+    color: #fff;
+    background: linear-gradient(140deg, var(--nacht-licht), var(--nacht));
+  }
+
+  .galerij-omslag--1 {
+    background: linear-gradient(140deg, #ff9a7a, #c2366b);
+  }
+
+  .galerij-omslag--2 {
+    background: linear-gradient(140deg, #2bb3a3, #134e6f);
+  }
+
+  .galerij-omslag--3 {
+    background: linear-gradient(140deg, #7a4be8, #241456);
+  }
+
+  .galerij-duur {
+    position: absolute;
+    inset-block-end: 0.75rem;
+    inset-inline-end: 0.75rem;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.45);
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+
+  .galerij-info > summary {
+    font-size: 0.9rem;
+  }
+
+  .galerij-acties .knop--primair {
+    order: -1;
+    flex: 1 1 100%;
   }
 </style>

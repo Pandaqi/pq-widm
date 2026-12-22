@@ -3,6 +3,9 @@ import { kleurNaarHex } from "../core/thema";
 
 export const SYSTEEMKEUZE = "__systeem";
 
+/** De letter van het standaardthema, als keuze in de thema-editor. */
+export const SPEELSE_LETTER = "PQ Recursive, system-ui, sans-serif";
+
 const THEMA_UITLEG = {
   basis: "thema.uitleg.basis",
   widm: "thema.uitleg.widm",
@@ -75,6 +78,7 @@ export function fontWaarde(
   sleutel: string,
 ): string {
   const waarde = String(waarden[sleutel] ?? "");
+  if (waarde === SPEELSE_LETTER) return waarde;
   return isSysteemFont(waarde) ? SYSTEEMKEUZE : waarde;
 }
 

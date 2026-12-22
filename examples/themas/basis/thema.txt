@@ -6,27 +6,27 @@ licentie => MIT; eigen werk
 
 achtergrond => #f7f4ed
 paneel => #ffffff
-paneel-2 => #f0ece3
+paneel-2 => #f3efff
 veld => #ffffff
-tekst => #1b1b1b
-tekst-zwak => #55524c
-lijn => #d8d2c6
-accent => #14532d
+tekst => #211a36
+tekst-zwak => #574f70
+lijn => #e3dcf0
+accent => #5b2fd1
 accent-tekst => #ffffff
-succes => #1f7a3f
-waarschuwing => #8a5a00
-gevaar => #a12a1f
+succes => #137044
+waarschuwing => #855000
+gevaar => #b3261e
 focus => #0b5fff
-scherm-achtergrond => #0b0b0b
+scherm-achtergrond => #130d2b
 scherm-tekst => #ffffff
 
-font-kop => system-ui, sans-serif
-font-body => system-ui, sans-serif
-font-cijfers => system-ui, sans-serif
+font-kop => PQ Recursive, system-ui, sans-serif
+font-body => PQ Recursive, system-ui, sans-serif
+font-cijfers => PQ Recursive, system-ui, sans-serif
 
-radius => 0.5rem
-radius-klein => 0.25rem
-radius-groot => 0.75rem
+radius => 0.75rem
+radius-klein => 0.4rem
+radius-groot => 1.25rem
 schaduw => klein
 
 tekstuur => geen

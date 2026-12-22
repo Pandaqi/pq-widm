@@ -1,11 +1,12 @@
 Basis (thema-id: basis)
 =======================
 
-Neutraal, licht en hoog contrast. De standaardwaarden, de systeemfonts en de
-printkleuren zijn eigen werk van Tiamo Pastoor.
+Licht en speels, met nachtpaars en goud. De kleuren en printkleuren zijn eigen
+werk van Tiamo Pastoor, onder dezelfde MIT-licentie als de code.
 
-Licentie: MIT, dezelfde licentie als de code. Er zitten geen externe fonts of
-afbeeldingen in dit thema.
+De app toont dit thema met het lettertype Recursive (SIL Open Font License 1.1,
+tekst in examples/themas/widm/fonts/OFL-Recursive.txt). Zonder dat lettertype
+valt het terug op de systeemletter. Er zitten geen externe afbeeldingen in.
 
 Dit thema is de fallback: als een geïmporteerd thema ontbreekt of niet kan
 worden toegepast, gebruikt de app altijd dit thema.

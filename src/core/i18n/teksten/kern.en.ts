@@ -80,6 +80,11 @@ export const kernEn = {
   "hub.hero.titel.1": "Prepare your",
   "hub.hero.titel.2": "evening.",
   "hub.hero.intro": "Players, challenges and a mole. The app keeps it together. You decide how the evening goes.",
+  "hub.hero.vraag": "Which of your friends is the mole?",
+  "hub.hero.begin": "Start here",
+  "hub.lokker.pakketten": "Your own evenings, ready to play.",
+  "hub.lokker.tools": "Timer, codes, quiz and more. Use them on their own.",
+  "hub.lokker.galerij": "Ready-made evenings you can play right away.",
   "hub.start.titel": "Where do you want to start?",
   "hub.start.intro":
     "Pick a helper, an example or your own package. You can start anywhere.",

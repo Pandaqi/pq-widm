@@ -374,7 +374,7 @@
     {/if}
 
     {#if delen.has("nu")}
-    <article class="kaart nu-kaart" aria-labelledby="dashboard-nu-kop">
+    <article class="kaart nu-kaart op-nacht" aria-labelledby="dashboard-nu-kop">
       <span class="meta"
         >{samenvatting.actief ? t("dashboard.nu") : t("dashboard.volgende")}</span
       >
@@ -893,5 +893,38 @@
 .opdrachten .rij-acties .knop {
       flex: 1 1 8rem;
 }
+  }
+
+  /* Wat nu aan de beurt is krijgt de schijnwerper. */
+  .nu-kaart {
+    grid-column: 1 / -1;
+    order: -1;
+    gap: 0.9rem;
+    padding: clamp(1.5rem, 5vw, 2.75rem);
+    border: 0;
+    border-radius: 1.75rem;
+    background:
+      radial-gradient(circle at 90% 0%, rgb(255 194 71 / 0.32), transparent 42%),
+      linear-gradient(150deg, var(--nacht-licht), var(--nacht) 70%);
+    color: #fff;
+    box-shadow: 0 1.5rem 3rem -1.5rem var(--nacht);
+  }
+
+  .nu-kaart h2 {
+    color: #fff;
+    font-size: clamp(2rem, 6vw, 3rem);
+  }
+
+  .nu-kaart p {
+    max-inline-size: 36rem;
+    margin: 0;
+    color: rgb(255 255 255 / 0.9);
+    font-size: 1.1rem;
+  }
+
+  .nu-kaart > .meta,
+  .nu-kaart .kop-icoon {
+    color: var(--goud);
+    font-weight: 800;
   }
 </style>

@@ -109,7 +109,11 @@ export function schermLinkEffect(): void {
 let vorigeRoute = "";
 export function focusRouteEffect(): void {
   const huidig = routePad(app.route);
-  if (vorigeRoute && vorigeRoute !== huidig) focusKop();
+  if (vorigeRoute && vorigeRoute !== huidig) {
+    // Een nieuw scherm begint bovenaan, niet waar je net was.
+    window.scrollTo(0, 0);
+    focusKop();
+  }
   vorigeRoute = huidig;
 }
 

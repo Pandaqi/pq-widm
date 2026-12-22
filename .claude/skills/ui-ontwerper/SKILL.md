@@ -7,6 +7,20 @@ description: Beoordeel en verbeter de vormgeving van PQ WIDM. Gebruik bij alles 
 
 De ontwerpregels staan in `AGENTS.md`. Het ontwerpsysteem staat in `src/app/styles/ontwerp.css`.
 
+## Uitstraling
+
+Het moet voelen als een spel, niet als een formulier.
+
+- Elke binnenkomer (start, pakket, dashboard, wizard, meedoen) heeft een nachtelijk vlak
+  met `--nacht` en `--nacht-licht`, met één gouden hoofdknop (`--goud`).
+- De mol (`Mascotte.svelte`) begroet nieuwe mensen. Zet hem niet op elk scherm.
+- Kleur helpt kiezen: accent, `--koraal`, `--goud`. Geen rijen grijze blokken.
+- Een dicht paneel is een uitnodigende tegel met één regel uitleg (`lokker`), geen lege balk.
+- Verstop bijzaken (licentie, tags, technische namen) achter een uitklapper.
+- Vraag jezelf bij elke foto af: zou iemand dit zelf zo in elkaar flansen? Dan is het niet af.
+
+## Regels
+
 - Gebruik bestaande knopklassen: `knop`, `--primair`, `--rustig`, `--gevaar`, `--klein`, `--groot`.
   Maak geen nieuwe knopstijl in een schermbestand.
 - Gebruik alleen `--thema-*` kleuren. Kijk ook in Klassiek en Trol Ontwaakt.

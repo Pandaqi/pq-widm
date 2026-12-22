@@ -14,6 +14,7 @@
   import Galerij from "./Galerij.svelte";
   import Onboarding from "./Onboarding.svelte";
   import Icoon from "./Icoon.svelte";
+  import Mascotte from "./Mascotte.svelte";
   import ToolIcoon from "./ToolIcoon.svelte";
   import SessiePaneel from "./SessiePaneel.svelte";
   import type { SessieActie } from "./sessie-acties";
@@ -300,8 +301,12 @@
   {/if}
 {:else}
   <section class="hero">
-    <h1>{t("hub.hero.titel.1")} {t("hub.hero.titel.2")}</h1>
-    <p>{t("hub.hero.intro")}</p>
+    <div class="hero-tekst">
+      <p class="hero-vraag">{t("hub.hero.vraag")}</p>
+      <h1>{t("hub.hero.titel.1")} {t("hub.hero.titel.2")}</h1>
+      <p>{t("hub.hero.intro")}</p>
+    </div>
+    <div class="hero-mol"><Mascotte /></div>
     <ol class="stappenplan">
       {#each STAPPEN as stap, index (stap.titel)}
         <li>
@@ -358,6 +363,7 @@
         <span class="start-kaart-icoon" aria-hidden="true"
           ><Icoon naam="play" maat={28} /></span
         >
+        <span class="start-kaart-label">{t("hub.hero.begin")}</span>
         <span class="start-kaart-titel">{t("hub.demo.titel")}</span>
         <span class="meta">{t("hub.demo.meta")}</span>
       </button>
@@ -416,6 +422,7 @@
     titel={t("hub.pakketten.titel")}
     icoon="pakket"
     uitleg={t("hub.pakketten.geen")}
+    lokker={t("hub.lokker.pakketten")}
     standaardDicht
   >
     <div class="kaarten">
@@ -486,6 +493,7 @@
     titel={t("hub.tools.titel")}
     icoon="gereedschap"
     uitleg={toolsUitleg}
+    lokker={t("hub.lokker.tools")}
     standaardDicht
     acties={hubToolsActies}
   >

@@ -47,8 +47,8 @@ describe("thema-variabelen", () => {
     expect(variabelen["--thema-tekstuur-afbeelding"]).toBe("none");
     expect(variabelen["--thema-logo-afbeelding"]).toBe("none");
     expect(variabelen["--thema-achtergrond"]).toBe("#f7f4ed");
-    expect(variabelen["--thema-font-kop"]).toBe("system-ui, sans-serif");
-    expect(variabelen["--thema-radius"]).toBe("0.5rem");
+    expect(variabelen["--thema-font-kop"]).toBe("PQ Recursive, system-ui, sans-serif");
+    expect(variabelen["--thema-radius"]).toBe("0.75rem");
     expect(variabelen["--thema-schaduw"]).toContain("0 1px 2px");
     expect(variabelen["--thema-tekstuur-modus"]).toBe("normal");
     expect(variabelen["--thema-tekstuur-dekking"]).toBe("0");

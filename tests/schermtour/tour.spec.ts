@@ -69,6 +69,34 @@ const SCHERMEN: Scherm[] = [
   { naam: "19-molboekje", pad: "/tool/molboekje", seed: h.seedMolSessie },
   { naam: "20-timer", pad: "/tool/timer/?als=spelleider", seed: (p) => h.seedTimerSessie(p) },
   { naam: "21-code", pad: "/tool/code/?als=spelleider", seed: (p) => h.seedCodeSessie(p) },
+  {
+    naam: "22-tegels-open",
+    pad: "/",
+    doe: async (page) => {
+      for (const naam of ["Pakketten", "Hulpmiddelen", "Galerij"]) {
+        await h.openPaneel(page, naam);
+      }
+    },
+  },
+  {
+    naam: "23-speler-vraag",
+    pad: "/speler/?als=speler",
+    doe: async (page) => {
+      const host = await page.context().newPage();
+      await h.seedAllePanelen(host);
+      await h.seedTestSessie(host);
+      await host.goto("/spelleider/?als=spelleider");
+      await host.getByRole("button", { name: "Start de test" }).click();
+      await page.goto(`/speler/?als=speler&kamer=${h.KAMER}`);
+      await page.getByRole("button", { name: "Tiamo" }).click();
+      await host
+        .locator("li.is-wacht", { hasText: "Tiamo" })
+        .getByRole("button", { name: "Toelaten" })
+        .click();
+      await page.getByRole("button", { name: "Begin met de test" }).click();
+      await page.locator(".test-speler .vraag").waitFor();
+    },
+  },
 ];
 
 test.beforeAll(() => {

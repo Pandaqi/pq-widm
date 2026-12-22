@@ -192,7 +192,7 @@ test("de themapagina toont zinnen en geen codewoorden", async ({ page }) => {
   await page.goto("/thema/?als=spelleider");
   await expect(page.getByRole("heading", { name: "Thema", level: 1 })).toBeVisible();
   await expect(page.locator("main")).not.toContainText("thema.uitleg");
-  await expect(page.locator("main")).toContainText("Licht, rustig en maximaal leesbaar.");
+  await expect(page.locator("main")).toContainText("Licht en speels, met nachtpaars en goud.");
 });
 
 test("de paginakop krijgt na navigeren geen blauw kader", async ({ page }) => {

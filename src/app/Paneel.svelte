@@ -27,6 +27,8 @@
     icoon?: IcoonNaam;
     /** Uitleg die achter de vraagknop verdwijnt. */
     uitleg?: string;
+    /** Eén uitnodigende regel op een dicht paneel. De hele tegel opent dan. */
+    lokker?: string;
     /** Documentatielink achter de uitleg. */
     docs?: string;
     /** Een paneel dat dicht begint tot de gebruiker het opent. */
@@ -48,6 +50,7 @@
     klasse = "",
     icoon,
     uitleg = "",
+    lokker = "",
     docs = "",
     standaardDicht = false,
     forceerOpen = false,
@@ -186,6 +189,9 @@
       onclick={wissel}>{dicht ? "▼" : "▲"}</button
     >
   </header>
+  {#if lokker && dicht}
+    <p class="paneel-lokker">{lokker}</p>
+  {/if}
   <div class="paneel-inhoud" hidden={dicht}>
     {@render children()}
   </div>

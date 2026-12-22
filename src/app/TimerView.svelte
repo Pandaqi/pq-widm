@@ -301,7 +301,7 @@
 
   .timer-display {
     font-family: var(--thema-font-cijfers);
-    font-size: clamp(5rem, 26vw, 16rem);
+    font-size: clamp(3.5rem, 21vw, 14rem);
     font-variant-numeric: tabular-nums;
     line-height: 0.9;
     letter-spacing: -0.06em;

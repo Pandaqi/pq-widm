@@ -185,13 +185,13 @@
     font-size: 1.05rem;
   }
 
-.pakket-detail .knop:not(.pakket-start, .knop--gevaar) {
+.pakket-detail .knop:not(.pakket-start, .knop--gevaar, .pakket-affiche *) {
     background: transparent;
     border-color: var(--thema-lijn);
     color: var(--thema-tekst);
   }
 
-.pakket-detail .knop:not(.pakket-start, .knop--gevaar):hover {
+.pakket-detail .knop:not(.pakket-start, .knop--gevaar, .pakket-affiche *):hover {
     border-color: var(--thema-accent);
     background: var(--thema-paneel-2);
   }
@@ -212,14 +212,17 @@
   }
 
 .pakket-detail .toolblok {
-    margin: 1.25rem 0 0;
-    padding: 0;
+    margin: 1rem 0 0;
+    padding: 1.15rem 1.25rem;
     border: 0;
-    background: transparent;
+    border-inline-start: 0.35rem solid var(--thema-accent);
+    border-radius: var(--rond-s);
+    background: var(--thema-paneel-2);
+    box-shadow: none;
   }
 
 .pakket-detail .toolblok > .paneel-kop {
-    margin-block-end: 0.9rem;
+    margin-block-end: 0.5rem;
   }
 
 .pakket-detail .waarschuwing {
@@ -254,4 +257,52 @@
   margin-block-start: var(--ruimte-m);
   padding-block-start: var(--ruimte-l);
   border-block-start: 1px solid var(--thema-lijn);
+}
+
+/* Het affiche van de avond: titel en startknop op een nachtelijk vlak. */
+.pakket-detail .pakket-affiche {
+  display: grid;
+  gap: var(--ruimte-m);
+  min-inline-size: 0;
+  padding: clamp(1.25rem, 5vw, 2.75rem);
+  border-radius: 1.75rem;
+  background:
+    radial-gradient(circle at 88% 8%, rgb(255 194 71 / 0.3), transparent 38%),
+    linear-gradient(150deg, var(--nacht-licht), var(--nacht) 70%);
+  color: #fff;
+  box-shadow: 0 1.5rem 3rem -1.5rem var(--nacht);
+}
+
+.pakket-detail .pakket-affiche :is(h1, .intro) {
+  color: #fff;
+}
+
+.pakket-detail .pakket-affiche .bestand {
+  color: rgb(255 255 255 / 0.65);
+}
+
+.pakket-detail .pakket-affiche .badge {
+  border-color: transparent;
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+}
+
+.pakket-detail .pakket-affiche .badge--accent {
+  background: var(--goud);
+  color: #1d1230;
+}
+
+.pakket-detail .pakket-affiche .demo-hint {
+  margin: 0;
+  border: 0;
+  border-radius: var(--rond-s);
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+  padding: 0.9rem 1.1rem;
+}
+
+@media (max-width: 30rem) {
+  .pakket-detail .pakket-affiche .bestand {
+    display: none;
+  }
 }
