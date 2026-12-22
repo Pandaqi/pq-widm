@@ -31,7 +31,7 @@ export const testTekstenEn = {
   "test.config.vragen": "{aantal} questions",
   "test.config.vragen.een": "1 question",
   "test.config.tijd": "Maximum {tijd}",
-  "test.config.punten": "{aantal} points per correct answer",
+  "test.config.punten": { one: "{aantal} point per correct answer", other: "{aantal} points per correct answer" },
   "test.config.straf": "{aantal} points deducted per wrong answer",
   "test.config.troeven": "{aantal} power-ups per player",
   "test.config.troeven.een": "1 power-up per player",

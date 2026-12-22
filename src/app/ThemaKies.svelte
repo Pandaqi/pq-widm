@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from "../core/i18n";
+  import { t, type BerichtSleutel } from "../core/i18n";
 
   interface Keuze {
     id: string;
@@ -55,7 +55,7 @@
           {/if}
         </div>
         {#if keuze.soort === "standaard"}
-          <p>{uitlegVoor(keuze.id)}</p>
+          <p>{t(uitlegVoor(keuze.id) as BerichtSleutel)}</p>
         {:else}
           <p class="meta">{t("thema.eigen.titel")}</p>
         {/if}

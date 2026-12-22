@@ -136,7 +136,7 @@
     <div class="bediening">
       {#if timer}
         {#if status === "loopt"}
-          <button class="knop knop--stop" type="button" onclick={onPauze}>
+          <button class="knop knop--gevaar" type="button" onclick={onPauze}>
             {t("avondtimer.pauze")}
           </button>
         {:else}
@@ -221,10 +221,7 @@
   .meta {
     margin: 0;
     color: var(--thema-accent);
-    font-family: var(--thema-font-cijfers);
     font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
   }
 
   h2 {
@@ -291,20 +288,9 @@
     gap: 0.5rem;
     min-inline-size: 0;
   }
-
-  .knop {
+.knop {
     min-block-size: 3rem;
-  }
-
-  .knop--rustig {
-    background: transparent;
-    color: var(--thema-tekst-zwak);
-  }
-
-  .knop--stop {
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
-  }
+}
 
   .formulier {
     display: grid;
@@ -332,10 +318,9 @@
     font: inherit;
   }
 
-  @media (max-width: 480px) {
-    .bediening .knop,
-    .formulier-acties .knop {
+  @media (max-width: 480px) {.bediening .knop,
+.formulier-acties .knop {
       flex: 1 1 8rem;
-    }
+}
   }
 </style>

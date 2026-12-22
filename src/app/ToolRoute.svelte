@@ -234,6 +234,13 @@
     </p>
   </div>
   <div class="tool-modus-acties">
+  {#if sessieNaam}
+    <a
+      class="knop"
+      href={linkVoor({ naam: "hub" })}
+      onclick={(event) => volgLink(event, { naam: "hub" })}
+    ><Icoon naam="thuis" maat={16} />{t("tool.modus.terug")}</a>
+  {/if}
   {#if conceptId}
     <Tooltip tekst={t("tool.modus.instellen.uitleg")}>
       <a

@@ -8,7 +8,7 @@ paar klikken gedaan. Open eerst de app op
 ## Zo open je een pakket
 
 1. Ga naar de hub.
-2. Kies **Kies pakket**, sleep het bestand op de hub of plak de tekst met
+2. Klik op **Bestaande avond laden**, sleep het bestand op de hub of plak de tekst met
    **Ctrl+V**.
 3. Zoek je pakketbestand en klik op **Openen**.
 4. Als de app om toestemming vraagt, lees je eerst de uitleg hieronder.

@@ -1,7 +1,7 @@
 
-  .pot-historie,
-  .stand-lijst,
-  .log-lijst {
+  .pot-historie:where(.spelleider-paneel, .spelleider-paneel *),
+  .stand-lijst:where(.spelleider-paneel, .spelleider-paneel *),
+  .log-lijst:where(.spelleider-paneel, .spelleider-paneel *) {
     display: grid;
     gap: 0.5rem;
     margin: 0;
@@ -10,7 +10,7 @@
     min-width: 0;
   }
 
-  .pot-historie li {
+  .pot-historie li:where(.spelleider-paneel, .spelleider-paneel *) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -21,18 +21,18 @@
     min-width: 0;
   }
 
-  .pot-historie .reden {
+  .pot-historie .reden:where(.spelleider-paneel, .spelleider-paneel *) {
     flex: 1 1 8rem;
     min-width: 0;
     overflow-wrap: anywhere;
   }
 
-  .pot-historie .bedrag {
+  .pot-historie .bedrag:where(.spelleider-paneel, .spelleider-paneel *) {
     font-family: var(--thema-font-cijfers);
     font-weight: 700;
   }
 
-  .stand-lijst li {
+  .stand-lijst li:where(.spelleider-paneel, .spelleider-paneel *) {
     display: grid;
     grid-template-columns: 1.6rem minmax(0, 1fr) auto;
     align-items: baseline;
@@ -43,31 +43,31 @@
     font-size: 0.92rem;
   }
 
-  .stand-lijst .rang {
+  .stand-lijst .rang:where(.spelleider-paneel, .spelleider-paneel *) {
     color: var(--thema-accent);
     font-family: var(--thema-font-cijfers);
     font-weight: 700;
   }
 
-  .stand-lijst .naam {
+  .stand-lijst .naam:where(.spelleider-paneel, .spelleider-paneel *) {
     min-width: 0;
     font-weight: 700;
     overflow-wrap: anywhere;
   }
 
-  .stand-lijst .score {
+  .stand-lijst .score:where(.spelleider-paneel, .spelleider-paneel *) {
     font-family: var(--thema-font-cijfers);
     font-weight: 700;
   }
 
-  .stand-lijst .fouten,
-  .stand-lijst .tijd {
+  .stand-lijst .fouten:where(.spelleider-paneel, .spelleider-paneel *),
+  .stand-lijst .tijd:where(.spelleider-paneel, .spelleider-paneel *) {
     grid-column: 2 / -1;
     color: var(--thema-tekst-zwak);
     font-size: 0.8rem;
   }
 
-  .afvallers {
+  .afvallers:where(.spelleider-paneel, .spelleider-paneel *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
@@ -76,7 +76,7 @@
     list-style: none;
   }
 
-  .afvallers li {
+  .afvallers li:where(.spelleider-paneel, .spelleider-paneel *) {
     padding: 0.25rem 0.6rem;
     border: 1px solid var(--thema-gevaar);
     border-radius: 999px;
@@ -84,7 +84,7 @@
     font-size: 0.85rem;
   }
 
-  .mol-rij {
+  .mol-rij:where(.spelleider-paneel, .spelleider-paneel *) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -95,60 +95,60 @@
     min-width: 0;
   }
 
-  .mol-naam {
+  .mol-naam:where(.spelleider-paneel, .spelleider-paneel *) {
     font-family: var(--thema-font-cijfers);
     font-size: 1.05rem;
     overflow-wrap: anywhere;
   }
 
-  .mol-naam.verborgen {
+  .mol-naam.verborgen:where(.spelleider-paneel, .spelleider-paneel *) {
     color: var(--thema-tekst-zwak);
     letter-spacing: 0.2em;
   }
 
-  .geluid-rooster {
+  .geluid-rooster:where(.spelleider-paneel, .spelleider-paneel *) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
     gap: 0.6rem;
     min-width: 0;
   }
 
-  .geluid-knop {
+  .geluid-knop:where(.spelleider-paneel, .spelleider-paneel *) {
     min-height: 3.4rem;
     flex-direction: column;
     gap: 0.15rem;
     font-weight: 700;
   }
 
-  .geluid-knop .cijfer {
+  .geluid-knop .cijfer:where(.spelleider-paneel, .spelleider-paneel *) {
     color: var(--thema-accent);
     font-family: var(--thema-font-cijfers);
     font-size: 0.8rem;
   }
 
-  .geluid-kaart .meta.is-goed {
+  .geluid-kaart .meta.is-goed:where(.spelleider-paneel, .spelleider-paneel *) {
     color: var(--thema-accent);
   }
 
-  .log-filters {
+  .log-filters:where(.spelleider-paneel, .spelleider-paneel *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
   }
 
-  .log-filters .knop[aria-pressed="true"] {
+  .log-filters .knop[aria-pressed="true"]:where(.spelleider-paneel, .spelleider-paneel *) {
     border-color: var(--thema-accent);
     background: var(--thema-accent-zacht);
     font-weight: 700;
   }
 
-  .log-lijst {
+  .log-lijst:where(.spelleider-paneel, .spelleider-paneel *) {
     max-block-size: 24rem;
     overflow-y: auto;
     padding-right: 0.2rem;
   }
 
-  .log-lijst li {
+  .log-lijst li:where(.spelleider-paneel, .spelleider-paneel *) {
     display: grid;
     gap: 0.1rem;
     padding: 0.4rem 0;
@@ -157,64 +157,48 @@
     min-width: 0;
   }
 
-  .log-lijst .klok {
+  .log-lijst .klok:where(.spelleider-paneel, .spelleider-paneel *) {
     color: var(--thema-accent);
     font-family: var(--thema-font-cijfers);
     font-size: 0.8rem;
   }
 
-  .log-lijst .soort {
+  .log-lijst .soort:where(.spelleider-paneel, .spelleider-paneel *) {
     color: var(--thema-tekst-zwak);
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
 
-  .log-lijst .tekst {
+  .log-lijst .tekst:where(.spelleider-paneel, .spelleider-paneel *) {
     overflow-wrap: anywhere;
   }
 
   /* Een gevarenknop houdt rode tekst. Een volle rode vulling maakte de
      tekst onleesbaar zodra een ander onderdeel de tekst ook rood maakte. */
-  .knop--gevaar {
-    border-color: var(--thema-gevaar);
-    background: color-mix(
-      in srgb,
-      var(--thema-gevaar) 14%,
-      var(--thema-paneel)
-    );
-    color: var(--thema-gevaar);
-    font-weight: 700;
-  }
-
-  .knop--gevaar:hover {
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
-    filter: brightness(1.08);
-  }
-
-  .knop--klein {
+  
+  .knop--klein:where(.spelleider-paneel, .spelleider-paneel *) {
     min-height: 2.75rem;
     padding: 0.35rem 0.65rem;
     font-size: 0.82rem;
   }
 
-  .stop-kaart {
+  .stop-kaart:where(.spelleider-paneel, .spelleider-paneel *) {
     padding: 1.5rem;
     gap: 0.75rem;
   }
 
-  .stop-kaart h3 {
+  .stop-kaart h3:where(.spelleider-paneel, .spelleider-paneel *) {
     margin: 0;
     font-size: 1.15rem;
   }
 
-  .stop-kaart p {
+  .stop-kaart p:where(.spelleider-paneel, .spelleider-paneel *) {
     margin: 0;
     color: var(--thema-tekst-zwak);
   }
 
-  .tool-links {
+  .tool-links:where(.spelleider-paneel, .spelleider-paneel *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
@@ -223,52 +207,52 @@
     list-style: none;
   }
 
-  .tool-links a {
+  .tool-links a:where(.spelleider-paneel, .spelleider-paneel *) {
     text-decoration: none;
   }
 
   @media (min-width: 960px) {
-    .regie-grid {
+    .regie-grid:where(.spelleider-paneel, .spelleider-paneel *) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .pot-rij {
+    .pot-rij:where(.spelleider-paneel, .spelleider-paneel *) {
       grid-template-columns: auto minmax(4.5rem, 8rem) auto minmax(4.5rem, 1fr) auto;
       align-items: center;
     }
 
-    .pot-correctie {
+    .pot-correctie:where(.spelleider-paneel, .spelleider-paneel *) {
       grid-template-columns: auto minmax(4.5rem, 8rem) auto minmax(0, 1fr) auto;
       align-items: center;
     }
 
-    .pot-correctie .fout {
+    .pot-correctie .fout:where(.spelleider-paneel, .spelleider-paneel *) {
       grid-column: 1 / -1;
     }
   }
 
   @media (min-width: 1280px) {
-    .regie-grid {
+    .regie-grid:where(.spelleider-paneel, .spelleider-paneel *) {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 0.9fr);
     }
   }
 
   @media (max-width: 480px) {
-    .regie-kolom > .kaart {
+    .regie-kolom > .kaart:where(.spelleider-paneel, .spelleider-paneel *) {
       padding: 1.25rem;
     }
 
-    .nood-blok {
+    .nood-blok:where(.spelleider-paneel, .spelleider-paneel *) {
       padding: 1.25rem;
     }
 
-    .pot-knop {
+    .pot-knop:where(.spelleider-paneel, .spelleider-paneel *) {
       flex: 1 1 100%;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pot-balk span {
+    .pot-balk span:where(.spelleider-paneel, .spelleider-paneel *) {
       transition: none;
     }
   }

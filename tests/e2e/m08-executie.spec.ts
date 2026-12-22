@@ -3,8 +3,7 @@ import {
   EXECUTIE_WIDM,
   KAMER,
   seedAlleenLokaal,
-  seedExecutieSessie,
-} from "./helpers";
+  seedExecutieSessie, seedAllePanelen } from "./helpers";
 
 async function geenOverloop(page: Page, waar: string): Promise<void> {
   const overloop = await page.evaluate(
@@ -19,6 +18,7 @@ test("de executie speelt de hele ceremonie, met undo en herlaad", async ({
   context,
 }) => {
   const host = await context.newPage();
+  await seedAllePanelen(host);
   await seedExecutieSessie(host);
   await host.goto("/spelleider/?als=spelleider");
 
@@ -121,12 +121,15 @@ test("de executie speelt de hele ceremonie, met undo en herlaad", async ({
 test("bij EigenScherm ziet elke speler alleen de eigen uitslag", async ({
   browser,
 }) => {
+  // Drie schermen en een hele ceremonie: dit duurt bijna een halve minuut.
+  test.slow();
   const context = await browser.newContext();
   const host = await context.newPage();
   await seedExecutieSessie(
     host,
     EXECUTIE_WIDM.replace("Weergave => Projector", "Weergave => EigenScherm"),
   );
+  await seedAllePanelen(host);
   await host.goto("/spelleider/?als=spelleider");
 
   async function laatToe(naam: string): Promise<Page> {
@@ -208,6 +211,7 @@ test("automatische timing loopt zelf door", async ({
       "Bron => Test",
     ),
   );
+  await seedAllePanelen(host);
   await host.goto("/spelleider/?als=spelleider");
 
   const paneel = host.locator(".executie-paneel");

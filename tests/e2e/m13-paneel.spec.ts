@@ -3,14 +3,14 @@ import {
   KAMER,
   MOL_PANEEL_WIDM,
   seedAlleenLokaal,
-  seedMolPaneelSessie,
-} from "./helpers";
+  seedMolPaneelSessie, seedAllePanelen } from "./helpers";
 
 test("het molpaneel wisselt opdracht, betaalt een hint en bevestigt nieuwe codes", async ({
   browser,
 }) => {
   const context = await browser.newContext();
   const host = await context.newPage();
+  await seedAllePanelen(host);
   await seedMolPaneelSessie(host);
   await host.goto("/spelleider/?als=spelleider");
 
@@ -79,6 +79,7 @@ test("een testjoker kost alleen tijdens een actieve test een joker", async ({
 }) => {
   const context = await browser.newContext();
   const host = await context.newPage();
+  await seedAllePanelen(host);
   await seedMolPaneelSessie(host);
   await host.goto("/spelleider/?als=spelleider");
 
@@ -123,6 +124,7 @@ test("het vrijstellingsblok volgt de executieconfiguratie en boekt alleen gekoze
   async function start(tekst: string) {
     const context = await browser.newContext();
     const host = await context.newPage();
+    await seedAllePanelen(host);
     await seedMolPaneelSessie(host, tekst);
     await host.goto("/spelleider/?als=spelleider");
 

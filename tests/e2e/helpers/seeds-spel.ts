@@ -125,14 +125,16 @@ export async function seedTestSessie(
       naam: "EenHeleLangeSpelersnaamZonderEnkeleSpatieOfStreep",
     });
   }
+  // Meedoen met telefoons is een bewuste keuze in het pakket.
+  const tekst = VOORBEELD_WIDM.replace("# Pakket\n", "# Pakket\nDigitaleTools => Ja\n");
   sessie.pakket = {
     naam: "Demo",
     tekst:
       modus === "los"
-        ? VOORBEELD_WIDM.replace("Modus => Live", "Modus => Los")
+        ? tekst.replace("Modus => Live", "Modus => Los")
         : modus === "gedeeld"
-          ? VOORBEELD_WIDM.replace("Modus => Live", "Modus => Gedeeld")
-          : VOORBEELD_WIDM,
+          ? tekst.replace("Modus => Live", "Modus => Gedeeld")
+          : tekst,
     thema: "basis",
   };
   await page.addInitScript((data) => {

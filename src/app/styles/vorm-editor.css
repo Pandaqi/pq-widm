@@ -5,7 +5,7 @@
     min-width: 0;
   }
 
-  .vorm-uitleg {
+  .vorm-uitleg:where(.vorm, .vorm *) {
     margin: 0;
     color: var(--thema-tekst-zwak);
     line-height: 1.6;
@@ -21,13 +21,13 @@
     background: transparent;
   }
 
-  .vorm-blok {
+  .vorm-blok:where(.vorm, .vorm *) {
     display: grid;
     gap: 1rem;
     min-width: 0;
   }
 
-  .vorm-koprij {
+  .vorm-koprij:where(.vorm, .vorm *) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -35,16 +35,16 @@
     gap: 0.75rem;
   }
 
-  section.is-ingeklapt .vorm-paneel-actie {
+  section.is-ingeklapt .vorm-paneel-actie:where(.vorm, .vorm *) {
     display: none;
   }
 
-  h2 {
+  h2:where(.vorm, .vorm *) {
     margin: 0;
     font-size: 1.15rem;
   }
 
-  h3 {
+  h3:where(.vorm, .vorm *) {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -53,27 +53,27 @@
     font-size: 1rem;
   }
 
-  .veldrij {
+  .veldrij:where(.vorm, .vorm *) {
     display: grid;
     gap: 0.9rem;
     min-width: 0;
   }
 
-  .veldrij--twee {
+  .veldrij--twee:where(.vorm, .vorm *) {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   }
 
-  .vorm-lijst,
-  .vorm-tools,
-  .vorm-records {
+  .vorm-lijst:where(.vorm, .vorm *),
+  .vorm-tools:where(.vorm, .vorm *),
+  .vorm-records:where(.vorm, .vorm *) {
     display: grid;
     gap: 1rem;
     min-width: 0;
   }
 
-  .vorm-kaart,
-  .vorm-tool,
-  .vorm-record {
+  .vorm-kaart:where(.vorm, .vorm *),
+  .vorm-tool:where(.vorm, .vorm *),
+  .vorm-record:where(.vorm, .vorm *) {
     min-width: 0;
     padding: 1rem;
     border: 1px solid var(--thema-lijn);
@@ -81,22 +81,22 @@
     background: var(--thema-paneel);
   }
 
-  .vorm-kaart {
+  .vorm-kaart:where(.vorm, .vorm *) {
     display: grid;
     gap: 0.9rem;
   }
 
-  .vorm-tool,
-  .vorm-record {
+  .vorm-tool:where(.vorm, .vorm *),
+  .vorm-record:where(.vorm, .vorm *) {
     display: grid;
     gap: 0.75rem;
   }
 
-  .vorm-record {
+  .vorm-record:where(.vorm, .vorm *) {
     background: var(--thema-achtergrond);
   }
 
-  legend {
+  legend:where(.vorm, .vorm *) {
     padding: 0 0.35rem;
     color: var(--thema-tekst-zwak);
     font-family: var(--thema-font-cijfers);
@@ -105,19 +105,19 @@
     letter-spacing: 0.05em;
   }
 
-  .vorm-leeg {
+  .vorm-leeg:where(.vorm, .vorm *) {
     margin: 0;
     color: var(--thema-tekst-zwak);
   }
 
-  .vorm-mol {
+  .vorm-mol:where(.vorm, .vorm *) {
     display: grid;
     gap: 0.35rem;
     max-inline-size: 22rem;
   }
 
-  .vorm-mol select,
-  .vorm-toevoegen {
+  .vorm-mol select:where(.vorm, .vorm *),
+  .vorm-toevoegen:where(.vorm, .vorm *) {
     inline-size: 100%;
     padding: 0.55rem 0.65rem;
     border: 1px solid var(--thema-lijn);
@@ -125,11 +125,5 @@
     background: var(--thema-achtergrond);
     color: var(--thema-tekst);
     font: inherit;
-  }
-
-  .knop--gevaar {
-    justify-self: start;
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
   }
 }

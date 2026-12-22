@@ -262,7 +262,7 @@
           </details>
         {/if}
         <button
-          class="knop groot"
+          class="knop knop--primair knop--groot"
           disabled={gekozenDefinitie.vragen.length === 0}
           onclick={start}
         >
@@ -272,15 +272,15 @@
           {#if modus === "los"}
             <p class="zacht klein">{t("test.los.startHint")}</p>
           {:else if gedeeld}
-            <button class="knop stil" onclick={() => onOpenSpeler(true)}>
+            <button class="knop knop--rustig" onclick={() => onOpenSpeler(true)}>
               {t("test.openGedeeld")}
             </button>
           {:else}
-            <button class="knop stil" onclick={() => onOpenSpeler(false)}>
+            <button class="knop knop--rustig" onclick={() => onOpenSpeler(false)}>
               {t("test.openSpeler")}
             </button>
           {/if}
-          <button class="knop stil" onclick={onOpenScherm}>
+          <button class="knop knop--rustig" onclick={onOpenScherm}>
             {t("test.openScherm")}
           </button>
         </div>
@@ -332,7 +332,7 @@
         <div class="bevestig">
           <p>{t("test.sluit.bevestig")}</p>
           <div class="acties">
-            <button class="knop stil" onclick={() => (bevestigSluit = false)}>
+            <button class="knop knop--rustig" onclick={() => (bevestigSluit = false)}>
               {t("test.speler.annuleer")}
             </button>
             <button class="knop" onclick={sluit}>{t("test.sluit")}</button>
@@ -345,10 +345,10 @@
       {/if}
       {#if losLink}
         <div class="hulp">
-          <a class="knop stil" href={losLink} target="_blank" rel="noopener">
+          <a class="knop knop--rustig" href={losLink} target="_blank" rel="noopener">
             {t("test.los.open")}
           </a>
-          <button class="knop stil" onclick={kopieerLos}>
+          <button class="knop knop--rustig" onclick={kopieerLos}>
             {t("test.los.kopieer")}
           </button>
         </div>
@@ -374,15 +374,15 @@
       {#if modus === "los"}
         <span></span>
       {:else if gedeeld}
-        <button class="knop stil" onclick={() => onOpenSpeler(true)}>
+        <button class="knop knop--rustig" onclick={() => onOpenSpeler(true)}>
           {t("test.openGedeeld")}
         </button>
       {:else}
-        <button class="knop stil" onclick={() => onOpenSpeler(false)}>
+        <button class="knop knop--rustig" onclick={() => onOpenSpeler(false)}>
           {t("test.openSpeler")}
         </button>
       {/if}
-      <button class="knop stil" onclick={onOpenScherm}>
+      <button class="knop knop--rustig" onclick={onOpenScherm}>
         {t("test.openScherm")}
       </button>
     </div>

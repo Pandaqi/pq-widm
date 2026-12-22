@@ -4,8 +4,7 @@ import {
   openPaneel,
   seedAlleenLokaal,
   seedSessie,
-  seedTestSessie,
-} from "./helpers";
+  seedTestSessie, seedAllePanelen } from "./helpers";
 
 /**
  * M17 eist dat de app blijft werken als localStorage weigert. De keten is
@@ -76,6 +75,7 @@ test("een speler met geblokkeerde vaste opslag houdt zijn antwoorden", async ({
   context,
 }) => {
   const host = await context.newPage();
+  await seedAllePanelen(host);
   await seedTestSessie(host);
   await host.goto("/spelleider/?als=spelleider");
   await host.getByRole("button", { name: "Start de test" }).click();
@@ -127,6 +127,7 @@ test("een speler met geblokkeerde vaste opslag houdt zijn antwoorden", async ({
 test("een pakketopslagfout blijft na een geslaagde sessieopslag", async ({
   page,
 }) => {
+  await seedAllePanelen(page);
   await page.addInitScript(() => {
     const origineel = Storage.prototype.setItem;
     Storage.prototype.setItem = function (

@@ -12,7 +12,7 @@ Kijk eerst welke van de twee je hebt.
   [laatste release](https://github.com/Pandaqi/pq-widm/releases/latest/) en
   dubbelklik dat bestand.
 - **Het pakket** beschrijft je avond. Het eindigt op `.widm` of `.widm-pakket`.
-  Je kiest het in de app met **Kies pakket**.
+  Je kiest het in de app met **Bestaande avond laden**.
 
 Heb je alleen een pakket en geen app? Open dan de app via de link hierboven.
 Zonder de app kun je het pakket niet openen.

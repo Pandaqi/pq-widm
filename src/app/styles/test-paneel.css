@@ -14,8 +14,8 @@
     border-bottom: 1px solid var(--thema-lijn, #e2e1dd);
   }
 
-  .uitslag-kop,
-  .actief-kop {
+  .uitslag-kop:where(.test-paneel, .test-paneel *),
+  .actief-kop:where(.test-paneel, .test-paneel *) {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
@@ -23,42 +23,42 @@
     gap: 1rem;
   }
 
-  .actief-kop {
+  .actief-kop:where(.test-paneel, .test-paneel *) {
     flex-direction: column;
     gap: 0.9rem;
   }
 
-  h2,
-  h3 {
+  h2:where(.test-paneel, .test-paneel *),
+  h3:where(.test-paneel, .test-paneel *) {
     margin: 0;
     line-height: 1.08;
     letter-spacing: -0.025em;
   }
 
-  h2 {
+  h2:where(.test-paneel, .test-paneel *) {
     font-size: clamp(2rem, 5vw, 2.6rem);
     font-weight: 800;
   }
 
-  h3 {
+  h3:where(.test-paneel, .test-paneel *) {
     font-size: clamp(1.4rem, 3vw, 1.65rem);
     font-weight: 800;
   }
 
-  p {
+  p:where(.test-paneel, .test-paneel *) {
     margin: 0.55rem 0;
     line-height: 1.55;
   }
 
-  .zacht {
+  .zacht:where(.test-paneel, .test-paneel *) {
     color: var(--thema-tekst-zwak, #6f6d66);
   }
 
-  .klein {
+  .klein:where(.test-paneel, .test-paneel *) {
     font-size: 0.82rem;
   }
 
-  .status {
+  .status:where(.test-paneel, .test-paneel *) {
     border-radius: 999px;
     background: var(--thema-paneel-2, #f3f1ec);
     padding: 0.4rem 0.8rem;
@@ -67,23 +67,23 @@
     white-space: nowrap;
   }
 
-  .status.actief {
+  .status.actief:where(.test-paneel, .test-paneel *) {
     background: var(--thema-accent-zacht);
     color: var(--thema-accent);
   }
 
-  .leeg,
-  .intro {
+  .leeg:where(.test-paneel, .test-paneel *),
+  .intro:where(.test-paneel, .test-paneel *) {
     display: flex;
     flex-direction: column;
     gap: 1.75rem;
   }
 
-  .leeg {
+  .leeg:where(.test-paneel, .test-paneel *) {
     padding: 1rem 0;
   }
 
-  .config {
+  .config:where(.test-paneel, .test-paneel *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 1.1rem;
@@ -92,33 +92,33 @@
     font-size: 0.9rem;
   }
 
-  .config span {
+  .config span:where(.test-paneel, .test-paneel *) {
     padding: 0;
   }
 
-  .config span:not(:first-child)::before {
+  .config span:not(:first-child):where(.test-paneel, .test-paneel *)::before {
     content: "·";
     margin-right: 0.6rem;
   }
 
-  .problemen {
+  .problemen:where(.test-paneel, .test-paneel *) {
     border-left: 3px solid var(--thema-waarschuwing);
     background: color-mix(in srgb, var(--thema-waarschuwing) 16%, var(--thema-paneel));
     border-radius: 0.5rem;
     padding: 0.7rem 0.9rem;
   }
 
-  .problemen ul {
+  .problemen ul:where(.test-paneel, .test-paneel *) {
     margin: 0.3rem 0 0;
     padding-left: 1.2rem;
     font-size: 0.86rem;
   }
 
-  .controle {
+  .controle:where(.test-paneel, .test-paneel *) {
     padding-top: 0.35rem;
   }
 
-  .controle summary {
+  .controle summary:where(.test-paneel, .test-paneel *) {
     padding: 1rem 1.1rem;
     background: var(--thema-paneel-2, #f7f5f0);
     border-radius: 0.8rem;
@@ -126,40 +126,40 @@
     font-weight: 750;
   }
 
-  .controle ol {
+  .controle ol:where(.test-paneel, .test-paneel *) {
     display: grid;
     gap: 1rem;
     margin: 1.2rem 0 0;
     padding-left: 1.5rem;
   }
 
-  .controle li {
+  .controle li:where(.test-paneel, .test-paneel *) {
     padding: 0.9rem 1rem;
     background: var(--thema-paneel-2, #f7f5f0);
     border-radius: 0.8rem;
   }
 
-  .controle p {
+  .controle p:where(.test-paneel, .test-paneel *) {
     margin: 0.2rem 0;
   }
 
-  .controle-vraag {
+  .controle-vraag:where(.test-paneel, .test-paneel *) {
     font-weight: 650;
   }
 
-  .controle-goed {
+  .controle-goed:where(.test-paneel, .test-paneel *) {
     color: var(--thema-succes, #1d5c4d);
     font-size: 0.86rem;
     font-weight: 650;
   }
 
-  .keuzes {
+  .keuzes:where(.test-paneel, .test-paneel *) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
     gap: 0.85rem;
   }
 
-  .keuze {
+  .keuze:where(.test-paneel, .test-paneel *) {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -177,66 +177,44 @@
     cursor: pointer;
   }
 
-  .keuze.gekozen {
+  .keuze.gekozen:where(.test-paneel, .test-paneel *) {
     background: var(--thema-accent-zacht);
   }
 
-  .intro .keuze span {
+  .intro .keuze span:where(.test-paneel, .test-paneel *) {
     color: var(--thema-tekst-zwak, #6f6d66);
     font-size: 0.8rem;
   }
-
-  .knop {
+.knop:where(.test-paneel, .test-paneel *) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.55rem;
     min-height: 3rem;
-    background: var(--thema-accent, #1d5c4d);
-    color: var(--thema-accent-tekst);
-    border: 0;
-    border-radius: 0.75rem;
     padding: 0.75rem 1.1rem;
     font: inherit;
-    font-weight: 750;
     line-height: 1.25;
     cursor: pointer;
-  }
+}
 
-  .knop.groot {
-    width: 100%;
-    min-height: 3.4rem;
-    padding: 1rem 1.2rem;
-    border-radius: 0.85rem;
-    font-size: 1.05rem;
-  }
-
-  .knop:hover {
+.knop:hover:where(.test-paneel, .test-paneel *) {
     filter: brightness(1.06);
-  }
-
-  .knop:disabled {
+}
+.knop:disabled:where(.test-paneel, .test-paneel *) {
     opacity: 0.45;
     cursor: default;
-  }
+}
 
-  .knop.stil {
-    background: var(--thema-paneel, #fff);
-    color: var(--thema-tekst);
-    border: 1px solid var(--thema-lijn, #d8d6cf);
-  }
-
-  .hulp {
+  .hulp:where(.test-paneel, .test-paneel *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
   }
-
-  .hulp .knop {
+.hulp .knop:where(.test-paneel, .test-paneel *) {
     flex: 1 1 11rem;
-  }
+}
 
-  .voortgang {
+  .voortgang:where(.test-paneel, .test-paneel *) {
     width: 100%;
     height: 0.35rem;
     background: var(--thema-paneel-2, #eeece6);
@@ -244,47 +222,47 @@
     overflow: hidden;
   }
 
-  .voortgang span {
+  .voortgang span:where(.test-paneel, .test-paneel *) {
     display: block;
     height: 100%;
     background: var(--thema-accent, #1d5c4d);
     transition: width 180ms ease;
   }
 
-  .spelers-lijst .speler-rij.is-klaar {
+  .spelers-lijst .speler-rij.is-klaar:where(.test-paneel, .test-paneel *) {
     background: var(--thema-accent-zacht);
   }
 
-  .tabel-wrap {
+  .tabel-wrap:where(.test-paneel, .test-paneel *) {
     overflow-x: visible;
   }
 
-  table {
+  table:where(.test-paneel, .test-paneel *) {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.88rem;
     table-layout: fixed;
   }
 
-  th,
-  td {
+  th:where(.test-paneel, .test-paneel *),
+  td:where(.test-paneel, .test-paneel *) {
     text-align: left;
     padding: 0.8rem 0.55rem;
     border-bottom: 1px solid var(--thema-lijn, #eeece6);
     overflow-wrap: anywhere;
   }
 
-  th:first-child,
-  td:first-child {
+  th:first-child:where(.test-paneel, .test-paneel *),
+  td:first-child:where(.test-paneel, .test-paneel *) {
     width: 4rem;
   }
 
-  th:nth-child(3),
-  td:nth-child(3) {
+  th:nth-child(3):where(.test-paneel, .test-paneel *),
+  td:nth-child(3):where(.test-paneel, .test-paneel *) {
     width: 4rem;
   }
 
-  th {
+  th:where(.test-paneel, .test-paneel *) {
     color: var(--thema-tekst-zwak, #6f6d66);
     font-size: 0.76rem;
     font-weight: 650;
@@ -292,23 +270,23 @@
     letter-spacing: 0.04em;
   }
 
-  tr.winnaar td {
+  tr.winnaar td:where(.test-paneel, .test-paneel *) {
     background: var(--thema-accent-zacht);
   }
 
-  tr.mol td {
+  tr.mol td:where(.test-paneel, .test-paneel *) {
     background: var(--thema-accent-zacht);
   }
 
-  td.cijfer {
+  td.cijfer:where(.test-paneel, .test-paneel *) {
     font-variant-numeric: tabular-nums;
   }
 
-  .tabel-naam {
+  .tabel-naam:where(.test-paneel, .test-paneel *) {
     overflow-wrap: anywhere;
   }
 
-  .badge {
+  .badge:where(.test-paneel, .test-paneel *) {
     display: inline-block;
     margin-left: 0.35rem;
     border-radius: 999px;
@@ -320,18 +298,18 @@
     vertical-align: 0.1em;
   }
 
-  .badge.stil {
+  .badge.stil:where(.test-paneel, .test-paneel *) {
     background: var(--thema-paneel-2, #eeece6);
     color: var(--thema-tekst-zwak, #6f6d66);
   }
 
-  .analyse {
+  .analyse:where(.test-paneel, .test-paneel *) {
     display: flex;
     flex-direction: column;
     gap: 1rem;
   }
 
-  .analyse-rij {
+  .analyse-rij:where(.test-paneel, .test-paneel *) {
     --vraag-accent: var(--thema-tekst-zwak, #6f6d66);
     display: flex;
     flex-direction: column;
@@ -342,11 +320,16 @@
     padding: 1rem 1.1rem 1.05rem;
   }
 
-  .analyse-rij.sterk {
+  .analyse-rij.sterk:where(.test-paneel, .test-paneel *) {
     --vraag-accent: var(--thema-succes);
   }
 
-  .analyse-rij.midden {
+  .analyse-rij.midden:where(.test-paneel, .test-paneel *) {
     --vraag-accent: var(--thema-waarschuwing);
   }
 
+
+/* De kop van de test en de uitslag is de grootste van de pagina. */
+.app-shell .test-paneel .paneel-kop h2 {
+  font-size: clamp(2rem, 5vw, 2.6rem);
+}

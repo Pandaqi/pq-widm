@@ -66,8 +66,8 @@ test("de home gebruikt de nieuwe banner en tooliconen", async ({ page }) => {
     0.4,
     2,
   );
-  await expect(page.locator(".pq-tool-iconen li")).toHaveCount(8);
-  await expect(page.locator(".pq-tool-iconen svg")).toHaveCount(8);
+  await expect(page.locator(".pq-tool-iconen li")).toHaveCount(12);
+  await expect(page.locator(".pq-tool-iconen svg")).toHaveCount(12);
 });
 
 test("de pagina is met het toetsenbord te bereiken", async ({ page }) => {

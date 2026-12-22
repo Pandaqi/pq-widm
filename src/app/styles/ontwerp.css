@@ -1,0 +1,298 @@
+/*
+ * Het ontwerpsysteem. Knoppen, velden, koppen en panelen zien er overal
+ * hetzelfde uit. Schermstijlen mogen de plek en de maat van iets bepalen, maar
+ * niet de kleur van een knop.
+ *
+ * `:where()` houdt de voorrang laag, zodat een scherm een maat kan aanpassen.
+ */
+
+:root {
+  --ruimte-xs: 0.5rem;
+  --ruimte-s: 0.75rem;
+  --ruimte-m: 1.25rem;
+  --ruimte-l: 1.75rem;
+  --ruimte-xl: 2.5rem;
+  --rond-s: 0.6rem;
+  --rond-l: 1rem;
+  --zweef: 0 1px 2px rgb(0 0 0 / 0.05), 0 8px 24px rgb(0 0 0 / 0.06);
+}
+
+body {
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Koppen ---------- */
+
+:where(h1, h2, h3, h4) {
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+:where(.app-shell) :where(h1) {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  letter-spacing: -0.02em;
+}
+
+:where(.app-shell) :where(h2) {
+  font-size: clamp(1.4rem, 3vw, 1.6rem);
+}
+
+:where(.app-shell) :where(h3) {
+  font-size: 1.2rem;
+}
+
+/* ---------- Knoppen ---------- */
+
+.knop,
+.printknop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  max-inline-size: 100%;
+  min-block-size: 3rem;
+  padding: 0.6rem 1.1rem;
+  border: 1.5px solid
+    color-mix(in srgb, var(--thema-accent) 35%, var(--thema-lijn));
+  border-radius: var(--rond-s);
+  background: var(--thema-paneel);
+  color: var(--thema-tekst);
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.knop:hover {
+  border-color: var(--thema-accent);
+  background: var(--thema-accent-zacht);
+  color: var(--thema-tekst);
+}
+
+.knop:active {
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.15);
+}
+
+/* De hoofdactie: gevuld. */
+.knop.knop--primair {
+  border-color: var(--thema-accent);
+  background: var(--thema-accent);
+  color: var(--thema-accent-tekst);
+}
+
+.knop.knop--primair:hover {
+  background: color-mix(in srgb, var(--thema-accent) 86%, var(--thema-tekst));
+  color: var(--thema-accent-tekst);
+}
+
+/* Een bijzaak: geen kader tot je hem aanwijst. */
+.knop.knop--rustig {
+  border-color: transparent;
+  background: transparent;
+  color: var(--thema-accent);
+}
+
+.knop.knop--rustig:hover {
+  background: var(--thema-accent-zacht);
+  color: var(--thema-tekst);
+}
+
+/* Stoppen en weggooien: een eigen kleur. */
+.knop.knop--gevaar {
+  border-color: color-mix(in srgb, var(--thema-gevaar) 55%, transparent);
+  background: color-mix(in srgb, var(--thema-gevaar) 6%, var(--thema-paneel));
+  color: var(--thema-gevaar);
+}
+
+.knop.knop--gevaar:hover {
+  border-color: var(--thema-gevaar);
+  background: color-mix(in srgb, var(--thema-gevaar) 14%, var(--thema-paneel));
+  color: var(--thema-gevaar);
+}
+
+/* Aan of uit. */
+.knop[aria-pressed="true"],
+.knop.is-aan {
+  border-color: var(--thema-accent);
+  background: var(--thema-accent-zacht);
+  box-shadow: inset 0 0 0 1px var(--thema-accent);
+}
+
+.knop.knop--klein {
+  min-block-size: 2.25rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.knop.knop--groot {
+  min-block-size: 3.5rem;
+  padding: 0.85rem 1.75rem;
+  font-size: 1.1rem;
+}
+
+.knop:disabled,
+.knop[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+/* ---------- Invoervelden ---------- */
+
+:where(
+  input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="color"],
+      [type="file"],
+      [type="hidden"]
+    ),
+  select,
+  textarea
+) {
+  max-inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.55rem 0.8rem;
+  border: 1.5px solid var(--thema-lijn);
+  border-radius: var(--rond-s);
+  background: var(--thema-achtergrond);
+  color: var(--thema-tekst);
+  font: inherit;
+}
+
+:where(textarea) {
+  line-height: 1.5;
+}
+
+:where(input, select, textarea):hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--thema-accent) 45%, var(--thema-lijn));
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  flex: 0 0 auto;
+  accent-color: var(--thema-accent);
+}
+
+input[type="range"] {
+  accent-color: var(--thema-accent);
+}
+
+::placeholder {
+  color: color-mix(in srgb, var(--thema-tekst-zwak) 75%, transparent);
+}
+
+/* ---------- Panelen ---------- */
+
+:where(.app-shell) section:where(:has(> .paneel-kop):not(.pakket-detail > section)) {
+  min-inline-size: 0;
+  margin-block: var(--ruimte-l);
+  padding: clamp(1.25rem, 3vw, var(--ruimte-l));
+  border: 1px solid var(--thema-lijn);
+  border-radius: var(--rond-l);
+  background: var(--thema-paneel);
+  box-shadow: var(--zweef);
+}
+
+/* Dichtgeklapt is een paneel alleen zijn kop. */
+.app-shell section.is-ingeklapt:has(> .paneel-kop):not(.pakket-detail > section) {
+  padding-block: 0.75rem;
+}
+
+/* Een paneel in een paneel krijgt geen tweede kader, alleen een tint. */
+:where(.app-shell)
+  section:where(:has(> .paneel-kop):not(.pakket-detail > section))
+  :where(section:has(> .paneel-kop)) {
+  margin-block: var(--ruimte-m) 0;
+  border-color: transparent;
+  background: var(--thema-paneel-zacht);
+  box-shadow: none;
+}
+
+:where(.app-shell) :where(.paneel-inhoud:not([hidden]) > * + *) {
+  margin-block-start: var(--ruimte-s);
+}
+
+:where(.app-shell) :where(section:not(.is-ingeklapt) > .paneel-kop) {
+  margin-block-end: var(--ruimte-m);
+}
+
+/* ---------- Kleine onderdelen ---------- */
+
+:where(details > summary) {
+  cursor: pointer;
+  font-weight: 650;
+  padding-block: var(--ruimte-xs);
+}
+
+:where(.app-shell) table {
+  border-collapse: collapse;
+}
+
+/* Bijschriften: rustig, maar gewoon leesbaar. */
+:where(.app-shell) :where(.meta) {
+  color: var(--thema-tekst-zwak);
+  font-size: 0.875rem;
+}
+
+/* ---------- Menubalk ---------- */
+
+.site-nav a[aria-current="page"] {
+  box-shadow: inset 0 -2px 0 var(--thema-accent);
+}
+
+@media (min-width: 721px) {
+  .site-nav {
+    gap: 0.2rem 0.9rem;
+  }
+
+  .site-nav a,
+  .site-nav .nav-verlaat {
+    min-block-size: 2.5rem;
+    white-space: nowrap;
+  }
+
+  .site-nav .nav-icoon .nav-tekst {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (min-width: 721px) and (max-width: 1000px) {
+  .site-nav .nav-tool {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .modus-chip .modus-rol,
+  .modus-chip .modus-opdracht {
+    display: none;
+  }
+}
+
+/*
+ * Na een paginawissel krijgt de kop de focus, voor schermlezers en toetsenbord.
+ * Een kader eromheen ziet eruit als een fout, dus dat laten we weg.
+ */
+h1[tabindex="-1"]:focus,
+h1[tabindex="-1"]:focus-visible {
+  outline: none;
+}

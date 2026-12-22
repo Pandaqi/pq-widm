@@ -99,10 +99,7 @@
 
 .kaart .meta {
   color: var(--thema-accent);
-  font-family: var(--thema-font-cijfers);
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .kaart .acties {
@@ -110,63 +107,10 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-
-.knop {
-  display: inline-flex;
-  max-width: 100%;
-  min-height: 3rem;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  padding: 0.6rem 0.9rem;
-  border: 1px solid var(--thema-lijn);
-  border-radius: 0.5rem;
-  background: var(--thema-paneel-2);
-  color: var(--thema-tekst);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-  white-space: normal;
-  cursor: pointer;
-}
-
-.knop,
 .kaart {
   transition:
-    transform 0.18s ease,
     border-color 0.18s ease,
-    background-color 0.18s ease,
     box-shadow 0.18s ease;
-}
-
-.knop:hover {
-  border-color: var(--thema-accent);
-  color: var(--thema-tekst);
-  transform: translateY(-1px);
-}
-
-.knop:active {
-  transform: translateY(0);
-}
-
-.knop--primair {
-  border-color: var(--thema-accent);
-  background: var(--thema-accent);
-  color: var(--thema-accent-tekst);
-  font-weight: 700;
-}
-
-.knop--primair:hover {
-  background: color-mix(
-    in srgb,
-    var(--thema-accent) 82%,
-    var(--thema-achtergrond)
-  );
-  color: var(--thema-accent-tekst);
-}
-
-.knop:disabled {
-  cursor: wait;
-  opacity: 0.6;
 }
 
 .melding {
@@ -359,10 +303,6 @@ html[data-beweging="uit"] *::after {
     width: min(100% - 1.5rem, 68rem);
   }
 
-  .taal-kiezer {
-    display: none;
-  }
-
   .site-header {
     gap: 0.4rem;
   }
@@ -426,10 +366,7 @@ html[data-beweging="uit"] *::after {
 /* Gedeelde pakket- en editorstijlen (M02). */
 .meta {
   color: var(--thema-accent);
-  font-family: var(--thema-font-cijfers);
   font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .chips {

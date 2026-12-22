@@ -21,6 +21,17 @@ export const lengteTokens = THEMA_TOKEN_DEFINITIES.filter(
   (definitie) => definitie.type === "lengte",
 );
 
+const THEMA_NAAM: Record<string, string> = {
+  basis: "Basis",
+  widm: "Klassiek",
+  "trol-ontwaakt": "Trol Ontwaakt",
+};
+
+/** De naam die een mens herkent. Een eigen thema houdt zijn eigen naam. */
+export function themaNaam(id: string): string {
+  return THEMA_NAAM[id.toLowerCase()] ?? id;
+}
+
 export function uitlegVoor(id: string): string {
   return THEMA_UITLEG[id as ThemaUitlegSleutel] ?? "";
 }

@@ -96,8 +96,9 @@ test("taalvarianten van een pakket wisselen mee", async ({ page }) => {
     [bewaardPakket("avond-nl", "nl", "Avond"), bewaardPakket("avond-en", "en", "Evening")],
   );
   await page.goto("/");
+  await openPaneel(page, "Pakketten");
 
-  const kaart = page.locator(".kaarten article").filter({ hasText: "Avond" });
+  const kaart = page.locator(".kaarten a.kaart").filter({ hasText: "Avond" });
   await expect(kaart.getByRole("heading", { name: "Avond" })).toBeVisible();
 
   await page.locator(".taal-kiezer select").selectOption("en");
@@ -153,9 +154,7 @@ test("de taalkiezer past op 320 pixels zonder overloop", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await seedAlleenLokaal(page);
   await page.goto("/");
-  await expect(page.locator(".taal-kiezer")).toBeHidden();
-  await page.locator(".menu-knop").click();
-  const keuze = page.locator(".taal-menu select");
+  const keuze = page.locator(".taal-kiezer select");
   await expect(keuze).toBeVisible();
   await keuze.selectOption("en");
   await expect(

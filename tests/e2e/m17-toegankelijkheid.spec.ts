@@ -6,8 +6,7 @@ import {
   seedExecutieSessie,
   seedSessie,
   seedTestSessie,
-  seedTimerSessie,
-} from "./helpers";
+  seedTimerSessie, seedAllePanelen } from "./helpers";
 
 /**
  * De automatische toegankelijkheidscontrole uit M17. Axe kijkt naar de
@@ -70,6 +69,7 @@ test("de hub, instellingen en lobby zijn toegankelijk", async ({ page }) => {
 test("de spelleiderlobby en het testpaneel zijn toegankelijk", async ({
   page,
 }) => {
+  await seedAllePanelen(page);
   await seedTestSessie(page);
   await page.goto("/spelleider/?als=spelleider");
   await expect(page.getByRole("heading", { name: "Lobby" })).toBeVisible();
@@ -82,6 +82,7 @@ test("de spelleiderlobby en het testpaneel zijn toegankelijk", async ({
 });
 
 test("de timer, de code en de executie zijn toegankelijk", async ({ page }) => {
+  await seedAllePanelen(page);
   await seedTimerSessie(page);
   await page.goto("/tool/timer/?als=spelleider");
   await expect(
@@ -106,6 +107,7 @@ test("de timer, de code en de executie zijn toegankelijk", async ({ page }) => {
 });
 
 test("de losse speler en zijn vraag zijn toegankelijk", async ({ page }) => {
+  await seedAllePanelen(page);
   await seedTestSessie(page, "los");
   await page.goto("/spelleider/?als=spelleider");
   await page.getByRole("button", { name: "Start de test" }).click();

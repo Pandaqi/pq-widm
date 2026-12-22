@@ -107,35 +107,15 @@
     padding: 0.55rem 0.65rem;
     min-block-size: 2.75rem;
   }
-
 .groepen-paneel .knop {
     min-block-size: 2.75rem;
-    border: 1px solid var(--thema-accent);
-    border-radius: 0.6rem;
-    background: var(--thema-accent);
-    color: var(--thema-accent-tekst);
     font: inherit;
-    font-weight: 700;
     padding: 0.5rem 0.9rem;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-  }
-
-.groepen-paneel .knop.rustig {
-    background: transparent;
-    border-color: var(--thema-lijn);
-    color: var(--thema-tekst);
-    font-weight: 400;
-  }
-
-.groepen-paneel .knop.gevaar-knop {
-    background: transparent;
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
-    font-weight: 600;
-  }
+}
 
 .groepen-paneel .kaarten {
     display: grid;
@@ -194,10 +174,9 @@
     font-family: var(--thema-font-cijfers);
     font-size: 1.3rem;
   }
-
 .groepen-paneel .stand .knop {
     padding-inline: 0.7rem;
-  }
+}
 
 .groepen-paneel .wijzig {
     display: grid;
@@ -229,7 +208,8 @@
     background: var(--thema-paneel-2);
   }
 
-.groepen-paneel .stand-overzicht h3, .groepen-paneel .stand-overzicht p {
+.groepen-paneel .stand-overzicht h3,
+.groepen-paneel .stand-overzicht p {
     margin: 0;
   }
 

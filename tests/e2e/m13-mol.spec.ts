@@ -4,7 +4,7 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
-import { KAMER, seedAlleenLokaal, seedMolSessie } from "./helpers";
+import { KAMER, seedAlleenLokaal, seedMolSessie, seedAllePanelen } from "./helpers";
 
 async function laatSpelerToe(
   context: BrowserContext,
@@ -36,6 +36,7 @@ async function geenOverloop(page: Page, waar: string): Promise<void> {
 test("rolcheck, molpost en geheimen blijven privé", async ({ browser }) => {
   const context = await browser.newContext();
   const host = await context.newPage();
+  await seedAllePanelen(host);
   await seedMolSessie(host);
   await host.goto("/spelleider/?als=spelleider");
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "./styles/executie-paneel.css";
   import { t } from "../core/i18n";
   import {
     executieProjectie,

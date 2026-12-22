@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { KAMER, seedAlleenLokaal, seedTestSessie } from "./helpers";
+import { KAMER, seedAlleenLokaal, seedTestSessie, seedAllePanelen } from "./helpers";
 
 async function geenOverloop(page: Page, waar: string): Promise<void> {
   const overloop = await page.evaluate(
@@ -15,6 +15,7 @@ test("een speler maakt de test en ziet na de onthulling het resultaat", async ({
 }) => {
   const context = await browser.newContext();
   const host = await context.newPage();
+  await seedAllePanelen(host);
   await seedTestSessie(host);
   await host.goto("/spelleider/?als=spelleider");
   await expect(host.getByRole("heading", { name: "Lobby" })).toBeVisible();
@@ -137,6 +138,7 @@ test("een losse speler levert een bestand dat de host inleest", async ({
 }) => {
   const context = await browser.newContext();
   const host = await context.newPage();
+  await seedAllePanelen(host);
   await seedTestSessie(host, "los");
   await host.goto("/spelleider/?als=spelleider");
   await host.getByRole("button", { name: "Start de test" }).click();
@@ -204,6 +206,7 @@ test("gedeeld spelen op één apparaat gaat automatisch verder", async ({
 }) => {
   const context = await browser.newContext();
   const host = await context.newPage();
+  await seedAllePanelen(host);
   await seedTestSessie(host, "gedeeld");
   await host.goto("/spelleider/?als=spelleider");
   await expect(
@@ -257,6 +260,7 @@ test("gedeeld spelen op één apparaat gaat automatisch verder", async ({
 });
 
 test("een lange spelersnaam past op een smal scherm", async ({ page }) => {
+  await seedAllePanelen(page);
   const langeNaam = "EenHeleLangeSpelersnaamZonderEnkeleSpatieOfStreep";
   await seedTestSessie(page, "live", true);
   await page.goto("/spelleider/?als=spelleider");
@@ -307,6 +311,7 @@ test("een lange spelersnaam past op een smal scherm", async ({ page }) => {
 test("de uitslag heeft herkenbare blokken, grote koppen en eigen vraagscores", async ({
   page,
 }) => {
+  await seedAllePanelen(page);
   await seedTestSessie(page, "live");
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/spelleider/?als=spelleider");

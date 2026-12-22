@@ -89,6 +89,7 @@
     <span class="merk-teken" aria-hidden="true"><ToolIcoon id="mol" maat={22} /></span>
     <span class="merk-tekst">PQ <span>WIDM</span></span>
   </a>
+  {#if rol === "spelleider" || modus !== "start"}
   <span
     class="modus-chip modus-chip--{modus}"
     title={t("modus.context", {
@@ -109,6 +110,7 @@
       <span class="modus-opdracht">· {actieveOpdracht}</span>
     {/if}
   </span>
+  {/if}
   <button
     class="menu-knop"
     type="button"
@@ -155,28 +157,33 @@
             href={linkVoor({ naam: "tool", id })}
             onclick={(event) => volgEnSluit(event, { naam: "tool", id })}
             aria-current={route.naam === "tool" && route.id === id ? "page" : undefined}
-          ><ToolIcoon id={id} maat={16} />{toolNaam(id)}</a>
+          ><ToolIcoon id={id} maat={16} /><span class="nav-tool">{toolNaam(id)}</span></a>
         {/if}
       {/each}
       <a
-        class="extern"
+        class="extern nav-icoon"
+        title={t("app.nav.help")}
         href={BRAND.docs}
         target="_blank"
         rel="noreferrer"
         aria-current={route.naam === "help" ? "page" : undefined}
-      ><Icoon naam="help" maat={16} />{t("app.nav.help")}</a>
+      ><Icoon naam="help" maat={16} /><span class="nav-tekst">{t("app.nav.help")}</span></a>
       {#if __PQ_THEMA__}
         <a
+        class="nav-icoon"
+        title={t("app.nav.thema")}
           href={linkVoor(ROUTE_THEMA)}
           onclick={(event) => volgEnSluit(event, ROUTE_THEMA)}
           aria-current={route.naam === "thema" ? "page" : undefined}
-        ><Icoon naam="palet" maat={16} />{t("app.nav.thema")}</a>
+        ><Icoon naam="palet" maat={16} /><span class="nav-tekst">{t("app.nav.thema")}</span></a>
       {/if}
       <a
+        class="nav-icoon"
+        title={t("app.nav.settings")}
         href={linkVoor(ROUTE_SETTINGS)}
         onclick={(event) => volgEnSluit(event, ROUTE_SETTINGS)}
         aria-current={route.naam === "instellingen" ? "page" : undefined}
-      ><Icoon naam="instellingen" maat={16} />{t("app.nav.settings")}</a>
+      ><Icoon naam="instellingen" maat={16} /><span class="nav-tekst">{t("app.nav.settings")}</span></a>
     </nav>
   {:else}
     <nav
@@ -198,7 +205,7 @@
           ? t("rol.mijnRol")
           : t("rol.naarScherm")}</a>
       <a href={BRAND.docs} target="_blank" rel="noreferrer"
-        ><Icoon naam="help" maat={16} />{t("app.nav.help")}</a>
+        ><Icoon naam="help" maat={16} /><span class="nav-tekst">{t("app.nav.help")}</span></a>
     </nav>
   {/if}
 </header>

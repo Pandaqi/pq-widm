@@ -261,7 +261,7 @@
 
       <div class="start-acties">
         <button
-          class="knop knop--primair groot"
+          class="knop knop--primair knop--groot"
           type="button"
           disabled={definitie.problemen.length > 0}
           onclick={start}
@@ -328,7 +328,7 @@
         </div>
 
         <div class="bediening">
-          <button class="knop knop--primair groot" type="button" onclick={wisselStart}>
+          <button class="knop knop--primair knop--groot" type="button" onclick={wisselStart}>
             {stand.status === "loopt"
               ? t("timerpaneel.knop.pauze")
               : stand.status === "gepauzeerd"
@@ -370,7 +370,7 @@
             </button>
           {/if}
           {#if definitie.strafMs > 0}
-            <button class="knop gevaar-knop" type="button" onclick={() => bedien("straf")}>
+            <button class="knop knop--gevaar" type="button" onclick={() => bedien("straf")}>
               {t("timerpaneel.knop.straf")} −{duurTekst(definitie.strafMs)}
             </button>
           {/if}
@@ -381,7 +381,7 @@
                 : t("timerpaneel.knop.vergrendel")}
             </button>
           {/if}
-          <button class="knop gevaar-knop" type="button" onclick={onStop}>
+          <button class="knop knop--gevaar" type="button" onclick={onStop}>
             {t("timerpaneel.knop.stop")}
           </button>
         </div>

@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { seedM21Sessie, seedTestSessie } from "./helpers";
+import { seedM21Sessie, seedTestSessie, seedAllePanelen } from "./helpers";
 
 test("het testpaneel gebruikt de gedeelde spelersweergave", async ({ page }) => {
+  await seedAllePanelen(page);
   await seedTestSessie(page);
   await page.goto("/spelleider/?als=spelleider");
   await page.getByRole("button", { name: "Start de test" }).click();

@@ -69,7 +69,8 @@
     min-inline-size: 0;
   }
 
-.inzending-view .veld input, .inzending-view .veld select {
+.inzending-view .veld input,
+.inzending-view .veld select {
     inline-size: 100%;
     min-inline-size: 0;
     padding: 0.65rem 0.75rem;
@@ -98,7 +99,6 @@
     border-radius: 0 0.6rem 0.6rem 0;
     background: var(--thema-paneel-2);
 }
-
 .inzending-view .opnemen .knop {
     justify-self: start;
     min-block-size: 3rem;
@@ -144,7 +144,8 @@
     box-shadow: 0 0 0 2px var(--thema-accent-zacht);
   }
 
-.inzending-view .inzending img, .inzending-view .inzending video {
+.inzending-view .inzending img,
+.inzending-view .inzending video {
     inline-size: 100%;
     block-size: auto;
     max-block-size: 18rem;
@@ -204,11 +205,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-  }
-
-.inzending-view .knop--gevaar {
-    border-color: var(--thema-gevaar, #a33);
-    color: var(--thema-gevaar, #a33);
   }
 
   @media (max-width: 480px) {

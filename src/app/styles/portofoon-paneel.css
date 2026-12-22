@@ -22,10 +22,7 @@
 
   .portofoon-paneel .paneel-kop .meta {
     color: var(--thema-accent);
-    font-family: var(--thema-font-cijfers);
     font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
   }
 
   .portofoon-paneel .statusrij {
@@ -89,7 +86,8 @@
     line-height: 1.55;
   }
 
-  .portofoon-paneel .startlijst, .portofoon-paneel .deel {
+  .portofoon-paneel .startlijst,
+  .portofoon-paneel .deel {
     display: grid;
     gap: 0.6rem;
     min-inline-size: 0;
@@ -106,7 +104,8 @@
     background: var(--thema-paneel-2);
   }
 
-  .portofoon-paneel .deelnemers, .portofoon-paneel .berichten {
+  .portofoon-paneel .deelnemers,
+  .portofoon-paneel .berichten {
     display: grid;
     gap: 0.5rem;
     margin: 0;
@@ -204,15 +203,9 @@
     background: var(--thema-paneel-2);
     color: var(--thema-waarschuwing);
   }
-
-  .portofoon-paneel .knop {
+.portofoon-paneel .knop {
     min-block-size: 3rem;
-  }
-
-  .portofoon-paneel .knop--gevaar {
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
-  }
+}
 
   @media (max-width: 420px) {
     .portofoon-paneel .startrij,

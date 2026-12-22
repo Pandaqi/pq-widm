@@ -4,7 +4,7 @@
   min-inline-size: 0;
 }
 
-.tool-modus {
+.tool-modus:where(.tool-route, .tool-route *) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
@@ -17,16 +17,16 @@
   min-inline-size: 0;
 }
 
-.tool-modus.is-actief {
+.tool-modus.is-actief:where(.tool-route, .tool-route *) {
   border-left-color: var(--thema-accent);
   background: var(--thema-accent-zacht);
 }
 
-.tool-modus.is-los {
+.tool-modus.is-los:where(.tool-route, .tool-route *) {
   border-left-color: var(--thema-waarschuwing);
 }
 
-.tool-modus-icoon {
+.tool-modus-icoon:where(.tool-route, .tool-route *) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -37,34 +37,34 @@
   color: var(--thema-accent);
 }
 
-.tool-modus-tekst {
+.tool-modus-tekst:where(.tool-route, .tool-route *) {
   min-inline-size: 0;
 }
 
-.tool-modus h2 {
+.tool-modus h2:where(.tool-route, .tool-route *) {
   margin: 0 0 0.3rem;
   font-size: 1.15rem;
   line-height: 1.3;
 }
 
-.tool-modus p {
+.tool-modus p:where(.tool-route, .tool-route *) {
   margin: 0;
   color: var(--thema-tekst-zwak);
   line-height: 1.5;
 }
 
-.tool-modus-acties {
+.tool-modus-acties:where(.tool-route, .tool-route *) {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
 
-.tool-modus-acties:empty {
+.tool-modus-acties:empty:where(.tool-route, .tool-route *) {
   display: none;
 }
 
-.tool-instellingen {
+.tool-instellingen:where(.tool-route, .tool-route *) {
   display: grid;
   gap: 1.25rem;
   margin: 0;
@@ -75,7 +75,7 @@
   min-inline-size: 0;
 }
 
-.tool-instellingen-kop {
+.tool-instellingen-kop:where(.tool-route, .tool-route *) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -83,7 +83,7 @@
   gap: 0.9rem 1rem;
 }
 
-.tool-instellingen-icoon {
+.tool-instellingen-icoon:where(.tool-route, .tool-route *) {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
@@ -95,33 +95,32 @@
   color: var(--thema-accent);
 }
 
-.tool-instellingen-tekst {
+.tool-instellingen-tekst:where(.tool-route, .tool-route *) {
   flex: 1 1 18rem;
   min-width: 0;
 }
 
-.tool-instellingen-inhoud {
+.tool-instellingen-inhoud:where(.tool-route, .tool-route *) {
   padding-block-start: 1.25rem;
   border-block-start: 1px solid var(--thema-lijn);
 }
 
-.tool-instellingen h2 {
+.tool-instellingen h2:where(.tool-route, .tool-route *) {
   margin: 0 0 0.3rem;
   font-size: 1.15rem;
 }
 
-.tool-instellingen p {
+.tool-instellingen p:where(.tool-route, .tool-route *) {
   margin: 0;
   color: var(--thema-tekst-zwak);
   line-height: 1.5;
 }
 
 @media (max-width: 30rem) {
-  .tool-modus {
+  .tool-modus:where(.tool-route, .tool-route *) {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .tool-modus-acties .knop {
+.tool-modus-acties .knop:where(.tool-route, .tool-route *) {
     inline-size: 100%;
-  }
+}
 }

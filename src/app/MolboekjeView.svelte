@@ -320,7 +320,7 @@
   import "./styles/molboekje-view.css";
 </script>
 
-<section class="opdracht">
+<section class="opdracht molboekje">
   <header class="kop">
     <div>
       <p class="meta">{t("spel.molboekje.meta")}</p>

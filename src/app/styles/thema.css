@@ -13,22 +13,19 @@
     font-size: 1rem;
   }
 
-  .meta {
+  .meta:where(.thema-pagina, .thema-pagina *) {
     color: var(--thema-accent);
-    font-family: var(--thema-font-cijfers);
     font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
   }
 
-  .thema-kaarten {
+  .thema-kaarten:where(.thema-pagina, .thema-pagina *) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     gap: 1rem;
     margin: 1rem 0;
   }
 
-  .thema-kaart {
+  .thema-kaart:where(.thema-pagina, .thema-pagina *) {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -38,30 +35,30 @@
     background: var(--thema-paneel);
   }
 
-  .thema-kaart.is-actief {
+  .thema-kaart.is-actief:where(.thema-pagina, .thema-pagina *) {
     border-color: var(--thema-accent);
     box-shadow: var(--thema-schaduw);
   }
 
-  .thema-kaart h3 {
+  .thema-kaart h3:where(.thema-pagina, .thema-pagina *) {
     margin: 0;
   }
 
-  .thema-kaart p {
+  .thema-kaart p:where(.thema-pagina, .thema-pagina *) {
     flex: 1;
     margin: 0;
     color: var(--thema-tekst-zwak);
     line-height: 1.5;
   }
 
-  .thema-kop {
+  .thema-kop:where(.thema-pagina, .thema-pagina *) {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
   }
 
-  .chip {
+  .chip:where(.thema-pagina, .thema-pagina *) {
     padding: 0.15rem 0.5rem;
     border: 1px solid var(--thema-accent);
     border-radius: 999px;
@@ -71,20 +68,20 @@
     letter-spacing: 0.06em;
   }
 
-  .disclaimer,
-  .uitleg {
+  .disclaimer:where(.thema-pagina, .thema-pagina *),
+  .uitleg:where(.thema-pagina, .thema-pagina *) {
     color: var(--thema-tekst-zwak);
     line-height: 1.55;
   }
 
-  .fout {
+  .fout:where(.thema-pagina, .thema-pagina *) {
     padding: 0.8rem 1rem;
     border-left: 3px solid var(--thema-gevaar);
     background: color-mix(in srgb, var(--thema-gevaar) 14%, var(--thema-paneel));
     color: var(--thema-tekst);
   }
 
-  .waarschuwing {
+  .waarschuwing:where(.thema-pagina, .thema-pagina *) {
     padding: 0.6rem 0.8rem;
     border-left: 3px solid var(--thema-waarschuwing);
     background: color-mix(
@@ -95,7 +92,7 @@
     color: var(--thema-tekst);
   }
 
-  .meldingen {
+  .meldingen:where(.thema-pagina, .thema-pagina *) {
     display: grid;
     gap: 0.4rem;
     margin: 0.5rem 0;
@@ -103,7 +100,7 @@
     color: var(--thema-tekst-zwak);
   }
 
-  .diagnose-ernst {
+  .diagnose-ernst:where(.thema-pagina, .thema-pagina *) {
     margin-right: 0.4rem;
     color: var(--thema-gevaar);
     font-family: var(--thema-font-cijfers);
@@ -111,26 +108,26 @@
     text-transform: uppercase;
   }
 
-  .thema-grid {
+  .thema-grid:where(.thema-pagina, .thema-pagina *) {
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(19rem, 0.95fr);
     align-items: start;
     gap: 1.5rem;
   }
 
-  .editor {
+  .editor:where(.thema-pagina, .thema-pagina *) {
     position: sticky;
     top: 1rem;
   }
 
-  .veld {
+  .veld:where(.thema-pagina, .thema-pagina *) {
     display: grid;
     gap: 0.25rem;
     margin-bottom: 0.75rem;
     font-size: 0.9rem;
   }
 
-  .veld > span {
+  .veld > span:where(.thema-pagina, .thema-pagina *) {
     color: var(--thema-tekst-zwak);
     font-family: var(--thema-font-cijfers);
     font-size: 0.75rem;
@@ -138,9 +135,9 @@
     letter-spacing: 0.05em;
   }
 
-  .veld input[type="text"],
-  .veld select,
-  .veld input[type="number"] {
+  .veld input[type="text"]:where(.thema-pagina, .thema-pagina *),
+  .veld select:where(.thema-pagina, .thema-pagina *),
+  .veld input[type="number"]:where(.thema-pagina, .thema-pagina *) {
     min-height: 2.5rem;
     padding: 0.45rem 0.6rem;
     border: 1px solid var(--thema-lijn);
@@ -150,13 +147,13 @@
     font: inherit;
   }
 
-  .kleuren {
+  .kleuren:where(.thema-pagina, .thema-pagina *) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
     gap: 0.4rem 0.75rem;
   }
 
-  .kleurveld {
+  .kleurveld:where(.thema-pagina, .thema-pagina *) {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -165,7 +162,7 @@
     color: var(--thema-tekst-zwak);
   }
 
-  .kleurveld input {
+  .kleurveld input:where(.thema-pagina, .thema-pagina *) {
     inline-size: 2.25rem;
     block-size: 2.25rem;
     padding: 0;
@@ -174,7 +171,7 @@
     background: var(--thema-veld);
   }
 
-  .contrastlijst {
+  .contrastlijst:where(.thema-pagina, .thema-pagina *) {
     display: grid;
     gap: 0.3rem;
     margin: 0.75rem 0;
@@ -182,7 +179,7 @@
     list-style: none;
   }
 
-  .contrastlijst li {
+  .contrastlijst li:where(.thema-pagina, .thema-pagina *) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
     gap: 0.75rem;
@@ -193,33 +190,33 @@
     font-size: 0.9rem;
   }
 
-  .contrastlijst li.is-fout {
+  .contrastlijst li.is-fout:where(.thema-pagina, .thema-pagina *) {
     border-left-color: var(--thema-gevaar);
   }
 
-  .contrast-naam {
+  .contrast-naam:where(.thema-pagina, .thema-pagina *) {
     font-family: var(--thema-font-cijfers);
     font-size: 0.8rem;
   }
 
-  .contrast-waarde {
+  .contrast-waarde:where(.thema-pagina, .thema-pagina *) {
     color: var(--thema-tekst-zwak);
     font-size: 0.8rem;
   }
 
-  .contrast-oordeel {
+  .contrast-oordeel:where(.thema-pagina, .thema-pagina *) {
     color: var(--thema-succes);
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
 
-  .is-fout .contrast-oordeel {
+  .is-fout .contrast-oordeel:where(.thema-pagina, .thema-pagina *) {
     color: var(--thema-gevaar);
   }
 
   /* Het voorbeeld gebruikt de variabelen van het thema zelf. */
-  .voorbeeld {
+  .voorbeeld:where(.thema-pagina, .thema-pagina *) {
     position: relative;
     display: grid;
     gap: 0.75rem;
@@ -233,7 +230,7 @@
     font-family: var(--thema-font-body);
   }
 
-  .vb-textuur {
+  .vb-textuur:where(.thema-pagina, .thema-pagina *) {
     position: absolute;
     inset: 0;
     pointer-events: none;
@@ -244,7 +241,7 @@
     mix-blend-mode: var(--thema-tekstuur-modus);
   }
 
-  .vb-rij {
+  .vb-rij:where(.thema-pagina, .thema-pagina *) {
     position: relative;
     display: flex;
     flex-wrap: wrap;
@@ -252,12 +249,12 @@
     align-items: center;
   }
 
-  .vb-rij--twee {
+  .vb-rij--twee:where(.thema-pagina, .thema-pagina *) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   }
 
-  .vb-blok {
+  .vb-blok:where(.thema-pagina, .thema-pagina *) {
     display: grid;
     gap: 0.4rem;
     padding: 0.9rem;
@@ -267,8 +264,8 @@
     box-shadow: var(--thema-schaduw);
   }
 
-  .vb-meta,
-  .vb-scherm-meta {
+  .vb-meta:where(.thema-pagina, .thema-pagina *),
+  .vb-scherm-meta:where(.thema-pagina, .thema-pagina *) {
     color: var(--thema-accent);
     font-family: var(--thema-font-cijfers);
     font-size: 0.65rem;
@@ -276,21 +273,21 @@
     letter-spacing: 0.06em;
   }
 
-  .vb-kop {
+  .vb-kop:where(.thema-pagina, .thema-pagina *) {
     margin: 0;
     font-family: var(--thema-font-kop);
     font-size: 1.1rem;
     line-height: 1.15;
   }
 
-  .vb-tekst {
+  .vb-tekst:where(.thema-pagina, .thema-pagina *) {
     margin: 0;
     color: var(--thema-tekst-zwak);
     font-size: 0.8rem;
     line-height: 1.4;
   }
 
-  .vb-knop {
+  .vb-knop:where(.thema-pagina, .thema-pagina *) {
     display: inline-flex;
     align-items: center;
     min-height: 2rem;
@@ -302,19 +299,19 @@
     font-size: 0.8rem;
   }
 
-  .vb-knop--primair {
+  .vb-knop--primair:where(.thema-pagina, .thema-pagina *) {
     border-color: var(--thema-accent);
     background: var(--thema-accent);
     color: var(--thema-accent-tekst);
     font-weight: 700;
   }
 
-  .vb-antwoorden {
+  .vb-antwoorden:where(.thema-pagina, .thema-pagina *) {
     display: grid;
     gap: 0.35rem;
   }
 
-  .vb-antwoord {
+  .vb-antwoord:where(.thema-pagina, .thema-pagina *) {
     padding: 0.4rem 0.6rem;
     border: 1px solid var(--thema-lijn);
     border-radius: var(--thema-radius-klein);
@@ -323,16 +320,16 @@
     font-size: 0.8rem;
   }
 
-  .vb-antwoord--gekozen {
+  .vb-antwoord--gekozen:where(.thema-pagina, .thema-pagina *) {
     border-color: var(--thema-accent);
     background: var(--thema-accent-zacht);
   }
 
-  .vb-blok--timer {
+  .vb-blok--timer:where(.thema-pagina, .thema-pagina *) {
     justify-items: start;
   }
 
-  .vb-klok {
+  .vb-klok:where(.thema-pagina, .thema-pagina *) {
     color: var(--thema-tekst);
     font-family: var(--thema-font-cijfers);
     font-size: 2.6rem;
@@ -340,7 +337,7 @@
     line-height: 1;
   }
 
-  .vb-scherm {
+  .vb-scherm:where(.thema-pagina, .thema-pagina *) {
     display: grid;
     gap: 0.5rem;
     place-content: center;
@@ -353,22 +350,22 @@
     text-align: center;
   }
 
-  .vb-scherm-meta {
+  .vb-scherm-meta:where(.thema-pagina, .thema-pagina *) {
     color: var(--thema-scherm-tekst);
     opacity: 0.7;
   }
 
-  .vb-scherm-tekst {
+  .vb-scherm-tekst:where(.thema-pagina, .thema-pagina *) {
     font-family: var(--thema-font-kop);
     font-size: 1.15rem;
   }
 
   @media (max-width: 900px) {
-    .thema-grid {
+    .thema-grid:where(.thema-pagina, .thema-pagina *) {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .editor {
+    .editor:where(.thema-pagina, .thema-pagina *) {
       position: static;
     }
   }

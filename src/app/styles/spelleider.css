@@ -15,41 +15,41 @@
     font-size: clamp(1.8rem, 5vw, 2.8rem);
   }
 
-  .lobby-kop {
+  .lobby-kop:where(.spelleider-pagina, .spelleider-pagina *) {
     display: flex;
     align-items: center;
     gap: 0.55rem;
   }
 
-  .kop-icoon {
+  .kop-icoon:where(.spelleider-pagina, .spelleider-pagina *) {
     display: inline-flex;
     color: var(--thema-accent);
   }
 
-  .deelnemers-paneel .paneel-kop {
+  .deelnemers-paneel .paneel-kop:where(.spelleider-pagina, .spelleider-pagina *) {
     margin-block-end: 0.9rem;
   }
 
-  .deelnemers-paneel h3 {
+  .deelnemers-paneel h3:where(.spelleider-pagina, .spelleider-pagina *) {
     margin: 0.9rem 0 0.5rem;
     font-size: 1rem;
   }
 
-  .deelnemers-paneel p {
+  .deelnemers-paneel p:where(.spelleider-pagina, .spelleider-pagina *) {
     margin-block: 0.5rem 0;
   }
 
-  .lobby-fallback .paneel-kop {
+  .lobby-fallback .paneel-kop:where(.spelleider-pagina, .spelleider-pagina *) {
     margin-block-end: 0.9rem;
   }
 
-  .lobby-status {
+  .lobby-status:where(.spelleider-pagina, .spelleider-pagina *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
   }
 
-  .chip {
+  .chip:where(.spelleider-pagina, .spelleider-pagina *) {
     padding: 0.3rem 0.65rem;
     border: 1px solid var(--thema-lijn);
     border-radius: 999px;
@@ -57,12 +57,12 @@
     font-size: 0.82rem;
   }
 
-  .chip.is-warn {
+  .chip.is-warn:where(.spelleider-pagina, .spelleider-pagina *) {
     border-color: var(--thema-waarschuwing);
     color: var(--thema-waarschuwing);
   }
 
-  .kamer-paneel .paneel-inhoud {
+  .kamer-paneel .paneel-inhoud:where(.spelleider-pagina, .spelleider-pagina *) {
     display: grid;
     justify-items: center;
     gap: 1rem;
@@ -70,7 +70,7 @@
     min-inline-size: 0;
   }
 
-  .kamer-paneel .kamer-code {
+  .kamer-paneel .kamer-code:where(.spelleider-pagina, .spelleider-pagina *) {
     margin: 0;
     font-family: var(--thema-font-cijfers);
     font-size: clamp(2.4rem, 8vw, 4rem);
@@ -79,14 +79,14 @@
     overflow-wrap: anywhere;
   }
 
-  .kamer-paneel .acties {
+  .kamer-paneel .acties:where(.spelleider-pagina, .spelleider-pagina *) {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.5rem;
   }
 
-  .qr {
+  .qr:where(.spelleider-pagina, .spelleider-pagina *) {
     display: block;
     inline-size: min(240px, 100%);
     block-size: auto;
@@ -95,17 +95,17 @@
     background: #ffffff;
   }
 
-  .deel-link {
+  .deel-link:where(.spelleider-pagina, .spelleider-pagina *) {
     overflow-wrap: anywhere;
     font-size: 0.78rem;
     color: var(--thema-tekst-zwak);
   }
 
-  .deel-link code {
+  .deel-link code:where(.spelleider-pagina, .spelleider-pagina *) {
     font-family: var(--thema-font-cijfers);
   }
 
-  .deelnemers {
+  .deelnemers:where(.spelleider-pagina, .spelleider-pagina *) {
     display: grid;
     gap: 0.5rem;
     margin: 0;
@@ -113,7 +113,7 @@
     list-style: none;
   }
 
-  .deelnemers li {
+  .deelnemers li:where(.spelleider-pagina, .spelleider-pagina *) {
     display: grid;
     gap: 0.25rem;
     padding: 0.65rem 0.75rem;
@@ -122,36 +122,36 @@
     background: var(--thema-paneel-2);
   }
 
-  .deelnemers li.is-wacht {
+  .deelnemers li.is-wacht:where(.spelleider-pagina, .spelleider-pagina *) {
     border-color: var(--thema-waarschuwing);
   }
 
-  .deelnemers .naam {
+  .deelnemers .naam:where(.spelleider-pagina, .spelleider-pagina *) {
     font-weight: 700;
     overflow-wrap: anywhere;
   }
 
-  .deelnemer-acties {
+  .deelnemer-acties:where(.spelleider-pagina, .spelleider-pagina *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
   }
 
-  .lobby-fallback {
+  .lobby-fallback:where(.spelleider-pagina, .spelleider-pagina *) {
     border-style: dashed;
   }
 
-  .goed {
+  .goed:where(.spelleider-pagina, .spelleider-pagina *) {
     margin: 0;
     color: var(--thema-succes);
   }
 
-  .waarschuwing {
+  .waarschuwing:where(.spelleider-pagina, .spelleider-pagina *) {
     margin: 0;
     color: var(--thema-waarschuwing);
   }
 
-  .verbinding-diagnose {
+  .verbinding-diagnose:where(.spelleider-pagina, .spelleider-pagina *) {
     display: grid;
     gap: 0.6rem;
     max-inline-size: 68rem;
@@ -164,21 +164,21 @@
     font-size: 0.85rem;
   }
 
-  .verbinding-diagnose > .paneel-kop {
+  .verbinding-diagnose > .paneel-kop:where(.spelleider-pagina, .spelleider-pagina *) {
     margin: 0;
   }
 
-  .verbinding-diagnose p {
+  .verbinding-diagnose p:where(.spelleider-pagina, .spelleider-pagina *) {
     margin: 0;
   }
 
-  .verbinding-diagnose .acties {
+  .verbinding-diagnose .acties:where(.spelleider-pagina, .spelleider-pagina *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
   }
 
-  .spelleider-melding {
+  .spelleider-melding:where(.spelleider-pagina, .spelleider-pagina *) {
     margin: 1.75rem 0 0;
     padding: 0.9rem 1.1rem;
     border-left: 3px solid var(--thema-waarschuwing);
@@ -190,7 +190,7 @@
   }
 
   @media (max-width: 420px) {
-    .kamer-paneel .kamer-code {
+    .kamer-paneel .kamer-code:where(.spelleider-pagina, .spelleider-pagina *) {
       letter-spacing: 0.1em;
     }
   }

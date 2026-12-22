@@ -4,7 +4,7 @@
     min-inline-size: 0;
   }
 
-  .kop {
+  .kop:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
@@ -12,47 +12,47 @@
     gap: 0.75rem 1.5rem;
   }
 
-  .kop-tekst {
+  .kop-tekst:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     display: grid;
     gap: 0.4rem;
     min-inline-size: 0;
     max-inline-size: 48rem;
   }
 
-  h2 {
+  h2:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     margin: 0;
     font-size: clamp(1.45rem, 3vw, 1.9rem);
   }
 
-  .kop p {
+  .kop p:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     margin: 0;
     color: var(--thema-tekst-zwak);
     line-height: 1.6;
   }
 
-  .teller {
+  .teller:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     flex: none;
   }
 
-  .leeg {
+  .leeg:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     margin: 0;
     color: var(--thema-tekst-zwak);
     line-height: 1.6;
   }
 
-  .acties {
+  .acties:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
   }
 
-  .melding {
+  .melding:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     margin: 0;
     color: var(--thema-tekst-zwak);
     font-weight: 600;
   }
 
-  .media-lijst {
+  .media-lijst:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
     gap: 1.1rem;
@@ -61,7 +61,7 @@
     list-style: none;
   }
 
-  .media-kaart {
+  .media-kaart:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
     gap: 0.75rem;
@@ -72,11 +72,11 @@
     background: var(--thema-paneel);
   }
 
-  .media-kaart.is-opname {
+  .media-kaart.is-opname:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     border-left: 3px solid var(--thema-accent);
   }
 
-  .beeld-knop {
+  .beeld-knop:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     position: relative;
     display: grid;
     place-items: center;
@@ -92,15 +92,15 @@
     cursor: pointer;
   }
 
-  .beeld-knop img,
-  .beeld-knop video {
+  .beeld-knop img:where(.galerij, .galerij *, .presentatie, .presentatie *),
+  .beeld-knop video:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
     background: #000;
   }
 
-  .audio-vlak {
+  .audio-vlak:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     display: grid;
     place-items: center;
     inline-size: 4.5rem;
@@ -111,14 +111,14 @@
     font-size: 2rem;
   }
 
-  .geen-beeld {
+  .geen-beeld:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     padding: 1.5rem 1rem;
     color: var(--thema-tekst-zwak);
     text-align: center;
     font-size: 0.9rem;
   }
 
-  .soort-badge {
+  .soort-badge:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     position: absolute;
     inset-block-start: 0.5rem;
     inset-inline-start: 0.5rem;
@@ -132,28 +132,28 @@
     text-transform: uppercase;
   }
 
-  .media-tekst {
+  .media-tekst:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     display: grid;
     gap: 0.2rem;
     align-content: start;
     min-inline-size: 0;
   }
 
-  .naam {
+  .naam:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     margin: 0;
     font-weight: 700;
     overflow-wrap: anywhere;
   }
 
-  .media-tekst .meta,
-  .detail {
+  .media-tekst .meta:where(.galerij, .galerij *, .presentatie, .presentatie *),
+  .detail:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     margin: 0;
     color: var(--thema-tekst-zwak);
     font-size: 0.82rem;
     overflow-wrap: anywhere;
   }
 
-  .beoordeling {
+  .beoordeling:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
@@ -162,28 +162,28 @@
     font-weight: 600;
   }
 
-  .winnaar {
+  .winnaar:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     padding: 0.1rem 0.5rem;
     border-radius: 999px;
     background: var(--thema-accent);
     color: var(--thema-op-accent, #fff);
   }
 
-  .kaart-acties {
+  .kaart-acties:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
   }
 
-  .kaart-acties .knop {
+  .kaart-acties .knop:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     flex: 1 1 8rem;
   }
 
-  .knop {
+  .knop:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     min-block-size: 3rem;
   }
 
-  .knop--gevaar {
+  .knop--gevaar:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     border-color: var(--thema-gevaar);
     color: var(--thema-gevaar);
   }
@@ -199,7 +199,7 @@
     color: #fff;
   }
 
-  .presentatie-inhoud {
+  .presentatie-inhoud:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     display: grid;
     gap: 1rem;
     inline-size: min(64rem, 100%);
@@ -212,34 +212,34 @@
     text-align: center;
   }
 
-  .presentatie-kop {
+  .presentatie-kop:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     display: grid;
     gap: 0.35rem;
     min-inline-size: 0;
   }
 
-  .presentatie-kop h2 {
+  .presentatie-kop h2:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     margin: 0;
     font-size: clamp(1.4rem, 5vw, 2.6rem);
     line-height: 1.1;
     overflow-wrap: anywhere;
   }
 
-  .presentatie-kop .meta,
-  .presentatie-meta,
-  .presentatie-hint {
+  .presentatie-kop .meta:where(.galerij, .galerij *, .presentatie, .presentatie *),
+  .presentatie-meta:where(.galerij, .galerij *, .presentatie, .presentatie *),
+  .presentatie-hint:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     margin: 0;
     color: rgb(255 255 255 / 72%);
   }
 
-  .presentatie-media {
+  .presentatie-media:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     display: grid;
     place-items: center;
     min-inline-size: 0;
   }
 
-  .presentatie-media img,
-  .presentatie-media video {
+  .presentatie-media img:where(.galerij, .galerij *, .presentatie, .presentatie *),
+  .presentatie-media video:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     max-inline-size: 100%;
     max-block-size: min(60dvh, 40rem);
     border-radius: 0.5rem;
@@ -247,11 +247,11 @@
     object-fit: contain;
   }
 
-  .presentatie-media audio {
+  .presentatie-media audio:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     inline-size: 100%;
   }
 
-  .presentatie-acties {
+  .presentatie-acties:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -279,12 +279,12 @@
     opacity: 0.4;
   }
 
-  .presentatie-hint {
+  .presentatie-hint:where(.galerij, .galerij *, .presentatie, .presentatie *) {
     font-size: 0.85rem;
   }
 
   @media (max-width: 480px) {
-    .presentatie-acties .knop {
+    .presentatie-acties .knop:where(.galerij, .galerij *, .presentatie, .presentatie *) {
       flex: 1 1 7rem;
     }
   }

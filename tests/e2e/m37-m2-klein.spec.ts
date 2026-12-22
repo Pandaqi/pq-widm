@@ -58,10 +58,10 @@ test("de timer staat als gewoon hulpmiddel op de startpagina", async ({
 
   const hulpmiddelen = page.getByRole("region", { name: "Hulpmiddelen" });
   await expect(
-    hulpmiddelen.getByRole("heading", { name: "Timer", exact: true }),
+    hulpmiddelen.getByRole("link", { name: /^Timer/ }),
   ).toBeVisible();
   // Je begint hem zelf als concept; hij zit niet standaard in elk pakket.
   await expect(
-    hulpmiddelen.getByRole("link", { name: "Begin met Timer", exact: true }),
-  ).toBeVisible();
+    hulpmiddelen.getByRole("link", { name: /^Timer/ }),
+  ).toHaveAttribute("href", /tool\/timer/);
 });

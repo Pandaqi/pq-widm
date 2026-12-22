@@ -474,11 +474,10 @@
     resize: vertical;
     line-height: 1.55;
   }
-
-  .knop {
+.knop {
     min-block-size: 3rem;
     justify-self: start;
-  }
+}
 
   .voorbeeld {
     display: grid;
@@ -541,10 +540,9 @@
     border-radius: 0.45rem;
     background: var(--thema-achtergrond);
   }
-
-  .lijst .knop {
+.lijst .knop {
     justify-self: start;
-  }
+}
 
   @media (max-width: 480px) {
     .acties > * {

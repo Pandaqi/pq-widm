@@ -4,7 +4,7 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
-import { KAMER, seedAlleenLokaal, seedHoofdkwartierSessie } from "./helpers";
+import { KAMER, seedAlleenLokaal, seedHoofdkwartierSessie, seedAllePanelen } from "./helpers";
 
 async function laatSpelerToe(
   context: BrowserContext,
@@ -38,6 +38,7 @@ test("de host opent het hoofdkwartier, de speler chat en de host beheert kanalen
 }) => {
   const context = await browser.newContext();
   const host = await context.newPage();
+  await seedAllePanelen(host);
   await seedHoofdkwartierSessie(host);
   await host.goto("/spelleider/?als=spelleider");
 

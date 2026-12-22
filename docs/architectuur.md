@@ -48,7 +48,6 @@ examples/
 tests/
 ├─ *.test.ts                # unit- en contracttests
 └─ e2e/                     # browserflows
-vault/                      # oude versies, buiten de build
 docs/                       # VitePress-site
 ```
 

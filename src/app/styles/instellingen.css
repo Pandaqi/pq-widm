@@ -10,7 +10,7 @@
     font-size: clamp(1.7rem, 5vw, 2.5rem);
   }
 
-  .instellingen-blok {
+  .instellingen-blok:where(.instellingen, .instellingen *) {
     display: grid;
     gap: 0.65rem;
     min-width: 0;
@@ -20,12 +20,12 @@
     background: var(--thema-paneel);
   }
 
-  .instellingen-blok h2 {
+  .instellingen-blok h2:where(.instellingen, .instellingen *) {
     margin: 0;
     font-size: 1.15rem;
   }
 
-  .instellingen-blok p {
+  .instellingen-blok p:where(.instellingen, .instellingen *) {
     margin: 0;
     line-height: 1.5;
   }
@@ -38,7 +38,8 @@
     gap: 0.75rem;
   }
 
-  .instellingen .instelling-rij select, .instellingen .instelling-rij input[type="range"] {
+  .instellingen .instelling-rij select,
+  .instellingen .instelling-rij input[type="range"] {
     flex: 1 1 12rem;
     max-inline-size: 20rem;
     min-width: 0;
@@ -55,10 +56,9 @@
     block-size: 1.25rem;
     accent-color: var(--thema-accent);
   }
-
-  .instellingen-blok > .knop {
+.instellingen-blok > .knop:where(.instellingen, .instellingen *) {
     justify-self: start;
-  }
+}
 
   .instellingen .snel-lijst {
     display: grid;
@@ -88,11 +88,6 @@
     inline-size: 1.2rem;
     block-size: 1.2rem;
     accent-color: var(--thema-accent);
-  }
-
-  .instellingen .knop--gevaar {
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
   }
 
   .instellingen .zelftest {

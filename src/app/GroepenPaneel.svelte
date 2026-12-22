@@ -96,7 +96,7 @@
 
 {#snippet groepActies()}
   {#if !groepen}
-    <button class="knop" type="button" onclick={onStart}>
+    <button class="knop knop--primair" type="button" onclick={onStart}>
       {t("spel.groepen.maak", { aantal: aantalTeMaken })}
     </button>
   {/if}
@@ -162,7 +162,7 @@
           placeholder={t("spel.groepen.kanaal.placeholder")}
         />
       </label>
-      <button class="knop" type="button" onclick={voeg}>
+      <button class="knop knop--primair" type="button" onclick={voeg}>
         {t("spel.groepen.voeg")}
       </button>
     </div>
@@ -199,14 +199,14 @@
 
           <div class="stand">
             <button
-              class="knop rustig"
+              class="knop knop--rustig"
               type="button"
               aria-label={t("spel.groepen.aria.min", { nummer: index + 1 })}
               onclick={() => onStap(groep.id, -1)}>−1</button
             >
             <strong>{groepen.standen[groep.id] ?? 0}</strong>
             <button
-              class="knop rustig"
+              class="knop knop--rustig"
               type="button"
               aria-label={t("spel.groepen.aria.plus", { nummer: index + 1 })}
               onclick={() => onStap(groep.id, 1)}>+1</button
@@ -254,21 +254,21 @@
               />
             </label>
             <button
-              class="knop rustig"
+              class="knop knop--rustig"
               type="button"
               onclick={() => onPapier(groep.id, !groep.opPapier)}
             >
               {groep.opPapier ? t("spel.groepen.online") : t("spel.groepen.papier.verder")}
             </button>
             <button
-              class="knop rustig"
+              class="knop knop--rustig"
               type="button"
               onclick={() => samenvoegen(groep.id)}
             >
               {t("spel.groepen.papier.samen")}
             </button>
             <button
-              class="knop gevaar-knop"
+              class="knop knop--gevaar"
               type="button"
               onclick={() => verwijder(groep.id, groep.naam)}
             >

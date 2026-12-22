@@ -146,7 +146,7 @@
                           </div>
                           <div class="hq-tegel-acties">
                             <select
-                              class="hq-klein"
+                              class="knop knop--klein"
                               value={apparaat.kanaalId}
                               aria-label={t("hoofdkwartier.paneel.kanaal")}
                               onchange={(event) =>
@@ -164,7 +164,7 @@
                               {/each}
                             </select>
                             <button
-                              class="knop hq-klein"
+                              class="knop knop--klein"
                               type="button"
                               onclick={() =>
                                 (gedempt = { ...gedempt, [sleutel]: !gedempt[sleutel] })}
@@ -172,7 +172,7 @@
                               {gedempt[sleutel] ? t("hoofdkwartier.speler.audioAan") : t("hoofdkwartier.speler.audioUit")}
                             </button>
                             <button
-                              class="knop hq-klein"
+                              class="knop knop--klein"
                               type="button"
                               onclick={() => downloadSnapshot(definitie.toolId, sleutel, apparaat.naam)}
                             >
@@ -180,8 +180,8 @@
                             </button>
                             {#if sessie.state.instellingen.opnemen && kanaal.opnemen && sessie.state.instellingen.opslag}
                               <button
-                                class="knop hq-klein"
-                                class:gevaar={opnameActief.includes(sleutel)}
+                                class="knop knop--klein"
+                                class:knop--gevaar={opnameActief.includes(sleutel)}
                                 type="button"
                                 onclick={() =>
                                   neemOpname(
@@ -197,7 +197,7 @@
                               </button>
                             {/if}
                             <button
-                              class="knop hq-klein"
+                              class="knop knop--klein"
                               type="button"
                               onclick={() => (vergroot = vergroot === sleutel ? null : sleutel)}
                             >
@@ -228,7 +228,7 @@
                     </div>
                     <div class="hq-kanaal-acties">
                       <button
-                        class="knop hq-klein"
+                        class="knop knop--klein"
                         type="button"
                         onclick={() => {
                           const sleutel = `${definitie.toolId}:${kanaal.id}`;
@@ -238,7 +238,7 @@
                         {t("hoofdkwartier.paneel.instellingen")}
                       </button>
                       <button
-                        class="knop hq-klein"
+                        class="knop knop--klein"
                         type="button"
                         disabled={sessie.state.volgorde.indexOf(kanaal.id) <= 0}
                         onclick={() =>
@@ -252,7 +252,7 @@
                         {t("hoofdkwartier.paneel.op")}
                       </button>
                       <button
-                        class="knop hq-klein"
+                        class="knop knop--klein"
                         type="button"
                         disabled={sessie.state.volgorde.indexOf(kanaal.id) >= sessie.state.volgorde.length - 1}
                         onclick={() =>
@@ -266,7 +266,7 @@
                         {t("hoofdkwartier.paneel.neer")}
                       </button>
                       <button
-                        class="knop hq-klein gevaar"
+                        class="knop knop--klein knop--gevaar"
                         type="button"
                         onclick={() => {
                           if (
@@ -477,7 +477,7 @@
                             }}
                           />
                           <button
-                            class="knop hq-klein"
+                            class="knop knop--klein"
                             type="button"
                             onclick={() => stuurChat(definitie.toolId, kanaal.id)}
                           >

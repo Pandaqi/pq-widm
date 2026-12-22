@@ -61,6 +61,8 @@
     "test": "bun test tests/*.test.ts",
     "test:focus": "bun test",
     "test:ui": "playwright test --config tests/playwright.config.ts",
+    "schermen": "playwright test --config tests/schermtour/playwright.config.ts",
+    "schermen:vellen": "bun run tests/schermtour/vellen.ts",
     "check:fast": "bun node_modules/svelte-check/bin/svelte-check --tsconfig ./tsconfig.json && bun run typecheck && bun run test",
     "typecheck": "bun node_modules/typescript/bin/tsc --noEmit",
     "versie:bump": "bun run scripts/versie.ts",

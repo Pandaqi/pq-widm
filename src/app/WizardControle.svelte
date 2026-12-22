@@ -90,7 +90,10 @@
     {/each}
   </ul>
 {/if}
-<pre class="wizard-voorbeeld">{voorbeeld}</pre>
+<details>
+  <summary>{t("wizard.bekijkTekst")}</summary>
+  <pre class="wizard-voorbeeld">{voorbeeld}</pre>
+</details>
 <p class="wizard-help">{t("wizard.startHelp")}</p>
 
 <style>

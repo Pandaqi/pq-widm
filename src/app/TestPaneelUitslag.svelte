@@ -286,29 +286,29 @@
   </section>
 
   <div class="resultaat-acties">
-    <button class="knop stil" onclick={() => invoer?.click()}>
+    <button class="knop knop--rustig" onclick={() => invoer?.click()}>
       <Icoon naam="upload" maat={18} />
       {t("test.import")}
     </button>
-    <button class="knop stil" onclick={downloadCsv}>
+    <button class="knop knop--rustig" onclick={downloadCsv}>
       <Icoon naam="download" maat={18} />
       {t("test.download.csv")}
     </button>
-    <button class="knop stil" onclick={downloadJson}>
+    <button class="knop knop--rustig" onclick={downloadJson}>
       <Icoon naam="download" maat={18} />
       {t("test.download.json")}
     </button>
-    <button class="knop stil" onclick={() => window.print()}>
+    <button class="knop knop--rustig" onclick={() => window.print()}>
       <Icoon naam="printer" maat={18} />
       {t("test.print")}
     </button>
     {#if bevestigNieuw}
-      <button class="knop stil" onclick={onNieuwe}>
+      <button class="knop knop--rustig" onclick={onNieuwe}>
         <Icoon naam="reset" maat={18} />
         {t("test.executie.opnieuw")}
       </button>
     {:else}
-      <button class="knop stil" onclick={() => (bevestigNieuw = true)}>
+      <button class="knop knop--rustig" onclick={() => (bevestigNieuw = true)}>
         <Icoon naam="reset" maat={18} />
         {t("test.reset")}
       </button>
@@ -334,15 +334,15 @@
     <div class="bevestig">
       <p>{t("test.onthul.bevestig")}</p>
       <div class="acties">
-        <button class="knop stil" onclick={() => (bevestigOnthul = false)}>
+        <button class="knop knop--rustig" onclick={() => (bevestigOnthul = false)}>
           {t("test.speler.annuleer")}
         </button>
-        <button class="knop" onclick={onthul}>{t("test.onthul")}</button>
+        <button class="knop knop--primair" onclick={onthul}>{t("test.onthul")}</button>
       </div>
     </div>
   {:else}
     <button
-      class="knop groot"
+      class="knop knop--primair knop--groot"
       disabled={uitslag.gedeeld &&
         !testSessie.afvaller &&
         !testSessie.geenAfvaller}
@@ -366,7 +366,7 @@
         <p class="zacht">{t("test.executie.uitleg")}</p>
       </div>
     </div>
-    <button class="knop groot" onclick={onExecutie}>
+    <button class="knop knop--primair knop--groot" onclick={onExecutie}>
       <Icoon naam="play" maat={18} />
       {t("test.executie.knop")}
     </button>

@@ -6,28 +6,25 @@
     min-inline-size: 0;
   }
 
-  .kop h1 {
+  .kop h1:where(.productie, .productie *) {
     margin: 0.2rem 0 0.5rem;
     font-size: clamp(2rem, 5vw, 2.75rem);
   }
 
-  .intro,
-  .muted {
+  .intro:where(.productie, .productie *),
+  .muted:where(.productie, .productie *) {
     margin: 0;
     color: var(--thema-tekst-zwak);
     line-height: 1.6;
   }
 
-  .meta {
+  .meta:where(.productie, .productie *) {
     margin: 0;
     color: var(--thema-accent);
-    font-family: var(--thema-font-cijfers);
     font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
   }
 
-  .tabbladen {
+  .tabbladen:where(.productie, .productie *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
@@ -35,7 +32,7 @@
     padding-block-end: 0.5rem;
   }
 
-  .tabbladen button {
+  .tabbladen button:where(.productie, .productie *) {
     min-block-size: 2.75rem;
     border: 1px solid var(--thema-lijn);
     border-radius: 0.6rem;
@@ -46,14 +43,14 @@
     cursor: pointer;
   }
 
-  .tabbladen button.actief {
+  .tabbladen button.actief:where(.productie, .productie *) {
     background: var(--thema-accent);
     border-color: var(--thema-accent);
     color: var(--thema-accent-tekst);
     font-weight: 700;
   }
 
-  .vlak {
+  .vlak:where(.productie, .productie *) {
     display: grid;
     gap: 1.25rem;
     padding: clamp(1.25rem, 3vw, 2rem);
@@ -63,7 +60,7 @@
     min-inline-size: 0;
   }
 
-  .vlak-kop {
+  .vlak-kop:where(.productie, .productie *) {
     display: flex;
     flex-wrap: wrap;
     align-items: start;
@@ -71,17 +68,17 @@
     gap: 1rem;
   }
 
-  h2 {
+  h2:where(.productie, .productie *) {
     margin: 0;
     font-size: 1.4rem;
   }
 
-  h3 {
+  h3:where(.productie, .productie *) {
     margin: 0;
     font-size: 1.15rem;
   }
 
-  h4 {
+  h4:where(.productie, .productie *) {
     margin: 0 0 0.35rem;
     font-size: 0.85rem;
     letter-spacing: 0.06em;
@@ -89,12 +86,12 @@
     color: var(--thema-accent);
   }
 
-  .tijdlijn {
+  .tijdlijn:where(.productie, .productie *) {
     display: grid;
     gap: 1.25rem;
   }
 
-  .opdracht {
+  .opdracht:where(.productie, .productie *) {
     display: grid;
     gap: 1rem;
     padding: 1.25rem;
@@ -104,11 +101,11 @@
     min-inline-size: 0;
   }
 
-  .opdracht-kop h3 {
+  .opdracht-kop h3:where(.productie, .productie *) {
     margin-block: 0.2rem;
   }
 
-  .nummer {
+  .nummer:where(.productie, .productie *) {
     margin: 0;
     color: var(--thema-accent);
     font-family: var(--thema-font-cijfers);
@@ -117,49 +114,49 @@
     letter-spacing: 0.06em;
   }
 
-  .gegevens {
+  .gegevens:where(.productie, .productie *) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     gap: 1rem;
   }
 
-  .gegevens > div {
+  .gegevens > div:where(.productie, .productie *) {
     min-inline-size: 0;
   }
 
-  .gegevens ul,
-  .lijst {
+  .gegevens ul:where(.productie, .productie *),
+  .lijst:where(.productie, .productie *) {
     margin: 0;
     padding-inline-start: 1.1rem;
     line-height: 1.6;
   }
 
-  .blok {
+  .blok:where(.productie, .productie *) {
     margin: 0;
     white-space: pre-line;
     line-height: 1.6;
   }
 
-  .chips {
+  .chips:where(.productie, .productie *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
   }
 
-  .chip {
+  .chip:where(.productie, .productie *) {
     padding: 0.2rem 0.55rem;
     border-radius: 999px;
     background: var(--thema-accent-zacht);
     font-size: 0.8rem;
   }
 
-  .kaarten {
+  .kaarten:where(.productie, .productie *) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
     gap: 1rem;
   }
 
-  .kaart {
+  .kaart:where(.productie, .productie *) {
     display: grid;
     gap: 0.35rem;
     align-content: start;
@@ -169,17 +166,17 @@
     min-inline-size: 0;
   }
 
-  .kaart h3 {
+  .kaart h3:where(.productie, .productie *) {
     margin: 0;
   }
 
-  .cijfers {
+  .cijfers:where(.productie, .productie *) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
     gap: 1rem;
   }
 
-  .cijfers div {
+  .cijfers div:where(.productie, .productie *) {
     display: grid;
     gap: 0.2rem;
     padding: 0.9rem;
@@ -187,21 +184,21 @@
     background: var(--thema-paneel-2);
   }
 
-  .cijfers span {
+  .cijfers span:where(.productie, .productie *) {
     color: var(--thema-tekst-zwak);
     font-size: 0.85rem;
   }
 
-  .cijfers strong {
+  .cijfers strong:where(.productie, .productie *) {
     font-family: var(--thema-font-cijfers);
     font-size: 1.4rem;
   }
 
-  .gevaar {
+  .gevaar:where(.productie, .productie *) {
     color: var(--thema-gevaar);
   }
 
-  .velden {
+  .velden:where(.productie, .productie *) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
     gap: 0.9rem;

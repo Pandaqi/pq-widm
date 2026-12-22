@@ -134,6 +134,12 @@
     sessies.filter((sessie) => sessie.status === "gearchiveerd"),
   );
 
+  const STAPPEN: { titel: BerichtSleutel; tekst: BerichtSleutel }[] = [
+    { titel: "hub.stap.maak.titel", tekst: "hub.stap.maak.tekst" },
+    { titel: "hub.stap.start.titel", tekst: "hub.stap.start.tekst" },
+    { titel: "hub.stap.speel.titel", tekst: "hub.stap.speel.tekst" },
+  ];
+
   const STATUS_TEKST: Record<string, BerichtSleutel> = {
     nieuw: "sessie.status.nieuw",
     lobby: "sessie.status.lobby",
@@ -294,7 +300,17 @@
   {/if}
 {:else}
   <section class="hero">
-    <h1>{t("hub.hero.titel.1")}<br />{t("hub.hero.titel.2")}</h1>
+    <h1>{t("hub.hero.titel.1")} {t("hub.hero.titel.2")}</h1>
+    <p>{t("hub.hero.intro")}</p>
+    <ol class="stappenplan">
+      {#each STAPPEN as stap, index (stap.titel)}
+        <li>
+          <span class="stappenplan-nummer" aria-hidden="true">{index + 1}</span>
+          <strong>{t(stap.titel)}</strong>
+          <span>{t(stap.tekst)}</span>
+        </li>
+      {/each}
+    </ol>
   </section>
 
   <Paneel

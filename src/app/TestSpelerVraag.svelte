@@ -173,7 +173,7 @@
       {/if}
       {#if leegWaarschuwing}
         <p class="waarschuwing">{t("test.speler.leeg")}</p>
-        <button class="knop stil klein" onclick={volgende}>
+        <button class="knop knop--rustig knop--klein" onclick={volgende}>
           {t("test.speler.tochVerder")}
         </button>
       {/if}
@@ -273,10 +273,10 @@
 
     <div class="navigatie">
       {#if test.terug && index > 0}
-        <button class="knop stil" onclick={vorige}>{t("test.speler.vorige")}</button>
+        <button class="knop knop--rustig" onclick={vorige}>{t("test.speler.vorige")}</button>
       {/if}
       {#if index < aantal - 1}
-        <button class="knop" onclick={volgende}>{t("test.speler.volgende")}</button>
+        <button class="knop knop--primair knop--groot" onclick={volgende}>{t("test.speler.volgende")}</button>
       {:else}
         <button class="knop inleveren" onclick={vraagInleveren}>
           {t("test.speler.inleveren")}
@@ -288,10 +288,10 @@
       <div class="bevestig">
         <p>{t("test.speler.leeg")}</p>
         <div class="bevestig-acties">
-          <button class="knop stil" onclick={() => (bevestigLeeg = false)}>
+          <button class="knop knop--rustig" onclick={() => (bevestigLeeg = false)}>
             {t("test.speler.annuleer")}
           </button>
-          <button class="knop" onclick={leverIn}>
+          <button class="knop knop--primair knop--groot" onclick={leverIn}>
             {t("test.speler.inleveren")}
           </button>
         </div>

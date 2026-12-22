@@ -57,7 +57,7 @@
   {:else if fase === "verbinden"}
     <section class="kaart speler-status" aria-live="polite">
       <h2>{t("verbinding.speler.verbinden")}</h2>
-      <p class="meta">{statusLabel}</p>
+      <p class="meta">{t("verbinding.speler.evenGeduld")}</p>
     </section>
   {:else if fase === "naam"}
     <section class="kaart" aria-labelledby="naam-kop">
@@ -92,14 +92,14 @@
 
 {:else if fase === "fout"}
     <section class="kaart speler-status" aria-live="assertive">
-      <h2>{t("verbinding.speler.opnieuw")}</h2>
+      <h2>{t("verbinding.speler.mislukt")}</h2>
       <p class="waarschuwing">{fout}</p>
       <div class="acties">
         <button class="knop knop--primair" type="button" onclick={onOpnieuw}>
           {t("verbinding.speler.opnieuw")}
         </button>
         <button class="knop" type="button" onclick={onNaarCode}>
-          {t("verbinding.speler.code")}
+          {t("verbinding.speler.andereCode")}
         </button>
       </div>
     </section>

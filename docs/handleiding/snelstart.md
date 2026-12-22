@@ -3,6 +3,26 @@
 Je hebt nog nooit met PQ WIDM gewerkt en wilt je eerste avond openen. Dit is de
 kortste route. Je hoeft geen code te schrijven en niets te installeren.
 
+## Eerst even spelen?
+
+1. **[Open de app](https://widm.pandaqi.com).**
+2. Klik op **Probeer de demo**.
+3. Klik op **Start avond** en loop de vragen door met **Volgende**.
+4. Je staat nu op het dashboard. Klik op **Start deze opdracht**.
+
+Het is een voorbeeld. Je kunt niets stukmaken. Met **Stop met spelen** ben je er
+weer uit.
+
+## Speel je mee als speler?
+
+Je hoeft niets te installeren en niets te lezen.
+
+1. Scan de QR-code of open de link van de spelleider.
+2. Vul de kamercode in, als de app erom vraagt.
+3. Kies je naam.
+
+Lukt verbinden niet? Controleer of je op dezelfde wifi zit als de spelleider.
+
 ## Zo zit een avond in elkaar
 
 Je activiteit heeft drie lagen. Je vult ze van boven naar beneden in.
@@ -21,7 +41,7 @@ verder.
 ## Zo werkt het
 
 1. **[Open de app](https://widm.pandaqi.com).** De app opent in je browser.
-2. **Kies je pakket.** Klik op **Kies pakket** en zoek het `.widm`-bestand van
+2. **Kies je pakket.** Klik op **Bestaande avond laden** en zoek het `.widm`-bestand van
    de organisator.
 3. **Bekijk je avond.** Je ziet de spelers, de mol en de opdrachten.
 4. **Begin.** De app zet je in de juiste stand: **Editen** als je nog iets wilt
@@ -72,7 +92,7 @@ Werkt dubbelklikken niet? Open je browser, druk op **Ctrl+O** (Windows) of
 
 ## Stap 2: Kies je pakket
 
-1. Klik in de hub op **Kies pakket**.
+1. Klik in de hub op **Bestaande avond laden**.
 2. Zoek het pakketbestand van de organisator. Dat eindigt op `.widm` of
    `.widm-pakket`.
 3. Klik op **Openen**.
@@ -118,6 +138,17 @@ De header toont altijd één van deze vier standen.
 
 Met de knop in het menu verlaat je de stand. De app vraagt eerst om bevestiging,
 zodat je niet per ongeluk stopt.
+
+## Zo leid je de avond
+
+Het dashboard is je thuisbasis.
+
+- **Start deze opdracht** begint de volgende opdracht.
+- **Open** bij een opdracht zet de bediening eronder klaar, zoals de timer, de
+  code of de test.
+- Zit je op de pagina van een hulpmiddel? Met **Terug naar het dashboard** ben
+  je terug.
+- **Rond de avond af** brengt je naar de nabespreking.
 
 ## Stap 5: Maak je eigen pakket
 

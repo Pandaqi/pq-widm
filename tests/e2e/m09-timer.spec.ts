@@ -8,8 +8,7 @@ import {
   KAMER,
   TIMER_WIDM,
   seedAlleenLokaal,
-  seedTimerSessie,
-} from "./helpers";
+  seedTimerSessie, seedAllePanelen } from "./helpers";
 
 async function laatSpelerToe(
   context: BrowserContext,
@@ -47,6 +46,7 @@ test("de timer start, verlengt, pauzeert en overleeft een herlaad", async ({
   context,
 }) => {
   const host = await context.newPage();
+  await seedAllePanelen(host);
   await seedTimerSessie(host);
   await host.goto("/spelleider/?als=spelleider");
 
@@ -112,6 +112,7 @@ test("na nul staat TIJD op de projectie en meldt de host dat de tijd om is", asy
       .replace("Fases => 1m | 1m", "Fases => 1s | 1s")
       .replace("Waarschuwing => 30s", "Waarschuwing => 1s"),
   );
+  await seedAllePanelen(host);
   await host.goto("/spelleider/?als=spelleider");
 
   const paneel = host.locator(".timer-paneel");
@@ -141,6 +142,7 @@ test("een speler drukt op de knop en wint", async ({ browser }) => {
     host,
     TIMER_WIDM.replace("Modus => Aftellen", "Modus => Knop"),
   );
+  await seedAllePanelen(host);
   await host.goto("/spelleider/?als=spelleider");
 
   const paneel = host.locator(".timer-paneel");
@@ -171,6 +173,7 @@ test("een speler biedt en verlengt de veilingklok", async ({ browser }) => {
     host,
     TIMER_WIDM.replace("Modus => Aftellen", "Modus => Veiling"),
   );
+  await seedAllePanelen(host);
   await host.goto("/spelleider/?als=spelleider");
 
   const paneel = host.locator(".timer-paneel");
@@ -198,6 +201,7 @@ test("een speler met Interactief => Stop stopt de timer zelf", async ({
 }) => {
   const context = await browser.newContext();
   const host = await context.newPage();
+  await seedAllePanelen(host);
   await seedTimerSessie(host);
   await host.goto("/spelleider/?als=spelleider");
 

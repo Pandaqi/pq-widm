@@ -349,10 +349,7 @@
   .meta {
     margin: 0;
     color: var(--accent);
-    font-family: var(--thema-font-cijfers);
     font-size: 0.8rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
   }
 
   .plaats {

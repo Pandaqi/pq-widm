@@ -67,9 +67,7 @@ test("een pakketoverride vervangt de losse codepagina", async ({ page }) => {
   // zijn eigen pagina, waar de pakketcode de losse code vervangt.
   await page
     .locator('section[aria-labelledby="edit-tools-kop"]')
-    .getByRole("article")
-    .filter({ hasText: "Code" })
-    .getByRole("link", { name: "Ga naar de editor" })
+    .getByRole("link", { name: /Code/ })
     .click();
 
   await expect(page).toHaveURL(/\/tool\/code\/?$/);

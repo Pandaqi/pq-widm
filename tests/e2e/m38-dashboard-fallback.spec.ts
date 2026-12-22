@@ -56,7 +56,7 @@ test("de activiteitstimer start, pauzeert en reset", async ({ page }) => {
   await page.goto("/");
 
   const dashboard = page.locator(".dashboard");
-  await dashboard.getByText("Onderdelen kiezen", { exact: true }).click();
+  await dashboard.getByRole("button", { name: "Kies welke panelen zichtbaar zijn" }).click();
   await dashboard.getByLabel("Activiteitstimer").check();
 
   const timer = page.locator(".avondtimer");

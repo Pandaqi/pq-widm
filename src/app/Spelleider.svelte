@@ -305,11 +305,38 @@ onMolRolBestand, onMolPrint, onMolExportGeheimen, spelleiders, spelleider, afval
   // effecten hem gebruiken en krijgt hieronder zijn getters en functies.
   const ctx = {} as SpelleiderContext;
   // svelte-ignore state_referenced_locally
-  koppelPropsAanContext(ctx, props);
+  koppelPropsAanContext(
+    ctx,
+    new Proxy(props, {
+      get: (bron, sleutel) => {
+        const waarde = Reflect.get(bron, sleutel);
+        const opentScherm =
+          sleutel === "onScherm" ||
+          sleutel === "onSpeler" ||
+          sleutel === "onSpelerGedeeld";
+        if (!opentScherm || typeof waarde !== "function") return waarde;
+        return (...args: unknown[]) => {
+          zorgVoorKamer();
+          return (waarde as (...invoer: unknown[]) => unknown)(...args);
+        };
+      },
+    }),
+  );
+
+  // Een tweede venster op dit apparaat heeft ook een kamer nodig, ook als de
+  // avond zonder telefoons is. Die kamer blijft dan op dit apparaat.
+  let tweedeVenster = $state(false);
+  function zorgVoorKamer(): void {
+    const huidig = props.sessie;
+    if (!huidig || props.digitaal !== false) return;
+    const id = zorgKamerId(huidig.id, huidig.kamer);
+    if (huidig.kamer !== id) props.onKamer(huidig.id, id);
+    tweedeVenster = true;
+  }
 
   $effect(() => {
     const huidig = sessie;
-    if (!digitaal || !huidig) {
+    if ((!digitaal && !tweedeVenster) || !huidig) {
       if (actieveId) {
         actieveId = "";
         ctx.stopKamer();
@@ -320,7 +347,7 @@ onMolRolBestand, onMolPrint, onMolExportGeheimen, spelleiders, spelleider, afval
     if (huidig.kamer !== id) onKamer(huidig.id, id);
     if (id !== actieveId) {
       actieveId = id;
-      ctx.startKamer(id);
+      ctx.startKamer(id, !digitaal);
     }
   });
 

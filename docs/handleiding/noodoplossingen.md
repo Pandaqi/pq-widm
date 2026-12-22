@@ -10,7 +10,7 @@ of begin opnieuw bij de [Snelstart](/handleiding/snelstart).
 | Symptoom | Wat er waarschijnlijk aan de hand is | Wat je doet |
 |----------|--------------------------------------|-------------|
 | Dubbelklikken op de app opent niets | Je systeem weet niet welk programma het bestand moet openen | Open je browser en druk op **Ctrl+O**. Kies daar het app-bestand. |
-| De app zegt dat het bestandstype niet klopt | Je koos een verkeerd bestand of een bestand zonder de juiste extensie | Controleer of het pakket op `.widm` of `.widm-pakket` eindigt. Open het opnieuw via **Kies pakket**. |
+| De app zegt dat het bestandstype niet klopt | Je koos een verkeerd bestand of een bestand zonder de juiste extensie | Controleer of het pakket op `.widm` of `.widm-pakket` eindigt. Open het opnieuw via **Bestaande avond laden**. |
 | De vraag over code verschijnt en je kent de maker niet | Het pakket bevat een programmaatje dat alles op de pagina mag doen | Kies **Annuleer**. Een pakket zonder code is alleen tekst en veiliger om te openen. |
 | Je pakket is weg na een herlaad | De browseropslag is gewist, bijvoorbeeld door je browser op te ruimen | Importeer je bronbestand opnieuw. Bewaar het pakket altijd als bestand op je computer. |
 | De timer telt niet af | De timer is niet gestart, of je keek naar een ander tabblad | Ga naar de timer en druk op **Start**. Houd het scherm open tijdens een lange opdracht. |

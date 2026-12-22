@@ -23,6 +23,10 @@ test("dashboard en een tool gebruiken dezelfde spelersweergave", async ({
 }) => {
   const dashboardPagina = await context.newPage();
   await seedTestSessie(dashboardPagina);
+  // Het spelersblok staat standaard uit op het dashboard.
+  await dashboardPagina.addInitScript(() => {
+    localStorage.setItem("pqwidm:v1:dashboard-delen", JSON.stringify(["spelers"]));
+  });
   await dashboardPagina.goto("/");
 
   const dashboardLijst = dashboardPagina.locator(

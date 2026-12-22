@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { seedSpelleiderSessie } from "./helpers";
+import { seedSpelleiderSessie, seedAllePanelen } from "./helpers";
 
 test("de spelleider draait de avond vanuit het draaiboek", async ({
   context,
 }) => {
   const host = await context.newPage();
+  await seedAllePanelen(host);
   await seedSpelleiderSessie(host);
   await host.goto("/spelleider/?als=spelleider");
 

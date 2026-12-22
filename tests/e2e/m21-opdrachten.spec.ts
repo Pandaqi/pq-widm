@@ -104,7 +104,7 @@ test("de zeven opdrachtvormen werken op een telefoon", async ({ browser }) => {
       recorder.onstop = () => resolve();
     });
     recorder.start();
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await new Promise((resolve) => setTimeout(resolve, 2500));
     recorder.stop();
     clearInterval(draw);
     await stopped;

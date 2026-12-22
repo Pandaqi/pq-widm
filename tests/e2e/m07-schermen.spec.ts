@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { seedSchermenSessie } from "./helpers";
+import { seedSchermenSessie, seedAllePanelen } from "./helpers";
 
 async function geenOverloop(page: Page, waar: string): Promise<void> {
   const overloop = await page.evaluate(
@@ -14,6 +14,7 @@ test("de show volgt in een tweede venster en zwart is direct te herstellen", asy
   context,
 }) => {
   const host = await context.newPage();
+  await seedAllePanelen(host);
   await seedSchermenSessie(host);
   await host.goto("/spelleider/?als=spelleider");
 
@@ -99,6 +100,7 @@ test("een oude peer na een herlaad kaapt de zwarte stand niet", async ({
   });
 
   const host = await context.newPage();
+  await seedAllePanelen(host);
   await seedSchermenSessie(host);
   await host.goto("/spelleider/?als=spelleider");
 
@@ -133,6 +135,7 @@ test("een oude peer na een herlaad kaapt de zwarte stand niet", async ({
 test("een geblokkeerd venster geeft een werkende tweede route", async ({
   page,
 }) => {
+  await seedAllePanelen(page);
   await seedSchermenSessie(page);
   await page.goto("/spelleider/?als=spelleider");
   const paneel = page.locator(".schermen-paneel");

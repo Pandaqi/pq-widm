@@ -7,8 +7,7 @@ import {
 import {
   KAMER,
   seedAlleenLokaal,
-  seedGroepenPortofoonSessie,
-} from "./helpers";
+  seedGroepenPortofoonSessie, seedAllePanelen } from "./helpers";
 
 async function laatSpelerToe(
   context: BrowserContext,
@@ -46,6 +45,7 @@ test("elke groep heeft zijn eigen portofoonkanaal", async ({ browser }) => {
   test.setTimeout(90_000);
   const context = await browser.newContext();
   const host = await context.newPage();
+  await seedAllePanelen(host);
   await seedGroepenPortofoonSessie(host);
   await host.goto("/spelleider/?als=spelleider");
 

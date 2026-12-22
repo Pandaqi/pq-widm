@@ -11,7 +11,7 @@
     margin: 0;
   }
 
-  .projectie-balk {
+  .projectie-balk:where(.media, .media *) {
     position: fixed;
     z-index: 20;
     top: 0.75rem;
@@ -29,40 +29,39 @@
     transition: opacity 150ms ease;
   }
 
-  .projectie-balk:hover,
-  .projectie-balk:focus-within {
+  .projectie-balk:hover:where(.media, .media *),
+  .projectie-balk:focus-within:where(.media, .media *) {
     opacity: 1;
   }
 
-  .projectie-balk p {
+  .projectie-balk p:where(.media, .media *) {
     margin: 0 0.5rem;
     font-size: 0.85rem;
   }
-
-  .projectie-balk .knop {
+.projectie-balk .knop:where(.media, .media *) {
     min-height: 2.4rem;
-  }
+}
 
-  .kop h1 {
+  .kop h1:where(.media, .media *) {
     margin: 0.15rem 0 0.4rem;
     font-size: 2rem;
   }
 
-  .kop .uitleg {
+  .kop .uitleg:where(.media, .media *) {
     max-width: 46rem;
     margin: 0;
     color: var(--thema-tekst-zwak);
     line-height: 1.55;
   }
 
-  .paneel {
+  .paneel:where(.media, .media *) {
     padding: 1.5rem;
     border: 1px solid var(--thema-lijn);
     border-radius: 0.9rem;
     background: var(--thema-paneel);
   }
 
-  .balk {
+  .balk:where(.media, .media *) {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -71,28 +70,28 @@
     margin-bottom: 1rem;
   }
 
-  .balk h2,
-  .media-paneel .paneel-kop h2 {
+  .balk h2:where(.media, .media *),
+  .media-paneel .paneel-kop h2:where(.media, .media *) {
     margin: 0;
   }
 
-  .media-paneel > .paneel-kop {
+  .media-paneel > .paneel-kop:where(.media, .media *) {
     align-items: baseline;
     margin-bottom: 1rem;
   }
 
-  .status {
+  .status:where(.media, .media *) {
     margin: 0;
     color: var(--thema-tekst-zwak);
     font-family: var(--thema-font-cijfers);
   }
 
-  .voorbeeld-hint {
+  .voorbeeld-hint:where(.media, .media *) {
     margin: 0 0 1rem;
     color: var(--thema-tekst-zwak);
   }
 
-  .melding {
+  .melding:where(.media, .media *) {
     margin: 1rem 0 0;
     padding: 0.7rem 0.9rem;
     border-left: 3px solid var(--thema-waarschuwing, #d97706);
@@ -100,7 +99,7 @@
     color: var(--thema-tekst);
   }
 
-  .alleen-spelleider {
+  .alleen-spelleider:where(.media, .media *) {
     display: grid;
     place-content: center;
     gap: 1rem;
@@ -109,29 +108,28 @@
     text-align: center;
   }
 
-  .alleen-spelleider h1 {
+  .alleen-spelleider h1:where(.media, .media *) {
     margin: 0;
     font-size: clamp(2rem, 6vw, 4rem);
   }
 
-  .alleen-spelleider p {
+  .alleen-spelleider p:where(.media, .media *) {
     max-width: 40rem;
     margin: 0 auto;
     line-height: 1.6;
   }
 
   @media (max-width: 720px) {
-    .paneel {
+    .paneel:where(.media, .media *) {
       padding: 1.25rem;
     }
-
-    .knop {
+.knop:where(.media, .media *) {
       flex: 1 1 auto;
-    }
+}
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .projectie-balk {
+    .projectie-balk:where(.media, .media *) {
       transition: none;
     }
   }

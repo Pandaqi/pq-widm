@@ -4,13 +4,13 @@
     min-inline-size: 0;
   }
 
-  .hq-kamer {
+  .hq-kamer:where(.hq-speler, .hq-speler *) {
     display: grid;
     gap: 1.25rem;
     min-inline-size: 0;
   }
 
-  .hq-kop {
+  .hq-kop:where(.hq-speler, .hq-speler *) {
     display: flex;
     flex-wrap: wrap;
     align-items: start;
@@ -18,26 +18,23 @@
     gap: 0.75rem;
   }
 
-  h2 {
+  h2:where(.hq-speler, .hq-speler *) {
     margin: 0.2rem 0 0;
     font-size: 1.5rem;
   }
 
-  .meta {
+  .meta:where(.hq-speler, .hq-speler *) {
     color: var(--thema-accent);
-    font-family: var(--thema-font-cijfers);
     font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
   }
 
-  .welkom {
+  .welkom:where(.hq-speler, .hq-speler *) {
     margin: 0;
     max-inline-size: 40rem;
     line-height: 1.6;
   }
 
-  .mededelingen {
+  .mededelingen:where(.hq-speler, .hq-speler *) {
     display: grid;
     gap: 0.5rem;
     padding: 0.9rem 1rem;
@@ -46,12 +43,12 @@
     background: color-mix(in srgb, var(--thema-accent) 12%, transparent);
   }
 
-  .mededelingen p {
+  .mededelingen p:where(.hq-speler, .hq-speler *) {
     margin: 0;
     overflow-wrap: anywhere;
   }
 
-  .voorbeeld {
+  .voorbeeld:where(.hq-speler, .hq-speler *) {
     position: relative;
     overflow: hidden;
     aspect-ratio: 4 / 3;
@@ -59,11 +56,11 @@
     background: #0a0c0a;
   }
 
-  .voorbeeld.is-scherm {
+  .voorbeeld.is-scherm:where(.hq-speler, .hq-speler *) {
     aspect-ratio: 16 / 9;
   }
 
-  .rec {
+  .rec:where(.hq-speler, .hq-speler *) {
     position: absolute;
     top: 0.6rem;
     left: 0.6rem;
@@ -77,17 +74,17 @@
     letter-spacing: 0.06em;
   }
 
-  .acties,
-  .kanalen,
-  .statussen,
-  .chat-invoer {
+  .acties:where(.hq-speler, .hq-speler *),
+  .kanalen:where(.hq-speler, .hq-speler *),
+  .statussen:where(.hq-speler, .hq-speler *),
+  .chat-invoer:where(.hq-speler, .hq-speler *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
     min-inline-size: 0;
   }
 
-  .hq-deel {
+  .hq-deel:where(.hq-speler, .hq-speler *) {
     display: grid;
     gap: 0.6rem;
     padding: 1rem;
@@ -96,13 +93,13 @@
     min-inline-size: 0;
   }
 
-  .hq-label {
+  .hq-label:where(.hq-speler, .hq-speler *) {
     margin: 0;
     font-weight: 700;
   }
 
-  .kanaal,
-  .status {
+  .kanaal:where(.hq-speler, .hq-speler *),
+  .status:where(.hq-speler, .hq-speler *) {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -116,8 +113,8 @@
     cursor: pointer;
   }
 
-  .kanaal.is-aktief,
-  .status.is-aktief {
+  .kanaal.is-aktief:where(.hq-speler, .hq-speler *),
+  .status.is-aktief:where(.hq-speler, .hq-speler *) {
     border-color: var(--kanaal-kleur, var(--thema-accent));
     background: color-mix(
       in srgb,
@@ -126,19 +123,19 @@
     );
   }
 
-  .kanaal:disabled {
+  .kanaal:disabled:where(.hq-speler, .hq-speler *) {
     cursor: default;
     opacity: 0.8;
   }
 
-  .stip {
+  .stip:where(.hq-speler, .hq-speler *) {
     inline-size: 0.6rem;
     block-size: 0.6rem;
     border-radius: 999px;
     background: var(--kanaal-kleur, var(--thema-accent));
   }
 
-  .notitie {
+  .notitie:where(.hq-speler, .hq-speler *) {
     margin: 0;
     padding: 0.6rem 0.8rem;
     border-left: 3px solid var(--thema-accent);
@@ -146,7 +143,7 @@
     overflow-wrap: anywhere;
   }
 
-  .kanaal-status {
+  .kanaal-status:where(.hq-speler, .hq-speler *) {
     margin: 0;
     padding: 0.6rem 0.8rem;
     border-radius: 0.6rem;
@@ -155,14 +152,14 @@
     overflow-wrap: anywhere;
   }
 
-  .berichten {
+  .berichten:where(.hq-speler, .hq-speler *) {
     display: grid;
     gap: 0.5rem;
     max-block-size: 14rem;
     overflow-y: auto;
   }
 
-  .berichten p {
+  .berichten p:where(.hq-speler, .hq-speler *) {
     margin: 0;
     padding: 0.5rem 0.7rem;
     border-radius: 0.6rem;
@@ -170,23 +167,23 @@
     overflow-wrap: anywhere;
   }
 
-  .berichten p.is-eigen {
+  .berichten p.is-eigen:where(.hq-speler, .hq-speler *) {
     border-left: 3px solid var(--thema-accent);
   }
 
-  .van {
+  .van:where(.hq-speler, .hq-speler *) {
     display: block;
     font-size: 0.75rem;
     font-weight: 700;
     color: var(--thema-tekst-zwak);
   }
 
-  .chat-invoer input {
+  .chat-invoer input:where(.hq-speler, .hq-speler *) {
     flex: 1 1 12rem;
     min-inline-size: 0;
   }
 
-  .chip {
+  .chip:where(.hq-speler, .hq-speler *) {
     display: inline-flex;
     align-items: center;
     padding: 0.25rem 0.6rem;
@@ -195,21 +192,21 @@
     font-size: 0.8rem;
   }
 
-  .chip.is-dicht {
+  .chip.is-dicht:where(.hq-speler, .hq-speler *) {
     background: color-mix(in srgb, var(--thema-waarschuwing) 18%, transparent);
   }
 
-  .goed {
+  .goed:where(.hq-speler, .hq-speler *) {
     margin: 0;
     color: var(--thema-accent);
   }
 
-  .gevaar {
+  .gevaar:where(.hq-speler, .hq-speler *) {
     border-color: color-mix(in srgb, var(--thema-waarschuwing) 55%, transparent);
     color: var(--thema-waarschuwing);
   }
 
-  .waarschuwing {
+  .waarschuwing:where(.hq-speler, .hq-speler *) {
     margin: 0;
     color: var(--thema-waarschuwing);
   }

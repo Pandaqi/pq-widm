@@ -202,12 +202,12 @@
             {/if}
           </label>
         {/each}
-        <button class="knop knop--primair groot" type="submit" disabled={wacht}>
+        <button class="knop knop--primair knop--groot" type="submit" disabled={wacht}>
           {slot.knop || t("code.verstuur")}
         </button>
       </form>
     {:else if projectie.fase === "vrijgave"}
-      <button class="knop knop--primair groot" type="button" onclick={verder}>
+      <button class="knop knop--primair knop--groot" type="button" onclick={verder}>
         {t("code.verder")}
       </button>
     {:else if projectie.fase === "einde"}
@@ -249,10 +249,7 @@
 
   .meta {
     color: var(--thema-accent);
-    font-family: var(--thema-font-cijfers);
     font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
   }
 
   .voortgang,
@@ -345,12 +342,6 @@
     color: var(--thema-tekst-zwak);
     font-size: 0.82rem;
     font-weight: 400;
-  }
-
-  .groot {
-    min-block-size: 3.4rem;
-    padding-inline: 1.5rem;
-    font-size: 1.08rem;
   }
 
   .code-melding {

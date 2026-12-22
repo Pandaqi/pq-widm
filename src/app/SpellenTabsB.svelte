@@ -110,7 +110,7 @@
       })}
     </p>
     <div class="chips">
-      <button class="knop" type="button" onclick={wisselPenningmeesterActie}>
+      <button class="knop knop--primair" type="button" onclick={wisselPenningmeesterActie}>
         {t("spel.spellen.wissel.penningmeester")}
       </button>
     </div>
@@ -128,7 +128,7 @@
       </label>
     </div>
     <div class="chips">
-      <button class="knop" type="button" onclick={voegPot}>{t("spel.spellen.pot.bedrag")}</button>
+      <button class="knop knop--primair" type="button" onclick={voegPot}>{t("spel.spellen.pot.bedrag")}</button>
       <button type="button" onclick={wissel}>{t("spel.spellen.kas.speler")}</button>
       <button type="button" onclick={inzetten}>{t("spel.spellen.inzet.vraag")}</button>
     </div>
@@ -190,7 +190,7 @@
           </div>
           <div class="chips">
             <button
-              class="knop"
+              class="knop knop--primair"
               type="button"
               onclick={() => startKlok(veiling.id)}
             >
@@ -215,7 +215,7 @@
             </label>
           </div>
           <div class="chips">
-            <button class="knop" type="button" onclick={() => kiesBod(veiling.id)}>
+            <button class="knop knop--primair" type="button" onclick={() => kiesBod(veiling.id)}>
               {t("spel.spellen.bod.uitbrengen")}
             </button>
             <button
@@ -283,7 +283,7 @@
       </label>
     </div>
     <div class="chips">
-      <button class="knop" type="button" onclick={kiesKofferNu}>{t("spel.spellen.kies")}</button>
+      <button class="knop knop--primair" type="button" onclick={kiesKofferNu}>{t("spel.spellen.kies")}</button>
       <button type="button" onclick={open}>{t("spel.spellen.open.knop")}</button>
       <button type="button" onclick={steel}>{t("spel.spellen.steel")}</button>
       <button type="button" onclick={ruilKoffer}>{t("spel.spellen.ruil.koffers")}</button>
@@ -309,10 +309,10 @@
       </article>
     {/each}
     <div class="chips">
-      <button class="knop" type="button" onclick={bomStart}>{t("spel.spellen.start")}</button>
+      <button class="knop knop--primair" type="button" onclick={bomStart}>{t("spel.spellen.start")}</button>
       <button type="button" onclick={bomTik}>{t("spel.spellen.tik")}</button>
       <button
-        class="knop knop--rustig knop--stop"
+        class="knop knop--rustig knop--gevaar"
         type="button"
         onclick={bomStop}
       >{t("spel.spellen.stop")}</button>
@@ -364,7 +364,7 @@
         </select>
       </label>
     </div>
-    <button class="knop" type="button" onclick={kiesDilemmaNu}>{t("spel.spellen.vastleggen")}</button>
+    <button class="knop knop--primair" type="button" onclick={kiesDilemmaNu}>{t("spel.spellen.vastleggen")}</button>
   </section>
 {:else if tab === "jury"}
   <section class="vlak" aria-labelledby="jury-kop">
@@ -386,7 +386,7 @@
       </label>
     </div>
     <div class="chips">
-      <button class="knop" type="button" onclick={stem}>{t("spel.spellen.stem.uitbrengen")}</button>
+      <button class="knop knop--primair" type="button" onclick={stem}>{t("spel.spellen.stem.uitbrengen")}</button>
       <button type="button" onclick={() => zet(maakJury(stand, "afgevallen"))}>
         {t("spel.spellen.jury.afgevallen")}
       </button>

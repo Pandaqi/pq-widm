@@ -439,7 +439,9 @@
   {#if fase !== "binnen"}
     <span class="meta">{t("verbinding.speler.meta")}</span>
     <h1 id="speler-kop">{t("verbinding.speler.titel")}</h1>
-    <p class="tool-intro">{t("verbinding.speler.intro")}</p>
+    {#if fase === "code"}
+      <p class="tool-intro">{t("verbinding.speler.intro")}</p>
+    {/if}
   {/if}
 
 {#if fase === "binnen"}
@@ -495,5 +497,7 @@
   />
 {/if}
 
-  <p class="privacy">{t("verbinding.fallback.speler")}</p>
+  {#if fase === "fout"}
+    <p class="privacy">{t("verbinding.fallback.speler")}</p>
+  {/if}
 </section>

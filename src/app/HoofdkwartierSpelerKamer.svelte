@@ -127,7 +127,7 @@
                 </button>
               {/if}
               <button
-                class="knop gevaar"
+                class="knop knop--gevaar"
                 type="button"
                 onclick={onStop}
               >

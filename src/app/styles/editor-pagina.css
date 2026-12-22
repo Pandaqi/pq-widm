@@ -1,4 +1,4 @@
-[hidden] {
+[hidden]:where(.editor-pagina, .editor-pagina *) {
     display: none !important;
   }
 

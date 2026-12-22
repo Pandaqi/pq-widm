@@ -149,7 +149,7 @@
               {/if}
             {/if}
             <div class="acties">
-              <button class="knop knop--primair groot" type="button" onclick={() => stopItem(actiefItem.id)}>
+              <button class="knop knop--primair knop--groot" type="button" onclick={() => stopItem(actiefItem.id)}>
                 {t("spelleider.draaiboek.stop")}
               </button>
               <button class="knop" type="button" onclick={volgende}>

@@ -334,10 +334,7 @@
 
   .meta {
     color: var(--thema-accent);
-    font-family: var(--thema-font-cijfers);
     font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
   }
 
   .tool-intro {
@@ -435,10 +432,9 @@
     flex-wrap: wrap;
     gap: 0.6rem;
   }
-
-  .acties .knop {
+.acties .knop {
     min-block-size: 3rem;
-  }
+}
 
   .rolvlak {
     display: grid;

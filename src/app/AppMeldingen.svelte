@@ -83,11 +83,12 @@
 {/if}
 
 <style>
-  /* Rechtsboven, zodat het bericht nooit een knop onderaan afdekt. */
+  /* Onderaan: daar dekt het bericht de kop en de menubalk niet af. */
   .toast {
     position: fixed;
-    inset-block-start: 4.75rem;
-    inset-inline-end: 1.25rem;
+    inset-block-end: 1.25rem;
+    inset-inline: 0;
+    margin-inline: auto;
     z-index: 60;
     display: flex;
     align-items: center;
@@ -129,7 +130,7 @@
   @keyframes toast-in {
     from {
       opacity: 0;
-      transform: translateY(-0.6rem);
+      transform: translateY(0.6rem);
     }
     to {
       opacity: 1;
@@ -140,7 +141,7 @@
   @media (max-width: 720px) {
     .toast {
       inset-inline: 0.75rem;
-      inset-block-start: 4.25rem;
+      inset-block-end: 0.75rem;
       inline-size: auto;
     }
   }

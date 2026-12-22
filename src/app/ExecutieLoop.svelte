@@ -219,11 +219,11 @@
 
     <div class="bediening">
       {#if ceremonie.stap === "kandidaat" && !ceremonie.onthuld}
-        <button class="knop knop--primair groot" type="button" onclick={onthulActie}>
+        <button class="knop knop--primair knop--groot" type="button" onclick={onthulActie}>
           {t("executie.knop.onthul")}
         </button>
       {:else}
-        <button class="knop knop--primair groot" type="button" onclick={volgendeActie}>
+        <button class="knop knop--primair knop--groot" type="button" onclick={volgendeActie}>
           {t("executie.knop.volgende")}
         </button>
       {/if}
@@ -244,7 +244,7 @@
       <button class="knop zwart-knop" type="button" aria-pressed={ceremonie.zwart} onclick={zwartActie}>
         {ceremonie.zwart ? t("schermen.knop.herstel") : t("schermen.knop.zwart")}
       </button>
-      <button class="knop gevaar-knop" type="button" onclick={stopActie}>
+      <button class="knop knop--gevaar" type="button" onclick={stopActie}>
         {t("executie.knop.stop")}
       </button>
     </div>

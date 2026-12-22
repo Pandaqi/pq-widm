@@ -270,7 +270,7 @@
     </div>
     <div class="chips">
       {#if definitie.jokers}
-        <button class="knop" type="button" onclick={zetJoker}>{t("spel.spellen.joker.inzetten")}</button>
+        <button class="knop knop--primair" type="button" onclick={zetJoker}>{t("spel.spellen.joker.inzetten")}</button>
       {/if}
       {#if definitie.pasvragen}
         <button type="button" onclick={gebruikPasvraagNu}>{t("spel.spellen.pasvraag.gebruiken")}</button>
@@ -330,7 +330,7 @@
         </label>
       </div>
       <div class="chips">
-        <button class="knop" type="button" onclick={ruilJokerNu}>{t("spel.spellen.ruil.joker")}</button>
+        <button class="knop knop--primair" type="button" onclick={ruilJokerNu}>{t("spel.spellen.ruil.joker")}</button>
       </div>
       <div class="velden">
         <label>{t("spel.spellen.speler")}

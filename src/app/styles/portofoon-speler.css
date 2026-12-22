@@ -9,26 +9,23 @@
     min-inline-size: 0;
   }
 
-  .kop {
+  .kop:where(.portofoon-speler, .portofoon-speler *) {
     display: grid;
     gap: 0.5rem;
     min-inline-size: 0;
   }
 
-  h2 {
+  h2:where(.portofoon-speler, .portofoon-speler *) {
     margin: 0;
     font-size: clamp(1.35rem, 5vw, 1.8rem);
   }
 
-  .meta {
+  .meta:where(.portofoon-speler, .portofoon-speler *) {
     color: var(--thema-accent);
-    font-family: var(--thema-font-cijfers);
     font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
   }
 
-  .jij {
+  .jij:where(.portofoon-speler, .portofoon-speler *) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -36,32 +33,32 @@
     margin: 0;
   }
 
-  .teller {
+  .teller:where(.portofoon-speler, .portofoon-speler *) {
     margin: 0;
     color: var(--thema-tekst-zwak);
     font-size: 0.9rem;
   }
 
-  .kanaal {
+  .kanaal:where(.portofoon-speler, .portofoon-speler *) {
     margin: 0;
     color: var(--thema-tekst-zwak);
     font-size: 0.9rem;
   }
 
-  .melding-knop {
+  .melding-knop:where(.portofoon-speler, .portofoon-speler *) {
     justify-self: start;
   }
 
-  .status {
+  .status:where(.portofoon-speler, .portofoon-speler *) {
     color: var(--thema-tekst-zwak);
     font-size: 0.78rem;
   }
 
-  .wachtend .bubbel {
+  .wachtend .bubbel:where(.portofoon-speler, .portofoon-speler *) {
     border: 1px dashed var(--thema-lijn);
   }
 
-  .stip {
+  .stip:where(.portofoon-speler, .portofoon-speler *) {
     display: inline-grid;
     place-items: center;
     inline-size: 1.65rem;
@@ -74,7 +71,7 @@
     flex: none;
   }
 
-  .berichten {
+  .berichten:where(.portofoon-speler, .portofoon-speler *) {
     display: grid;
     gap: 0.9rem;
     margin: 0;
@@ -85,23 +82,23 @@
     overscroll-behavior: contain;
   }
 
-  .bericht {
+  .bericht:where(.portofoon-speler, .portofoon-speler *) {
     display: flex;
     gap: 0.6rem;
     align-items: flex-start;
     min-inline-size: 0;
   }
 
-  .bericht.eigen {
+  .bericht.eigen:where(.portofoon-speler, .portofoon-speler *) {
     flex-direction: row-reverse;
     text-align: right;
   }
 
-  .bericht.systeem {
+  .bericht.systeem:where(.portofoon-speler, .portofoon-speler *) {
     justify-content: center;
   }
 
-  .bubbel {
+  .bubbel:where(.portofoon-speler, .portofoon-speler *) {
     display: grid;
     gap: 0.25rem;
     min-inline-size: 0;
@@ -111,11 +108,11 @@
     background: var(--thema-paneel-2);
   }
 
-  .eigen .bubbel {
+  .eigen .bubbel:where(.portofoon-speler, .portofoon-speler *) {
     background: color-mix(in srgb, var(--thema-accent) 18%, var(--thema-paneel-2));
   }
 
-  .berichtkop {
+  .berichtkop:where(.portofoon-speler, .portofoon-speler *) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -125,21 +122,21 @@
     color: var(--thema-tekst-zwak);
   }
 
-  .eigen .berichtkop {
+  .eigen .berichtkop:where(.portofoon-speler, .portofoon-speler *) {
     justify-content: flex-end;
   }
 
-  .naam {
+  .naam:where(.portofoon-speler, .portofoon-speler *) {
     font-weight: 700;
     color: var(--thema-tekst);
     overflow-wrap: anywhere;
   }
 
-  time {
+  time:where(.portofoon-speler, .portofoon-speler *) {
     font-variant-numeric: tabular-nums;
   }
 
-  .verwijder {
+  .verwijder:where(.portofoon-speler, .portofoon-speler *) {
     inline-size: 1.6rem;
     block-size: 1.6rem;
     padding: 0;
@@ -152,19 +149,19 @@
     cursor: pointer;
   }
 
-  .verwijder:focus-visible {
+  .verwijder:focus-visible:where(.portofoon-speler, .portofoon-speler *) {
     outline: 3px solid var(--thema-accent);
     outline-offset: 2px;
   }
 
-  .tekst {
+  .tekst:where(.portofoon-speler, .portofoon-speler *) {
     margin: 0;
     line-height: 1.5;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
   }
 
-  .bijlage {
+  .bijlage:where(.portofoon-speler, .portofoon-speler *) {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -178,7 +175,7 @@
     overflow-wrap: anywhere;
   }
 
-  .bijlage-label {
+  .bijlage-label:where(.portofoon-speler, .portofoon-speler *) {
     color: var(--thema-accent);
     font-family: var(--thema-font-cijfers);
     font-size: 0.7rem;
@@ -186,32 +183,32 @@
     text-transform: uppercase;
   }
 
-  .bestand {
+  .bestand:where(.portofoon-speler, .portofoon-speler *) {
     display: grid;
     gap: 0.6rem;
     padding-top: 0.6rem;
     border-top: 1px solid var(--thema-lijn);
   }
 
-  .bestand-knop {
+  .bestand-knop:where(.portofoon-speler, .portofoon-speler *) {
     position: relative;
     justify-self: start;
     overflow: hidden;
   }
 
-  .visueel-verborgen {
+  .visueel-verborgen:where(.portofoon-speler, .portofoon-speler *) {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
     opacity: 0;
   }
 
-  .bestand-knop:focus-within {
+  .bestand-knop:focus-within:where(.portofoon-speler, .portofoon-speler *) {
     outline: 2px solid var(--thema-accent);
     outline-offset: 2px;
   }
 
-  .bestand-kaart {
+  .bestand-kaart:where(.portofoon-speler, .portofoon-speler *) {
     display: grid;
     gap: 0.5rem;
     padding: 0.75rem;
@@ -219,7 +216,7 @@
     background: var(--thema-paneel-2);
   }
 
-  .bestand-kaart p {
+  .bestand-kaart p:where(.portofoon-speler, .portofoon-speler *) {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -228,13 +225,13 @@
     overflow-wrap: anywhere;
   }
 
-  .bestand-kaart label {
+  .bestand-kaart label:where(.portofoon-speler, .portofoon-speler *) {
     font-size: 0.85rem;
     font-weight: 400;
     color: var(--thema-tekst-zwak);
   }
 
-  .bestand-kaart input {
+  .bestand-kaart input:where(.portofoon-speler, .portofoon-speler *) {
     inline-size: 100%;
     min-width: 0;
     padding: 0.5rem 0.6rem;
@@ -244,26 +241,25 @@
     color: var(--thema-tekst);
     font: inherit;
   }
-
-  .bestand-kaart .knop {
+.bestand-kaart .knop:where(.portofoon-speler, .portofoon-speler *) {
     justify-self: start;
     min-height: 2.4rem;
-  }
+}
 
-  .bestand-fout {
+  .bestand-fout:where(.portofoon-speler, .portofoon-speler *) {
     margin: 0;
     color: var(--thema-gevaar, #b91c1c);
     font-weight: 700;
   }
 
-  .systeemtekst {
+  .systeemtekst:where(.portofoon-speler, .portofoon-speler *) {
     margin: 0;
     color: var(--thema-tekst-zwak);
     font-size: 0.85rem;
     text-align: center;
   }
 
-  .scheiding {
+  .scheiding:where(.portofoon-speler, .portofoon-speler *) {
     display: flex;
     align-items: center;
     gap: 0.6rem;
@@ -273,15 +269,15 @@
     letter-spacing: 0.05em;
   }
 
-  .scheiding::before,
-  .scheiding::after {
+  .scheiding:where(.portofoon-speler, .portofoon-speler *)::before,
+  .scheiding:where(.portofoon-speler, .portofoon-speler *)::after {
     content: "";
     flex: 1;
     block-size: 1px;
     background: var(--thema-lijn);
   }
 
-  .live {
+  .live:where(.portofoon-speler, .portofoon-speler *) {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -290,18 +286,18 @@
     white-space: nowrap;
   }
 
-  .invoer {
+  .invoer:where(.portofoon-speler, .portofoon-speler *) {
     display: grid;
     gap: 0.5rem;
     min-inline-size: 0;
   }
 
-  .invoer label {
+  .invoer label:where(.portofoon-speler, .portofoon-speler *) {
     font-weight: 700;
     font-size: 0.9rem;
   }
 
-  textarea {
+  textarea:where(.portofoon-speler, .portofoon-speler *) {
     inline-size: 100%;
     min-inline-size: 0;
     resize: vertical;
@@ -314,12 +310,12 @@
     line-height: 1.5;
   }
 
-  textarea:focus-visible {
+  textarea:focus-visible:where(.portofoon-speler, .portofoon-speler *) {
     outline: 3px solid var(--thema-accent);
     outline-offset: 2px;
   }
 
-  .invoer-rij {
+  .invoer-rij:where(.portofoon-speler, .portofoon-speler *) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -327,27 +323,25 @@
     gap: 0.6rem;
   }
 
-  .tegenteller {
+  .tegenteller:where(.portofoon-speler, .portofoon-speler *) {
     color: var(--thema-tekst-zwak);
     font-variant-numeric: tabular-nums;
     font-size: 0.85rem;
   }
 
-  .tegenteller.bijna {
+  .tegenteller.bijna:where(.portofoon-speler, .portofoon-speler *) {
     color: var(--thema-waarschuwing);
     font-weight: 700;
   }
-
-  .knop {
+.knop:where(.portofoon-speler, .portofoon-speler *) {
     min-block-size: 3rem;
-  }
-
-  .invoer-rij .knop {
+}
+.invoer-rij .knop:where(.portofoon-speler, .portofoon-speler *) {
     padding-inline: 1.4rem;
-  }
+}
 
-  .waarschuwing,
-  .melding {
+  .waarschuwing:where(.portofoon-speler, .portofoon-speler *),
+  .melding:where(.portofoon-speler, .portofoon-speler *) {
     margin: 0;
     padding: 0.7rem 0.9rem;
     border-left: 3px solid var(--thema-waarschuwing);
@@ -356,12 +350,12 @@
     color: var(--thema-waarschuwing);
   }
 
-  .melding {
+  .melding:where(.portofoon-speler, .portofoon-speler *) {
     border-color: var(--thema-accent);
     color: var(--thema-tekst);
   }
 
-  .leeg {
+  .leeg:where(.portofoon-speler, .portofoon-speler *) {
     margin: 0;
     color: var(--thema-tekst-zwak);
   }
@@ -371,7 +365,7 @@
       padding: 1rem;
     }
 
-    .bubbel {
+    .bubbel:where(.portofoon-speler, .portofoon-speler *) {
       max-inline-size: 100%;
     }
   }

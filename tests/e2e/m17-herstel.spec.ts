@@ -2,8 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
   KAMER,
   seedAlleenLokaal,
-  seedTestSessie,
-} from "./helpers";
+  seedTestSessie, seedAllePanelen } from "./helpers";
 
 /**
  * Het herstelscenario uit M17: de speler herlaadt midden in de test en gaat
@@ -14,6 +13,7 @@ test("een herlaad midden in de test bewaart de antwoorden", async ({
   context,
 }) => {
   const host = await context.newPage();
+  await seedAllePanelen(host);
   await seedTestSessie(host);
   await host.goto("/spelleider/?als=spelleider");
   await host.getByRole("button", { name: "Start de test" }).click();

@@ -7,7 +7,7 @@ programmeur te zijn en je hoeft niets te installeren als je de app al hebt.
 
 1. **[Open de app](https://widm.pandaqi.com).** De pagina opent in je browser.
    Je kunt ook `pq-widm.html` van de laatste release downloaden en dubbelklikken.
-2. **Kies je pakket.** Klik in de hub op **Kies pakket** en zoek je
+2. **Kies je pakket.** Klik in de hub op **Bestaande avond laden** en zoek je
    `.widm`-bestand.
 3. **Begin.** De app zet je in de juiste stand. In **Spelen** zie je het
 dashboard met de pot en de opdrachten.

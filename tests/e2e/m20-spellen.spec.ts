@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { seedSpellenSessie, SPELLEN_MINIMAAL_WIDM } from "./helpers";
+import { seedSpellenSessie, SPELLEN_MINIMAAL_WIDM, seedAllePanelen } from "./helpers";
 
 test("de spelleider beheert jokers, de pot en een veiling en draait een stap terug", async ({
   page,
@@ -41,6 +41,7 @@ test("de spelleider beheert jokers, de pot en een veiling en draait een stap ter
 test("een gekozen vrijstelling in het executiepaneel boekt de juiste soort af", async ({
   page,
 }) => {
+  await seedAllePanelen(page);
   await seedSpellenSessie(page);
   await page.goto("/tool/spellen");
   await page.getByRole("tab", { name: "Bezit" }).click();

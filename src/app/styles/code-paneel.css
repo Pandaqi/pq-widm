@@ -55,7 +55,9 @@
     color: var(--thema-waarschuwing);
   }
 
-.code-paneel .vlak, .code-paneel .problemen, .code-paneel .status {
+.code-paneel .vlak,
+.code-paneel .problemen,
+.code-paneel .status {
     display: grid;
     gap: 0.9rem;
     padding: 1.25rem;
@@ -95,7 +97,8 @@
     font-weight: 700;
   }
 
-.code-paneel .keuze select, .code-paneel .master-veld input {
+.code-paneel .keuze select,
+.code-paneel .master-veld input {
     min-block-size: 2.75rem;
     padding: 0.45rem 0.6rem;
     border: 1px solid var(--thema-lijn);
@@ -116,7 +119,8 @@
     min-inline-size: 0;
   }
 
-.code-paneel .beeld-kolom, .code-paneel .zij-kolom {
+.code-paneel .beeld-kolom,
+.code-paneel .zij-kolom {
     display: grid;
     align-content: start;
     gap: 1.25rem;
@@ -131,7 +135,8 @@
     text-transform: uppercase;
   }
 
-.code-paneel .poging, .code-paneel .lengtes {
+.code-paneel .poging,
+.code-paneel .lengtes {
     color: var(--thema-tekst-zwak);
     font-variant-numeric: tabular-nums;
   }
@@ -170,28 +175,17 @@
     font-weight: 700;
   }
 
-.code-paneel .bediening, .code-paneel .start-acties {
+.code-paneel .bediening,
+.code-paneel .start-acties {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
   }
-
 .code-paneel .start-acties > .knop {
     flex: 0 1 auto;
     inline-size: auto;
-  }
-
-.code-paneel .groot {
-    min-block-size: 3.4rem;
-    padding-inline: 1.5rem;
-    font-size: 1.08rem;
-  }
-
-.code-paneel .gevaar-knop {
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
-  }
+}
 
 .code-paneel .master-veld {
     display: grid;

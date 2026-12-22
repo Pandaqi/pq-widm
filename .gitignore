@@ -14,3 +14,19 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+tests/schermtour/uit/
+
+# Claude
+.claude/settings.local.json
+.claude/launch.json
+
+# Docs-tests
+tests/docs/.vitepress/cache/
+
+# Persoonlijke bestanden
+vault/
+.preview/
+.freebuff/
+todo.md
+todo-notes.md
+pq-widm-audit-11-12.md

@@ -240,7 +240,7 @@
 
       <div class="start-acties">
         <button
-          class="knop knop--primair groot"
+          class="knop knop--primair knop--groot"
           type="button"
           disabled={definitie.problemen.length > 0}
           onclick={start}
@@ -308,37 +308,37 @@
         <div class="bediening">
           {#if projectie.fase === "vrijgave" && !klaar}
             {#if projectie.nummer < projectie.totaal}
-              <button class="knop knop--primair groot" type="button" onclick={onVolgende}>
+              <button class="knop knop--primair knop--groot" type="button" onclick={onVolgende}>
                 {t("code.volgende")}
               </button>
             {:else}
-              <button class="knop knop--primair groot" type="button" onclick={onVolgende}>
+              <button class="knop knop--primair knop--groot" type="button" onclick={onVolgende}>
                 {t("code.afronden")}
               </button>
             {/if}
           {:else if projectie.fase === "invoer"}
-            <button class="knop knop--primair groot" type="button" onclick={onOntgrendel}>
+            <button class="knop knop--primair knop--groot" type="button" onclick={onOntgrendel}>
               {t("code.ontgrendel")}
             </button>
             <button class="knop" type="button" onclick={onResetSlot}>
               {t("code.resetSlot")}
             </button>
           {:else if projectie.fase === "einde"}
-            <button class="knop knop--primair groot" type="button" onclick={onResetSlot}>
+            <button class="knop knop--primair knop--groot" type="button" onclick={onResetSlot}>
               {t("code.resetSlot")}
             </button>
             <button class="knop" type="button" onclick={onOntgrendel}>
               {t("code.ontgrendel")}
             </button>
           {:else if klaar}
-            <button class="knop knop--primair groot" type="button" onclick={onReset}>
+            <button class="knop knop--primair knop--groot" type="button" onclick={onReset}>
               {t("code.reset")}
             </button>
           {/if}
           <button class="knop" type="button" onclick={openProjectie}>
             {t("code.projectie")}
           </button>
-          <button class="knop gevaar-knop" type="button" onclick={onStop}>
+          <button class="knop knop--gevaar" type="button" onclick={onStop}>
             {t("code.stop")}
           </button>
         </div>

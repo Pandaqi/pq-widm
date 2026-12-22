@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from "../core/i18n";
-  import { toolNaam } from "../tools/meta-teksten";
+  import { toolBlurb, toolNaam } from "../tools/meta-teksten";
   import "./teksten/wizard";
   import "./teksten/wizard-en-lader";
   import {
@@ -48,6 +48,13 @@
     id,
     naam: standaardThemaData(id)?.naam ?? id,
   }));
+
+  // Deze heb je bijna altijd genoeg aan. De rest staat achter een uitklapper.
+  const GEWOON = ["timer", "test", "executie", "code", "schermen", "portofoon"];
+  const gewoneTools = GEWOON.flatMap(
+    (id) => FORMAAT_TOOLS.find((tool) => tool.id === id) ?? [],
+  );
+  const andereTools = FORMAAT_TOOLS.filter((tool) => !GEWOON.includes(tool.id));
 
   let stap = $state(1);
   let naam = $state(t("wizard.standaardNaam"));
@@ -149,8 +156,19 @@
   }
 </script>
 
+{#snippet keuze(regel: OpdrachtRegel, id: string)}
+  <label class="wizard-keuze">
+    <input
+      type="checkbox"
+      aria-label={toolNaam(id)}
+      checked={regel.tools.includes(id)}
+      onchange={(event) => wisselTool(regel, id, event.currentTarget.checked)}
+    />
+    <span><strong>{toolNaam(id)}</strong><span>{toolBlurb(id)}</span></span>
+  </label>
+{/snippet}
+
 <section class="wizard" aria-labelledby="wizard-kop">
-  <span class="meta">{t("wizard.titel")}</span>
   <h1 id="wizard-kop">{t("wizard.titel")}</h1>
   <p class="tool-intro">{t("wizard.intro")}</p>
 
@@ -207,18 +225,18 @@
             autocomplete="off"
           />
           <div class="wizard-tools">
-            {#each FORMAAT_TOOLS as tool (tool.id)}
-              <label class="wizard-tool">
-                <input
-                  type="checkbox"
-                  checked={regel.tools.includes(tool.id)}
-                  onchange={(event) =>
-                    wisselTool(regel, tool.id, event.currentTarget.checked)}
-                />
-                <span>{toolNaam(tool.id)}</span>
-              </label>
+            {#each gewoneTools as tool (tool.id)}
+              {@render keuze(regel, tool.id)}
             {/each}
           </div>
+          <details class="wizard-meer">
+            <summary>{t("wizard.meerTools")}</summary>
+            <div class="wizard-tools">
+              {#each andereTools as tool (tool.id)}
+                {@render keuze(regel, tool.id)}
+              {/each}
+            </div>
+          </details>
           <button
             class="knop knop--gevaar"
             type="button"
@@ -411,9 +429,39 @@
   }
 
   .wizard-tools {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 0.6rem;
+  }
+
+  .wizard-meer .wizard-tools {
+    padding-block-start: 0.6rem;
+  }
+
+  .wizard-keuze {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.7rem 0.8rem;
+    border: 1.5px solid var(--thema-lijn);
+    border-radius: var(--rond-s);
+    cursor: pointer;
+  }
+
+  .wizard-keuze:has(input:checked) {
+    border-color: var(--thema-accent);
+    background: var(--thema-accent-zacht);
+  }
+
+  .wizard-keuze > span {
+    display: grid;
+    min-inline-size: 0;
+    line-height: 1.4;
+  }
+
+  .wizard-keuze > span > span {
+    color: var(--thema-tekst-zwak);
+    font-size: 0.85rem;
   }
 
   .wizard-tool {
@@ -433,11 +481,5 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 0.5rem;
-  }
-
-  .knop--gevaar {
-    justify-self: start;
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
   }
 </style>

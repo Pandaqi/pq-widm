@@ -1,3 +1,5 @@
+import { openPaneel } from "./helpers";
+import { seedAllePanelen } from "./helpers";
 import { expect, test, type Page } from "@playwright/test";
 import {
   SPELLEIDER_WIDM,
@@ -60,7 +62,15 @@ function modusLabel(page: Page) {
 test("spelen toont het dashboard met de opdrachten en de pot", async ({
   page,
 }) => {
+  await seedAllePanelen(page);
   await seedModus(page);
+  // De pot staat standaard uit op het dashboard.
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "pqwidm:v1:dashboard-delen",
+      JSON.stringify(["nu", "pot", "spelers", "opdrachten", "acties"]),
+    );
+  });
   await page.goto("/");
 
   await expect(modusLabel(page)).toHaveText("Spelen");
@@ -86,7 +96,7 @@ test("spelen toont het dashboard met de opdrachten en de pot", async ({
   await expect(dashboard.getByText("Tiamo")).toBeVisible();
 
   // Wat bij het starten hoort, staat niet meer op de speelpagina.
-  await expect(page.getByText("Open de demo")).toHaveCount(0);
+  await expect(page.getByText("Probeer de demo")).toHaveCount(0);
   await expect(page.getByText("Nieuwe avond maken")).toHaveCount(0);
 
   // De spelleider start het draaiboek, daarna neemt het dashboard de regie.
@@ -128,7 +138,7 @@ test("een modus verlaten vraagt bevestiging en zet de volgende stap klaar", asyn
   await expect(
     page.getByRole("heading", { name: "Je bent aan het editen" }),
   ).toBeVisible();
-  await expect(page.getByText("Open de demo")).toHaveCount(0);
+  await expect(page.getByText("Probeer de demo")).toHaveCount(0);
 
   await page
     .locator(".modus-paneel")
@@ -138,13 +148,11 @@ test("een modus verlaten vraagt bevestiging en zet de volgende stap klaar", asyn
   await expect(
     page.getByRole("heading", { name: /Bereid je/ }),
   ).toBeVisible();
-  await expect(page.getByText("Open de demo")).toBeVisible();
+  await expect(page.getByText("Probeer de demo")).toBeVisible();
   await expect(page.locator(".modus-chip .modus-icoon svg")).toBeVisible();
 
   // In Start kun je overal beginnen: alle hulpmiddelen staan open.
-  await expect(
-    page.getByText("Kies een hulpmiddel. Je kunt overal beginnen.").first(),
-  ).toBeVisible();
+  await openPaneel(page, "Hulpmiddelen");
   await expect(
     page
       .locator("section[aria-labelledby='tools-kop']")
@@ -187,9 +195,7 @@ test("de modus staat ook op 320 pixels en de pagina loopt niet over", async ({
   await expect(modusLabel(page)).toHaveText("Spelen");
   await expect(page.locator(".modus-chip")).toBeVisible();
   await expect(page.locator(".modus-rol")).toBeHidden();
-  await expect(page.locator(".taal-kiezer")).toBeHidden();
-  await page.locator(".menu-knop").click();
-  await expect(page.locator(".taal-menu select")).toBeVisible();
+  await expect(page.locator(".taal-kiezer select")).toBeVisible();
 
   const overloop = await page.evaluate(
     () =>

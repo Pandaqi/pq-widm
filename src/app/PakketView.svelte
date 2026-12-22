@@ -2,6 +2,7 @@
   import "./styles/pakket-view.css";
   import { onMount, untrack } from "svelte";
   import { ernstLabel, formatteerGetal, t } from "../core/i18n";
+  import { themaNaam } from "./thema-hulp";
   import "./teksten/editor";
   import "./teksten/editor-en-lader";
   import "./teksten/pakketten";
@@ -218,6 +219,28 @@
     {#if record.pakket.beschrijving}<p class="intro">{record.pakket.beschrijving}</p>{/if}
   </header>
 
+  {#if record.bron !== "import" || record.id.startsWith("demo-")}
+    <p class="melding demo-hint">{t("pakket.demoHint")}</p>
+  {/if}
+
+  <div class="acties pakket-hoofdacties">
+    {#if onStartSessie}
+      <button
+        class="knop knop--primair knop--groot pakket-start"
+        type="button"
+        onclick={() => (starten = true)}
+      >
+        {t("sessie.start.start")}
+      </button>
+    {/if}
+    <button class="knop" type="button" onclick={() => (toonTestloop = true)}>
+      {t("pakket.testloop.knop")}
+    </button>
+    {#if __PQ_EDITOR__}
+      <button class="knop" type="button" onclick={bewerk}>{t("pakket.openEditor")}</button>
+    {/if}
+  </div>
+
   <div class="pakket-meta">
     {#if record.pakket.bijgewerkt}
       <p class="meta">{t("pakket.bijgewerkt", { datum: record.pakket.bijgewerkt })}</p>
@@ -233,8 +256,7 @@
       <span>{t("eenheid.speler", { aantal: record.pakket.spelers.length })}</span>
       <span>{t("eenheid.opdracht", { aantal: record.pakket.opdrachten.length })}</span>
       <span>{t("eenheid.tool", { aantal: aantalTools })}</span>
-      <span>{t("eenheid.record", { aantal: aantalRecords })}</span>
-      {#if record.pakket.thema}<span>{t("pakket.thema", { thema: record.pakket.thema })}</span>{/if}
+      {#if record.pakket.thema}<span>{t("pakket.thema", { thema: themaNaam(record.pakket.thema) })}</span>{/if}
       {#if fouten > 0}
         <span class="chip-fout">{t("eenheid.fout", { aantal: fouten })}</span>
       {:else}
@@ -430,36 +452,21 @@
     </div>
   </Paneel>
 
-  <div class="acties">
-    {#if onStartSessie}
-      <button
-        class="knop knop--primair pakket-start"
-        type="button"
-        onclick={() => (starten = true)}
-      >
-        {t("sessie.start.start")}
-      </button>
-    {/if}
-    <button class="knop" type="button" onclick={() => (toonTestloop = true)}>
-      {t("pakket.testloop.knop")}
-    </button>
-    {#if __PQ_EDITOR__}
-      <button class="knop" type="button" onclick={bewerk}>{t("pakket.openEditor")}</button>
-    {/if}
-    <button class="knop" type="button" onclick={downloadPakket}>
+  <div class="acties pakket-beheer">
+    <button class="knop knop--klein" type="button" onclick={downloadPakket}>
       {t("pakket.export.pakket")}
     </button>
-    <button class="knop" type="button" onclick={download}>
+    <button class="knop knop--klein" type="button" onclick={download}>
       {t("pakket.download")}
     </button>
     {#if onKopieer}
-      <button class="knop" type="button" onclick={() => onKopieer?.(record)}>
+      <button class="knop knop--klein" type="button" onclick={() => onKopieer?.(record)}>
         {t("pakket.kopieer")}
       </button>
     {/if}
     {#if onVerwijder}
       <button
-        class="knop"
+        class="knop knop--klein knop--gevaar"
         type="button"
         onclick={() => onVerwijder?.(record.id)}
       >

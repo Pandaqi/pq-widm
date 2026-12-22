@@ -106,7 +106,7 @@
 </script>
 
 {#snippet codeActie(speler: { naam: string })}
-  <button class="knop klein" type="button" onclick={() => onRolBestand(speler.naam)}>
+  <button class="knop knop--klein" type="button" onclick={() => onRolBestand(speler.naam)}>
     {t("mol.paneel.rolcheck.bestand")}
   </button>
 {/snippet}
@@ -114,7 +114,7 @@
 {#snippet jokerActie(speler: { naam: string })}
   {@const teller = tellerVoor(speler.naam)}
   <button
-    class="knop klein"
+    class="knop knop--klein"
     type="button"
     aria-label={`${speler.naam}: ${t("mol.paneel.jokers.joker")} ${t("mol.paneel.jokers.plus")}`}
     onclick={() => voegToe(speler.naam, "joker", 1)}
@@ -122,7 +122,7 @@
     + {t("mol.paneel.jokers.joker")}
   </button>
   <button
-    class="knop klein"
+    class="knop knop--klein"
     type="button"
     disabled={teller.jokers === 0}
     aria-label={`${speler.naam}: ${t("mol.paneel.jokers.joker")} ${t("mol.paneel.jokers.min")}`}
@@ -131,7 +131,7 @@
     − {t("mol.paneel.jokers.joker")}
   </button>
   <button
-    class="knop klein"
+    class="knop knop--klein"
     type="button"
     aria-label={`${speler.naam}: ${t("mol.paneel.jokers.vrijstelling")} ${t("mol.paneel.jokers.plus")}`}
     onclick={() => voegToe(speler.naam, "vrijstelling", 1)}
@@ -139,7 +139,7 @@
     + {t("mol.paneel.jokers.vrijstelling")}
   </button>
   <button
-    class="knop klein"
+    class="knop knop--klein"
     type="button"
     disabled={teller.vrijstellingen === 0}
     aria-label={`${speler.naam}: ${t("mol.paneel.jokers.vrijstelling")} ${t("mol.paneel.jokers.min")}`}
@@ -305,7 +305,7 @@
                 {/if}
                 <div class="acties">
                   <button
-                    class="knop gevaar"
+                    class="knop knop--gevaar"
                     type="button"
                     onclick={() => onVraagVerwijderen(vraag.id)}
                   >
@@ -379,7 +379,7 @@
                     {t("mol.paneel.geheimen.geslaagd")}
                   </button>
                   <button
-                    class="knop gevaar"
+                    class="knop knop--gevaar"
                     type="button"
                     onclick={() => onGeheimStatus(geheim.id, "mislukt")}
                   >
@@ -449,7 +449,7 @@
         <p class="waarschuwing" role="alert">{t("mol.paneel.stopVraag")}</p>
         <div class="acties">
           <button
-            class="knop gevaar"
+            class="knop knop--gevaar"
             type="button"
             onclick={() => {
               bevestigStop = false;
@@ -469,7 +469,7 @@
       {:else}
         <div class="acties">
           <button
-            class="knop gevaar"
+            class="knop knop--gevaar"
             type="button"
             onclick={() => (bevestigStop = true)}
           >

@@ -154,11 +154,6 @@
     margin-top: 0;
   }
 
-  .knop--gevaar {
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
-  }
-
   .is-compact {
     gap: 0.65rem;
   }

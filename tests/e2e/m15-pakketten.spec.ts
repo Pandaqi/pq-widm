@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openPaneel } from "./helpers";
+import { openPaneel, seedAllePanelen, seedAlleenLokaal } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -123,6 +123,10 @@ test("start opent de startwizard en een kopie laadt de code", async ({
 test("een pakketbeeld gaat als data-URL naar het projectievenster", async ({
   page,
 }) => {
+  await seedAllePanelen(page);
+  await seedAlleenLokaal(page);
+  await page.reload();
+  await openPaneel(page, "Galerij");
   const galerij = page.getByRole("region", { name: "Galerij" });
   await galerij
     .getByRole("article")

@@ -79,8 +79,7 @@
     color: var(--thema-tekst-zwak);
     line-height: 1.5;
   }
-
-  .onboarding > .knop {
+.onboarding > .knop {
     justify-self: start;
-  }
+}
 </style>

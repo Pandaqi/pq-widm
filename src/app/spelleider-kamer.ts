@@ -47,7 +47,11 @@ import "./teksten/sessie-en-lader";
 import "./teksten/verbinding";
 import "./teksten/verbinding-en-lader";
 import type { SpelleiderContext } from "./spelleider-context";
-export function startKamer(this: SpelleiderContext, id: string): void {
+export function startKamer(
+    this: SpelleiderContext,
+    id: string,
+    alleenDitApparaat = false,
+): void {
     this.stopKamer();
     this.kamerId = id;
     this.deelLink = bouwDeelLink({ naam: "speler" }, "speler", id);
@@ -55,7 +59,7 @@ export function startKamer(this: SpelleiderContext, id: string): void {
         id,
         rol: "spelleider",
         apparaat: apparaatId(),
-        alleenLokaal: this.alleenLokaal,
+        alleenLokaal: alleenDitApparaat || this.alleenLokaal,
     });
     this.verbinding = kamer;
     this.status = kamer.status();

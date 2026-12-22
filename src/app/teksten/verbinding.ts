@@ -84,6 +84,9 @@ export const verbindingTeksten = {
   "verbinding.speler.binnen": "Je bent er.",
   "verbinding.speler.sessie": "Avond: {naam}",
   "verbinding.speler.wissel": "Wissel van speler",
+  "verbinding.speler.evenGeduld": "Dit duurt meestal een paar seconden.",
+  "verbinding.speler.mislukt": "Verbinden lukt niet",
+  "verbinding.speler.andereCode": "Andere code invullen",
   "verbinding.speler.opnieuw": "Opnieuw proberen",
   "verbinding.speler.deelname": "Je doet mee als {naam}.",
   "verbinding.speler.geweigerd.naam":

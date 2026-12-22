@@ -5,20 +5,20 @@
     padding-block: 1.75rem;
   }
 
-  h2 {
+  h2:where(.mol-paneel, .mol-paneel *) {
     margin: 0;
     font-size: clamp(1.6rem, 4vw, 2.1rem);
   }
 
-  h3 {
+  h3:where(.mol-paneel, .mol-paneel *) {
     margin: 0;
     font-size: 1.3rem;
   }
 
-  .startlijst,
-  .vraaglijst,
-  .hintlijst,
-  .geheimlijst {
+  .startlijst:where(.mol-paneel, .mol-paneel *),
+  .vraaglijst:where(.mol-paneel, .mol-paneel *),
+  .hintlijst:where(.mol-paneel, .mol-paneel *),
+  .geheimlijst:where(.mol-paneel, .mol-paneel *) {
     display: grid;
     gap: 0.9rem;
     margin: 0;
@@ -26,13 +26,13 @@
     list-style: none;
   }
 
-  .statusregel {
+  .statusregel:where(.mol-paneel, .mol-paneel *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
   }
 
-  .chip {
+  .chip:where(.mol-paneel, .mol-paneel *) {
     padding: 0.35rem 0.65rem;
     border: 1px solid var(--thema-lijn);
     border-radius: 999px;
@@ -41,43 +41,43 @@
     overflow-wrap: anywhere;
   }
 
-  .chip.is-warn {
+  .chip.is-warn:where(.mol-paneel, .mol-paneel *) {
     border-color: var(--thema-waarschuwing);
     color: var(--thema-waarschuwing);
   }
 
-  .gegevens {
+  .gegevens:where(.mol-paneel, .mol-paneel *) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
     gap: 0.6rem;
     margin: 0;
   }
 
-  .gegevens div {
+  .gegevens div:where(.mol-paneel, .mol-paneel *) {
     padding: 0.6rem 0.75rem;
     border-radius: 0.5rem;
     background: var(--thema-paneel-2);
   }
 
-  .gegevens dt {
+  .gegevens dt:where(.mol-paneel, .mol-paneel *) {
     font-size: 0.8rem;
     color: var(--thema-tekst-zwak);
   }
 
-  .gegevens dd {
+  .gegevens dd:where(.mol-paneel, .mol-paneel *) {
     margin: 0.2rem 0 0;
     font-weight: 700;
   }
 
-  .problemen {
+  .problemen:where(.mol-paneel, .mol-paneel *) {
     margin: 0;
     padding-left: 1.1rem;
     color: var(--thema-waarschuwing);
   }
 
-  .vraag,
-  .hint,
-  .geheim {
+  .vraag:where(.mol-paneel, .mol-paneel *),
+  .hint:where(.mol-paneel, .mol-paneel *),
+  .geheim:where(.mol-paneel, .mol-paneel *) {
     display: grid;
     gap: 0.5rem;
     padding: 0.9rem 1rem;
@@ -87,33 +87,33 @@
     min-inline-size: 0;
   }
 
-  .vraag p,
-  .hint p,
-  .geheim p {
+  .vraag p:where(.mol-paneel, .mol-paneel *),
+  .hint p:where(.mol-paneel, .mol-paneel *),
+  .geheim p:where(.mol-paneel, .mol-paneel *) {
     margin: 0;
     overflow-wrap: anywhere;
   }
 
-  .vraagtekst {
+  .vraagtekst:where(.mol-paneel, .mol-paneel *) {
     font-weight: 600;
   }
 
-  .antwoord {
+  .antwoord:where(.mol-paneel, .mol-paneel *) {
     padding-left: 0.75rem;
     border-left: 3px solid var(--thema-accent);
   }
 
-  .hintstatus {
+  .hintstatus:where(.mol-paneel, .mol-paneel *) {
     font-weight: 700;
   }
 
-  label {
+  label:where(.mol-paneel, .mol-paneel *) {
     font-weight: 600;
   }
 
-  textarea,
-  input,
-  select {
+  textarea:where(.mol-paneel, .mol-paneel *),
+  input:where(.mol-paneel, .mol-paneel *),
+  select:where(.mol-paneel, .mol-paneel *) {
     inline-size: 100%;
     min-inline-size: 0;
     padding: 0.6rem 0.7rem;
@@ -124,18 +124,12 @@
     font: inherit;
   }
 
-  .knop.klein {
-    min-height: 2.75rem;
-    padding: 0.35rem 0.55rem;
-    font-size: 0.85rem;
-  }
-
-  .gevaar {
+  .gevaar:where(.mol-paneel, .mol-paneel *) {
     border-color: var(--thema-waarschuwing);
     color: var(--thema-waarschuwing);
   }
 
-  .waarschuwing {
+  .waarschuwing:where(.mol-paneel, .mol-paneel *) {
     margin: 0;
     color: var(--thema-waarschuwing);
   }

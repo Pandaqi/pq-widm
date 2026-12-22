@@ -137,10 +137,6 @@
     color: #fff;
   }
 
-  .knop--gevaar {
-    border-color: var(--thema-gevaar, #b91c1c);
-    color: var(--thema-gevaar, #b91c1c);
-  }
 
   .sfeer {
     display: flex;

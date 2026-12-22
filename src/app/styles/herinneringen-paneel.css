@@ -13,13 +13,11 @@
 .herinneringen .meta {
     margin: 0;
     color: var(--thema-accent);
-    font-family: var(--thema-font-cijfers);
     font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
   }
 
-.herinneringen .intro, .herinneringen .leeg {
+.herinneringen .intro,
+.herinneringen .leeg {
     margin: 0;
     color: var(--thema-tekst-zwak);
     line-height: 1.6;
@@ -30,21 +28,15 @@
     flex-wrap: wrap;
     gap: 0.6rem;
   }
-
 .herinneringen .knop {
     min-block-size: 3rem;
-  }
+}
 
 .herinneringen .knop--klein {
     justify-self: start;
     min-block-size: 3rem;
     padding: 0.35rem 0.8rem;
     font-size: 0.85rem;
-  }
-
-.herinneringen .knop--gevaar {
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
   }
 
 .herinneringen .tijdlijn {
@@ -145,7 +137,7 @@
     background: color-mix(in srgb, #000 72%, transparent);
   }
 
-.herinneringen-lijst-inhoud {
+.herinneringen-lijst-inhoud:where(.herinneringen, .herinneringen *, .herinneringen-lijst, .herinneringen-lijst *, .afterparty, .afterparty *) {
     inline-size: min(64rem, 100%);
     max-block-size: calc(100dvh - 2rem);
     overflow-y: auto;
@@ -172,7 +164,7 @@
     color: #fff;
   }
 
-.afterparty-inhoud {
+.afterparty-inhoud:where(.herinneringen, .herinneringen *, .herinneringen-lijst, .herinneringen-lijst *, .afterparty, .afterparty *) {
     display: grid;
     gap: 1.1rem;
     inline-size: min(56rem, 100%);
@@ -192,18 +184,21 @@
     overflow-wrap: anywhere;
   }
 
-.afterparty-meta, .afterparty-tijd, .afterparty-teller, .afterparty-hint {
+.afterparty-meta:where(.herinneringen, .herinneringen *, .herinneringen-lijst, .herinneringen-lijst *, .afterparty, .afterparty *),
+.afterparty-tijd:where(.herinneringen, .herinneringen *, .herinneringen-lijst, .herinneringen-lijst *, .afterparty, .afterparty *),
+.afterparty-teller:where(.herinneringen, .herinneringen *, .herinneringen-lijst, .herinneringen-lijst *, .afterparty, .afterparty *),
+.afterparty-hint:where(.herinneringen, .herinneringen *, .herinneringen-lijst, .herinneringen-lijst *, .afterparty, .afterparty *) {
     margin: 0;
     color: rgb(255 255 255 / 72%);
   }
 
-.afterparty-meta {
+.afterparty-meta:where(.herinneringen, .herinneringen *, .herinneringen-lijst, .herinneringen-lijst *, .afterparty, .afterparty *) {
     font-family: var(--thema-font-cijfers);
     text-transform: uppercase;
     letter-spacing: 0.12em;
   }
 
-.afterparty-tekst {
+.afterparty-tekst:where(.herinneringen, .herinneringen *, .herinneringen-lijst, .herinneringen-lijst *, .afterparty, .afterparty *) {
     margin: 0;
     font-size: clamp(1.3rem, 3.5vw, 2.3rem);
     line-height: 1.35;
@@ -211,41 +206,26 @@
     white-space: pre-wrap;
   }
 
-.afterparty-tijd {
+.afterparty-tijd:where(.herinneringen, .herinneringen *, .herinneringen-lijst, .herinneringen-lijst *, .afterparty, .afterparty *) {
     font-size: clamp(2rem, 6vw, 4rem);
     font-variant-numeric: tabular-nums;
     font-weight: 700;
   }
 
-.afterparty-acties {
+.afterparty-acties:where(.herinneringen, .herinneringen *, .herinneringen-lijst, .herinneringen-lijst *, .afterparty, .afterparty *) {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.6rem;
   }
-
 .afterparty .knop {
     min-block-size: 3rem;
-    border-color: rgb(255 255 255 / 30%);
-    background: transparent;
-    color: #fff;
-  }
-
-.afterparty .knop--primair {
-    background: var(--thema-accent);
-    color: #111;
-  }
-
-.afterparty .knop--gevaar {
-    border-color: #ff8a7a;
-    color: #ff8a7a;
-  }
-
+}
 .afterparty .knop:disabled {
     opacity: 0.4;
-  }
+}
 
-.afterparty-hint {
+.afterparty-hint:where(.herinneringen, .herinneringen *, .herinneringen-lijst, .herinneringen-lijst *, .afterparty, .afterparty *) {
     font-size: 0.85rem;
   }
 

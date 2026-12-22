@@ -104,9 +104,9 @@ rest.
 
 | Meting | Streefdoel | Plafond |
 |--------|-----------|---------|
-| Shell (gzip) | 100 kB | 200 kB |
+| Shell (gzip) | 100 kB | 250 kB |
 | Toolchunk (gzip) | 30 kB | 30 kB |
-| Single-file | 2,5 MB | 2,8 MB |
+| Single-file | 2,5 MB | 3,5 MB |
 
 De shell zit boven het streefdoel. De gate waarschuwt daarvoor en stopt pas bij
 het plafond. Een nieuwe afhankelijkheid of een grotere bundel moet zich

@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { seedTimerSessie } from "./helpers";
+import { seedTimerSessie, seedAllePanelen } from "./helpers";
 
 test("paneelsleutels zijn uniek en de decorator meet niet opnieuw", async ({
   page,
 }) => {
+  await seedAllePanelen(page);
   await seedTimerSessie(page);
   await page.goto("/spelleider/?als=spelleider&panelen-debug=1");
 

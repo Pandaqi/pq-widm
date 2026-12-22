@@ -165,7 +165,7 @@
         {/if}
         {#if timerKanDrukken}
           <button
-            class="knop knop--primair groot"
+            class="knop knop--primair knop--groot"
             type="button"
             onclick={onDrukTimer}
           >
@@ -174,7 +174,7 @@
         {/if}
         {#if timerKanBieden}
           <button
-            class="knop knop--primair groot"
+            class="knop knop--primair knop--groot"
             type="button"
             onclick={onBiedTimer}
           >

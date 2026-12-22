@@ -84,12 +84,12 @@
       <div class="cijfer">
         <span class="meta">{t("dashboard.spelers")}</span>
         <strong>{sessie.spelers.length}</strong>
-        <span class="meta">{t("afterparty.spelers", { aantal: sessie.spelers.length })}</span>
+        <span class="meta">{t("eenheid.speler", { aantal: sessie.spelers.length })}</span>
       </div>
       <div class="cijfer">
         <span class="meta">{t("dashboard.opdrachten")}</span>
         <strong>{aantalOpdrachten}</strong>
-        <span class="meta">{t("afterparty.opdrachten", { aantal: aantalOpdrachten })}</span>
+        <span class="meta">{t("eenheid.opdracht", { aantal: aantalOpdrachten })}</span>
       </div>
       <div class="cijfer">
         <span class="meta">{t("afterparty.tijdlijn")}</span>
@@ -307,10 +307,9 @@
     flex-wrap: wrap;
     gap: 0.75rem;
   }
-
-  .knop {
+.knop {
     min-block-size: 3rem;
-  }
+}
 
   @media (max-width: 480px) {
     .log li {

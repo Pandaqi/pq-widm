@@ -4,7 +4,7 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
-import { KAMER, seedAlleenLokaal, seedCodeSessie } from "./helpers";
+import { KAMER, seedAlleenLokaal, seedCodeSessie, seedAllePanelen } from "./helpers";
 
 async function laatSpelerToe(
   context: BrowserContext,
@@ -43,6 +43,7 @@ test("een reeks codes werkt op de telefoon en de host ziet de voortgang", async 
 }) => {
   const context = await browser.newContext();
   const host = await context.newPage();
+  await seedAllePanelen(host);
   await seedCodeSessie(host);
   await host.goto("/spelleider/?als=spelleider");
 
@@ -132,6 +133,7 @@ test("de spelleider ontgrendelt met de mastercode en ziet dat in het log", async
 }) => {
   const context = await browser.newContext();
   const host = await context.newPage();
+  await seedAllePanelen(host);
   await seedCodeSessie(host);
   await host.goto("/spelleider/?als=spelleider");
 

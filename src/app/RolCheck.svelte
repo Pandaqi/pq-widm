@@ -235,7 +235,7 @@
         <p class="privacy">{t("mol.rol.privacy")}</p>
       {/if}
       <button
-        class="knop knop--primair groot"
+        class="knop knop--primair knop--groot"
         type="button"
         data-rol-houd
         onpointerdown={rolhoud.toon}
@@ -355,10 +355,7 @@
 
   .meta {
     color: var(--thema-accent);
-    font-family: var(--thema-font-cijfers);
     font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
   }
 
   .tool-intro {

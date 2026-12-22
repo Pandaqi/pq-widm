@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "./styles/speler.css";
   import { onMount } from "svelte";
   import { t } from "../core/i18n";
   import { leesLosTest, type LosTest } from "../core/test";
@@ -110,10 +111,7 @@
   .boven,
   :global(.los-paneel .paneel-kop .meta) {
     color: var(--thema-accent);
-    font-family: var(--thema-font-cijfers);
     font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     margin: 0 0 0.35rem;
   }
 

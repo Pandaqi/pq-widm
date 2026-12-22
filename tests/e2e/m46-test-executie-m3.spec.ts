@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { seedTestExecutieSessie } from "./helpers";
+import { seedTestExecutieSessie, seedAllePanelen } from "./helpers";
 
 test("de gekozen testafvaller gaat mee naar de executie", async ({ page }) => {
+  await seedAllePanelen(page);
   await seedTestExecutieSessie(page, "Bram");
   await page.goto("/spelleider/?als=spelleider");
 

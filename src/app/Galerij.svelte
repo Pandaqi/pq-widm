@@ -96,6 +96,9 @@
       />
     </label>
 
+    <details class="galerij-meer">
+      <summary>{t("pakket.galerij.meerFilters")}</summary>
+      <div class="galerij-meer-velden">
     <label>
       <span>{t("pakket.galerij.duur")}</span>
       <select bind:value={duur}>
@@ -140,6 +143,8 @@
       <input type="checkbox" bind:checked={alleenCode} />
       <span>{t("pakket.galerij.code")}</span>
     </label>
+      </div>
+    </details>
 
     <div class="galerij-import">
       <button class="knop" type="button" onclick={onImportKlik}>
@@ -187,9 +192,9 @@
           {#if kaart.beschrijving}<p class="galerij-tekst">{kaart.beschrijving}</p>{/if}
 
           <p class="galerij-meta">
-            {t("pakket.galerij.spelersAantal", { aantal: kaart.spelers })}
+            {t("eenheid.speler", { aantal: kaart.spelers })}
             <span aria-hidden="true">·</span>
-            {t("pakket.galerij.opdrachtenAantal", { aantal: kaart.opdrachten })}
+            {t("eenheid.opdracht", { aantal: kaart.opdrachten })}
             <span aria-hidden="true">·</span>
             {duurTekst(kaart.duur)}
           </p>
@@ -229,6 +234,18 @@
 </Paneel>
 
 <style>
+  .galerij-meer {
+    flex: 1 1 100%;
+  }
+
+  .galerij-meer-velden {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem 1rem;
+    padding-block-start: 0.75rem;
+  }
+
   :global(.galerij) {
     display: grid;
     gap: 1.75rem;
@@ -417,9 +434,8 @@
       margin-inline-start: 0;
       inline-size: 100%;
     }
-
-    .galerij-import .knop {
+.galerij-import .knop {
       inline-size: 100%;
-    }
+}
   }
 </style>

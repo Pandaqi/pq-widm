@@ -82,7 +82,8 @@
     margin: 0;
   }
 
-.speurtocht-view .foto img, .speurtocht-view .bewijs {
+.speurtocht-view .foto img,
+.speurtocht-view .bewijs {
     inline-size: 100%;
     max-inline-size: 16rem;
     max-block-size: 12rem;
@@ -98,11 +99,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.65rem;
-  }
-
-.speurtocht-view .knop--gevaar {
-    border-color: var(--thema-gevaar, #a33);
-    color: var(--thema-gevaar, #a33);
   }
 
 .speurtocht-view .hint {

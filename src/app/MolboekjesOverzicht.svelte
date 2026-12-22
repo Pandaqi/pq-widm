@@ -227,8 +227,7 @@
   .over {
     font-weight: 700;
   }
-
-  .knop {
+.knop {
     min-block-size: 2.75rem;
-  }
+}
 </style>

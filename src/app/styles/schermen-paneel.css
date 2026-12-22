@@ -13,7 +13,7 @@
     min-inline-size: 0;
   }
 
-  .paneel-kop {
+  .paneel-kop:where(.schermen-paneel, .schermen-paneel *) {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
@@ -21,27 +21,27 @@
     gap: 1rem;
   }
 
-  h2 {
+  h2:where(.schermen-paneel, .schermen-paneel *) {
     margin: 0.15rem 0 0.4rem;
     font-size: clamp(1.6rem, 3.4vw, 2rem);
   }
 
-  h3 {
+  h3:where(.schermen-paneel, .schermen-paneel *) {
     margin: 0 0 0.6rem;
     font-size: 1.15rem;
   }
 
-  p {
+  p:where(.schermen-paneel, .schermen-paneel *) {
     margin: 0;
     line-height: 1.55;
   }
 
-  .intro {
+  .intro:where(.schermen-paneel, .schermen-paneel *) {
     max-inline-size: 44ch;
     color: var(--thema-tekst-zwak);
   }
 
-  .chip {
+  .chip:where(.schermen-paneel, .schermen-paneel *) {
     padding: 0.35rem 0.7rem;
     border: 1px solid var(--thema-lijn);
     border-radius: 999px;
@@ -50,18 +50,18 @@
     white-space: nowrap;
   }
 
-  .chip.is-warn {
+  .chip.is-warn:where(.schermen-paneel, .schermen-paneel *) {
     border-color: var(--thema-waarschuwing);
     color: var(--thema-waarschuwing);
   }
 
-  .leeg-blok,
-  .start-blok,
-  .notitie,
-  .geluid,
-  .auto,
-  .lijst,
-  .popup {
+  .leeg-blok:where(.schermen-paneel, .schermen-paneel *),
+  .start-blok:where(.schermen-paneel, .schermen-paneel *),
+  .notitie:where(.schermen-paneel, .schermen-paneel *),
+  .geluid:where(.schermen-paneel, .schermen-paneel *),
+  .auto:where(.schermen-paneel, .schermen-paneel *),
+  .lijst:where(.schermen-paneel, .schermen-paneel *),
+  .popup:where(.schermen-paneel, .schermen-paneel *) {
     display: grid;
     gap: 0.9rem;
     padding: 1.25rem;
@@ -70,21 +70,21 @@
     min-inline-size: 0;
   }
 
-  .start-knop {
+  .start-knop:where(.schermen-paneel, .schermen-paneel *) {
     justify-self: start;
     min-block-size: 3.2rem;
     padding-inline: 1.6rem;
     font-size: 1.05rem;
   }
 
-  .keuze {
+  .keuze:where(.schermen-paneel, .schermen-paneel *) {
     display: grid;
     gap: 0.4rem;
     max-inline-size: 28rem;
     font-weight: 700;
   }
 
-  .keuze select {
+  .keuze select:where(.schermen-paneel, .schermen-paneel *) {
     min-block-size: 2.75rem;
     padding: 0.45rem 0.6rem;
     border: 1px solid var(--thema-lijn);
@@ -94,7 +94,7 @@
     font: inherit;
   }
 
-  .problemen {
+  .problemen:where(.schermen-paneel, .schermen-paneel *) {
     display: grid;
     gap: 0.5rem;
     padding: 1rem 1.25rem;
@@ -103,28 +103,28 @@
     border-radius: 0.5rem;
   }
 
-  .problemen ul {
+  .problemen ul:where(.schermen-paneel, .schermen-paneel *) {
     margin: 0;
     padding-inline-start: 1.2rem;
     display: grid;
     gap: 0.35rem;
   }
 
-  .show-grid {
+  .show-grid:where(.schermen-paneel, .schermen-paneel *) {
     display: grid;
     grid-template-columns: minmax(0, 1.3fr) minmax(min(100%, 20rem), 1fr);
     gap: 2rem;
     align-items: start;
   }
 
-  .beeld-kolom,
-  .zij-kolom {
+  .beeld-kolom:where(.schermen-paneel, .schermen-paneel *),
+  .zij-kolom:where(.schermen-paneel, .schermen-paneel *) {
     display: grid;
     gap: 1.75rem;
     min-inline-size: 0;
   }
 
-  .status {
+  .status:where(.schermen-paneel, .schermen-paneel *) {
     display: grid;
     gap: 0.5rem;
     padding: 1.25rem;
@@ -132,20 +132,20 @@
     background: var(--thema-paneel-2);
   }
 
-  .nu,
-  .hierna {
+  .nu:where(.schermen-paneel, .schermen-paneel *),
+  .hierna:where(.schermen-paneel, .schermen-paneel *) {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.5rem 0.75rem;
   }
 
-  .nu strong {
+  .nu strong:where(.schermen-paneel, .schermen-paneel *) {
     font-size: 1.35rem;
     overflow-wrap: anywhere;
   }
 
-  .label {
+  .label:where(.schermen-paneel, .schermen-paneel *) {
     color: var(--thema-tekst-zwak);
     font-family: var(--thema-font-cijfers);
     font-size: 0.72rem;
@@ -153,7 +153,7 @@
     text-transform: uppercase;
   }
 
-  .markeer {
+  .markeer:where(.schermen-paneel, .schermen-paneel *) {
     padding: 0.15rem 0.5rem;
     border-radius: 999px;
     background: color-mix(in srgb, var(--thema-gevaar) 16%, transparent);
@@ -162,65 +162,55 @@
     font-weight: 700;
   }
 
-  .auto {
+  .auto:where(.schermen-paneel, .schermen-paneel *) {
     color: var(--thema-tekst-zwak);
   }
 
-  .bediening {
+  .bediening:where(.schermen-paneel, .schermen-paneel *) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
     gap: 0.75rem;
   }
 
-  .volgende-knop {
+  .volgende-knop:where(.schermen-paneel, .schermen-paneel *) {
     min-block-size: 3.4rem;
     font-size: 1.1rem;
   }
 
-  .zwart-knop {
+  .zwart-knop:where(.schermen-paneel, .schermen-paneel *) {
     border-color: var(--thema-tekst);
     background: #111411;
     color: #ffffff;
   }
 
-  .knop.is-aan {
+  .knop.is-aan:where(.schermen-paneel, .schermen-paneel *) {
     border-color: var(--thema-accent);
     box-shadow: inset 0 0 0 2px var(--thema-accent);
   }
 
-  .gevaar-knop {
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
-  }
-
-  .gevaar-knop:hover {
-    background: color-mix(in srgb, var(--thema-gevaar) 12%, transparent);
-    color: var(--thema-gevaar);
-  }
-
-  .toetsen,
-  .tip {
+  .toetsen:where(.schermen-paneel, .schermen-paneel *),
+  .tip:where(.schermen-paneel, .schermen-paneel *) {
     color: var(--thema-tekst-zwak);
     font-size: 0.82rem;
   }
 
-  .projectie-acties {
+  .projectie-acties:where(.schermen-paneel, .schermen-paneel *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
   }
 
-  .popup {
+  .popup:where(.schermen-paneel, .schermen-paneel *) {
     border-left: 3px solid var(--thema-waarschuwing);
   }
 
-  .popup-acties {
+  .popup-acties:where(.schermen-paneel, .schermen-paneel *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
   }
 
-  .qr {
+  .qr:where(.schermen-paneel, .schermen-paneel *) {
     display: block;
     inline-size: min(200px, 100%);
     block-size: auto;
@@ -229,41 +219,41 @@
     background: #ffffff;
   }
 
-  .deel-link {
+  .deel-link:where(.schermen-paneel, .schermen-paneel *) {
     overflow-wrap: anywhere;
     font-size: 0.78rem;
     color: var(--thema-tekst-zwak);
   }
 
-  .deel-link code {
+  .deel-link code:where(.schermen-paneel, .schermen-paneel *) {
     font-family: var(--thema-font-cijfers);
   }
 
-  .goed {
+  .goed:where(.schermen-paneel, .schermen-paneel *) {
     color: var(--thema-succes);
   }
 
-  .geluid-acties {
+  .geluid-acties:where(.schermen-paneel, .schermen-paneel *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
   }
 
-  .vinkje {
+  .vinkje:where(.schermen-paneel, .schermen-paneel *) {
     display: flex;
     align-items: flex-start;
     gap: 0.6rem;
     line-height: 1.45;
   }
 
-  .vinkje input {
+  .vinkje input:where(.schermen-paneel, .schermen-paneel *) {
     inline-size: 1.25rem;
     block-size: 1.25rem;
     margin-top: 0.1rem;
     accent-color: var(--thema-accent);
   }
 
-  .scenelijst {
+  .scenelijst:where(.schermen-paneel, .schermen-paneel *) {
     display: grid;
     gap: 0.5rem;
     margin: 0;
@@ -271,7 +261,7 @@
     list-style: none;
   }
 
-  .scenelijst > li {
+  .scenelijst > li:where(.schermen-paneel, .schermen-paneel *) {
     border: 1px solid var(--thema-lijn);
     border-radius: 0.5rem;
     background: var(--thema-veld);
@@ -279,12 +269,12 @@
     overflow: hidden;
   }
 
-  .scenelijst > li.huidig {
+  .scenelijst > li.huidig:where(.schermen-paneel, .schermen-paneel *) {
     border-color: var(--thema-accent);
     box-shadow: inset 3px 0 0 var(--thema-accent);
   }
 
-  .scenelijst.overzicht > li {
+  .scenelijst.overzicht > li:where(.schermen-paneel, .schermen-paneel *) {
     display: grid;
     grid-template-columns: 2rem minmax(0, 1fr) auto auto;
     align-items: center;
@@ -292,25 +282,25 @@
     padding: 0.55rem 0.7rem;
   }
 
-  .scenelijst .nummer {
+  .scenelijst .nummer:where(.schermen-paneel, .schermen-paneel *) {
     color: var(--thema-tekst-zwak);
     font-family: var(--thema-font-cijfers);
     font-size: 0.8rem;
   }
 
-  .scenelijst .naam {
+  .scenelijst .naam:where(.schermen-paneel, .schermen-paneel *) {
     font-weight: 650;
     overflow-wrap: anywhere;
     min-inline-size: 0;
   }
 
-  .scenelijst .soort {
+  .scenelijst .soort:where(.schermen-paneel, .schermen-paneel *) {
     color: var(--thema-tekst-zwak);
     font-size: 0.75rem;
     white-space: nowrap;
   }
 
-  .handmatig {
+  .handmatig:where(.schermen-paneel, .schermen-paneel *) {
     padding: 0.1rem 0.4rem;
     border-radius: 999px;
     background: color-mix(in srgb, var(--thema-accent) 14%, transparent);
@@ -320,7 +310,7 @@
     white-space: nowrap;
   }
 
-  .scène-knop {
+  .scène-knop:where(.schermen-paneel, .schermen-paneel *) {
     display: grid;
     grid-template-columns: 2rem minmax(0, 1fr) auto auto;
     align-items: center;
@@ -335,25 +325,25 @@
     cursor: pointer;
   }
 
-  .scène-knop:focus-visible {
+  .scène-knop:focus-visible:where(.schermen-paneel, .schermen-paneel *) {
     outline: 3px solid var(--thema-focus);
     outline-offset: -3px;
   }
 
   @media (max-width: 64rem) {
-    .show-grid {
+    .show-grid:where(.schermen-paneel, .schermen-paneel *) {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
   @media (max-width: 30rem) {
-    .scenelijst.overzicht > li,
-    .scène-knop {
+    .scenelijst.overzicht > li:where(.schermen-paneel, .schermen-paneel *),
+    .scène-knop:where(.schermen-paneel, .schermen-paneel *) {
       grid-template-columns: 1.6rem minmax(0, 1fr);
     }
 
-    .scenelijst .soort,
-    .scenelijst .handmatig {
+    .scenelijst .soort:where(.schermen-paneel, .schermen-paneel *),
+    .scenelijst .handmatig:where(.schermen-paneel, .schermen-paneel *) {
       grid-column: 2;
       justify-self: start;
     }

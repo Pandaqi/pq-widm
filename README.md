@@ -32,7 +32,7 @@ Je kan dit bestand downloaden van de [laatste release](https://github.com/Pandaq
 
 1. Zet `pq-widm.html` in een map die je terugvindt.
 2. Dubbelklik op het bestand. De app opent in je browser.
-3. Klik op **Kies pakket** en open je `.widm`- of `.widm-pakket`-bestand.
+3. Klik op **Bestaande avond laden** en open je `.widm`- of `.widm-pakket`-bestand.
 
 Een pakket zonder code is alleen tekst. Een pakket met code vraagt eerst of je
 de maker vertrouwt. Weet je het niet? Klik op **Annuleer**.
@@ -130,6 +130,16 @@ bun run size
 
 De kwaliteitspoort, de testlagen en de releasechecklist staan in
 [Kwaliteit en release](./docs/release.md).
+
+### Schermen nalopen
+
+```bash
+bun run schermen
+bun run schermen:vellen
+```
+
+Dat fotografeert elk scherm op telefoon en laptop in `tests/schermtour/uit/`. Werk je met
+Claude Code? Vraag dan om een `frictie-ronde`. De werkwijze staat in `.claude/skills/`.
 
 ### Documentatie
 

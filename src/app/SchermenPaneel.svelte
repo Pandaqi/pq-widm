@@ -372,7 +372,7 @@
           <button class="knop" type="button" onclick={openProjectie}>
             {t("schermen.knop.projectie")}
           </button>
-          <button class="knop gevaar-knop" type="button" onclick={stop}>
+          <button class="knop knop--gevaar" type="button" onclick={stop}>
             {t("schermen.knop.stop")}
           </button>
         </div>

@@ -84,6 +84,9 @@ export const verbindingTekstenEn = {
   "verbinding.speler.binnen": "You are in.",
   "verbinding.speler.sessie": "Evening: {naam}",
   "verbinding.speler.wissel": "Switch player",
+  "verbinding.speler.evenGeduld": "This usually takes a few seconds.",
+  "verbinding.speler.mislukt": "Could not connect",
+  "verbinding.speler.andereCode": "Enter another code",
   "verbinding.speler.opnieuw": "Try again",
   "verbinding.speler.deelname": "You join as {naam}.",
   "verbinding.speler.geweigerd.naam":

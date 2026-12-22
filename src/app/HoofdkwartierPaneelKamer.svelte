@@ -230,7 +230,7 @@
                 </button>
               {/if}
               <button
-                class="knop gevaar"
+                class="knop knop--gevaar"
                 type="button"
                 onclick={() => {
                   if (confirm(t("hoofdkwartier.paneel.wisVraag"))) {
@@ -377,7 +377,7 @@
                     </div>
                     <div class="hq-opname-acties">
                       <button
-                        class="knop hq-klein gevaar"
+                        class="knop knop--klein knop--gevaar"
                         type="button"
                         onclick={() =>
                           onOpnameVerwijderen(definitie.toolId, opname.id)}

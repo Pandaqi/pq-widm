@@ -59,7 +59,7 @@
 {#snippet vrijstellingActie(speler: { naam: string })}
   {#each [...new Set(vrijstellingSoorten[speler.naam] ?? [])] as soort (soort)}
     <button
-      class="knop is-klein"
+      class="knop knop--klein"
       class:is-aan={isGekozen(speler.naam, soort)}
       type="button"
       aria-pressed={isGekozen(speler.naam, soort)}
@@ -74,7 +74,7 @@
   {/each}
   {#if (vrijstellingSoorten[speler.naam] ?? []).length === 0 && (vrijstellingen[speler.naam] ?? 0) > 0}
     <button
-      class="knop is-klein"
+      class="knop knop--klein"
       class:is-aan={isGekozen(speler.naam)}
       type="button"
       aria-pressed={isGekozen(speler.naam)}
@@ -258,7 +258,7 @@
   {/if}
   <div class="start-acties">
     <button
-      class="knop knop--primair groot"
+      class="knop knop--primair knop--groot"
       type="button"
       disabled={!startMogelijk}
       onclick={onStart}

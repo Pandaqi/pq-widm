@@ -279,7 +279,7 @@
   }
   .testloop-kop { align-items: center; }
   .testloop h2 { margin: 0.2rem 0 0; font-size: clamp(1.4rem, 4vw, 2rem); overflow-wrap: anywhere; }
-  .meta { color: var(--thema-accent); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+  .meta { color: var(--thema-accent); font-size: 0.75rem; }
   .testloop-intro, .testloop-spelers, .testloop-samenvatting p, .geen-waarschuwingen, .testloop-klaar p { margin: 0; line-height: 1.55; }
   .testloop-intro { display: grid; gap: 0.35rem; }
   .testloop-spelers, .geen-waarschuwingen, .zacht { color: var(--thema-tekst-zwak); font-size: 0.9rem; }
@@ -333,11 +333,14 @@
   @media (max-width: 30rem) {
     .testloop-achtergrond { padding: 0.5rem; }
     .testloop { padding: 0.9rem; }
-    .testloop-kop .knop, .waarschuwingen-kop .knop { inline-size: 100%; }
+    .testloop-kop .knop,
+    .waarschuwingen-kop .knop { inline-size: 100%;
+    }
     .totalen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .lijst li { grid-template-columns: auto minmax(0, 1fr); }
     .lijst .status-badge { grid-column: 2; justify-self: start; white-space: normal; }
-    .testloop-acties .knop { flex: 1 1 100%; }
+    .testloop-acties .knop { flex: 1 1 100%;
+    }
   }
   @media (prefers-reduced-motion: reduce) { .voortgang-balk span { transition: none; } }
 </style>

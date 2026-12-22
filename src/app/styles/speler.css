@@ -17,17 +17,17 @@
     font-size: clamp(1.35rem, 4vw, 1.9rem);
   }
 
-  .speler-form {
+  .speler-form:where(.speler-pagina, .speler-pagina *) {
     display: grid;
     gap: 0.6rem;
     max-inline-size: 24rem;
   }
 
-  .speler-form label {
+  .speler-form label:where(.speler-pagina, .speler-pagina *) {
     font-weight: 700;
   }
 
-  .speler-form input {
+  .speler-form input:where(.speler-pagina, .speler-pagina *) {
     padding: 0.65rem 0.75rem;
     border: 1px solid var(--thema-lijn);
     border-radius: 0.45rem;
@@ -39,12 +39,12 @@
     text-transform: uppercase;
   }
 
-  .speler-status {
+  .speler-status:where(.speler-pagina, .speler-pagina *) {
     display: grid;
     gap: 0.6rem;
   }
 
-  .naam-lijst {
+  .naam-lijst:where(.speler-pagina, .speler-pagina *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
@@ -53,68 +53,68 @@
     list-style: none;
   }
 
-  .deelname {
+  .deelname:where(.speler-pagina, .speler-pagina *) {
     margin: 0;
     font-size: 1.15rem;
   }
 
-  .sessie-gegevens {
+  .sessie-gegevens:where(.speler-pagina, .speler-pagina *) {
     display: grid;
     gap: 0.5rem;
     margin: 0;
   }
 
-  .sessie-gegevens div {
+  .sessie-gegevens div:where(.speler-pagina, .speler-pagina *) {
     padding: 0.65rem 0.75rem;
     border: 1px solid var(--thema-lijn);
     border-radius: 0.45rem;
     background: var(--thema-paneel-2);
   }
 
-  .sessie-gegevens dt {
+  .sessie-gegevens dt:where(.speler-pagina, .speler-pagina *) {
     font-weight: 700;
   }
 
-  .sessie-gegevens dd {
+  .sessie-gegevens dd:where(.speler-pagina, .speler-pagina *) {
     margin: 0.2rem 0 0;
     color: var(--thema-tekst-zwak);
   }
 
-  .privacy {
+  .privacy:where(.speler-pagina, .speler-pagina *) {
     margin: 0;
     color: var(--thema-tekst-zwak);
     font-size: 0.82rem;
     line-height: 1.55;
   }
 
-  .speler-uitslag {
+  .speler-uitslag:where(.speler-pagina, .speler-pagina *) {
     display: grid;
     gap: 0.75rem;
   }
 
-  .speler-uitslag.is-blijft {
+  .speler-uitslag.is-blijft:where(.speler-pagina, .speler-pagina *) {
     border-left: 4px solid var(--thema-succes);
     background: color-mix(in srgb, var(--thema-succes) 12%, var(--thema-paneel));
   }
 
-  .speler-uitslag.is-eruit {
+  .speler-uitslag.is-eruit:where(.speler-pagina, .speler-pagina *) {
     border-left: 4px solid var(--thema-gevaar);
     background: color-mix(in srgb, var(--thema-gevaar) 12%, var(--thema-paneel));
   }
 
-  .speler-uitslag h2 {
+  .speler-uitslag h2:where(.speler-pagina, .speler-pagina *) {
     display: flex;
     align-items: center;
     gap: 0.5rem;
   }
 
-  .speler-timer {
+  .speler-timer:where(.speler-pagina, .speler-pagina *) {
     display: grid;
     gap: 0.75rem;
     border-left: 4px solid var(--thema-accent);
   }
 
-  .speler-timer .klok {
+  .speler-timer .klok:where(.speler-pagina, .speler-pagina *) {
     margin: 0;
     font-family: var(--thema-font-cijfers);
     font-size: clamp(2.4rem, 12vw, 4rem);
@@ -123,19 +123,35 @@
     line-height: 1;
   }
 
-  .speler-timer .bod {
+  .speler-timer .bod:where(.speler-pagina, .speler-pagina *) {
     margin: 0;
     font-size: 1.3rem;
     font-weight: 700;
   }
 
-  .goed {
+  .goed:where(.speler-pagina, .speler-pagina *) {
     margin: 0;
     color: var(--thema-succes);
   }
 
-  .waarschuwing {
+  .waarschuwing:where(.speler-pagina, .speler-pagina *) {
     margin: 0;
     color: var(--thema-waarschuwing);
   }
+}
+
+/* Je naam kiezen: grote tikdoelen, goed te raken op een telefoon. */
+.speler-pagina .naam-lijst {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.speler-pagina .naam-lijst .knop {
+  inline-size: 100%;
+  min-block-size: 3.5rem;
+  font-size: 1.1rem;
 }

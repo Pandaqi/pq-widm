@@ -23,10 +23,7 @@
 
 .spellen-pane .meta {
   color: var(--thema-accent);
-  font-family: var(--thema-font-cijfers);
   font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .spellen-pane .intro,
@@ -137,25 +134,6 @@
 }
 
 /* De hoofdactie is gevuld, een tweede actie blijft rustig. */
-.spellen-pane .knop {
-  background: var(--thema-accent) !important;
-  border-color: var(--thema-accent) !important;
-  color: var(--thema-accent-tekst) !important;
-  font-weight: 700 !important;
-}
-
-.spellen-pane .knop--rustig {
-  background: var(--thema-paneel-2) !important;
-  border-color: var(--thema-lijn) !important;
-  color: var(--thema-tekst) !important;
-  font-weight: 600 !important;
-}
-
-.spellen-pane .knop--stop {
-  background: var(--thema-gevaar) !important;
-  border-color: var(--thema-gevaar) !important;
-  color: var(--thema-achtergrond) !important;
-}
 
 .spellen-pane .velden {
   display: grid;

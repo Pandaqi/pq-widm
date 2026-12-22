@@ -1,4 +1,6 @@
 <script lang="ts">
+  import type { DashboardOpdracht } from "../core/dashboard";
+  import { openBediening, zetBedieningKlaar } from "./opdracht-bediening";
   import { untrack } from "svelte";
   import { t, type BerichtSleutel } from "../core/i18n";
   import type { WidmSessieBestand } from "../core/formaten/sessie";
@@ -239,14 +241,20 @@
       : 0,
   );
 
-  function naarDraaiboek(opdrachtId?: string): void {
-    const doel =
-      document.getElementById(
-        opdrachtId ? `draaiboek-${opdrachtId}` : "draaiboek-kop",
-      ) ?? document.getElementById("draaiboek-kop");
-    if (!doel) return;
-    doel.scrollIntoView({ block: "center", behavior: "smooth" });
-    doel.focus?.();
+  /** Het draaiboek bestaat alleen als het pakket er een meebrengt. */
+  const heeftDraaiboek = $derived((definitie?.draaiboek.length ?? 0) > 0);
+
+  function typesVan(opdracht: DashboardOpdracht): string[] {
+    return opdracht.tools.flatMap((tool) => tool.type ?? []);
+  }
+
+  function open(opdracht: DashboardOpdracht): void {
+    void openBediening(typesVan(opdracht), heeftDraaiboek ? opdracht.id : "");
+  }
+
+  function start(opdracht: DashboardOpdracht): void {
+    zetBedieningKlaar(typesVan(opdracht));
+    onStartOpdracht(opdracht.id);
   }
 </script>
 
@@ -387,13 +395,13 @@
           })} · {t(statusTeksten[samenvatting.actief.status])}
         </p>
       {/if}
-      {#if samenvatting.opdrachten.length > 0}
-        <button
-          class="knop knop--primair"
-          type="button"
-          onclick={() => naarDraaiboek()}
-        >
-          {t("dashboard.naarDraaiboek")}
+      {#if samenvatting.actief}
+        <button class="knop knop--primair" type="button" onclick={() => open(samenvatting.actief!)}>
+          {t("dashboard.naarBediening")}
+        </button>
+      {:else if samenvatting.volgende}
+        <button class="knop knop--primair" type="button" onclick={() => start(samenvatting.volgende!)}>
+          {t("dashboard.startDeze")}
         </button>
       {/if}
     </article>
@@ -520,7 +528,7 @@
             <div class="rij-acties">
               {#if samenvatting.actief?.id === opdracht.id}
                 <button
-                  class="knop knop--stop"
+                  class="knop knop--gevaar"
                   type="button"
                   onclick={() => onStopOpdracht(opdracht.id)}
                 >
@@ -530,7 +538,7 @@
                 <button
                   class="knop knop--primair"
                   type="button"
-                  onclick={() => onStartOpdracht(opdracht.id)}
+                  onclick={() => start(opdracht)}
                 >
                   {t("dashboard.opdrachtStart")}
                 </button>
@@ -538,7 +546,7 @@
               <button
                 class="knop knop--klein"
                 type="button"
-                onclick={() => naarDraaiboek(opdracht.id)}
+                onclick={() => open(opdracht)}
               >
                 {t("dashboard.opdrachtOpen")}
               </button>
@@ -756,11 +764,10 @@
     border-color: var(--thema-accent);
     background: var(--thema-accent-zacht);
   }
-
-  .nu-kaart .knop,
-  .beheer-kaart .knop {
+.nu-kaart .knop,
+.beheer-kaart .knop {
     justify-self: start;
-  }
+}
 
   .beheer-naam {
     margin: 0;
@@ -855,12 +862,6 @@
     padding-inline: 0.85rem;
   }
 
-  .knop--gevaar,
-  .knop--stop {
-    border-color: var(--thema-gevaar);
-    color: var(--thema-gevaar);
-  }
-
   .rij-acties {
     display: flex;
     flex-wrap: wrap;
@@ -889,9 +890,8 @@
       grid-column: 1 / -1;
       justify-content: stretch;
     }
-
-    .opdrachten .rij-acties .knop {
+.opdrachten .rij-acties .knop {
       flex: 1 1 8rem;
-    }
+}
   }
 </style>

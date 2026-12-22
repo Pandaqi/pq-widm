@@ -158,7 +158,7 @@
         </section>
       {/if}
       <div class="klaar-acties">
-        <button class="knop stil" onclick={download}>
+        <button class="knop knop--rustig" onclick={download}>
           <Icoon naam="download" maat={18} />
           {t("test.speler.download")}
         </button>
@@ -178,7 +178,7 @@
       <p class="boven">Test · {naam}</p>
       <h2>{t("test.gesloten.titel")}</h2>
       <p class="zacht">{t("test.speler.gesloten")}</p>
-      <button class="knop stil" onclick={download}>
+      <button class="knop knop--rustig" onclick={download}>
         <Icoon naam="download" maat={18} />
         {t("test.speler.download")}
       </button>
@@ -201,7 +201,7 @@
       {#if nietVerstuurd}
         {#if kamer}
           <p class="waarschuwing">{t("test.speler.klaar.nietVerstuurd")}</p>
-          <button class="knop" onclick={opnieuw}>{t("test.speler.opnieuw")}</button>
+          <button class="knop knop--primair" onclick={opnieuw}>{t("test.speler.opnieuw")}</button>
         {:else}
           <p class="zacht">{t("test.speler.losKlaar")}</p>
         {/if}
@@ -210,7 +210,7 @@
       {:else}
         <p class="ok">{t("test.speler.verstuurd")}</p>
       {/if}
-      <button class="knop stil" onclick={download}>
+      <button class="knop knop--rustig" onclick={download}>
         <Icoon naam="download" maat={18} />
         {t("test.speler.download")}
       </button>
@@ -243,7 +243,7 @@
         {/if}
       </div>
       {#if test.status === "actief"}
-        <button class="knop groot" onclick={begin}>{t("test.speler.start")}</button>
+        <button class="knop knop--primair knop--groot" onclick={begin}>{t("test.speler.start")}</button>
       {:else}
         <p class="zacht">{t("test.speler.geenTest")}</p>
       {/if}

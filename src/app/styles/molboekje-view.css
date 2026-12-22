@@ -1,43 +1,43 @@
-.opdracht {
+.opdracht:where(.molboekje, .molboekje *) {
     display: grid;
     gap: 1.75rem;
     min-inline-size: 0;
   }
 
-  .kop h1 {
+  .kop h1:where(.molboekje, .molboekje *) {
     margin: 0.2rem 0 0.5rem;
     font-size: clamp(2rem, 5vw, 2.75rem);
   }
 
-  .kop p {
+  .kop p:where(.molboekje, .molboekje *) {
     max-inline-size: 48rem;
     margin: 0;
   }
 
-  .meta {
+  .meta:where(.molboekje, .molboekje *) {
     color: var(--thema-tekst-zacht);
     font-size: 0.9rem;
   }
 
-  .paneel {
+  .paneel:where(.molboekje, .molboekje *) {
     padding: clamp(1.25rem, 4vw, 2rem);
     border-inline-start: 4px solid var(--thema-accent);
     border-radius: 0.75rem;
     background: var(--thema-paneel);
   }
 
-  .paneel h2 {
+  .paneel h2:where(.molboekje, .molboekje *) {
     margin: 0 0 1rem;
     font-size: clamp(1.4rem, 3vw, 1.8rem);
   }
 
-  .modus {
+  .modus:where(.molboekje, .molboekje *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
   }
 
-  .modus-knop {
+  .modus-knop:where(.molboekje, .molboekje *) {
     padding: 0.7rem 1.1rem;
     border: 1px solid var(--thema-lijn);
     border-radius: 999px;
@@ -47,32 +47,32 @@
     cursor: pointer;
   }
 
-  .modus-knop.gekozen {
+  .modus-knop.gekozen:where(.molboekje, .molboekje *) {
     background: var(--thema-accent);
     border-color: var(--thema-accent);
     color: var(--thema-op-accent, #fff);
     font-weight: 700;
   }
 
-  .host-melding {
+  .host-melding:where(.molboekje, .molboekje *) {
     padding: 0.85rem 1rem;
     border-inline-start: 3px solid var(--thema-accent);
     border-radius: 0.4rem;
     background: var(--thema-accent-zacht);
   }
 
-  .paneel h3 {
+  .paneel h3:where(.molboekje, .molboekje *) {
     margin: 1.25rem 0 0.5rem;
     font-size: 1.05rem;
   }
 
-  .spelers {
+  .spelers:where(.molboekje, .molboekje *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
   }
 
-  .speler {
+  .speler:where(.molboekje, .molboekje *) {
     padding: 0.7rem 1rem;
     border: 1px solid var(--thema-lijn);
     border-radius: 999px;
@@ -82,32 +82,32 @@
     cursor: pointer;
   }
 
-  .speler.gekozen {
+  .speler.gekozen:where(.molboekje, .molboekje *) {
     background: var(--thema-accent);
     border-color: var(--thema-accent);
     color: var(--thema-op-accent, #fff);
     font-weight: 700;
   }
 
-  .formulier {
+  .formulier:where(.molboekje, .molboekje *) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
     gap: 1rem;
     align-items: end;
   }
 
-  .veld {
+  .veld:where(.molboekje, .molboekje *) {
     display: grid;
     gap: 0.35rem;
     min-inline-size: 0;
   }
 
-  .veld--breed {
+  .veld--breed:where(.molboekje, .molboekje *) {
     grid-column: 1 / -1;
   }
 
-  .veld input,
-  .veld select {
+  .veld input:where(.molboekje, .molboekje *),
+  .veld select:where(.molboekje, .molboekje *) {
     inline-size: 100%;
     min-inline-size: 0;
     padding: 0.7rem 0.8rem;
@@ -118,19 +118,19 @@
     font: inherit;
   }
 
-  .acties {
+  .acties:where(.molboekje, .molboekje *) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.65rem;
     margin-block-start: 1rem;
   }
 
-  .melding {
+  .melding:where(.molboekje, .molboekje *) {
     margin-block-start: 1rem;
     font-weight: 600;
   }
 
-  .lijst {
+  .lijst:where(.molboekje, .molboekje *) {
     display: grid;
     gap: 0.6rem;
     margin: 1rem 0 0;
@@ -138,7 +138,7 @@
     list-style: none;
   }
 
-  .lijst li {
+  .lijst li:where(.molboekje, .molboekje *) {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -148,18 +148,18 @@
     background: var(--thema-achtergrond);
   }
 
-  .ronde {
+  .ronde:where(.molboekje, .molboekje *) {
     font-size: 0.85rem;
     color: var(--thema-tekst-zacht);
   }
 
-  .knop--klein {
+  .knop--klein:where(.molboekje, .molboekje *) {
     margin-inline-start: auto;
     padding: 0.35rem 0.6rem;
     font-size: 0.85rem;
   }
 
-  .export {
+  .export:where(.molboekje, .molboekje *) {
     margin-block-start: 1rem;
     padding: 1rem;
     overflow-x: auto;
@@ -170,17 +170,17 @@
     white-space: pre-wrap;
   }
 
-  .voorbeelden {
+  .voorbeelden:where(.molboekje, .molboekje *) {
     display: grid;
     gap: 0.5rem;
     margin-block-start: 0.5rem;
   }
 
-  .voorbeelden .acties {
+  .voorbeelden .acties:where(.molboekje, .molboekje *) {
     margin-block-start: 0;
   }
 
-  .notitielijst {
+  .notitielijst:where(.molboekje, .molboekje *) {
     display: grid;
     gap: 0.75rem;
     margin: 1rem 0 0;
@@ -188,7 +188,7 @@
     list-style: none;
   }
 
-  .notitielijst li {
+  .notitielijst li:where(.molboekje, .molboekje *) {
     display: grid;
     gap: 0.45rem;
     padding: 0.85rem 1rem;
@@ -198,19 +198,19 @@
     min-inline-size: 0;
   }
 
-  .notitielijst p {
+  .notitielijst p:where(.molboekje, .molboekje *) {
     margin: 0;
     overflow-wrap: anywhere;
   }
 
-  .notitie-kop {
+  .notitie-kop:where(.molboekje, .molboekje *) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
   }
 
-  .chip {
+  .chip:where(.molboekje, .molboekje *) {
     padding: 0.2rem 0.55rem;
     border: 1px solid var(--thema-lijn);
     border-radius: 999px;
@@ -218,7 +218,7 @@
     font-size: 0.8rem;
   }
 
-  .notitielijst .knop--klein {
+  .notitielijst .knop--klein:where(.molboekje, .molboekje *) {
     justify-self: start;
     margin-inline-start: 0;
   }

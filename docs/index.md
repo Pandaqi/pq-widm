@@ -60,7 +60,7 @@ Je opent de app dus altijd eerst. Daarna kies je je pakket.
 ## In drie stappen
 
 1. **[Open de app](https://widm.pandaqi.com).** De pagina opent in je browser.
-2. **Kies je pakket.** Klik op **Kies pakket** en zoek het bestand van de
+2. **Kies je pakket.** Klik op **Bestaande avond laden** en zoek het bestand van de
    organisator. Je kunt het bestand ook op de pagina slepen.
 3. **Bekijk je avond.** Je ziet de spelers, de mol, de opdrachten en de
    hulpmiddelen.

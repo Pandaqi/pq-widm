@@ -1,14 +1,14 @@
 
-  .troef.actief {
+  .troef.actief:where(.test-speler, .test-speler *) {
     background: var(--thema-accent-zacht);
   }
 
-  .troef:disabled {
+  .troef:disabled:where(.test-speler, .test-speler *) {
     opacity: 0.4;
     cursor: default;
   }
 
-  .telling {
+  .telling:where(.test-speler, .test-speler *) {
     display: grid;
     place-items: center;
     min-width: 1.1rem;
@@ -19,29 +19,28 @@
     font-weight: 700;
   }
 
-  .navigatie {
+  .navigatie:where(.test-speler, .test-speler *) {
     display: flex;
     justify-content: space-between;
     gap: 0.8rem;
   }
-
-  .navigatie .knop {
+.navigatie .knop:where(.test-speler, .test-speler *) {
     flex: 1;
     min-height: 3.2rem;
-  }
+}
 
-  .status {
+  .status:where(.test-speler, .test-speler *) {
     margin: 0.25rem 0 0;
     color: var(--thema-tekst-zwak, #6f6d66);
     font-size: 0.8rem;
     text-align: center;
   }
 
-  .status.niet {
+  .status.niet:where(.test-speler, .test-speler *) {
     color: var(--thema-gevaar);
   }
 
-  .bevestig {
+  .bevestig:where(.test-speler, .test-speler *) {
     position: fixed;
     inset: auto 0 0;
     z-index: 20;
@@ -51,48 +50,47 @@
     box-shadow: 0 -8px 30px rgb(0 0 0 / 12%);
   }
 
-  .bevestig p {
+  .bevestig p:where(.test-speler, .test-speler *) {
     margin: 0 0 0.6rem;
   }
 
-  .bevestig-acties {
+  .bevestig-acties:where(.test-speler, .test-speler *) {
     display: flex;
     gap: 0.6rem;
   }
-
-  .bevestig-acties .knop {
+.bevestig-acties .knop:where(.test-speler, .test-speler *) {
     flex: 1;
-  }
+}
 
-  .score-grid {
+  .score-grid:where(.test-speler, .test-speler *) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
     gap: 0.85rem;
     margin: 1.5rem 0 1.75rem;
   }
 
-  .score-grid div {
+  .score-grid div:where(.test-speler, .test-speler *) {
     background: var(--thema-paneel-2, #f7f5f0);
     border-radius: 0.85rem;
     padding: 1rem 1.1rem;
     text-align: left;
   }
 
-  .score-grid strong {
+  .score-grid strong:where(.test-speler, .test-speler *) {
     display: block;
     font-size: clamp(2rem, 6vw, 2.6rem);
     font-weight: 800;
     line-height: 1.1;
   }
 
-  .score-grid span {
+  .score-grid span:where(.test-speler, .test-speler *) {
     color: var(--thema-tekst-zwak, #6f6d66);
     font-size: 0.68rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
 
-  .resultaatblok {
+  .resultaatblok:where(.test-speler, .test-speler *) {
     display: flex;
     flex-direction: column;
     gap: 1rem;
@@ -102,19 +100,19 @@
     padding: clamp(1.1rem, 4vw, 1.5rem);
   }
 
-  .resultaat-kop {
+  .resultaat-kop:where(.test-speler, .test-speler *) {
     display: flex;
     align-items: center;
     gap: 0.75rem;
   }
 
-  .resultaat-kop h3 {
+  .resultaat-kop h3:where(.test-speler, .test-speler *) {
     margin: 0;
     font-size: 1.35rem;
     font-weight: 800;
   }
 
-  .resultaat-icoon {
+  .resultaat-icoon:where(.test-speler, .test-speler *) {
     display: grid;
     flex: none;
     place-items: center;
@@ -125,7 +123,7 @@
     color: var(--thema-accent, #1d5c4d);
   }
 
-  .ranglijst-speler ol {
+  .ranglijst-speler ol:where(.test-speler, .test-speler *) {
     display: grid;
     gap: 0.35rem;
     margin: 0;
@@ -133,7 +131,7 @@
     list-style: none;
   }
 
-  .ranglijst-speler li {
+  .ranglijst-speler li:where(.test-speler, .test-speler *) {
     display: grid;
     grid-template-columns: 1.5rem 1fr auto;
     gap: 0.65rem;
@@ -142,55 +140,55 @@
     font-size: 0.92rem;
   }
 
-  .ranglijst-speler li.ik {
+  .ranglijst-speler li.ik:where(.test-speler, .test-speler *) {
     background: var(--thema-accent-zacht);
     font-weight: 700;
   }
 
-  .ranglijst-speler .rang,
-  .ranglijst-speler .score {
+  .ranglijst-speler .rang:where(.test-speler, .test-speler *),
+  .ranglijst-speler .score:where(.test-speler, .test-speler *) {
     font-variant-numeric: tabular-nums;
     text-align: right;
   }
 
-  .ranglijst-speler .naam {
+  .ranglijst-speler .naam:where(.test-speler, .test-speler *) {
     overflow-wrap: anywhere;
   }
 
-  .feedback-lijst {
+  .feedback-lijst:where(.test-speler, .test-speler *) {
     gap: 1rem;
   }
 
-  .feedback-rij {
+  .feedback-rij:where(.test-speler, .test-speler *) {
     background: color-mix(in srgb, var(--thema-gevaar) 12%, var(--thema-paneel));
     border-radius: 0.75rem;
     padding: 0.9rem 1rem;
     overflow-wrap: anywhere;
   }
 
-  .feedback-rij.goed {
+  .feedback-rij.goed:where(.test-speler, .test-speler *) {
     background: color-mix(in srgb, var(--thema-succes) 12%, var(--thema-paneel));
   }
 
-  .feedback-kop {
+  .feedback-kop:where(.test-speler, .test-speler *) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
   }
 
-  .feedback-kop strong {
+  .feedback-kop strong:where(.test-speler, .test-speler *) {
     font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
 
-  .feedback-kop > span:last-child {
+  .feedback-kop > span:last-child:where(.test-speler, .test-speler *) {
     flex: 1 1 12rem;
     min-width: 0;
   }
 
-  .feedback-icoon {
+  .feedback-icoon:where(.test-speler, .test-speler *) {
     display: grid;
     flex: none;
     place-items: center;
@@ -201,18 +199,18 @@
     color: var(--thema-gevaar);
   }
 
-  .feedback-rij.goed .feedback-icoon {
+  .feedback-rij.goed .feedback-icoon:where(.test-speler, .test-speler *) {
     background: color-mix(in srgb, var(--thema-succes) 18%, transparent);
     color: var(--thema-succes);
   }
 
-  .feedback-detail {
+  .feedback-detail:where(.test-speler, .test-speler *) {
     margin: 0.3rem 0 0;
     color: var(--thema-tekst-zwak, #6f6d66);
     font-size: 0.85rem;
   }
 
-  .vink {
+  .vink:where(.test-speler, .test-speler *) {
     display: grid;
     place-items: center;
     width: 3rem;
@@ -225,12 +223,12 @@
     margin: 0.2rem 0 0.8rem;
   }
 
-  .ok {
+  .ok:where(.test-speler, .test-speler *) {
     color: var(--thema-succes);
     font-weight: 650;
   }
 
-  .klaar-acties {
+  .klaar-acties:where(.test-speler, .test-speler *) {
     display: grid;
     gap: 0.75rem;
     margin-top: 1.75rem;
@@ -245,7 +243,7 @@
       overflow: hidden;
     }
 
-    .vraag-inhoud {
+    .vraag-inhoud:where(.test-speler, .test-speler *) {
       display: flex;
       flex: 1 1 auto;
       flex-direction: column;
@@ -257,33 +255,32 @@
       scrollbar-gutter: stable;
     }
 
-    .navigatie {
+    .navigatie:where(.test-speler, .test-speler *) {
       flex: none;
       padding-top: 0.7rem;
       border-top: 1px solid var(--thema-lijn, #ddd);
     }
-
-    .navigatie .knop {
+.navigatie .knop:where(.test-speler, .test-speler *) {
       min-height: 3rem;
-    }
+}
   }
 
   @media (min-width: 40rem) {
-    .paneel {
+    .paneel:where(.test-speler, .test-speler *) {
       padding: 2rem;
     }
 
-    h2 {
+    h2:where(.test-speler, .test-speler *) {
       font-size: 2.25rem;
     }
   }
 
   @media (max-width: 26rem) {
-    .waarne {
+    .waarne:where(.test-speler, .test-speler *) {
       grid-template-columns: 1fr;
     }
 
-    .navigatie {
+    .navigatie:where(.test-speler, .test-speler *) {
       flex-direction: column-reverse;
     }
   }
