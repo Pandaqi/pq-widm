@@ -416,7 +416,7 @@
     </section>
   {:else}
     {#if !alsScherm}
-      <header class="kop">
+      <header class="kop pagina-toneel op-nacht">
         <p class="meta">{t("media.view.presentatie")}</p>
         <h1>{definitie.naam}</h1>
         <p class="uitleg">{t("media.view.uitleg")}</p>

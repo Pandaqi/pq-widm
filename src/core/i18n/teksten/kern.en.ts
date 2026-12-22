@@ -85,6 +85,7 @@ export const kernEn = {
   "hub.lokker.pakketten": "Your own evenings, ready to play.",
   "hub.lokker.tools": "Timer, codes, quiz and more. Use them on their own.",
   "hub.lokker.galerij": "Ready-made evenings you can play right away.",
+  "paneelbalk.titel": "Jump to",
   "hub.start.titel": "Where do you want to start?",
   "hub.start.intro":
     "Pick a helper, an example or your own package. You can start anywhere.",

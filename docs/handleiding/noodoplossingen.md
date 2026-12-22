@@ -12,7 +12,7 @@ of begin opnieuw bij de [Snelstart](/handleiding/snelstart).
 | Dubbelklikken op de app opent niets | Je systeem weet niet welk programma het bestand moet openen | Open je browser en druk op **Ctrl+O**. Kies daar het app-bestand. |
 | De app zegt dat het bestandstype niet klopt | Je koos een verkeerd bestand of een bestand zonder de juiste extensie | Controleer of het pakket op `.widm` of `.widm-pakket` eindigt. Open het opnieuw via **Bestaande avond laden**. |
 | De vraag over code verschijnt en je kent de maker niet | Het pakket bevat een programmaatje dat alles op de pagina mag doen | Kies **Annuleer**. Een pakket zonder code is alleen tekst en veiliger om te openen. |
-| Je pakket is weg na een herlaad | De browseropslag is gewist, bijvoorbeeld door je browser op te ruimen | Importeer je bronbestand opnieuw. Bewaar het pakket altijd als bestand op je computer. |
+| Je pakket is weg na een herlaad | De browseropslag is gewist, bijvoorbeeld door je browser op te ruimen | Zet bij **Instellingen** je reservekopie terug, of importeer je bronbestand opnieuw. |
 | De timer telt niet af | De timer is niet gestart, of je keek naar een ander tabblad | Ga naar de timer en druk op **Start**. Houd het scherm open tijdens een lange opdracht. |
 | Een speler kan niet meedoen met de lobby | De kamercode klopt niet, of alleen-lokaal staat aan | Laat de speler de kamercode opnieuw intypen. Zet **Alleen lokaal** uit als jullie op verschillende apparaten zitten. |
 | De projectie opent geen tweede venster | Je browser blokkeert een nieuw venster | Kies **Open in nieuw tabblad** in de melding, of gebruik de link en de QR voor een ander apparaat. |

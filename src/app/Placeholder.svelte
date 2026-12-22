@@ -13,8 +13,10 @@
 </script>
 
 <section class="placeholder">
-  <h1>{titel}</h1>
-  <p>{tekst}</p>
+  <header class="pagina-toneel op-nacht">
+    <h1>{titel}</h1>
+    <p>{tekst}</p>
+  </header>
   <a
     class="knop"
     href={linkVoor(HUB)}

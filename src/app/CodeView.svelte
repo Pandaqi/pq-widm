@@ -57,9 +57,11 @@
 </script>
 
 <section class="tool-pane">
-  <span class="meta">{t("code.meta")}</span>
-  <h1>{t("code.titel")}</h1>
-  <p class="tool-intro">{t("code.intro")}</p>
+  <header class="pagina-toneel op-nacht">
+    <span class="meta">{t("code.meta")}</span>
+    <h1>{t("code.titel")}</h1>
+    <p class="tool-intro">{t("code.intro")}</p>
+  </header>
 
   {#if definitie.problemen.length > 0}
     <div class="problemen">

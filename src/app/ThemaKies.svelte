@@ -1,5 +1,14 @@
 <script lang="ts">
   import { t, type BerichtSleutel } from "../core/i18n";
+  import { isStandaardThema, laadStandaardThema } from "../core/thema/standaard-lader";
+
+  const STAAL_TOKENS = ["achtergrond", "accent", "paneel-2", "tekst"] as const;
+
+  function stalen(id: string): string[] {
+    if (!isStandaardThema(id)) return [];
+    const waarden = laadStandaardThema(id).waarden;
+    return STAAL_TOKENS.map((token) => String(waarden[token] ?? ""));
+  }
 
   interface Keuze {
     id: string;
@@ -55,6 +64,11 @@
           {/if}
         </div>
         {#if keuze.soort === "standaard"}
+          <div class="thema-stalen" aria-hidden="true">
+            {#each stalen(keuze.id) as kleur, index (index)}
+              <span style:background={kleur}></span>
+            {/each}
+          </div>
           <p>{t(uitlegVoor(keuze.id) as BerichtSleutel)}</p>
         {:else}
           <p class="meta">{t("thema.eigen.titel")}</p>
@@ -109,3 +123,14 @@
   </div>
   <p class="uitleg">{t("thema.import.uitleg")}</p>
 </section>
+
+<style>
+  .thema-stalen {
+    display: grid;
+    grid-template-columns: 2fr 2fr 1fr 1fr;
+    block-size: 4.5rem;
+    border: 1px solid var(--thema-lijn);
+    border-radius: 0.9rem;
+    overflow: hidden;
+  }
+</style>

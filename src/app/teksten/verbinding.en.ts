@@ -69,6 +69,10 @@ export const verbindingTekstenEn = {
   "verbinding.speler.meta": "Player · lobby",
   "verbinding.speler.intro":
     "Enter the code you got from the host. Then choose your name.",
+  "verbinding.speler.nieuw": "New here? How it works",
+  "verbinding.speler.nieuw.mol": "One of you is the mole and secretly works against the group. Nobody knows who.",
+  "verbinding.speler.nieuw.pot": "Together you do challenges to fill the pot.",
+  "verbinding.speler.nieuw.test": "Then you take a quiz about the mole. Whoever knows least is out.",
   "verbinding.speler.code": "Room code",
   "verbinding.speler.codeKnop": "Connect",
   "verbinding.speler.codeFout":

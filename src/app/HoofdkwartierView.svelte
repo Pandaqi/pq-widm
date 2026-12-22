@@ -23,9 +23,11 @@
 </script>
 
 <section class="hq-view" aria-labelledby="hq-view-kop">
-  <span class="meta">{t("hoofdkwartier.meta")}</span>
-  <h1 id="hq-view-kop">{t("hoofdkwartier.view.titel")}</h1>
-  <p class="tool-intro">{t("hoofdkwartier.view.intro")}</p>
+  <header class="pagina-toneel op-nacht">
+    <span class="meta">{t("hoofdkwartier.meta")}</span>
+    <h1 id="hq-view-kop">{t("hoofdkwartier.view.titel")}</h1>
+    <p class="tool-intro">{t("hoofdkwartier.view.intro")}</p>
+  </header>
 
   <div class="kaart">
     <h2>{definitie.naam}</h2>

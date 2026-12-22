@@ -93,7 +93,7 @@ test("spelen toont het dashboard met de opdrachten en de pot", async ({
   await expect(opdrachten.nth(1)).toContainText("Het gemeentehuis");
   await expect(opdrachten.nth(2)).toContainText("De test");
   await expect(dashboard.locator(".pot-groot")).toHaveText("€ 0");
-  await expect(dashboard.getByText("Tiamo")).toBeVisible();
+  await expect(dashboard.getByText("Tiamo", { exact: true })).toBeVisible();
 
   // Wat bij het starten hoort, staat niet meer op de speelpagina.
   await expect(page.getByText("Probeer de demo")).toHaveCount(0);

@@ -209,9 +209,11 @@
 </script>
 
 <section class="rolcheck" aria-labelledby="rolcheck-kop">
-  <span class="meta">{t("mol.meta")}</span>
-  <h1 id="rolcheck-kop">{t("mol.rol.titel")}</h1>
-  <p class="tool-intro">{t("mol.rol.intro")}</p>
+  <header class="pagina-toneel op-nacht">
+    <span class="meta">{t("mol.meta")}</span>
+    <h1 id="rolcheck-kop">{t("mol.rol.titel")}</h1>
+    <p class="tool-intro">{t("mol.rol.intro")}</p>
+  </header>
 
   {#if fase === "resultaat" && rol}
     <section class="kaart resultaat" aria-labelledby="rol-resultaat-kop">

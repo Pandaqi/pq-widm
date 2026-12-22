@@ -100,9 +100,11 @@
 </script>
 
 <section class="mol-view" aria-labelledby="mol-view-kop">
-  <span class="meta">{t("mol.meta")}</span>
-  <h1 id="mol-view-kop">{t("mol.view.titel")}</h1>
-  <p class="tool-intro">{t("mol.view.intro")}</p>
+  <header class="pagina-toneel op-nacht">
+    <span class="meta">{t("mol.meta")}</span>
+    <h1 id="mol-view-kop">{t("mol.view.titel")}</h1>
+    <p class="tool-intro">{t("mol.view.intro")}</p>
+  </header>
 
   <section class="kaart uitleg" aria-labelledby="mol-uitleg-kop">
     <h2 id="mol-uitleg-kop">{t("mol.view.uitlegTitel")}</h2>

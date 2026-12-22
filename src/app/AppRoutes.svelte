@@ -232,7 +232,7 @@
         onAvondTimerStart={acties.startAvondTimerOpnieuw}
         onAvondTimerPauze={acties.pauzeerAvondTimerOpnieuw}
         onAvondTimerReset={acties.resetAvondTimerOpnieuw}
-      />
+      >
       <Spelleider
         sessie={app.hostSessie}
         digitaal={app.sessieDigitaal}
@@ -357,6 +357,7 @@
         onHoofdkwartierOpnameStop={acties.hqOpnameStop}
         onHoofdkwartierOpnameVerwijderen={acties.hqOpnameVerwijderen}
       />
+      </Dashboard>
     {:else if app.route.naam === "speler"}
       {#if new URLSearchParams(window.location.search).has("los")}
         <LosSpeler />

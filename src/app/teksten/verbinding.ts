@@ -69,6 +69,10 @@ export const verbindingTeksten = {
   "verbinding.speler.meta": "Speler · lobby",
   "verbinding.speler.intro":
     "Vul de code in die je van de spelleider kreeg. Daarna kies je je naam.",
+  "verbinding.speler.nieuw": "Nieuw hier? Zo werkt het",
+  "verbinding.speler.nieuw.mol": "Een van jullie is de mol en werkt stiekem tegen. Niemand weet wie.",
+  "verbinding.speler.nieuw.pot": "Samen doen jullie opdrachten om geld in de pot te krijgen.",
+  "verbinding.speler.nieuw.test": "Daarna maak je een test over de mol. Wie het minst weet, ligt eruit.",
   "verbinding.speler.code": "Kamercode",
   "verbinding.speler.codeKnop": "Verbinden",
   "verbinding.speler.codeFout":

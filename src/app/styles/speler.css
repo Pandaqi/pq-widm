@@ -208,3 +208,17 @@
   border-radius: 1.25rem;
   font-size: 1.2rem;
 }
+
+.speler-pagina .speler-uitleg {
+  justify-self: center;
+  inline-size: 100%;
+  max-inline-size: 26rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: 1.1rem;
+  background: var(--thema-paneel-2);
+}
+
+.speler-pagina .speler-uitleg li {
+  margin-block-end: 0.5rem;
+  line-height: 1.5;
+}

@@ -338,3 +338,137 @@ h1[tabindex="-1"]:focus,
 h1[tabindex="-1"]:focus-visible {
   outline: none;
 }
+
+/* ---------- De toneelkop: elk scherm begint met hetzelfde nachtelijke vlak ---------- */
+
+.pagina-toneel {
+  display: grid;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  border-radius: 1.75rem;
+  background:
+    radial-gradient(circle at 92% 0%, rgb(255 194 71 / 0.3), transparent 40%),
+    linear-gradient(150deg, var(--nacht-licht), var(--nacht) 70%);
+  color: #fff;
+  box-shadow: 0 1.5rem 3rem -1.5rem var(--nacht);
+}
+
+.app-shell .pagina-toneel :is(h1, h2) {
+  margin: 0;
+  color: #fff;
+}
+
+.app-shell .pagina-toneel :is(p, .intro, .tool-intro, .meta) {
+  max-inline-size: 44rem;
+  margin: 0;
+  color: rgb(255 255 255 / 0.86);
+}
+
+.app-shell .pagina-toneel > .meta {
+  color: var(--goud);
+  font-weight: 800;
+}
+
+/* ---------- De spelleider: elk hulpmiddel zijn eigen kleur ---------- */
+
+.dashboard section:has(> .paneel-kop),
+.dashboard .spelleider-pagina section:has(> .paneel-kop) {
+  --kleur: var(--thema-accent);
+  border-block-start: 0.25rem solid var(--kleur);
+  scroll-margin-block-start: 5rem;
+}
+
+.dashboard .spelleider-pagina section:nth-of-type(3n + 2):has(> .paneel-kop) {
+  --kleur: var(--koraal);
+}
+
+.dashboard .spelleider-pagina section:nth-of-type(3n + 3):has(> .paneel-kop) {
+  --kleur: #1f9e8f;
+}
+
+.dashboard section > .paneel-kop .paneel-icoon {
+  justify-content: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  margin-inline-end: 0.75rem;
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, var(--kleur) 24%, var(--thema-paneel));
+  color: var(--thema-tekst);
+  vertical-align: middle;
+}
+
+/* De kamercode: dit is wat de groep te zien krijgt, dus groot en feestelijk. */
+.dashboard .spelleider-pagina section.kamer-paneel {
+  border: 0;
+  background: linear-gradient(150deg, var(--nacht-licht), var(--nacht));
+  color: #fff;
+  text-align: center;
+}
+
+.dashboard .kamer-paneel :is(h2, .deel-link, .meta) {
+  color: #fff;
+}
+
+.dashboard .kamer-paneel .kamer-code {
+  color: var(--goud);
+  font-size: clamp(2.75rem, 12vw, 6rem);
+  font-weight: 900;
+}
+
+.dashboard .kamer-paneel .qr {
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.dashboard .kamer-paneel .deel-link code {
+  overflow-wrap: anywhere;
+}
+
+.dashboard .kamer-paneel .acties {
+  justify-content: center;
+}
+
+.dashboard .dashboard-afsluiten {
+  justify-content: center;
+  padding-block-start: var(--ruimte-l);
+  border-block-start: 2px dashed var(--thema-lijn);
+}
+
+.app-shell .pagina-toneel h1 .paneel-tip {
+  font-size: 1rem;
+  vertical-align: middle;
+}
+
+/* ---------- Onder elkaar staande blokken: een vaste afstand, niet opgeteld ---------- */
+
+.app-shell :is(.dashboard, .spelleider-pagina, .afterparty-pagina, section.instellingen, .spellen-pane, .productie, .biecht-opname) {
+  display: grid;
+  align-content: start;
+  gap: 2.5rem;
+}
+
+.app-shell :is(.dashboard, .spelleider-pagina, .afterparty-pagina, section.instellingen, .spellen-pane, .productie, .biecht-opname) > * {
+  margin-block: 0;
+}
+
+.app-shell .afterparty-pagina section:has(> .paneel-kop) {
+  margin-block: 0;
+}
+
+/* Een heel scherm dat toevallig `.opdracht` heet krijgt geen kaartkader. */
+.app-shell section.opdracht:has(> header.pagina-toneel) {
+  display: grid;
+  align-content: start;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.app-shell section.opdracht:has(> header.pagina-toneel) > * {
+  margin-block: 0;
+}

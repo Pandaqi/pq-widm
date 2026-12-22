@@ -380,7 +380,7 @@
 </script>
 
 <section class="productie" aria-labelledby="productie-kop">
-  <header class="kop">
+  <header class="kop pagina-toneel op-nacht">
     <p class="meta">{t("spel.productie.meta")}</p>
     <h1 id="productie-kop">{definitie.naam}</h1>
     <p class="intro">

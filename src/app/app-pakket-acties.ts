@@ -57,6 +57,12 @@ function verwijderCss(id: string): void {
   }
 }
 
+/** Zet de eigen tools en stijl van een vertrouwd pakket klaar. */
+export function voegPakketCodeToe(geladen: NonNullable<PakketRecord["geladen"]>): void {
+  registry.addPackage(geladen);
+  voegCssToe(geladen);
+}
+
 export async function importeer(
   file: File,
   opties: ImporteerAppOpties = {},

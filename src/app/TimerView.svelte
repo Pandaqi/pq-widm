@@ -166,9 +166,11 @@
 </script>
 
 <section class="tool-pane" aria-labelledby="timer-kop">
-  <span class="meta">{t("timer.meta")}</span>
-  <h1 id="timer-kop">{t("timer.titel")}</h1>
-  <p class="tool-intro">{t("timer.intro")}</p>
+  <header class="pagina-toneel op-nacht">
+    <span class="meta">{t("timer.meta")}</span>
+    <h1 id="timer-kop">{t("timer.titel")}</h1>
+    <p class="tool-intro">{t("timer.intro")}</p>
+  </header>
 
   <div class="timer-card">
     <div

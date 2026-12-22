@@ -17,6 +17,8 @@
   import AvondTimer from "./AvondTimer.svelte";
   import SpelersLijst from "./SpelersLijst.svelte";
   import Paneel from "./Paneel.svelte";
+  import PaneelBalk from "./PaneelBalk.svelte";
+  import type { Snippet } from "svelte";
   import Tooltip from "./Tooltip.svelte";
   import Icoon from "./Icoon.svelte";
   import { linkVoor, volgLink } from "./router";
@@ -47,6 +49,8 @@
     avondTimer?: AvondTimerStand | null;
     /** De digitale lobby, deelnemerslijst en verbinding zijn aan. */
     digitaal?: boolean;
+    /** De panelen van de spelleider. Ze komen voor de knoppen om af te sluiten. */
+    children?: Snippet;
     onStop: () => void;
     onBewerk: () => void;
     onAfronden: () => void;
@@ -67,6 +71,7 @@
     afvallers = [],
     avondTimer = null,
     digitaal = true,
+    children,
     onStop,
     onBewerk,
     onAfronden,
@@ -334,6 +339,8 @@
     {/if}
   </header>
 
+  <PaneelBalk />
+
   {#if delen.has("timer")}
     <AvondTimer
       timer={avondTimer}
@@ -558,8 +565,10 @@
   </Paneel>
   {/if}
 
+  {@render children?.()}
+
   {#if delen.has("acties")}
-  <div class="acties">
+  <div class="acties dashboard-afsluiten">
     <Tooltip tekst={t("dashboard.bewerk.uitleg")}>
       <button class="knop" type="button" onclick={onBewerk}>
         {t("dashboard.bewerk")}

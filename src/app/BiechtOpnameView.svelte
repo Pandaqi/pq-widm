@@ -263,7 +263,7 @@
   />
 {:else}
 <section class="biecht-opname">
-  <header class="kop">
+  <header class="kop pagina-toneel op-nacht">
     <p class="meta">{t("spel.biechtopname.meta")}</p>
     <h1>{naam}</h1>
     <p>{t("spel.biechtopname.intro")}</p>

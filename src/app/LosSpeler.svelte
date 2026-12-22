@@ -30,7 +30,9 @@
 </script>
 
 <section class="speler-pagina los-pagina">
-  <h1 class="los-kop">{t("test.titel")}</h1>
+  <header class="pagina-toneel op-nacht">
+    <h1 class="los-kop">{t("test.titel")}</h1>
+  </header>
   {#if fout}
     <Paneel
       klasse="paneel los-paneel"

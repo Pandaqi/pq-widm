@@ -373,7 +373,7 @@
 </script>
 
 <section class="opdracht inzending-view">
-  <header class="kop">
+  <header class="kop pagina-toneel op-nacht">
     <div>
       <p class="meta">{metaTekst()}</p>
       <h1>{definitie.naam}</h1>

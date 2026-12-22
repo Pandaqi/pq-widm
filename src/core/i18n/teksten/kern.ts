@@ -84,6 +84,7 @@ export const kern = {
   "hub.lokker.pakketten": "Je eigen avonden, klaar om te spelen.",
   "hub.lokker.tools": "Timer, codes, test en meer. Los te gebruiken.",
   "hub.lokker.galerij": "Kant-en-klare avonden om zo te spelen.",
+  "paneelbalk.titel": "Snel naar",
   "hub.start.titel": "Waar wil je beginnen?",
   "hub.start.intro":
     "Kies een hulpmiddel, een voorbeeld of je eigen pakket. Je kunt overal beginnen.",

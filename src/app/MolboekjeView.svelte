@@ -321,7 +321,7 @@
 </script>
 
 <section class="opdracht molboekje">
-  <header class="kop">
+  <header class="kop pagina-toneel op-nacht">
     <div>
       <p class="meta">{t("spel.molboekje.meta")}</p>
       <h1>{definitie.naam}</h1>

@@ -21,9 +21,11 @@
 </script>
 
 <section class="portofoon-view" aria-labelledby="portofoon-view-kop">
-  <span class="meta">{t("portofoon.meta")}</span>
-  <h1 id="portofoon-view-kop">{t("portofoon.view.titel")}</h1>
-  <p class="tool-intro">{t("portofoon.view.intro")}</p>
+  <header class="pagina-toneel op-nacht">
+    <span class="meta">{t("portofoon.meta")}</span>
+    <h1 id="portofoon-view-kop">{t("portofoon.view.titel")}</h1>
+    <p class="tool-intro">{t("portofoon.view.intro")}</p>
+  </header>
 
   <div class="kaart">
     <h2>{definitie.naam}</h2>

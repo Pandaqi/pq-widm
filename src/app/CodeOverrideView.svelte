@@ -46,10 +46,12 @@
 </script>
 
 <section class="tool-pane" aria-labelledby="code-override-kop">
-  <span class="meta">
-    {t("code.eigenWeergave", { pakket: pakket.packageName })}
-  </span>
-  <h1 id="code-override-kop">{tool.naam}</h1>
+  <header class="pagina-toneel op-nacht">
+    <span class="meta">
+      {t("code.eigenWeergave", { pakket: pakket.packageName })}
+    </span>
+    <h1 id="code-override-kop">{tool.naam}</h1>
+  </header>
   {#if fout}
     <p class="fout" role="alert">{fout}</p>
   {/if}

@@ -28,3 +28,8 @@ Het moet voelen als een spel, niet als een formulier.
 - Eén kader om een taak. Ruimte en tint in plaats van kaders in kaders.
 - Alles past op 320 pixels. Los overloop op, verberg hem niet.
 - Contrast van tekst minimaal 4.5. `bun run contrast` controleert de thema's.
+
+- Elk los scherm begint met `.pagina-toneel` (nachtkop uit `ontwerp.css`). Zet er
+  `op-nacht` bij als er knoppen in staan.
+- Lange pagina's krijgen `PaneelBalk` om te springen. Knoppen om af te sluiten
+  staan onderaan.

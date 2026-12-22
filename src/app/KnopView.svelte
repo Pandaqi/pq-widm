@@ -172,7 +172,7 @@
 </script>
 
 <section class="opdracht">
-  <header class="kop">
+  <header class="kop pagina-toneel op-nacht">
     <div>
       <p class="meta">Push-the-button</p>
       <h1>{definitie.naam}</h1>

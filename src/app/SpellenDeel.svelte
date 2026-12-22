@@ -473,9 +473,11 @@
 </script>
 
 <section class="spellen-pane" aria-labelledby="spellen-kop">
-  <span class="meta">{t("spel.spellen.meta")}</span>
-  <h1 id="spellen-kop">{t(deelTitel)}</h1>
-  <p class="intro">{t(deelIntro)}</p>
+  <header class="pagina-toneel op-nacht">
+    <span class="meta">{t("spel.spellen.meta")}</span>
+    <h1 id="spellen-kop">{t(deelTitel)}</h1>
+    <p class="intro">{t(deelIntro)}</p>
+  </header>
 
   {#if melding}
     <p class="melding" role="status">{melding}</p>

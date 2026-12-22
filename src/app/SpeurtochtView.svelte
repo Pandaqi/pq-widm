@@ -250,7 +250,7 @@
 </script>
 
 <section class="opdracht speurtocht-view">
-  <header class="kop">
+  <header class="kop pagina-toneel op-nacht">
     <div>
       <p class="meta">{t("spel.speurtocht.meta")}</p>
       <h1>{definitie.naam}</h1>

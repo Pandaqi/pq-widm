@@ -232,7 +232,6 @@
       <span class="chip" class:is-warn={status === "verzwakt" || status === "verbroken"}>
         {statusLabel}
       </span>
-      <span class="chip">{sessie.naam}</span>
     </div>
 
     {#if spelleiderMelding}
@@ -241,7 +240,7 @@
 
     {#if toonKamercode && testModus !== "los"}
       <Paneel
-        klasse="kaart kamer-paneel"
+        klasse="kaart kamer-paneel op-nacht"
         id="kamer-kop"
         titel={t("verbinding.kamer.titel")}
         uitleg={t("verbinding.kamer.uitleg")}

@@ -277,7 +277,7 @@
 </script>
 
 <section class="editor-pagina" aria-labelledby="editor-kop">
-  <div class="editor-kop">
+  <div class="editor-kop pagina-toneel op-nacht">
     <div>
       <span class="meta">{t("editor.meta")}</span>
       <h1 id="editor-kop" aria-labelledby="editor-kop-titel">

@@ -136,7 +136,7 @@
 </script>
 
 <section class="opdracht">
-  <header class="kop">
+  <header class="kop pagina-toneel op-nacht">
     <div>
       <p class="meta">{t("spel.biecht.meta")}</p>
       <h1>{definitie.naam}</h1>

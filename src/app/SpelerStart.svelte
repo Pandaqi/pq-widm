@@ -56,6 +56,14 @@
         <p class="waarschuwing" role="status">{codeFout}</p>
       {/if}
     </form>
+    <details class="speler-uitleg">
+      <summary>{t("verbinding.speler.nieuw")}</summary>
+      <ul>
+        <li>{t("verbinding.speler.nieuw.mol")}</li>
+        <li>{t("verbinding.speler.nieuw.pot")}</li>
+        <li>{t("verbinding.speler.nieuw.test")}</li>
+      </ul>
+    </details>
   {:else if fase === "verbinden"}
     <section class="kaart speler-status" aria-live="polite">
       <h2>{t("verbinding.speler.verbinden")}</h2>

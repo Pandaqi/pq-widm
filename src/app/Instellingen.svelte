@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { herstelReservekopie, maakReservekopie } from "./reservekopie";
   import { onMount } from "svelte";
   import type { WidmSessieBestand } from "../core/formaten/sessie";
   import { beschikbareTalen, t } from "../core/i18n";
@@ -140,12 +141,24 @@
   import "./styles/instellingen.css";
   import Paneel from "./Paneel.svelte";
   import Tooltip from "./Tooltip.svelte";
+
+  let herstelInvoer = $state<HTMLInputElement | null>(null);
+  let herstelMelding = $state("");
+
+  async function herstel(event: Event): Promise<void> {
+    const invoer = event.currentTarget as HTMLInputElement;
+    const bestand = invoer.files?.[0];
+    invoer.value = "";
+    if (bestand) herstelMelding = await herstelReservekopie(bestand);
+  }
 </script>
 
 <section class="instellingen" aria-labelledby="instellingen-kop">
-  <span class="meta">{t("app.nav.settings")}</span>
-  <h1 id="instellingen-kop">{t("instellingen.titel")}</h1>
-  <p class="tool-intro">{t("instellingen.intro")}</p>
+  <header class="pagina-toneel">
+    <span class="meta">{t("app.nav.settings")}</span>
+    <h1 id="instellingen-kop">{t("instellingen.titel")}</h1>
+    <p class="tool-intro">{t("instellingen.intro")}</p>
+  </header>
 
   <Paneel
     klasse="instellingen-blok"
@@ -388,21 +401,32 @@
     {:else if opslagFout}
       <p>{t("instellingen.opslagOnbekend")}</p>
     {/if}
+    <p>{t("instellingen.reservekopie.uitleg")}</p>
     <div class="acties">
-      <button
-        class="knop"
-        type="button"
-        disabled={sessies.length === 0}
-        onclick={onExportAlles}
-      >
-        {t("instellingen.exportAlles")}
+      <button class="knop knop--primair" type="button" onclick={() => maakReservekopie()}>
+        {t("instellingen.reservekopie.maak")}
       </button>
+      <button class="knop" type="button" onclick={() => herstelInvoer?.click()}>
+        {t("instellingen.reservekopie.herstel")}
+      </button>
+      <input
+        bind:this={herstelInvoer}
+        data-herstel
+        class="bestand-invoer"
+        type="file"
+        accept=".zip,application/zip"
+        hidden
+        onchange={herstel}
+      />
       <Tooltip tekst={t("tip.wisAlles")}>
         <button class="knop knop--gevaar" type="button" onclick={bevestigWissen}>
           {t("instellingen.wisAlles")}
         </button>
       </Tooltip>
     </div>
+    {#if herstelMelding}
+      <p role="status">{herstelMelding}</p>
+    {/if}
     <p class="meta">{t("instellingen.wisAlles.uitleg")}</p>
   </Paneel>
 

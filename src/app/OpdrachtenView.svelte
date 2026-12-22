@@ -67,7 +67,7 @@
 </script>
 
 <section class="opdracht">
-  <header class="kop">
+  <header class="kop pagina-toneel op-nacht">
     <div>
       <p class="meta">{t("spel.opdrachten.meta")}</p>
       <h1>{t("spel.opdrachten.titel")}</h1>

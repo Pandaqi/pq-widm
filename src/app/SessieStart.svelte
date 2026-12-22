@@ -130,9 +130,11 @@
 </script>
 
 <section class="sessie-start" aria-labelledby="sessie-start-kop">
-  <span class="meta">{t("sessie.paneel.meta")}</span>
-  <h1 id="sessie-start-kop">{t("sessie.start.titel")}</h1>
-  <p class="tool-intro">{t("sessie.start.intro")}</p>
+  <header class="pagina-toneel op-nacht">
+    <span class="meta">{t("sessie.paneel.meta")}</span>
+    <h1 id="sessie-start-kop">{t("sessie.start.titel")}</h1>
+    <p class="tool-intro">{t("sessie.start.intro")}</p>
+  </header>
 
   <ol class="sessie-stappen">
     {#each STAPPEN as sleutel, index (sleutel)}

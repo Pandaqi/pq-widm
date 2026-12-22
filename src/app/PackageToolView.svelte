@@ -47,8 +47,10 @@
 </script>
 
 <section class="tool-pane" aria-labelledby="pakket-tool-kop">
-  <span class="meta">{t("packageTool.meta", { familie: tool.familie })}</span>
-  <h1 id="pakket-tool-kop">{tool.naam}</h1>
+  <header class="pagina-toneel op-nacht">
+    <span class="meta">{t("packageTool.meta", { familie: tool.familie })}</span>
+    <h1 id="pakket-tool-kop">{tool.naam}</h1>
+  </header>
   {#if fout}
     <p class="fout" role="alert">{fout}</p>
   {/if}

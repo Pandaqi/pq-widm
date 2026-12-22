@@ -57,7 +57,7 @@
 </script>
 
 <section class="afterparty-pagina" aria-labelledby="afterparty-pagina-kop">
-  <header class="afterparty-kop">
+  <header class="afterparty-kop pagina-toneel">
     <span class="meta">{t("modus.afterparty")}</span>
     <h1 id="afterparty-pagina-kop">
       <span class="pagina-icoon" aria-hidden="true"
@@ -190,7 +190,6 @@
   .afterparty-kop {
     display: grid;
     gap: 0.65rem;
-    max-inline-size: 52rem;
   }
 
   h1 {
@@ -316,5 +315,29 @@
       grid-template-columns: 1fr;
       gap: 0.2rem;
     }
+  }
+
+  .cijfer {
+    justify-items: center;
+    border: 0;
+    border-block-end: 0.35rem solid var(--thema-accent);
+    border-radius: 1.25rem;
+    text-align: center;
+  }
+
+  .cijfer:nth-child(2) {
+    border-color: var(--koraal);
+  }
+
+  .cijfer:nth-child(3) {
+    border-color: #1f9e8f;
+  }
+
+  .cijfer:nth-child(4) {
+    border-color: var(--goud);
+  }
+
+  .pagina-toneel .pagina-icoon {
+    color: var(--goud);
   }
 </style>

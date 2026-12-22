@@ -285,9 +285,11 @@
 </script>
 
 <section class="thema-pagina">
-  <span class="meta">{t("thema.titel")}</span>
-  <h1>{t("thema.titel")}</h1>
-  <p class="tool-intro">{t("thema.intro")}</p>
+  <header class="pagina-toneel">
+    <span class="meta">{t("thema.titel")}</span>
+    <h1>{t("thema.titel")}</h1>
+    <p class="tool-intro">{t("thema.intro")}</p>
+  </header>
 
   {#if melding}
     <p class="melding" role="status">{melding}</p>

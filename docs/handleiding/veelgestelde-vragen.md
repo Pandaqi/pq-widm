@@ -69,6 +69,18 @@ Ja. De hub bewaart een geïmporteerd pakket op dit apparaat, inclusief beelden
 en vertrouwde code. Bewaar je bron toch als bestand, zodat je het pakket kunt
 delen of op een ander apparaat kunt openen.
 
+## Hoe maak ik een reservekopie?
+
+1. Ga naar **Instellingen**.
+2. Zoek het blok **Data**.
+3. Druk op **Maak een reservekopie**. Je krijgt één zipbestand met je avonden en
+   je eigen pakketten.
+
+Terugzetten doe je op dezelfde plek met **Zet een kopie terug**. Dat werkt ook
+op een andere computer. Wat er al staat blijft staan. Je instellingen en eigen
+thema's zitten niet in de kopie. Een thema bewaar je apart met **Exporteer
+thema** op de themapagina.
+
 ## Kan ik een eigen pakket maken?
 
 Ja. Ga naar **Editor** en vul de vormstand in of typ je avond in de tekststand.
